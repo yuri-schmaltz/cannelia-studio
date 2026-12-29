@@ -2984,7 +2984,7 @@
       '" data-id="' +
       htmlEsc(shot.id) +
       '"><div class="cinema-shot-head"><span class="idx">' +
-      htmlEsc(tf("cinema.sectionLabel", { n: String(sceneIndex + 1), duration: String(cinemaClipSeconds(shot)) })) +
+      htmlEsc(String(cinemaClipSeconds(shot)) + " s") +
       "</span>" +
       modeHtml + (chainParent ? '<span class="director-chain-badge">↳ Continuum</span>' : '') +
       (jobLabel
@@ -3045,7 +3045,7 @@
       n > 0
         ? (cinemaStudioMode() === 'seamless' && globalThis.H3DirectorChains?.sequenceGroups
             ? globalThis.H3DirectorChains.sequenceGroups(shots).map((group, chainIndex) =>
-                '<section class="director-sequence"><div class="director-sequence-head"><h3>' + htmlEsc('Continuum ' + (chainIndex + 1)) +
+                '<section class="director-sequence"><div class="director-sequence-head"><h3>' + htmlEsc('Scene ' + (chainIndex + 1)) +
                 '</h3><span class="muted">' + htmlEsc(uiLang() !== 'tr' ? 'New video → ordered continuation sections' : 'Yeni video → sırayla işlenen devam bölümleri') + '</span></div>' +
                 group.shots.map((s, i) => {
                   const promptHtml = '<details class="director-section-prompt"><summary>' + htmlEsc((uiLang() !== 'tr' ? 'Section prompt ' : 'Bölüm promptu ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>';
