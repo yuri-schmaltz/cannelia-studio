@@ -3277,6 +3277,10 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 .director-scene-tools [data-tool="up"],
 .director-scene-tools [data-tool="down"] { display: none !important; }
 .cinema-chapter-sum { cursor: default !important; }
+.cinema-chapter-sum .cinema-chapter-arrow { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; cursor: pointer; color: var(--text-muted); user-select: none; flex: 0 0 auto; }
+.cinema-chapter-sum .cinema-chapter-arrow::before { content: "▸"; font-size: .8rem; line-height: 1; }
+.cinema-chapter[open] > .cinema-chapter-sum .cinema-chapter-arrow::before { content: "▾"; }
+.cinema-chapter-sum .cinema-chapter-title::before { content: none !important; display: none !important; }
 .cinema-chapter-sum .cinema-chapter-title { cursor: text; user-select: text; }
 .director-section-prompt { margin: 8px 0 0; padding: 8px 10px; border-left: 2px solid var(--accent); border-top: 1px solid rgba(255,255,255,.06); border-radius: 0 6px 6px 0; background: rgba(255,255,255,.02); }
 .director-section-prompt textarea { width: 100%; min-height: 150px; margin-top: 8px; box-sizing: border-box; resize: vertical; }

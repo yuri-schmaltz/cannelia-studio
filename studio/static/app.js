@@ -3075,6 +3075,7 @@
       ' data-chapter="' +
       htmlEsc(chapterName) +
       '"><summary class="cinema-chapter-sum">' +
+      '<span class="cinema-chapter-arrow" aria-hidden="true"></span>' +
       '<span class="cinema-chapter-title">' +
       htmlEsc(cinemaChapterDisplayName(chapterName)) +
       "</span>" +
@@ -13633,8 +13634,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const sum = ev.target && ev.target.closest ? ev.target.closest("summary.cinema-chapter-sum") : null;
     if (!sum) return;
     if (ev.target.closest && ev.target.closest("button")) return;
-    const x = ev.clientX - sum.getBoundingClientRect().left;
-    if (x > 26 || (ev.target.closest && ev.target.closest(".cinema-chapter-title, .cinema-chapter-meta"))) {
+    if (!ev.target.closest || !ev.target.closest(".cinema-chapter-arrow")) {
       ev.preventDefault();
     }
   }, true);
