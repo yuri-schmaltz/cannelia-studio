@@ -4,7 +4,7 @@
   let config = {refmod_enabled: false, refmod_ready: false};
   const en = () => window.h3Lang?.() !== 'tr';
   const text = (a,b) => en() ? a : b;
-  const anchors = ['studio-theme-settings', 'scene-refmod-slot', 'cinema-refmod-slot'];
+  const anchors = ['optional-h3-models', 'scene-refmod-slot', 'cinema-refmod-slot'];
   function render() {
     for (const [index, anchorId] of anchors.entries()) {
       const anchor = document.getElementById(anchorId);
@@ -17,7 +17,13 @@
       }
       const label = text('Reuse reference cache', 'Referans önbelleğini kullan');
       const caption = index === 2 ? 'RefMod' : `<strong>${label}</strong><span class="muted">${text('Reuse processed visual references · RefMod', 'İşlenmiş görsel referansları yeniden kullan · RefMod')}</span>`;
-      card.innerHTML = `<label class="h3-refmod-label" title="${label}"><span>${caption}</span><input type="checkbox" role="switch" aria-label="RefMod" ${config.refmod_enabled?'checked':''} ${config.refmod_ready && !busy?'':'disabled'}></label>${index===0 ? `<p class="muted">${!loaded ? text('Checking reference tools…', 'Referans araçları kontrol ediliyor…') : config.refmod_ready ? text('Uses full reference retention and reuses encoded references. Applies to Scene and Director reference videos; does not train a LoRA or guarantee identity. Speed LoRAs load their compatible step and sampler presets automatically.', 'Tam referans gücüyle kodlanmış referansları yeniden kullanır. Sahne ve Direktör referans videolarına uygulanır; LoRA eğitmez ve kimliği garanti etmez. Hız LoRA’larının uyumlu adım ve sampler ayarları otomatik uygulanır.') : text('Reference tools are not loaded. Install Film tools, then restart Studio.', 'Referans araçları yüklenmemiş. Film araçlarını yükleyip Studio’yu yeniden başlat.')}</p>` : ''}`;
+      card.innerHTML = `<label class="h3-refmod-label" title="${label}"><span>${caption}</span><input type="checkbox" role="switch" aria-label="RefMod" ${config.refmod_enabled?'checked':''} ${config.refmod_ready && !busy?'':'disabled'}></label>${index===0 ? `<p class="muted">${!loaded ? text('Checking reference tools…', 'Referans araçları kontrol ediliyor…') : config.refmod_ready ? text('Uses full reference retention and reuses encoded references. Applies to Scene and Director reference videos; does not train a LoRA or guarantee identity. Speed LoRAs load their compatible step and sampler presets automatically.', 'Tam referans gücüyle kodlanmış referansları yeniden kullanır. Sahne ve Direktör referans videolarına uygulanır; LoRA eğitmez ve kimliği garanti etmez. Hız LoRA’larının uyumlu adım ve sampler ayarları otomatik uygulanır.') : `${text('Reference tools are not loaded. Install Film tools, then restart Studio.', 'Referans araçları yüklenmemiş. Film araçlarını yükleyip Studio’yu yeniden başlat.')} <button type="button" class="btn-secondary h3-install-film-tools" style="margin-top:8px;display:inline-flex">${text('Install Film tools', 'Film araçlarını yükle')}</button>`}</p>` : ''}`;
+      const installBtn = card.querySelector('.h3-install-film-tools');
+      if (installBtn) installBtn.onclick = () => {
+        const link = document.getElementById('film-tools-link');
+        if (link && link.href && !link.hidden) { window.open(link.href, '_blank', 'noopener'); return; }
+        document.getElementById('settings-tab-loras')?.click();
+      };
       card.querySelector('input').onchange = async event => {
         const enabled = event.target.checked; busy = true; render();
         try {
