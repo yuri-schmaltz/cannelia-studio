@@ -6458,6 +6458,12 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema #view-studio .prod-strip-toggle {
   margin-inline-start: auto !important;
 }
+
+/* === Hide Notifications tab in Settings === */
+#settings-tab-notifications,
+#settings-notifications {
+  display: none !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
