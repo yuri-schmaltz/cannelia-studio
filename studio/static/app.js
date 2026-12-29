@@ -2992,21 +2992,21 @@
       (jobLabel
         ? '<span class="cinema-shot-job' + jobCls + '">' + htmlEsc(jobLabel) + "</span>"
         : "") +
-      '<button type="button" class="btn-ghost cinema-shot-edit">' +
+      '<button type="button" class="btn-ghost cinema-shot-edit" title="' + htmlEsc(tt("cinema.sectionEdit")) + '" aria-label="' + htmlEsc(tt("cinema.sectionEdit")) + '">' +
       tt("cinema.sectionEdit") +
       "</button>" +
-      '<button type="button" class="btn-ghost cinema-shot-toggle" aria-pressed="' +
+      '<button type="button" class="btn-ghost cinema-shot-toggle" title="' + htmlEsc(tt(enabled ? "cinema.sectionDisable" : "cinema.sectionEnable")) + '" aria-label="' + htmlEsc(tt(enabled ? "cinema.sectionDisable" : "cinema.sectionEnable")) + '" aria-pressed="' +
       (enabled ? "true" : "false") +
       '">' +
       tt(enabled ? "cinema.sectionDisable" : "cinema.sectionEnable") +
       "</button>" +
-      '<button type="button" class="btn-ghost cinema-shot-duplicate">' +
+      '<button type="button" class="btn-ghost cinema-shot-duplicate" title="' + htmlEsc(tt("cinema.sectionDuplicate")) + '" aria-label="' + htmlEsc(tt("cinema.sectionDuplicate")) + '">' +
       tt("cinema.sectionDuplicate") +
       "</button>" +
       '<button type="button" class="btn-ghost cinema-shot-reproduce" title="' +
-      htmlEsc(tt("cinema.reproduceExactHelp")) + '"' + (jobBusy ? ' disabled' : '') + '>' +
+      htmlEsc(tt("cinema.reproduceExactHelp")) + '" aria-label="' + htmlEsc(tt("cinema.sectionReproduce")) + '"' + (jobBusy ? ' disabled' : '') + '>' +
       tt("cinema.sectionReproduce") + "</button>" +
-      '<button type="button" class="btn-ghost cinema-shot-del">' +
+      '<button type="button" class="btn-ghost cinema-shot-del" title="' + htmlEsc(tt("cinema.del")) + '" aria-label="' + htmlEsc(tt("cinema.del")) + '">' +
       tt("cinema.del") +
       "</button></div>" +
       (title
