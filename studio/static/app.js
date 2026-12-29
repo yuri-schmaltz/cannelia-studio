@@ -2990,6 +2990,9 @@
       (jobLabel
         ? '<span class="cinema-shot-job' + jobCls + '">' + htmlEsc(jobLabel) + "</span>"
         : "") +
+      '<button type="button" class="btn-ghost cinema-shot-edit">' +
+      tt("cinema.sectionEdit") +
+      "</button>" +
       '<button type="button" class="btn-ghost cinema-shot-toggle" aria-pressed="' +
       (enabled ? "true" : "false") +
       '">' +
@@ -3013,9 +3016,6 @@
       '<div class="cinema-shot-actions">' +
       '<button type="button" class="cta cinema-shot-produce">' +
       tt("cinema.sectionProduce") +
-      "</button>" +
-      '<button type="button" class="btn-secondary cinema-shot-edit">' +
-      tt("cinema.sectionEdit") +
       "</button></div>" +
       directorTools.controls(shot, sceneIndex, chapterSize) +
       (mode === "t2v" && cinemaStudioMode() !== "seamless" && String(shot.text || "").trim()
