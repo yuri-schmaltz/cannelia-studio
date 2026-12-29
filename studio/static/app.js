@@ -2221,10 +2221,10 @@
       '<span class="muted cinema-img-cap">' +
       htmlEsc(tf("cinema.imgMax", { slug: cinemaCallSlug(item.name) })) +
       "</span>" +
-      '<button type="button" class="btn-secondary cinema-asset-regen">' + htmlEsc(tt("cinema.regenEntity")) + "</button>" +
-      '<label class="file-pick file-pick-inline"><input type="file" class="file-pick-input cinema-look-ref" accept="image/*" /><span class="file-pick-btn">' + htmlEsc(tt("cinema.lookFromRef")) + '</span></label>' +
-      (item.sheet_overview ? '<button type="button" class="btn-secondary cinema-img-zoom" data-url="/api/refs/' + htmlEsc(encodeURIComponent(item.sheet_overview)) + '" data-name="' + htmlEsc(item.name) + '">' + htmlEsc(tt("cinema.lookOverview")) + '</button>' : '') +
-      '<button type="button" class="btn-ghost cinema-del">' +
+      '<button type="button" class="btn-secondary cinema-asset-regen" title="' + htmlEsc(tt("cinema.regenEntity")) + '" aria-label="' + htmlEsc(tt("cinema.regenEntity")) + '">' + htmlEsc(tt("cinema.regenEntity")) + "</button>" +
+      '<label class="file-pick file-pick-inline" title="' + htmlEsc(tt("cinema.lookFromRef")) + '" aria-label="' + htmlEsc(tt("cinema.lookFromRef")) + '"><input type="file" class="file-pick-input cinema-look-ref" accept="image/*" /><span class="file-pick-btn">' + htmlEsc(tt("cinema.lookFromRef")) + '</span></label>' +
+      (item.sheet_overview ? '<button type="button" class="btn-secondary cinema-img-zoom" title="' + htmlEsc(tt("cinema.lookOverview")) + '" aria-label="' + htmlEsc(tt("cinema.lookOverview")) + '" data-url="/api/refs/' + htmlEsc(encodeURIComponent(item.sheet_overview)) + '" data-name="' + htmlEsc(item.name) + '">' + htmlEsc(tt("cinema.lookOverview")) + '</button>' : '') +
+      '<button type="button" class="btn-ghost cinema-del" title="' + htmlEsc(tt("cinema.deleteAsset")) + '" aria-label="' + htmlEsc(tt("cinema.deleteAsset")) + '">' +
       htmlEsc(tt("cinema.deleteAsset")) +
       "</button></div>" + cinemaLookReferenceHtml(kind, item.id) + "</div></div>"
     );
