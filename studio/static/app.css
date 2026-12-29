@@ -6851,6 +6851,15 @@ body:not(.ws-director) #btn-project-setup-toggle {
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   color: var(--text);
 }
+.btn-danger {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+.btn-danger:hover {
+  background: #b91c1c !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
