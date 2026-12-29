@@ -6560,6 +6560,36 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema .cinema-asset-stack {
   gap: var(--layout-gap) !important;
 }
+
+/* === Exact Top & Bottom Alignment Across All 3 Director Columns === */
+#view-cinema .cinema-grid > .cinema-col,
+#view-cinema #view-studio {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+#view-cinema .cinema-grid > .cinema-col-stack,
+#view-cinema .cinema-grid > .cinema-script-col,
+#view-cinema #view-studio > .zone-player {
+  padding-top: var(--layout-pad) !important;
+}
+#view-cinema .cinema-grid > .cinema-col-stack,
+#view-cinema .cinema-grid > .cinema-script-col,
+#view-cinema #view-studio > .zone-prod {
+  padding-bottom: var(--layout-pad) !important;
+}
+#view-cinema .cinema-col-stack > *:first-child,
+#view-cinema .cinema-asset-fold:first-child,
+#view-cinema .cinema-script-col > .cinema-col-head,
+#view-cinema #view-studio > .zone-player > *:first-child,
+#view-cinema #view-studio .player-stage {
+  margin-top: 0 !important;
+}
+#view-cinema #view-studio > .zone-prod > *:last-child,
+#view-cinema #view-studio .queue-toolbar {
+  margin-bottom: 0 !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
