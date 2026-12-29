@@ -89,15 +89,40 @@ def create_router(llm, jobs):
             raise HTTPException(400, "review.noShots")
         issues = plan_review.basic_review(film)
         if body.semantic:
-            context = json.dumps(plan_review.review_context(film), ensure_ascii=False)
-            if len(context) > 80000:
-                raise HTTPException(400, "review.tooLarge")
-            payload = await ask([{"role": "system", "content": plan_review.REVIEW_SYSTEM},
-                                 {"role": "user", "content": f"UI language: {body.lang}\n{context}"}], 4096)
-            try:
-                issues.extend(plan_review.normalize_ai_issues(payload, film))
-            except ValueError as exc:
-                raise HTTPException(502, "review.invalidReview") from exc
+            full_ctx = plan_review.review_context(film)
+            context = json.dumps(full_ctx, ensure_ascii=False)
+            if len(context) <= 80000:
+                payload = await ask([{"role": "system", "content": plan_review.REVIEW_SYSTEM},
+                                     {"role": "user", "content": f"UI language: {body.lang}\n{context}"}], 4096)
+                try:
+                    issues.extend(plan_review.normalize_ai_issues(payload, film))
+                except ValueError as exc:
+                    raise HTTPException(502, "review.invalidReview") from exc
+            else:
+                # Automatically chunk large feature films into batches so review succeeds
+                base_ctx = {k: v for k, v in full_ctx.items() if k != "shots"}
+                all_shots = list(full_ctx.get("shots") or [])
+                batch: list[dict] = []
+                batch_len = len(json.dumps(base_ctx, ensure_ascii=False))
+                batches: list[list[dict]] = []
+                for s in all_shots:
+                    sl = len(json.dumps(s, ensure_ascii=False)) + 2
+                    if batch and batch_len + sl > 55000:
+                        batches.append(batch)
+                        batch = []
+                        batch_len = len(json.dumps(base_ctx, ensure_ascii=False))
+                    batch.append(s)
+                    batch_len += sl
+                if batch:
+                    batches.append(batch)
+                for b in batches:
+                    chunk_ctx = json.dumps({**base_ctx, "shots": b}, ensure_ascii=False)
+                    payload = await ask([{"role": "system", "content": plan_review.REVIEW_SYSTEM},
+                                         {"role": "user", "content": f"UI language: {body.lang}\n{chunk_ctx}"}], 4096)
+                    try:
+                        issues.extend(plan_review.normalize_ai_issues(payload, film))
+                    except ValueError as exc:
+                        raise HTTPException(502, "review.invalidReview") from exc
         if plan_review.fingerprint(cinema.load()) != plan_review.fingerprint(film):
             raise HTTPException(409, "review.stale")
         for issue in issues:
