@@ -1736,6 +1736,19 @@
   <script src="/static/scene-settings.js?v=3"></script>
   <script src="/static/autotune.js?v=4"></script>
   <script src="/static/layout-focus.js?v=2"></script>
+  <section id="view-projects" class="projects-hub" aria-label="Projects">
+    <div class="projects-hub-inner">
+      <div class="projects-hub-head">
+        <div>
+          <h2>Projects</h2>
+          <p class="muted" style="margin:2px 0 0;font-size:.82rem">Open a saved project or create a new one.</p>
+        </div>
+        <button type="button" class="cta" id="btn-hub-new-project">+ New project</button>
+      </div>
+      <div class="projects-hub-grid" id="projects-hub-grid"></div>
+    </div>
+  </section>
+
   <footer id="app-statusbar" class="app-statusbar" role="status" aria-live="polite">
     <span class="sb-dot" aria-hidden="true"></span>
     <span id="sb-status-text">Ready</span>
@@ -1799,6 +1812,96 @@
         syncComfy();
         new MutationObserver(syncComfy).observe(comfyEl, { childList: true, characterData: true, subtree: true });
       }
+      // Projects Hub (default landing tab)
+      var hub = document.getElementById("view-projects");
+      var grid = document.getElementById("projects-hub-grid");
+      var projBtn = document.getElementById("btn-projects");
+      var newBtn = document.getElementById("btn-hub-new-project");
+      var STORE = "h3-projects-hub";
+      var readProjects = function () {
+        try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
+      };
+      var writeProjects = function (list) {
+        try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (e) {}
+      };
+      var setHubVisible = function (show) {
+        if (!hub) return;
+        hub.classList.toggle("hidden", !show);
+        if (projBtn) projBtn.classList.toggle("on", show);
+        if (show) {
+          document.querySelectorAll("#workspace-switch .chip").forEach(function (c) {
+            if (c !== projBtn) c.classList.remove("on");
+          });
+          var wsOut = document.getElementById("sb-workspace");
+          if (wsOut) wsOut.textContent = "Projects";
+          renderProjects();
+        }
+      };
+      var renderProjects = function () {
+        if (!grid) return;
+        var list = readProjects();
+        if (!list.length) {
+          grid.innerHTML = '<div class="projects-hub-empty">No projects yet — click <strong>+ New project</strong> to start your first film.</div>';
+          return;
+        }
+        grid.innerHTML = "";
+        list.forEach(function (p) {
+          var card = document.createElement("article");
+          card.className = "project-hub-card";
+          var title = document.createElement("h3");
+          title.textContent = p.name || "Untitled project";
+          var meta = document.createElement("p");
+          meta.className = "muted";
+          meta.textContent = p.updatedAt ? ("Updated " + new Date(p.updatedAt).toLocaleString()) : "Saved locally";
+          var actions = document.createElement("div");
+          actions.className = "project-hub-actions";
+          var openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "cta";
+          openBtn.textContent = "Open";
+          openBtn.onclick = function () {
+            var nameEl = document.getElementById("active-project-name");
+            if (nameEl) nameEl.textContent = p.name;
+            setHubVisible(false);
+            document.getElementById("ws-director")?.click();
+          };
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-ghost";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = function () {
+            if (!confirm('Delete project "' + p.name + '"?')) return;
+            writeProjects(readProjects().filter(function (x) { return x.id !== p.id; }));
+            renderProjects();
+          };
+          actions.append(openBtn, delBtn);
+          card.append(title, meta, actions);
+          grid.append(card);
+        });
+      };
+      if (newBtn) {
+        newBtn.addEventListener("click", function () {
+          var name = (prompt("Project name:") || "").trim();
+          if (!name) return;
+          var list = readProjects();
+          list.unshift({ id: "p_" + Date.now(), name: name, updatedAt: Date.now() });
+          writeProjects(list);
+          renderProjects();
+        });
+      }
+      if (projBtn) {
+        projBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          setHubVisible(true);
+        }, true);
+      }
+      ["ws-director", "ws-music", "btn-gallery"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", function () { setHubVisible(false); });
+      });
+      // Default to Projects tab on load
+      setHubVisible(true);
     })();
   </script>
 </body>

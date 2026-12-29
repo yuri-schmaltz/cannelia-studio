@@ -6631,6 +6631,93 @@ body:not(.ws-director) #btn-project-setup-toggle {
 .app-statusbar #sys-comfy.is-on {
   color: #4ade80 !important;
 }
+
+/* === Projects Hub (Default Landing Tab) === */
+.projects-hub {
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  z-index: 55;
+  overflow: auto;
+  background: var(--bg-panel);
+  padding: 20px var(--layout-pad, 12px);
+  box-sizing: border-box;
+}
+.projects-hub.hidden {
+  display: none !important;
+}
+.projects-hub-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.projects-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.projects-hub-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.projects-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.projects-hub-empty {
+  grid-column: 1 / -1;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: .88rem;
+}
+.project-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--bg-panel));
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.project-hub-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.project-hub-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.project-hub-card p {
+  margin: 0;
+  font-size: .76rem;
+}
+.project-hub-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.project-hub-actions > button {
+  height: 30px;
+  padding: 0 12px;
+  font-size: .76rem;
+}
+.project-hub-actions > .cta {
+  flex: 1 1 auto;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
