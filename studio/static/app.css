@@ -6476,6 +6476,14 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #optional-h3-models {
   display: none !important;
 }
+
+/* === Settings Window Width: 50% === */
+#view-settings .settings-panel,
+#view-settings > .gallery-panel {
+  width: min(50vw, 100%) !important;
+  min-width: min(560px, calc(100vw - 32px)) !important;
+  max-width: 100% !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
