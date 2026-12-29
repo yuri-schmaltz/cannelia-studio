@@ -3334,7 +3334,29 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   background: rgba(255,255,255,.05) !important;
   border: 1px solid rgba(255,255,255,.07) !important;
   white-space: nowrap !important;
-  margin-right: auto !important;
+  flex: 0 0 auto !important;
+}
+.director-sequence .cinema-shot-head .director-chain-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  height: 22px !important;
+  padding: 0 7px !important;
+  font-size: .62rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+  border-radius: 5px !important;
+  background: rgba(143, 186, 122, .12) !important;
+  border: 1px solid rgba(143, 186, 122, .28) !important;
+  color: #a9d097 !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+}
+.director-sequence .cinema-shot-head > button:first-of-type {
+  margin-left: auto !important;
 }
 .director-sequence .cinema-shot-head > button {
   height: 26px !important;
