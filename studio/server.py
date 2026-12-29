@@ -11020,6 +11020,15 @@ def api_projects_hub_delete(pid: str):
     return {"ok": True, "id": pid}
 
 
+@app.post("/api/projects-hub/{pid}/import-file")
+async def api_projects_hub_import_file(pid: str, file: UploadFile = File(...)):
+    raw = await file.read()
+    res = _projects_hub.save_import_file(pid, file.filename or "import.bin", raw)
+    if res is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return res
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
 

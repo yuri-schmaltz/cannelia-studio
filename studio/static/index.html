@@ -2124,6 +2124,19 @@
         var b = document.getElementById(id);
         if (b) b.addEventListener("click", function () { setHubVisible(false); });
       });
+      // Mirror imported files (.zip/.json/.md) into the active project's folder on disk
+      var impInput = document.getElementById("cinema-import-file");
+      if (impInput) {
+        impInput.addEventListener("change", function () {
+          var proj = window.h3ActiveProject;
+          var file = impInput.files && impInput.files[0];
+          if (!proj || !proj.id || !file) return;
+          var fd = new FormData();
+          fd.append("file", file);
+          fetch("/api/projects-hub/" + encodeURIComponent(proj.id) + "/import-file", { method: "POST", body: fd })
+            .catch(function () {});
+        });
+      }
       setHubVisible(true);
     })();
   </script>

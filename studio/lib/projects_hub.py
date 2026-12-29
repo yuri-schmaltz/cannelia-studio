@@ -92,6 +92,11 @@ def list_projects() -> list[dict[str, Any]]:
     return items
 
 
+def _ensure_structure(folder: Path) -> None:
+    for sub in ("assets", "imports", "scenes", "exports"):
+        (folder / sub).mkdir(parents=True, exist_ok=True)
+
+
 def create_project(name: str, description: str = "", data: dict[str, Any] | None = None, cover: str = "", project_type: str = "director") -> dict[str, Any]:
     root = _root()
     clean_name = name.strip() or "Untitled project"
@@ -99,6 +104,7 @@ def create_project(name: str, description: str = "", data: dict[str, Any] | None
     pid = _slug(clean_name)
     folder = root / pid
     folder.mkdir(parents=True, exist_ok=True)
+    _ensure_structure(folder)
     now = int(time.time() * 1000)
     payload: dict[str, Any] = {
         "id": pid,
@@ -120,9 +126,38 @@ def load_project(pid: str) -> dict[str, Any] | None:
     meta = folder / "project.json"
     if not meta.is_file() or folder.parent.resolve() != _root().resolve():
         return None
+    _ensure_structure(folder)
     data = json.loads(meta.read_text(encoding="utf-8"))
     data["path"] = str(folder)
     return data
+
+
+def save_import_file(pid: str, filename: str, raw_bytes: bytes) -> dict[str, Any] | None:
+    import zipfile
+    folder = _root() / pid
+    if not folder.is_dir() or folder.parent.resolve() != _root().resolve():
+        return None
+    _ensure_structure(folder)
+    safe_name = Path(filename).name or "import.bin"
+    dest = folder / "imports" / safe_name
+    dest.write_bytes(raw_bytes)
+    extracted = 0
+    if safe_name.lower().endswith(".zip"):
+        try:
+            with zipfile.ZipFile(dest, "r") as zf:
+                target = (folder / "assets").resolve()
+                for member in zf.infolist():
+                    if member.is_dir():
+                        continue
+                    out = (target / member.filename).resolve()
+                    if str(out).startswith(str(target) + "/"):
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        with zf.open(member) as src, open(out, "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        extracted += 1
+        except Exception:
+            pass
+    return {"ok": True, "saved_to": str(dest), "extracted": extracted}
 
 
 def save_project(pid: str, patch: dict[str, Any]) -> dict[str, Any] | None:
