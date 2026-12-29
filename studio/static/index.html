@@ -1336,10 +1336,13 @@
             <button type="button" class="menu-btn" id="btn-cinema-json-close">Close</button>
           </header>
           <p class="muted cinema-scene-hint" id="cinema-json-hint">JSON hikâye, karakter, mekân, varlık, araç ve sahneleri bu bölüme ekler. Stil / süre / kalite ekranda kalır. Aynı adlı karakter/mekan/varlık/araç yeniden üretilmez.</p>
-          <label class="cinema-json-file-label file-pick">
-            <input type="file" id="cinema-json-file" class="file-pick-input" accept=".json,application/json" />
-            <span class="file-pick-btn" id="cinema-json-file-btn">JSON dosyası seç</span>
-          </label>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label class="cinema-json-file-label file-pick" style="margin:0">
+              <input type="file" id="cinema-json-file" class="file-pick-input" accept=".json,application/json" />
+              <span class="file-pick-btn" id="cinema-json-file-btn">JSON dosyası seç</span>
+            </label>
+            <button type="button" class="btn-secondary" id="btn-cinema-json-zip" onclick="document.getElementById('cinema-json-modal')?.classList.add('hidden'); document.getElementById('cinema-import-file')?.click();">Import full film (.zip)</button>
+          </div>
           <label class="cinema-json-paste-label">
             <span id="cinema-json-lbl-paste">JSON yapıştır</span>
             <textarea id="cinema-json-text" rows="14" spellcheck="false" placeholder='{ "schema": "h3-cinema/v1", "title": "...", "characters": [], "locations": [], "sections": [] }'></textarea>
