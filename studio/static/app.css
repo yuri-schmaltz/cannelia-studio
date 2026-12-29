@@ -3349,6 +3349,21 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   justify-content: flex-end !important;
   gap: 6px !important;
   width: 100% !important;
+  margin-top: auto !important;
+}
+.cinema-fold-body .cinema-card > .fields {
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: stretch !important;
+  gap: 5px !important;
+}
+.cinema-fold-body .cinema-card > .fields textarea[data-field="notes"] {
+  flex: 1.5 1 90px !important;
+  min-height: 90px !important;
+}
+.cinema-fold-body .cinema-card > .fields textarea[data-field="voice"] {
+  flex: 1 1 68px !important;
+  min-height: 68px !important;
 }
 .cinema-fold-body .cinema-card > div:first-child > :first-child {
   margin: 0 !important;
