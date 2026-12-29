@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/director-tools.css?v=1" />
+  <link rel="stylesheet" href="/static/storyboard-grid.css?v=1" />
   <link rel="stylesheet" href="/static/music-video.css?v=mv-full2" />
   <link rel="stylesheet" href="/static/prompt-library.css?v=4" />
   <link rel="stylesheet" href="/static/autotune.css?v=3" />
@@ -55,8 +56,8 @@
     <section class="creative-focus hidden" id="creative-focus" aria-label="Workspace criativo">
       <div class="creative-focus-head"><div><span class="eyebrow">FOCO</span><h2 id="focus-scene-title">Cena</h2></div><button type="button" class="btn-ghost" id="btn-focus-close">Fechar</button></div>
       <div class="creative-focus-grid">
-        <div class="focus-preview"><video id="focus-video" controls playsinline hidden></video><div class="focus-compare hidden" id="focus-compare"><video id="focus-video-a" controls playsinline></video><video id="focus-video-b" controls playsinline></video></div><div class="focus-empty" id="focus-empty">Preview da cena<br><small>Gere um take para visualizar o resultado aqui.</small></div></div>
-        <div class="focus-editor"><label for="focus-prompt">Prompt da cena</label><textarea id="focus-prompt" rows="10" placeholder="Descreva a ação, câmera, atmosfera, estilo e som..."></textarea><div class="focus-actions"><button type="button" class="btn-ghost" id="btn-focus-save">Salvar cena</button><button type="button" class="cta" id="btn-focus-generate">Criar take</button></div><div class="focus-actions focus-take-actions"><button type="button" class="btn-ghost" id="btn-focus-use" disabled>Usar take</button><button type="button" class="btn-ghost" id="btn-focus-regenerate" disabled>Regenerar</button><button type="button" class="btn-ghost" id="btn-focus-continue" disabled>Continuar</button><button type="button" class="btn-ghost" id="btn-focus-compare" disabled>Comparar</button></div><div id="focus-takes" class="focus-takes"></div></div>
+        <div class="focus-preview"><video id="focus-video" controls playsinline hidden></video><div class="focus-compare hidden" id="focus-compare"><video id="focus-video-a" controls playsinline></video><video id="focus-video-b" controls playsinline></video></div><div class="focus-empty" id="focus-empty">Scene preview<br><small>Generate a take to view the result here.</small></div></div>
+        <div class="focus-editor"><label for="focus-prompt">Scene prompt</label><textarea id="focus-prompt" rows="10" placeholder="Describe action, camera, atmosphere, style, and sound..."></textarea><div class="focus-actions"><button type="button" class="btn-ghost" id="btn-focus-save">Save scene</button><button type="button" class="cta" id="btn-focus-generate">Create take</button></div><div class="focus-actions focus-take-actions"><button type="button" class="btn-ghost" id="btn-focus-use" disabled>Use take</button><button type="button" class="btn-ghost" id="btn-focus-regenerate" disabled>Regenerate</button><button type="button" class="btn-ghost" id="btn-focus-continue" disabled>Continue</button><button type="button" class="btn-ghost" id="btn-focus-compare" disabled>Compare</button></div><div id="focus-takes" class="focus-takes"></div></div>
       </div>
     </section>
   </header>
@@ -929,7 +930,7 @@
         <input type="file" id="cinema-import-file" class="hidden" accept=".md,.markdown,.zip,.json,application/zip,application/json" tabindex="-1" aria-hidden="true" />
       </header>
       <div class="cinema-setup-bar">
-        <div class="setup-caption">Direção visual</div>
+        <div class="setup-caption">Visual direction</div>
         <div class="film-pills" id="cinema-pills"></div>
         <div class="setup-caption">Parâmetros de geração</div>
         <div class="cinema-knobs">
@@ -943,7 +944,7 @@
               <option value="15">15 sn</option>
             </select>
           </label>
-          <label class="cinema-seamless-label" title="Usar a duração de cada cena do roteiro. Cenas sem tempo definido usam a duração padrão.">
+          <label class="cinema-seamless-label" title="Use each shot's duration from the script. Shots without a defined duration use the default.">
             <input type="checkbox" id="cinema-variable-duration">
             <span>Variável</span>
           </label>
@@ -1041,7 +1042,7 @@
           <div class="cinema-workspace-toolbar">
             <div class="cinema-workspace-tools">
             <button type="button" class="cinema-library-heading" id="btn-cinema-library-toggle" aria-pressed="false" aria-controls="cinema-asset-stack"><span id="cinema-library-toggle-label" data-i18n="ui.cinema-library-toggle-label">Kütüphane</span><span class="cinema-library-chevron" aria-hidden="true">▾</span></button>
-            <button type="button" class="btn-ghost" data-tool="library">Salvar referências do filme na biblioteca</button>
+            <button type="button" class="btn-ghost" data-tool="library">Save film references to library</button>
             </div>
           </div>
           <section class="cinema-stack" data-fold="characters">
@@ -1794,6 +1795,7 @@
 
   <script src="/static/i18n.js?v=studio22" charset="utf-8"></script>
   <script src="/static/director-tools.js?v=3" charset="utf-8"></script>
+  <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>
   <script src="/static/plan-review.js?v=1" charset="utf-8"></script>
   <script src="/static/media-trim.js?v=2" charset="utf-8"></script>
   <script src="/static/lora-guidance.js?v=6" charset="utf-8"></script>
@@ -2337,22 +2339,19 @@
           e.preventDefault();
           e.stopPropagation();
           setHubVisible(true);
-      // Ensure all chapters start collapsed on initial render
+      // Ensure all chapters start collapsed whenever a film renders/loads
       var shotsRoot = document.getElementById("cinema-shots");
       if (shotsRoot) {
-        var didCollapse = false;
+        var collapsedCount = -1;
         var collapseAll = function () {
-          if (didCollapse) return;
-          var openChapters = shotsRoot.querySelectorAll("details[open]");
-          if (openChapters.length) {
-            openChapters.forEach(function (d) { d.open = false; });
-            didCollapse = true;
-          }
+          var all = shotsRoot.querySelectorAll("details");
+          if (!all.length || all.length === collapsedCount) return;
+          all.forEach(function (d) { d.open = false; });
+          collapsedCount = all.length;
         };
         setTimeout(collapseAll, 300);
-        new MutationObserver(function () {
-          if (!didCollapse) collapseAll();
-        }).observe(shotsRoot, { childList: true, subtree: true });
+        setTimeout(collapseAll, 1200);
+        new MutationObserver(collapseAll).observe(shotsRoot, { childList: true });
       }
         }, true);
       }
@@ -2388,22 +2387,19 @@
         });
       }
       setHubVisible(true);
-      // Ensure all chapters start collapsed on initial render
+      // Ensure all chapters start collapsed whenever a film renders/loads
       var shotsRoot = document.getElementById("cinema-shots");
       if (shotsRoot) {
-        var didCollapse = false;
+        var collapsedCount = -1;
         var collapseAll = function () {
-          if (didCollapse) return;
-          var openChapters = shotsRoot.querySelectorAll("details[open]");
-          if (openChapters.length) {
-            openChapters.forEach(function (d) { d.open = false; });
-            didCollapse = true;
-          }
+          var all = shotsRoot.querySelectorAll("details");
+          if (!all.length || all.length === collapsedCount) return;
+          all.forEach(function (d) { d.open = false; });
+          collapsedCount = all.length;
         };
         setTimeout(collapseAll, 300);
-        new MutationObserver(function () {
-          if (!didCollapse) collapseAll();
-        }).observe(shotsRoot, { childList: true, subtree: true });
+        setTimeout(collapseAll, 1200);
+        new MutationObserver(collapseAll).observe(shotsRoot, { childList: true });
       }
     })();
   </script>
