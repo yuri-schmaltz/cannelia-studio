@@ -3268,7 +3268,19 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   gap: 10px;
   flex-wrap: wrap;
 }
-.director-sequence { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 12px 0; min-width: 0; }
+.director-sequence { display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 14px; margin: 12px 0; min-width: 0; }
+.director-sequence:nth-of-type(12n+1)  { background: #1e2430; }
+.director-sequence:nth-of-type(12n+2)  { background: #262130; }
+.director-sequence:nth-of-type(12n+3)  { background: #1e2a29; }
+.director-sequence:nth-of-type(12n+4)  { background: #2a241d; }
+.director-sequence:nth-of-type(12n+5)  { background: #2a1f26; }
+.director-sequence:nth-of-type(12n+6)  { background: #1f2720; }
+.director-sequence:nth-of-type(12n+7)  { background: #232333; }
+.director-sequence:nth-of-type(12n+8)  { background: #2b2220; }
+.director-sequence:nth-of-type(12n+9)  { background: #1b262e; }
+.director-sequence:nth-of-type(12n+10) { background: #27271d; }
+.director-sequence:nth-of-type(12n+11) { background: #291e2c; }
+.director-sequence:nth-of-type(12n+12) { background: #1e2624; }
 .director-sequence > h3 { margin: 0; color: var(--accent); }
 .director-sequence-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
 .director-sequence-title { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
