@@ -1,4 +1,4 @@
-/* H3 Studio UI strings — English (US). Loaded before app.js */
+/* Cannelia Studio UI strings — English (US). Loaded before app.js */
 (() => {
   const I18N = {
     en: {
@@ -242,7 +242,7 @@
       "ui.btn-copy-error-logs": "Copy logs",
       "ui.cinema-library-toggle-label": "Library",
       "ui.cinema-char-lib-hint": "Saved characters — use Add to film to include them.",
-      "ui.cinema-char-create-hint": "Made with the selected method (H3 Studio or H3-Image) · optional face photo · saved to the library when done.",
+      "ui.cinema-char-create-hint": "Made with the selected method (Cannelia Studio or H3-Image) · optional face photo · saved to the library when done.",
       "ui.cinema-char-create-name-label": "Character name",
       "ui.cinema-char-create-notes-label": "Appearance",
       "ui.cinema-char-create-face-label": "Face reference (optional)",
@@ -253,7 +253,7 @@
       "ui.cinema-creature-create-ref-label": "Reference image (optional)",
       "ui.cinema-vehicle-create-ref-label": "Reference image (optional)",
       "ui.cinema-loc-lib-hint": "Saved locations — use Add to film to include them.",
-      "ui.cinema-loc-create-hint": "Made with the selected method (H3 Studio or H3-Image) · optional location photo · saved to the library.",
+      "ui.cinema-loc-create-hint": "Made with the selected method (Cannelia Studio or H3-Image) · optional location photo · saved to the library.",
       "ui.cinema-loc-create-name-label": "Location name",
       "ui.cinema-loc-create-notes-label": "Description",
       "ui.cinema-loc-create-ref-label": "Location reference (optional)",
@@ -1338,7 +1338,7 @@
       "cinema.sheetQueued": "{name} queued · job {id}",
       "cinema.sheetQueuedToast": "Image queued: {name}",
       "cinema.imageProvider": "Image generation method",
-      "cinema.methodHint.h3": "Characters use H3 Image to generate five separate reference images, without video or collage. Other cards can use H3 Studio video capture.",
+      "cinema.methodHint.h3": "Characters use H3 Image to generate five separate reference images, without video or collage. Other cards can use Cannelia Studio video capture.",
       "cinema.methodHint.qwen": "H3-Image: draws the image directly in 6 steps; with a reference it draws each view from it separately.",
       "cinema.charCreateName": "Character name",
       "cinema.locCreateName": "Location name",
@@ -1543,7 +1543,7 @@
       "support.title": "Support",
       "support.hint": "Bugs · ideas",
       "support.sponsorTitle": "Support this studio",
-      "support.sponsorBody": "Your support helps me dedicate more time to H3 Studio, M3 Studio, and my other projects.",
+      "support.sponsorBody": "Your support helps me dedicate more time to Cannelia Studio, M3 Studio, and my other projects.",
       "support.donorsTitle": "Sponsors",
       "support.firstSponsor": "Our first sponsor. Their $25 support and feedback help improve the application. Thank you!",
       "support.donorsEmpty": "The first donation puts your name here.",

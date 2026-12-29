@@ -48,7 +48,7 @@
       'For CUDA OOM/VRAM errors, reduce duration or resolution and close other GPU generation workloads. Fewer steps do not always solve memory errors. If identity or setting changes, check references, New/Continue type and the actual source link. For unwanted camera motion, simplify movement and framing instructions. If speech does not fit, shorten it or increase duration. Before queuing, check engine, duration, resolution, references, each scene’s type, speech language, source clip and save status. Keep the computer running and awake for long production. Automatic resolution reduction or retry is not a default feature of every queue.']
   ];
   window.h3StudioGuideHTML = turkish => {
-    const title = turkish ? 'H3 Studio • Sahne ve Direktör rehberi' : 'H3 Studio • Scene and Director guide';
+    const title = turkish ? 'Cannelia Studio • Sahne ve Direktör rehberi' : 'Cannelia Studio • Scene and Director guide';
     return `<header class="studio-guide-header"><h2>${title}</h2><button type="button" class="btn-secondary" data-guide-close>${turkish ? 'Kapat' : 'Close'}</button></header>
       <nav class="studio-guide-nav" aria-label="${turkish ? 'Rehber bölümleri' : 'Guide sections'}">${sections.map(s => `<a href="#guide-${s[0]}">${s[turkish ? 1 : 2]}</a>`).join('')}</nav>
       ${sections.map(s => `<section id="guide-${s[0]}" class="studio-guide-section"><h3>${s[turkish ? 1 : 2]}</h3><p>${s[turkish ? 3 : 4]}</p></section>`).join('')}`;

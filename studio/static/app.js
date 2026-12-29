@@ -2116,7 +2116,7 @@
     return '<div class="cinema-folder-wrap">' + tab + body + "</div>";
   }
 
-  // "minimax" = H3 Studio (last frame of a short H3 video); older films may say "look_sheets".
+  // "minimax" = Cannelia Studio (last frame of a short H3 video); older films may say "look_sheets".
   function normalizeCinemaImageProvider(value) {
     return value === "minimax" || value === "look_sheets" ? "minimax" : "image_studio";
   }
@@ -7641,7 +7641,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       game: "Help operate Game / Sprites using its selected character and animations. Return a static character description of at most 400 characters in brief.shots[0].h3Prompt. Existing animation templates handle movement, fixed camera and background. Do not introduce cinematic camera movement or scenery.",
       influencer: "The AI Influencer workspace is in development. Help plan the request within that context.",
     };
-    message += "\n\n[Active H3 Studio workspace]\n" + JSON.stringify(targetContext);
+    message += "\n\n[Active Cannelia Studio workspace]\n" + JSON.stringify(targetContext);
     if (instructions[targetContext.workspace]) message += "\n" + instructions[targetContext.workspace];
     const payload = {
       lora_names: (collectLoraPayload().lora_name || "").split("|").filter(Boolean),

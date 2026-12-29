@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>H3 Studio</title>
+  <title>Cannelia Studio</title>
   <script>
     (function () {
       try {
@@ -1026,7 +1026,7 @@
           <span class="cinema-image-provider" role="group" aria-labelledby="cinema-image-provider-label">
             <span id="cinema-image-provider-label" data-i18n="cinema.imageProvider">Görsel üretim yöntemi</span>
             <span class="ios-segment" id="cinema-image-provider">
-              <button type="button" data-image-provider="minimax" aria-pressed="false">H3 Studio</button>
+              <button type="button" data-image-provider="minimax" aria-pressed="false">Cannelia Studio</button>
               <button type="button" class="on" data-image-provider="image_studio" aria-pressed="true">H3-Image</button>
             </span>
             <span class="muted" id="cinema-image-provider-status" aria-live="polite"></span>
@@ -1921,7 +1921,7 @@
           <label class="h3-dialog-field">
             <span>Image generation method</span>
             <select id="wiz-image-provider">
-              <option value="h3-studio" selected>H3 Studio</option>
+              <option value="h3-studio" selected>Cannelia Studio</option>
               <option value="h3-image">H3-Image</option>
             </select>
           </label>
@@ -1979,7 +1979,7 @@
     <span class="sb-sep" aria-hidden="true">·</span>
     <span id="sb-workspace">Director</span>
     <span class="sb-sep" aria-hidden="true">·</span>
-    <span class="sb-meta">H3 Studio · Local</span>
+    <span class="sb-meta">Cannelia Studio · Local</span>
     <span class="sb-spacer"></span>
     <button type="button" class="menu-btn sys-toggle" id="sys-toggle" aria-expanded="false" aria-controls="sys-drawer-panel" aria-label="System performance" data-i18n-aria-label="sys.title">
       <span data-i18n="sys.title">Sistem performansı</span>
@@ -1993,7 +1993,7 @@
           <div class="sys-item"><span>GPU</span><b id="sys-gpu">—</b><meter id="sys-gpu-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
           <div class="sys-item"><span>VRAM</span><b id="sys-vram">—</b><meter id="sys-vram-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
           <div class="sys-item"><span>Disk</span><b id="sys-disk">—</b></div>
-          <div class="sys-item" id="sys-comfy-item"><span>Comfy</span><b id="sys-comfy">—</b></div>
+          <div class="sys-item" id="sys-comfy-item"><span>Comfy</span><b id="sys-comfy">—</b><button type="button" id="btn-start-comfy" style="height:18px;line-height:1;padding:0 7px;font-size:10px;font-weight:600;letter-spacing:0.02em;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#e6e8ee;cursor:pointer;vertical-align:middle;margin-left:6px;white-space:nowrap" title="Start local ComfyUI backend">Start</button></div>
         </div>
       </div>
     </div>
@@ -2027,14 +2027,42 @@
         }
       });
       var comfyEl = document.getElementById("sys-comfy");
+      var startComfyBtn = document.getElementById("btn-start-comfy");
       if (comfyEl) {
         var syncComfy = function () {
           var v = (comfyEl.textContent || "").trim().toLowerCase();
-          comfyEl.classList.toggle("is-on", v === "on" || v === "ok" || v === "online" || v === "ready");
+          var isOn = v === "on" || v === "ok" || v === "online" || v === "ready";
+          comfyEl.classList.toggle("is-on", isOn);
           comfyEl.classList.toggle("is-off", v === "off" || v === "offline" || v === "error");
+          if (startComfyBtn) startComfyBtn.hidden = isOn;
         };
         syncComfy();
         new MutationObserver(syncComfy).observe(comfyEl, { childList: true, characterData: true, subtree: true });
+      }
+      if (startComfyBtn) {
+        startComfyBtn.addEventListener("click", function () {
+          startComfyBtn.disabled = true;
+          startComfyBtn.textContent = "Starting…";
+          fetch("/api/comfy/start", { method: "POST" })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (!data.ok) {
+                startComfyBtn.textContent = "Error";
+                startComfyBtn.title = data.error || data.status || "Failed to start ComfyUI";
+                startComfyBtn.disabled = false;
+              } else if (data.status === "already_running") {
+                startComfyBtn.textContent = "Running";
+                setTimeout(function () { startComfyBtn.textContent = "Start"; startComfyBtn.disabled = false; }, 1500);
+              } else {
+                startComfyBtn.textContent = "Starting…";
+                setTimeout(function () { startComfyBtn.textContent = "Start"; startComfyBtn.disabled = false; }, 8000);
+              }
+            })
+            .catch(function () {
+              startComfyBtn.textContent = "Start";
+              startComfyBtn.disabled = false;
+            });
+        });
       }
       // Projects Hub (connected to /api/projects-hub backend)
       var hub = document.getElementById("view-projects");
@@ -2112,7 +2140,7 @@
               if (!r.ok) throw new Error("Failed to load project");
               var full = await r.json();
               window.h3ActiveProject = full;
-              document.title = full.name + " · H3 Studio";
+              document.title = full.name + " · Cannelia Studio";
               // Restore saved generation & LLM parameters into Studio controls
               var st = full.settings || {};
               var durEl = document.getElementById("cinema-duration");

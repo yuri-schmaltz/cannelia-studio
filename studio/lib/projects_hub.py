@@ -1,4 +1,4 @@
-"""Filesystem-backed project manager for H3 Studio."""
+"""Filesystem-backed project manager for Cannelia Studio."""
 from __future__ import annotations
 
 import json

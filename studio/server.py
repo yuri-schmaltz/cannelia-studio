@@ -1,4 +1,4 @@
-"""H3 Studio — FastAPI front for MiniMax H3 ComfyUI (does not modify Comfy)."""
+"""Cannelia Studio — FastAPI front for MiniMax H3 ComfyUI (does not modify Comfy)."""
 from __future__ import annotations
 
 import ssl
@@ -237,7 +237,7 @@ def _prompt_optimize_instruction(enabled: bool) -> str:
     if not enabled:
         return ""
     return (
-        "\n\nPROMPT OPTIMIZE: Edit the draft into H3 Studio author fields, then the "
+        "\n\nPROMPT OPTIMIZE: Edit the draft into Cannelia Studio author fields, then the "
         "official three-block H3 prompt: integrated_multimodal_description / "
         "overall_soundscape / non_diegetic_music. Keep names, wardrobe, location, "
         "camera, <d>[Lang]…</d> dialogue, and silent/audio intent. No commentary."
@@ -275,7 +275,7 @@ async def _rewrite_scene_text(
     context: str = "",
     require: bool = False,
 ) -> str:
-    """Polish a Sahne draft into H3 Studio fields, then compose the official 3-block prompt."""
+    """Polish a Sahne draft into Cannelia Studio fields, then compose the official 3-block prompt."""
     text = (raw or "").strip()
     if not text or not enabled:
         return text
@@ -287,7 +287,7 @@ async def _rewrite_scene_text(
         return text
     seed = _seed_scene_structured(text)
     sys = (
-        "You are the MiniMax H3 prompt editor for H3 Studio. "
+        "You are the MiniMax H3 prompt editor for Cannelia Studio. "
         "Edit the user's draft into our author fields. Do not invent a new story. "
         "Keep character and location names exactly. Visual fields in English. "
         "Dialogue may stay in the spoken language; set dialogue_lang (auto|tr|en|ar|…). "
@@ -396,7 +396,7 @@ def _acquire_single_instance() -> None:
         _lock_fh = acquire(DATA / "studio.instance.lock")
     except OSError:
         raise RuntimeError(
-            f"H3 Studio already owns {DATA}. Use the running Studio; "
+            f"Cannelia Studio already owns {DATA}. Use the running Studio; "
             "a second port must not load or overwrite the same queue/gallery."
         ) from None
     atexit.register(_release_single_instance)
@@ -766,7 +766,7 @@ def _voice_refs_from_hits(hits: list[dict[str, Any]]) -> list[str]:
     return out
 
 
-app = FastAPI(title="H3 Studio")
+app = FastAPI(title="Cannelia Studio")
 
 
 @app.middleware("http")
@@ -2117,7 +2117,7 @@ async def _announce_url_when_listening() -> None:
         except OSError:
             await asyncio.sleep(0.1)
     print(f"http://{HOST}:{PORT}", flush=True)
-    print(f"H3 Studio http://{HOST}:{PORT}", flush=True)
+    print(f"Cannelia Studio http://{HOST}:{PORT}", flush=True)
 
 
 _announce_task: asyncio.Task | None = None
@@ -8142,7 +8142,7 @@ async def film_tools_get():
     return {"comfy_url": comfy.base_url,
             "look_sheets": (COMFY_ROOT / "custom_nodes" / "ComfyUI-H3LookSheets").is_dir(),
             "native_av": (COMFY_ROOT / "custom_nodes" / "Herrgotts-H3-Infinite-Continuation-Suite").is_dir(),
-            "workflows": [p.name for p in (COMFY_ROOT / "user" / "default" / "workflows").glob("H3 Studio *.json")]}
+            "workflows": [p.name for p in (COMFY_ROOT / "user" / "default" / "workflows").glob("Cannelia Studio *.json")]}
 
 
 class H3ModelsBody(BaseModel):
@@ -8516,7 +8516,7 @@ async def notify_test():
             "Telegram is not set up — import from AkiFactory or save a bot token + chat id",
         )
     r = await notifier.send(
-        "H3 Studio · test",
+        "Cannelia Studio · test",
         "Telegram notifications work. You will get a message like this when a render finishes.",
         priority=4,
         tags="bell,white_check_mark",
@@ -11050,6 +11050,41 @@ async def api_cinema_strip_bg(file: UploadFile = File(...)):
     return Response(content=out_bytes, media_type="image/png")
 
 
+@app.post("/api/comfy/start")
+def api_comfy_start():
+    import socket
+    import subprocess
+    from urllib.parse import urlparse
+
+    parsed = urlparse(COMFY_URL)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or 8188
+    try:
+        with socket.create_connection((host, port), timeout=0.6):
+            return {"ok": True, "status": "already_running", "url": COMFY_URL}
+    except OSError:
+        pass
+
+    comfy_dir = COMFY_ROOT / "ComfyUI"
+    main_py = comfy_dir / "main.py"
+    venv_py = comfy_dir / ".venv" / "bin" / "python"
+    if not main_py.is_file():
+        return {"ok": False, "status": "not_installed", "error": f"Missing {main_py}"}
+
+    py_bin = str(venv_py if venv_py.is_file() else sys.executable)
+    log_path = DATA / "comfy_boot.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_file = open(log_path, "ab")
+    proc = subprocess.Popen(
+        [py_bin, str(main_py), "--listen", host, "--port", str(port)],
+        cwd=str(comfy_dir),
+        stdout=log_file,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    return {"ok": True, "status": "starting", "pid": proc.pid, "url": COMFY_URL, "log": str(log_path)}
+
+
 @app.post("/api/prompt-lint")
 def api_prompt_lint(payload: dict):
     from studio.lib.prompt_lint_api import lint_shot_payload
@@ -11069,5 +11104,5 @@ if __name__ == "__main__":
     import uvicorn
 
     print(f"http://{HOST}:{PORT}", flush=True)
-    print(f"H3 Studio http://{HOST}:{PORT}", flush=True)
+    print(f"Cannelia Studio http://{HOST}:{PORT}", flush=True)
     uvicorn.run(app, host=HOST, port=PORT)

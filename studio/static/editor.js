@@ -1,4 +1,4 @@
-/* H3 Studio timeline editor — project, timeline, inspector and export.
+/* Cannelia Studio timeline editor — project, timeline, inspector and export.
  *
  * Static labels come from data-i18n attributes applied by i18n.js; everything
  * rendered here goes through tr(), and the page repaints when the shared
