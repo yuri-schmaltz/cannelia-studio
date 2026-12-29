@@ -81,6 +81,8 @@ def list_projects() -> list[dict[str, Any]]:
                 "name": data.get("name", sub.name),
                 "description": data.get("description", ""),
                 "type": data.get("type", "director"),
+                "preset": data.get("preset", "blank"),
+                "settings": data.get("settings", {}),
                 "cover": data.get("cover", ""),
                 "created_at": data.get("created_at", 0),
                 "updated_at": data.get("updated_at", 0),
@@ -97,7 +99,15 @@ def _ensure_structure(folder: Path) -> None:
         (folder / sub).mkdir(parents=True, exist_ok=True)
 
 
-def create_project(name: str, description: str = "", data: dict[str, Any] | None = None, cover: str = "", project_type: str = "director") -> dict[str, Any]:
+def create_project(
+    name: str,
+    description: str = "",
+    data: dict[str, Any] | None = None,
+    cover: str = "",
+    project_type: str = "director",
+    preset: str = "blank",
+    settings: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     root = _root()
     clean_name = name.strip() or "Untitled project"
     clean_type = "music" if str(project_type).strip().lower() == "music" else "director"
@@ -111,6 +121,8 @@ def create_project(name: str, description: str = "", data: dict[str, Any] | None
         "name": clean_name,
         "description": description.strip(),
         "type": clean_type,
+        "preset": str(preset or "blank").strip(),
+        "settings": settings if isinstance(settings, dict) else {},
         "cover": cover.strip() if cover else "",
         "created_at": now,
         "updated_at": now,
@@ -168,6 +180,14 @@ def save_project(pid: str, patch: dict[str, Any]) -> dict[str, Any] | None:
         existing["name"] = str(patch["name"]).strip()
     if "description" in patch:
         existing["description"] = str(patch["description"]).strip()
+    if "preset" in patch:
+        existing["preset"] = str(patch["preset"] or "blank").strip()
+    if "type" in patch:
+        existing["type"] = "music" if str(patch["type"]).strip().lower() == "music" else "director"
+    if "settings" in patch and isinstance(patch["settings"], dict):
+        existing["settings"] = patch["settings"]
+    if "cover" in patch:
+        existing["cover"] = str(patch["cover"] or "").strip()
     if "data" in patch and isinstance(patch["data"], dict):
         existing["data"] = patch["data"]
     existing["updated_at"] = int(time.time() * 1000)

@@ -17,7 +17,7 @@
     })();
   </script>
   <script src="/static/agent-token.js?v=1"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio40" />
+  <link rel="stylesheet" href="/static/app.css?v=studio41" />
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema112" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
@@ -1837,29 +1837,125 @@
   <dialog id="new-project-dialog" class="h3-dialog" aria-labelledby="new-project-dialog-title">
     <form method="dialog" id="new-project-form" class="h3-dialog-form">
       <h3 id="new-project-dialog-title" style="margin:0">New project</h3>
-      <label class="h3-dialog-field">
-        <span>Project name</span>
-        <input type="text" id="new-project-name" placeholder="e.g. My Short Film" required autocomplete="off" />
-      </label>
-      <label class="h3-dialog-field">
-        <span>Project type</span>
-        <select id="new-project-type">
-          <option value="director" selected>General (Director)</option>
-          <option value="music">Music Video</option>
-        </select>
-      </label>
-      <label class="h3-dialog-field">
-        <span>Description (optional)</span>
-        <textarea id="new-project-desc" rows="3" placeholder="Brief summary of this project…"></textarea>
-      </label>
-      <label class="h3-dialog-field">
-        <span>Cover image (optional)</span>
-        <input type="file" id="new-project-cover" accept="image/*" />
-        <img id="new-project-cover-preview" class="project-cover-preview hidden" alt="Cover preview" />
-      </label>
+      <div class="wiz-steps" role="tablist" aria-label="Project creation steps">
+        <div class="wiz-step is-active" data-wiz-ind="1">1. Identity</div>
+        <div class="wiz-step" data-wiz-ind="2">2. Generation</div>
+        <div class="wiz-step" data-wiz-ind="3">3. Content</div>
+      </div>
+      <!-- Step 1: Identity & Preset -->
+      <div class="wiz-pane" data-wiz-pane="1">
+        <div class="h3-dialog-field">
+          <span>Quick preset</span>
+          <div class="wiz-presets" id="wiz-presets">
+            <button type="button" class="wiz-preset-btn is-active" data-preset="short_film"><strong>Short Film</strong><small>Director · 736p · 24fps · 5s · Continuum</small></button>
+            <button type="button" class="wiz-preset-btn" data-preset="music_video"><strong>Music Video</strong><small>Music Video · 736p · 24fps · Variable</small></button>
+            <button type="button" class="wiz-preset-btn" data-preset="reels"><strong>Short / Reels</strong><small>Director · 768p · 24fps · 4s</small></button>
+            <button type="button" class="wiz-preset-btn" data-preset="blank"><strong>Blank</strong><small>Director · Custom defaults</small></button>
+          </div>
+        </div>
+        <div class="wiz-grid-2">
+          <label class="h3-dialog-field">
+            <span>Project name</span>
+            <input type="text" id="new-project-name" placeholder="e.g. My Short Film" required autocomplete="off" />
+          </label>
+          <label class="h3-dialog-field">
+            <span>Project type</span>
+            <select id="new-project-type">
+              <option value="director" selected>General (Director)</option>
+              <option value="music">Music Video</option>
+            </select>
+          </label>
+        </div>
+        <label class="h3-dialog-field">
+          <span>Description (optional)</span>
+          <textarea id="new-project-desc" rows="2" placeholder="Brief summary of this project…"></textarea>
+        </label>
+        <label class="h3-dialog-field">
+          <span>Cover image (optional)</span>
+          <input type="file" id="new-project-cover" accept="image/*" />
+          <img id="new-project-cover-preview" class="project-cover-preview hidden" alt="Cover preview" />
+        </label>
+      </div>
+      <!-- Step 2: Generation & LLM -->
+      <div class="wiz-pane hidden" data-wiz-pane="2">
+        <div class="wiz-grid-2">
+          <label class="h3-dialog-field">
+            <span>Resolution</span>
+            <select id="wiz-quality">
+              <option value="480">480p</option>
+              <option value="608">608p</option>
+              <option value="736" selected>736p</option>
+              <option value="768">768p</option>
+              <option value="1088">1088p</option>
+            </select>
+          </label>
+          <label class="h3-dialog-field">
+            <span>Frame rate</span>
+            <select id="wiz-fps">
+              <option value="24" selected>24 fps</option>
+              <option value="48">48 fps (RIFE)</option>
+            </select>
+          </label>
+        </div>
+        <div class="wiz-grid-2">
+          <label class="h3-dialog-field">
+            <span>Default duration</span>
+            <select id="wiz-duration">
+              <option value="4">4 s</option>
+              <option value="5" selected>5 s</option>
+              <option value="6">6 s</option>
+              <option value="8">8 s</option>
+              <option value="10">10 s</option>
+              <option value="15">15 s</option>
+            </select>
+          </label>
+          <label class="h3-dialog-field">
+            <span>Seed (-1 = random)</span>
+            <input type="number" id="wiz-seed" value="-1" />
+          </label>
+        </div>
+        <div class="wiz-grid-2">
+          <label class="h3-dialog-field">
+            <span>Image generation method</span>
+            <select id="wiz-image-provider">
+              <option value="h3-studio" selected>H3 Studio</option>
+              <option value="h3-image">H3-Image</option>
+            </select>
+          </label>
+          <label class="h3-dialog-field">
+            <span>LLM override (optional)</span>
+            <select id="wiz-llm-provider">
+              <option value="" selected>Use global Settings</option>
+              <option value="ollama">Ollama (local)</option>
+              <option value="openai">OpenAI</option>
+              <option value="nvidia">NVIDIA NIM</option>
+              <option value="gemini">Gemini</option>
+              <option value="grok">Grok (xAI)</option>
+              <option value="claude">Claude (Anthropic)</option>
+            </select>
+          </label>
+        </div>
+        <div class="wiz-grid-2">
+          <label class="wiz-check"><input type="checkbox" id="wiz-continuum" checked /><span>Continuum (seamless)</span></label>
+          <label class="wiz-check"><input type="checkbox" id="wiz-variable-dur" /><span>Variable duration</span></label>
+        </div>
+      </div>
+      <!-- Step 3: Initial Content -->
+      <div class="wiz-pane hidden" data-wiz-pane="3">
+        <label class="h3-dialog-field">
+          <span>Import film package on creation (optional: .zip / .json / .md)</span>
+          <input type="file" id="wiz-import-file" accept=".zip,.json,.md,.markdown,application/zip,application/json" />
+        </label>
+        <div class="muted" style="font-size:.76rem;line-height:1.45">
+          The project folder will be created with isolated subfolders: <code>assets/</code>, <code>imports/</code>, <code>scenes/</code>, and <code>exports/</code>.
+        </div>
+      </div>
       <div class="h3-dialog-actions">
         <button type="button" class="btn-ghost" id="btn-new-project-cancel">Cancel</button>
-        <button type="submit" class="cta" id="btn-new-project-submit">Create project</button>
+        <span class="wiz-spacer"></span>
+        <button type="button" class="btn-ghost hidden" id="btn-wiz-back">Back</button>
+        <button type="button" class="btn-secondary" id="btn-wiz-next">Next</button>
+        <button type="submit" class="cta hidden" id="btn-new-project-submit">Create project</button>
       </div>
     </form>
   </dialog>
@@ -2014,6 +2110,29 @@
               var full = await r.json();
               window.h3ActiveProject = full;
               document.title = full.name + " · H3 Studio";
+              // Restore saved generation & LLM parameters into Studio controls
+              var st = full.settings || {};
+              var durEl = document.getElementById("cinema-duration");
+              if (durEl && st.duration) durEl.value = String(st.duration);
+              var varEl = document.getElementById("cinema-variable-duration");
+              if (varEl && typeof st.variable_duration === "boolean") {
+                varEl.checked = st.variable_duration;
+                varEl.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+              var contEl = document.getElementById("cinema-seamless-toggle");
+              if (contEl && typeof st.continuum === "boolean") {
+                contEl.checked = st.continuum;
+                contEl.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+              var seedEl = document.getElementById("cinema-seed");
+              if (seedEl && st.seed != null) seedEl.value = String(st.seed);
+              var qBtn = st.quality && document.querySelector('#cinema-quality-chips [data-quality="' + st.quality + '"]');
+              if (qBtn) qBtn.click();
+              var llmEl = document.getElementById("llm-provider");
+              if (llmEl && st.llm_provider) {
+                llmEl.value = st.llm_provider;
+                llmEl.dispatchEvent(new Event("change", { bubbles: true }));
+              }
               setHubVisible(false);
               var targetTab = full.type === "music" ? "ws-music" : "ws-director";
               document.getElementById(targetTab)?.click();
@@ -2069,6 +2188,64 @@
       var newCoverInput = document.getElementById("new-project-cover");
       var newCoverPreview = document.getElementById("new-project-cover-preview");
       var newCancelBtn = document.getElementById("btn-new-project-cancel");
+      var wizBack = document.getElementById("btn-wiz-back");
+      var wizNext = document.getElementById("btn-wiz-next");
+      var wizSubmit = document.getElementById("btn-new-project-submit");
+      var wizImport = document.getElementById("wiz-import-file");
+      var wizQuality = document.getElementById("wiz-quality");
+      var wizFps = document.getElementById("wiz-fps");
+      var wizDuration = document.getElementById("wiz-duration");
+      var wizSeed = document.getElementById("wiz-seed");
+      var wizImgProv = document.getElementById("wiz-image-provider");
+      var wizLlmProv = document.getElementById("wiz-llm-provider");
+      var wizContinuum = document.getElementById("wiz-continuum");
+      var wizVarDur = document.getElementById("wiz-variable-dur");
+      var activePreset = "short_film";
+      var wizStep = 1;
+      var PRESETS = {
+        short_film: { type: "director", quality: "736", fps: "24", duration: "5", continuum: true, variable_duration: false },
+        music_video: { type: "music", quality: "736", fps: "24", duration: "5", continuum: true, variable_duration: true },
+        reels: { type: "director", quality: "768", fps: "24", duration: "4", continuum: true, variable_duration: false },
+        blank: { type: "director", quality: "736", fps: "24", duration: "5", continuum: false, variable_duration: false }
+      };
+      var applyPreset = function (key) {
+        activePreset = PRESETS[key] ? key : "blank";
+        var p = PRESETS[activePreset];
+        if (newTypeSelect) newTypeSelect.value = p.type;
+        if (wizQuality) wizQuality.value = p.quality;
+        if (wizFps) wizFps.value = p.fps;
+        if (wizDuration) wizDuration.value = p.duration;
+        if (wizContinuum) wizContinuum.checked = p.continuum;
+        if (wizVarDur) wizVarDur.checked = p.variable_duration;
+        document.querySelectorAll("#wiz-presets .wiz-preset-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.dataset.preset === activePreset);
+        });
+      };
+      var setWizStep = function (n) {
+        wizStep = Math.max(1, Math.min(3, n));
+        document.querySelectorAll("#new-project-dialog [data-wiz-pane]").forEach(function (p) {
+          p.classList.toggle("hidden", Number(p.dataset.wizPane) !== wizStep);
+        });
+        document.querySelectorAll("#new-project-dialog [data-wiz-ind]").forEach(function (ind) {
+          var i = Number(ind.dataset.wizInd);
+          ind.classList.toggle("is-active", i === wizStep);
+          ind.classList.toggle("is-done", i < wizStep);
+        });
+        if (wizBack) wizBack.classList.toggle("hidden", wizStep === 1);
+        if (wizNext) wizNext.classList.toggle("hidden", wizStep === 3);
+        if (wizSubmit) wizSubmit.classList.toggle("hidden", wizStep !== 3);
+      };
+      document.querySelectorAll("#wiz-presets .wiz-preset-btn").forEach(function (b) {
+        b.addEventListener("click", function () { applyPreset(b.dataset.preset); });
+      });
+      if (wizBack) wizBack.addEventListener("click", function () { setWizStep(wizStep - 1); });
+      if (wizNext) wizNext.addEventListener("click", function () {
+        if (wizStep === 1 && !(newNameInput?.value || "").trim()) {
+          newNameInput?.focus();
+          return;
+        }
+        setWizStep(wizStep + 1);
+      });
       var coverDataUrl = "";
       if (newCoverInput) {
         newCoverInput.addEventListener("change", function () {
@@ -2085,11 +2262,16 @@
       if (newBtn && newDialog && newForm) {
         newBtn.addEventListener("click", function () {
           if (newNameInput) newNameInput.value = "";
-          if (newTypeSelect) newTypeSelect.value = "director";
           if (newDescInput) newDescInput.value = "";
           if (newCoverInput) newCoverInput.value = "";
+          if (wizImport) wizImport.value = "";
+          if (wizSeed) wizSeed.value = "-1";
+          if (wizImgProv) wizImgProv.value = "h3-studio";
+          if (wizLlmProv) wizLlmProv.value = "";
           coverDataUrl = "";
           if (newCoverPreview) { newCoverPreview.src = ""; newCoverPreview.classList.add("hidden"); }
+          applyPreset("short_film");
+          setWizStep(1);
           newDialog.showModal();
           setTimeout(function () { newNameInput?.focus(); }, 20);
         });
@@ -2097,16 +2279,33 @@
         newForm.addEventListener("submit", async function (e) {
           e.preventDefault();
           var name = (newNameInput?.value || "").trim();
-          if (!name) return;
+          if (!name) { setWizStep(1); newNameInput?.focus(); return; }
           var desc = (newDescInput?.value || "").trim();
           var projType = newTypeSelect?.value === "music" ? "music" : "director";
+          var settings = {
+            quality: wizQuality?.value || "736",
+            fps: Number(wizFps?.value || 24),
+            duration: Number(wizDuration?.value || 5),
+            seed: Number(wizSeed?.value || -1),
+            image_provider: wizImgProv?.value || "h3-studio",
+            llm_provider: wizLlmProv?.value || "",
+            continuum: !!wizContinuum?.checked,
+            variable_duration: !!wizVarDur?.checked
+          };
           try {
             var r = await fetch("/api/projects-hub", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: name, type: projType, description: desc, cover: coverDataUrl, data: {} }),
+              body: JSON.stringify({ name: name, type: projType, preset: activePreset, description: desc, cover: coverDataUrl, settings: settings, data: {} }),
             });
             if (!r.ok) throw new Error("Failed to create project");
+            var created = await r.json();
+            var impFile = wizImport && wizImport.files && wizImport.files[0];
+            if (impFile && created.id) {
+              var fd = new FormData();
+              fd.append("file", impFile);
+              await fetch("/api/projects-hub/" + encodeURIComponent(created.id) + "/import-file", { method: "POST", body: fd }).catch(function () {});
+            }
             newDialog.close();
             loadProjects();
           } catch (err) { window.alert(err.message); }
