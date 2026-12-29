@@ -6961,7 +6961,8 @@ body:not(.ws-director) #btn-project-setup-toggle {
   white-space: nowrap !important;
 }
 #view-cinema .cinema-card .cinema-ref-hint,
-#view-cinema .cinema-card .file-pick + span.muted {
+#view-cinema .cinema-card .file-pick + span.muted,
+#cinema-save-status {
   display: none !important;
 }
 .project-hub-actions > .cta {
