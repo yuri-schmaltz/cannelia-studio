@@ -6408,9 +6408,9 @@ body:not(.ws-director) #btn-project-setup-toggle {
 }
 #view-cinema #view-studio .queue-toolbar > button:not(.hidden),
 #view-cinema #view-studio .queue-toolbar > #btn-cinema-produce {
-  height: 28px !important;
-  min-height: 28px !important;
-  max-height: 28px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
   padding-block: 0 !important;
   margin-block: 0 !important;
   align-self: center !important;
