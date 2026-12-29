@@ -6484,6 +6484,36 @@ body:not(.ws-director) #btn-project-setup-toggle {
   min-width: min(560px, calc(100vw - 32px)) !important;
   max-width: 100% !important;
 }
+
+/* === Two-Column Layout for Director / API (Local vs Online LLMs) === */
+.llm-two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 10px 12px;
+}
+.llm-col-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.llm-col-title {
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+@media (max-width: 720px) {
+  .llm-two-cols {
+    grid-template-columns: 1fr;
+  }
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;

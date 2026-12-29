@@ -1595,38 +1595,46 @@
             <option value="claude">Claude (Anthropic)</option>
           </select>
         </label>
-        <label id="llm-ollama-url-wrap"><span id="settings-ollama-url-label">Ollama URL</span>
-          <input type="text" id="llm-ollama-url" placeholder="http://127.0.0.1:11434" autocomplete="off" />
-          <small class="muted" id="settings-ollama-url-hint">Boş = varsayılan localhost · API key gerekmez</small>
-        </label>
-        <label id="llm-lmstudio-url-wrap" class="hidden"><span id="settings-lmstudio-url-label">LM Studio URL</span>
-          <input type="text" id="llm-lmstudio-url" placeholder="http://127.0.0.1:1234/v1" autocomplete="off" />
-          <small class="muted" id="settings-lmstudio-url-hint">Local Server açık olsun · API key gerekmez</small>
-        </label>
-        <label id="llm-llamacpp-url-wrap" class="hidden"><span id="settings-llamacpp-url-label">llama.cpp URL</span>
-          <input type="text" id="llm-llamacpp-url" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
-          <small class="muted" id="settings-llamacpp-url-hint">llama-server --port 8080 · API key gerekmez</small>
-        </label>
-        <label><span id="settings-openai-key-label">OpenAI API key</span>
-          <input type="password" id="llm-openai-key" placeholder="sk-… (platform.openai.com)" autocomplete="off" />
-        </label>
-        <label><span id="settings-nvidia-key-label">NVIDIA API key</span>
-          <input type="password" id="llm-nvidia-key" placeholder="nvapi-… (build.nvidia.com)" autocomplete="off" />
-          <small class="muted" id="settings-nvidia-hint">NVIDIA NIM — OpenAI uyumlu, sk- değil</small>
-        </label>
-        <label><span id="settings-gemini-key-label">Gemini API key</span>
-          <input type="password" id="llm-gemini-key" placeholder="AIza… (aistudio.google.com/apikey)" autocomplete="off" />
-          <small class="muted" id="settings-gemini-hint">AI Studio key — Gemini Ultra üyeliği otomatik vermez</small>
-        </label>
-        <label><span id="settings-grok-key-label">Grok (xAI) API key</span>
-          <input type="password" id="llm-grok-key" placeholder="xai-… (console.x.ai)" autocomplete="off" />
-        </label>
-        <label><span id="settings-claude-key-label">Claude (Anthropic) API key</span>
-          <input type="password" id="llm-claude-key" placeholder="sk-ant-… (console.anthropic.com)" autocomplete="off" />
-        </label>
-        <label><span id="llm-default-model-label">Varsayılan model</span>
-          <select id="director-model-settings"><option value="">—</option></select>
-        </label>
+        <div class="llm-two-cols">
+          <div class="llm-col-card">
+            <h4 class="llm-col-title">Local LLMs</h4>
+            <label id="llm-ollama-url-wrap"><span id="settings-ollama-url-label">Ollama URL</span>
+              <input type="text" id="llm-ollama-url" placeholder="http://127.0.0.1:11434" autocomplete="off" />
+              <small class="muted" id="settings-ollama-url-hint">Boş = varsayılan localhost · API key gerekmez</small>
+            </label>
+            <label id="llm-lmstudio-url-wrap" class="hidden"><span id="settings-lmstudio-url-label">LM Studio URL</span>
+              <input type="text" id="llm-lmstudio-url" placeholder="http://127.0.0.1:1234/v1" autocomplete="off" />
+              <small class="muted" id="settings-lmstudio-url-hint">Local Server açık olsun · API key gerekmez</small>
+            </label>
+            <label id="llm-llamacpp-url-wrap" class="hidden"><span id="settings-llamacpp-url-label">llama.cpp URL</span>
+              <input type="text" id="llm-llamacpp-url" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
+              <small class="muted" id="settings-llamacpp-url-hint">llama-server --port 8080 · API key gerekmez</small>
+            </label>
+            <label><span id="llm-default-model-label">Varsayılan model</span>
+              <select id="director-model-settings"><option value="">—</option></select>
+            </label>
+          </div>
+          <div class="llm-col-card">
+            <h4 class="llm-col-title">Online LLMs</h4>
+            <label><span id="settings-openai-key-label">OpenAI API key</span>
+              <input type="password" id="llm-openai-key" placeholder="sk-… (platform.openai.com)" autocomplete="off" />
+            </label>
+            <label><span id="settings-nvidia-key-label">NVIDIA API key</span>
+              <input type="password" id="llm-nvidia-key" placeholder="nvapi-… (build.nvidia.com)" autocomplete="off" />
+              <small class="muted" id="settings-nvidia-hint">NVIDIA NIM — OpenAI uyumlu, sk- değil</small>
+            </label>
+            <label><span id="settings-gemini-key-label">Gemini API key</span>
+              <input type="password" id="llm-gemini-key" placeholder="AIza… (aistudio.google.com/apikey)" autocomplete="off" />
+              <small class="muted" id="settings-gemini-hint">AI Studio key — Gemini Ultra üyeliği otomatik vermez</small>
+            </label>
+            <label><span id="settings-grok-key-label">Grok (xAI) API key</span>
+              <input type="password" id="llm-grok-key" placeholder="xai-… (console.x.ai)" autocomplete="off" />
+            </label>
+            <label><span id="settings-claude-key-label">Claude (Anthropic) API key</span>
+              <input type="password" id="llm-claude-key" placeholder="sk-ant-… (console.anthropic.com)" autocomplete="off" />
+            </label>
+          </div>
+        </div>
         <button type="button" class="btn-secondary" id="btn-llm-save">API ayarlarını kaydet</button>
         <p class="muted mode-hint" id="llm-settings-hint">Sağlayıcı + key → Kaydet. Bulut LLM VRAM kullanmaz.</p>
         </section>
