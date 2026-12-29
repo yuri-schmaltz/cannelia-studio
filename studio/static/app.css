@@ -6807,6 +6807,38 @@ body:not(.ws-director) #btn-project-setup-toggle {
   color: #fca5a5;
   background: color-mix(in srgb, #ef4444 12%, transparent);
 }
+
+/* === Definitive Pixel-Perfect Height Lock (Middle Toolbar & Queue Toolbar) === */
+html #view-cinema .cinema-script-col .cinema-col-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+html #view-cinema .cinema-script-col .cinema-col-head > button:not(.hidden),
+html #view-cinema .cinema-script-col .cinema-col-head > a:not(.hidden),
+html #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan,
+html #view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review button:not(.hidden),
+html #view-cinema #view-studio .queue-toolbar > button:not(.hidden),
+html #view-cinema #view-studio .queue-toolbar > #btn-cinema-produce {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 10px !important;
+  margin-block: 0 !important;
+  line-height: 30px !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  vertical-align: middle !important;
+}
+html #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan,
+html #view-cinema #view-studio .queue-toolbar > #btn-cinema-produce {
+  border-color: transparent !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
