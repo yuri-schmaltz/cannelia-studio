@@ -6839,6 +6839,13 @@ html #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan,
 html #view-cinema #view-studio .queue-toolbar > #btn-cinema-produce {
   border-color: transparent !important;
 }
+
+/* === Remove yellow focus outline around topbar tabs === */
+#workspace-switch .chip:focus,
+#workspace-switch .chip:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
