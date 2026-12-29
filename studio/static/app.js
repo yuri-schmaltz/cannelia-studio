@@ -13629,6 +13629,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       await refreshProjects();
     } catch (error) { toast(error.message); }
   });
+  document.addEventListener("click", (ev) => {
+    const sum = ev.target && ev.target.closest ? ev.target.closest("summary.cinema-chapter-sum") : null;
+    if (!sum) return;
+    if (ev.target.closest && ev.target.closest("button")) return;
+    const x = ev.clientX - sum.getBoundingClientRect().left;
+    if (x > 34) ev.preventDefault();
+  }, true);
   void refreshProjects();
   setStudioWorkspace("director");
 })();
