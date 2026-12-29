@@ -3343,10 +3343,10 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   content: "" !important;
   position: absolute !important;
   left: -15.5px !important;
-  top: 30px !important;
-  bottom: -24px !important;
+  top: 25px !important;
+  bottom: -11px !important;
   width: 1px !important;
-  background: rgba(255,255,255,.18) !important;
+  background: rgba(255,255,255,.20) !important;
   z-index: 1 !important;
 }
 .director-sequence .cinema-shot:last-of-type::after {
@@ -3357,6 +3357,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 }
 .director-sequence .cinema-shot.cinema-shot-child::before {
   left: -20px !important;
+  top: 20px !important;
   background: #8fba7a !important;
   box-shadow: 0 0 0 3px rgba(143, 186, 122, .18) !important;
 }
@@ -3364,12 +3365,16 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   content: "" !important;
   position: absolute !important;
   left: -33.5px !important;
-  top: 24px !important;
+  top: -11px !important;
   bottom: auto !important;
-  width: 14px !important;
-  height: 1px !important;
-  background: rgba(143, 186, 122, .45) !important;
+  width: 18px !important;
+  height: 36px !important;
+  background: none !important;
+  border-left: 1px solid rgba(143, 186, 122, .50) !important;
+  border-bottom: 1px solid rgba(143, 186, 122, .50) !important;
+  border-bottom-left-radius: 8px !important;
   display: block !important;
+  box-sizing: border-box !important;
 }
 .director-sequence .cinema-shot-head {
   display: flex !important;
