@@ -3309,6 +3309,45 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   display: flex !important;
   flex-direction: column !important;
   gap: 5px !important;
+  align-self: stretch !important;
+}
+.cinema-fold-body .cinema-folder {
+  flex: 1 1 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: repeat(3, 1fr) !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+.cinema-fold-body .cinema-folder.is-empty {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.cinema-fold-body .cinema-asset {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 76px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.cinema-fold-body .cinema-asset img {
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.cinema-fold-body .cinema-card .row-btns {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  width: 100% !important;
 }
 .cinema-fold-body .cinema-card > div:first-child > :first-child {
   margin: 0 !important;
