@@ -6522,6 +6522,11 @@ body:not(.ws-director) #btn-project-setup-toggle {
     grid-template-columns: 1fr;
   }
 }
+
+/* === Hide floating Projects dropdown card === */
+#project-menu {
+  display: none !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
