@@ -17,7 +17,7 @@
     })();
   </script>
   <script src="/static/agent-token.js?v=1"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio31" />
+  <link rel="stylesheet" href="/static/app.css?v=studio32" />
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema112" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
@@ -1773,6 +1773,11 @@
         <span>Description (optional)</span>
         <textarea id="new-project-desc" rows="3" placeholder="Brief summary of this project…"></textarea>
       </label>
+      <label class="h3-dialog-field">
+        <span>Cover image (optional)</span>
+        <input type="file" id="new-project-cover" accept="image/*" />
+        <img id="new-project-cover-preview" class="project-cover-preview hidden" alt="Cover preview" />
+      </label>
       <div class="h3-dialog-actions">
         <button type="button" class="btn-ghost" id="btn-new-project-cancel">Cancel</button>
         <button type="submit" class="cta" id="btn-new-project-submit">Create project</button>
@@ -1887,6 +1892,13 @@
         list.forEach(function (p) {
           var card = document.createElement("article");
           card.className = "project-hub-card";
+          if (p.cover) {
+            var cov = document.createElement("img");
+            cov.className = "project-hub-cover";
+            cov.src = p.cover;
+            cov.alt = p.name || "Project cover";
+            card.append(cov);
+          }
           var title = document.createElement("h3");
           title.textContent = p.name || "Untitled project";
           var desc = document.createElement("p");
@@ -1948,11 +1960,29 @@
       var newForm = document.getElementById("new-project-form");
       var newNameInput = document.getElementById("new-project-name");
       var newDescInput = document.getElementById("new-project-desc");
+      var newCoverInput = document.getElementById("new-project-cover");
+      var newCoverPreview = document.getElementById("new-project-cover-preview");
       var newCancelBtn = document.getElementById("btn-new-project-cancel");
+      var coverDataUrl = "";
+      if (newCoverInput) {
+        newCoverInput.addEventListener("change", function () {
+          var f = newCoverInput.files && newCoverInput.files[0];
+          if (!f) { coverDataUrl = ""; if (newCoverPreview) newCoverPreview.classList.add("hidden"); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            coverDataUrl = String(reader.result || "");
+            if (newCoverPreview) { newCoverPreview.src = coverDataUrl; newCoverPreview.classList.remove("hidden"); }
+          };
+          reader.readAsDataURL(f);
+        });
+      }
       if (newBtn && newDialog && newForm) {
         newBtn.addEventListener("click", function () {
           if (newNameInput) newNameInput.value = "";
           if (newDescInput) newDescInput.value = "";
+          if (newCoverInput) newCoverInput.value = "";
+          coverDataUrl = "";
+          if (newCoverPreview) { newCoverPreview.src = ""; newCoverPreview.classList.add("hidden"); }
           newDialog.showModal();
           setTimeout(function () { newNameInput?.focus(); }, 20);
         });
@@ -1966,7 +1996,7 @@
             var r = await fetch("/api/projects-hub", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: name, description: desc, data: {} }),
+              body: JSON.stringify({ name: name, description: desc, cover: coverDataUrl, data: {} }),
             });
             if (!r.ok) throw new Error("Failed to create project");
             newDialog.close();

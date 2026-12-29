@@ -80,6 +80,7 @@ def list_projects() -> list[dict[str, Any]]:
                 "id": data.get("id", sub.name),
                 "name": data.get("name", sub.name),
                 "description": data.get("description", ""),
+                "cover": data.get("cover", ""),
                 "created_at": data.get("created_at", 0),
                 "updated_at": data.get("updated_at", 0),
                 "path": str(sub),
@@ -90,7 +91,7 @@ def list_projects() -> list[dict[str, Any]]:
     return items
 
 
-def create_project(name: str, description: str = "", data: dict[str, Any] | None = None) -> dict[str, Any]:
+def create_project(name: str, description: str = "", data: dict[str, Any] | None = None, cover: str = "") -> dict[str, Any]:
     root = _root()
     clean_name = name.strip() or "Untitled project"
     pid = _slug(clean_name)
@@ -101,6 +102,7 @@ def create_project(name: str, description: str = "", data: dict[str, Any] | None
         "id": pid,
         "name": clean_name,
         "description": description.strip(),
+        "cover": cover.strip() if cover else "",
         "created_at": now,
         "updated_at": now,
         "data": data or {},
