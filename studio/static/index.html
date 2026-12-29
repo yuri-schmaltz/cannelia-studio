@@ -372,6 +372,7 @@
           <button type="button" class="btn-ghost" id="btn-cancel-queue" title="Çalışan işi ve bekleyen kuyruğu iptal et" data-i18n="ui.btn-cancel-queue" data-i18n-title="ui.btn-cancel-queue.title">Kuyruğu iptal et</button>
           <button type="button" class="btn-ghost" id="btn-clear-finished">Geçmişi temizle</button>
           <button type="button" class="btn-ghost" id="btn-cinema-redo-failed" data-i18n="cinema.redoFailed" data-i18n-title="cinema.redoFailedTitle" title="Bu filmde hata veren veya iptal edilen shot'ları aynı ayarlarla tekrar kuyruğa alır">Hatalıları yeniden üret</button>
+          <button type="button" class="btn-secondary" id="btn-produce-selected" title="Render only the selected shots or chapters">Produce selected</button>
           <button type="button" class="cta" id="btn-cinema-produce" data-i18n="cinema.produceAll" disabled>Tümünü üret</button>
         </div>
         <div class="prod-info" id="prod-info">
@@ -2353,6 +2354,20 @@
           fd.append("file", file);
           fetch("/api/projects-hub/" + encodeURIComponent(proj.id) + "/import-file", { method: "POST", body: fd })
             .catch(function () {});
+        });
+      }
+      var prodSelBtn = document.getElementById("btn-produce-selected");
+      if (prodSelBtn) {
+        prodSelBtn.addEventListener("click", function () {
+          var checked = document.querySelectorAll('#cinema-shots input[type="checkbox"]:checked, #job-list input[type="checkbox"]:checked');
+          var triggered = 0;
+          checked.forEach(function (cb) {
+            var card = cb.closest(".cinema-shot, .cinema-section, .job-item, li");
+            var runBtn = card && card.querySelector('button[data-action="produce"], button.cinema-shot-produce, button.cinema-section-produce');
+            if (runBtn && !runBtn.disabled) { runBtn.click(); triggered++; }
+          });
+          var sb = document.getElementById("sb-status-text");
+          if (sb) sb.textContent = triggered ? ("Queued " + triggered + " selected item(s)") : "Select one or more shots/jobs first";
         });
       }
       setHubVisible(true);
