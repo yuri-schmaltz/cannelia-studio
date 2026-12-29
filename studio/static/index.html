@@ -1469,12 +1469,8 @@
       <div class="llm-settings" id="llm-settings">
         <section role="tabpanel" id="settings-appearance" aria-labelledby="settings-tab-appearance">
 <section id="studio-theme-settings"></section>
-<label class="check" style="margin-top:1rem">
-          <input type="checkbox" id="settings-chrome-fit" checked />
-          <span id="settings-chrome-fit-label">Pro chrome (Sahne/Direktör · chip · kare kartları)</span>
-        </label>
-        </section>
-        <section role="tabpanel" id="settings-profiles" aria-labelledby="settings-tab-profiles" hidden>
+<hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--border)" />
+<h3 style="margin:0 0 .75rem">Presets</h3>
 <form id="hardware-profile">
   <div class="hardware-fields">
     <label><span data-i18n="settings.hardwareGpu">Ekran kartı</span><select id="hardware-gpu" required><option value="" data-i18n="settings.hardwareChoose">Seçin</option><optgroup label="GeForce RTX 20"><option>RTX 2060</option><option>RTX 2060 SUPER</option><option>RTX 2070</option><option>RTX 2070 SUPER</option><option>RTX 2080</option><option>RTX 2080 SUPER</option><option>RTX 2080 Ti</option></optgroup><optgroup label="GeForce RTX 30"><option>RTX 3050</option><option>RTX 3050 Ti</option><option>RTX 3060</option><option>RTX 3060 Ti</option><option>RTX 3070</option><option>RTX 3070 Ti</option><option>RTX 3080</option><option>RTX 3080 Ti</option><option>RTX 3090</option><option>RTX 3090 Ti</option></optgroup><optgroup label="GeForce RTX 40"><option>RTX 4050</option><option>RTX 4060</option><option>RTX 4060 Ti</option><option>RTX 4070</option><option>RTX 4070 SUPER</option><option>RTX 4070 Ti</option><option>RTX 4070 Ti SUPER</option><option>RTX 4080</option><option>RTX 4080 SUPER</option><option>RTX 4090</option></optgroup><optgroup label="GeForce RTX 50"><option>RTX 5050</option><option>RTX 5060</option><option>RTX 5060 Ti</option><option>RTX 5070</option><option>RTX 5070 Ti</option><option>RTX 5080</option><option>RTX 5090</option></optgroup><optgroup label="RTX PRO"><option>RTX PRO 6000 Blackwell</option></optgroup><option value="other" data-i18n="settings.hardwareOther">Diğer</option></select></label>
@@ -1487,6 +1483,12 @@
   </div>
   <p class="muted mode-hint" id="hardware-summary" aria-live="polite"></p>
 </form>
+<label class="check" style="margin-top:1rem">
+          <input type="checkbox" id="settings-chrome-fit" checked />
+          <span id="settings-chrome-fit-label">Pro chrome (Sahne/Direktör · chip · kare kartları)</span>
+        </label>
+        </section>
+        <section role="tabpanel" id="settings-profiles" aria-labelledby="settings-tab-profiles" hidden>
         </section>
         <section role="tabpanel" id="settings-engine" aria-labelledby="settings-tab-engine" hidden>
 <section id="h3-engine-control" class="h3-engine-card"></section>

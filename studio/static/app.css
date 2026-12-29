@@ -6459,9 +6459,11 @@ body:not(.ws-director) #btn-project-setup-toggle {
   margin-inline-start: auto !important;
 }
 
-/* === Hide Notifications tab in Settings === */
+/* === Hide Notifications & merged Presets tabs in Settings === */
 #settings-tab-notifications,
-#settings-notifications {
+#settings-notifications,
+#settings-tab-profiles,
+#settings-profiles {
   display: none !important;
 }
 
