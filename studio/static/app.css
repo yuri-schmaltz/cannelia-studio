@@ -6860,6 +6860,69 @@ body:not(.ws-director) #btn-project-setup-toggle {
 .btn-danger:hover {
   background: #b91c1c !important;
 }
+
+/* === Studio-Grade Polish for Asset Cards (Characters, Entities, Vehicles, Locations) === */
+#view-cinema .cinema-asset-card {
+  padding: 12px !important;
+  gap: 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, #fff 12%) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-panel) 94%, #fff 6%) 0%,
+    color-mix(in srgb, var(--bg) 68%, var(--bg-panel)) 100%
+  ) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .2) !important;
+}
+#view-cinema .cinema-asset-card input[type="text"],
+#view-cinema .cinema-asset-card input:not([type="file"]):not([type="checkbox"]) {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  font-size: .82rem !important;
+  box-sizing: border-box !important;
+}
+#view-cinema .cinema-asset-card textarea {
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  font-size: .78rem !important;
+  line-height: 1.4 !important;
+  resize: vertical !important;
+  box-sizing: border-box !important;
+}
+#view-cinema .cinema-asset-card .cinema-card-actions,
+#view-cinema .cinema-asset-card .row-btns {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+#view-cinema .cinema-asset-card :is(button, .file-pick-btn) {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  font-size: .74rem !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+#view-cinema .cinema-asset-card .cinema-ref-delete:hover,
+#view-cinema .cinema-asset-card button.danger:hover {
+  border-color: color-mix(in srgb, #f87171 65%, var(--border)) !important;
+  color: #fca5a5 !important;
+  background: color-mix(in srgb, #ef4444 12%, transparent) !important;
+}
+#view-cinema .cinema-asset-card .cinema-ref-strip,
+#view-cinema .cinema-asset-card .cinema-asset-refs {
+  border-radius: 10px !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border)) !important;
+  background: color-mix(in srgb, var(--bg) 50%, transparent) !important;
+  padding: 6px !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
