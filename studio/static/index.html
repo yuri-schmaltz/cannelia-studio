@@ -2337,6 +2337,23 @@
           e.preventDefault();
           e.stopPropagation();
           setHubVisible(true);
+      // Ensure all chapters start collapsed on initial render
+      var shotsRoot = document.getElementById("cinema-shots");
+      if (shotsRoot) {
+        var didCollapse = false;
+        var collapseAll = function () {
+          if (didCollapse) return;
+          var openChapters = shotsRoot.querySelectorAll("details[open]");
+          if (openChapters.length) {
+            openChapters.forEach(function (d) { d.open = false; });
+            didCollapse = true;
+          }
+        };
+        setTimeout(collapseAll, 300);
+        new MutationObserver(function () {
+          if (!didCollapse) collapseAll();
+        }).observe(shotsRoot, { childList: true, subtree: true });
+      }
         }, true);
       }
       ["ws-director", "ws-music", "btn-gallery"].forEach(function (id) {
@@ -2371,6 +2388,23 @@
         });
       }
       setHubVisible(true);
+      // Ensure all chapters start collapsed on initial render
+      var shotsRoot = document.getElementById("cinema-shots");
+      if (shotsRoot) {
+        var didCollapse = false;
+        var collapseAll = function () {
+          if (didCollapse) return;
+          var openChapters = shotsRoot.querySelectorAll("details[open]");
+          if (openChapters.length) {
+            openChapters.forEach(function (d) { d.open = false; });
+            didCollapse = true;
+          }
+        };
+        setTimeout(collapseAll, 300);
+        new MutationObserver(function () {
+          if (!didCollapse) collapseAll();
+        }).observe(shotsRoot, { childList: true, subtree: true });
+      }
     })();
   </script>
 </body>
