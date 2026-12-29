@@ -6940,9 +6940,8 @@ body:not(.ws-director) #btn-project-setup-toggle {
   padding-right: 4px !important;
 }
 
-/* === Single-Row Action Buttons inside Asset Cards === */
-#view-cinema .cinema-asset-card .cinema-card-actions,
-#view-cinema .cinema-asset-card .row-btns {
+/* === Single-Row Action Buttons inside Asset Cards (.cinema-card) === */
+#view-cinema .cinema-card :is(.cinema-card-actions, .row-btns) {
   display: flex !important;
   flex-wrap: nowrap !important;
   gap: 5px !important;
@@ -6950,17 +6949,19 @@ body:not(.ws-director) #btn-project-setup-toggle {
   overflow-x: auto !important;
   scrollbar-width: none !important;
 }
-#view-cinema .cinema-asset-card .cinema-card-actions::-webkit-scrollbar,
-#view-cinema .cinema-asset-card .row-btns::-webkit-scrollbar {
+#view-cinema .cinema-card :is(.cinema-card-actions, .row-btns)::-webkit-scrollbar {
   display: none !important;
 }
-#view-cinema .cinema-asset-card :is(button, .file-pick-btn) {
+#view-cinema .cinema-card :is(button, .file-pick-btn) {
+  height: 28px !important;
+  min-height: 28px !important;
   padding: 0 8px !important;
   font-size: .7rem !important;
   flex: 0 0 auto !important;
+  white-space: nowrap !important;
 }
-#view-cinema .cinema-asset-card .cinema-ref-hint,
-#view-cinema .cinema-asset-card .file-pick + span.muted {
+#view-cinema .cinema-card .cinema-ref-hint,
+#view-cinema .cinema-card .file-pick + span.muted {
   display: none !important;
 }
 .project-hub-actions > .cta {
