@@ -1994,8 +1994,7 @@
               if (!r.ok) throw new Error("Failed to load project");
               var full = await r.json();
               window.h3ActiveProject = full;
-              var nameEl = document.getElementById("active-project-name");
-              if (nameEl) nameEl.textContent = full.name;
+              document.title = full.name + " · H3 Studio";
               setHubVisible(false);
               var targetTab = full.type === "music" ? "ws-music" : "ws-director";
               document.getElementById(targetTab)?.click();
