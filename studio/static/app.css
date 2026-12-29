@@ -3297,6 +3297,13 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   box-sizing: border-box !important;
   padding: 10px !important;
   margin: 0 !important;
+  align-items: flex-start !important;
+}
+.cinema-fold-body .cinema-card > div:first-child,
+.cinema-fold-body .cinema-card > div:last-child,
+.cinema-fold-body .cinema-card > div:last-child > label:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
 }
 .cinema-fold-body .cinema-add-row {
   margin-top: 8px !important;
