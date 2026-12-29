@@ -3311,6 +3311,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   gap: 5px !important;
   align-self: stretch !important;
 }
+.cinema-folder-tab,
 .cinema-folder-tab > span:first-child { display: none !important; }
 .cinema-fold-body .cinema-folder {
   flex: 1 1 auto !important;
