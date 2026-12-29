@@ -3366,12 +3366,18 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   color: #f0f0f0 !important;
 }
 .cinema-fold-body .cinema-card .row-btns {
-  display: flex !important;
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: 1fr !important;
   align-items: center !important;
-  justify-content: flex-end !important;
   gap: 6px !important;
   width: 100% !important;
   margin-top: auto !important;
+}
+.cinema-fold-body .cinema-card .row-btns > * {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
 }
 .cinema-fold-body .cinema-card > .fields {
   display: flex !important;
