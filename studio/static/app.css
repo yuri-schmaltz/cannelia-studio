@@ -3297,7 +3297,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   box-sizing: border-box !important;
   padding: 10px !important;
   margin: 0 !important;
-  align-items: flex-start !important;
+  align-items: stretch !important;
 }
 .cinema-fold-body .cinema-card > div:first-child,
 .cinema-fold-body .cinema-card > div:last-child,
@@ -3330,7 +3330,19 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 #view-cinema .cinema-card .cinema-img-box,
 #view-cinema .cinema-card .cinema-thumbs {
   width: 100% !important;
+  flex: 1 1 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: repeat(3, 1fr) !important;
+  gap: 6px !important;
   box-sizing: border-box !important;
+}
+#view-cinema .cinema-card .cinema-thumb {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 72px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 #view-cinema .cinema-card .cinema-thumb img,
 #view-cinema .cinema-card .cinema-img-box img {
