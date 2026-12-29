@@ -6987,27 +6987,38 @@ body:not(.ws-director) #btn-project-setup-toggle {
   border-radius: 4px !important;
 }
 
-/* === Chapter & Shot Card Refinement === */
-#view-cinema .cinema-chapter-actions,
-#view-cinema .cinema-section-head .row-btns {
+/* === Single-Row Chapter Action Buttons (.cinema-chapter-tools) === */
+#view-cinema .cinema-chapter-tools {
   display: flex !important;
   flex-wrap: nowrap !important;
-  gap: 5px !important;
+  align-items: center !important;
+  gap: 4px !important;
   overflow-x: auto !important;
   scrollbar-width: none !important;
 }
-#view-cinema .cinema-chapter-actions::-webkit-scrollbar,
-#view-cinema .cinema-section-head .row-btns::-webkit-scrollbar {
+#view-cinema .cinema-chapter-tools::-webkit-scrollbar {
   display: none !important;
 }
-#view-cinema .cinema-chapter-actions > button {
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 9px !important;
-  font-size: .72rem !important;
+#view-cinema .cinema-chapter-tools > button {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 0 7px !important;
+  margin: 0 !important;
+  font-size: .69rem !important;
+  line-height: 26px !important;
   border-radius: 8px !important;
+  border-width: 1px !important;
+  border-style: solid !important;
   white-space: nowrap !important;
+  flex: 0 0 auto !important;
   box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#view-cinema .cinema-chapter-tools > .cta {
+  border-color: transparent !important;
 }
 #view-cinema .cinema-continuum-card,
 #view-cinema .cinema-take-card {
