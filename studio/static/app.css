@@ -6923,6 +6923,22 @@ body:not(.ws-director) #btn-project-setup-toggle {
   background: color-mix(in srgb, var(--bg) 50%, transparent) !important;
   padding: 6px !important;
 }
+
+/* === Scroll only #cinema-shots so top toolbar stays fixed and unclipped === */
+#view-cinema .cinema-grid > .cinema-script-col {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#view-cinema .cinema-grid > .cinema-script-col > .cinema-col-head {
+  flex: 0 0 auto !important;
+}
+#view-cinema #cinema-shots {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding-right: 4px !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
