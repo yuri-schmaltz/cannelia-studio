@@ -1501,6 +1501,16 @@
             <button type="button" class="btn-secondary" onclick="navigator.clipboard?.writeText('./install_comfy.sh'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy install cmd',1600)">Copy install cmd</button>
           </div>
         </div>
+        <div id="projects-dir-setting" style="margin-top:0.75rem;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--bg) 45%,transparent)">
+          <strong style="display:block;margin-bottom:4px">Projects storage folder</strong>
+          <div class="muted" style="font-size:12px;margin-bottom:8px">Default: current user's Videos folder (<code>H3StudioProjects</code>).</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="settings-projects-dir" placeholder="~/Videos/H3StudioProjects" style="flex:1 1 240px;height:32px;padding:0 10px" />
+            <button type="button" class="btn-secondary" id="btn-save-projects-dir">Save</button>
+            <button type="button" class="btn-ghost" id="btn-reset-projects-dir">Default</button>
+          </div>
+          <div class="muted" id="projects-dir-status" style="font-size:12px;margin-top:6px" aria-live="polite"></div>
+        </div>
         <div id="optional-h3-models"></div>
         <div class="cinema-limit-setting" style="margin-top: 1rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <label for="settings-cinema-max-shots" style="display: flex; align-items: center; gap: 8px; margin: 0;">
@@ -1740,10 +1750,14 @@
     <div class="projects-hub-inner">
       <div class="projects-hub-head">
         <div>
-          <h2>Projects</h2>
-          <p class="muted" style="margin:2px 0 0;font-size:.82rem">Open a saved project or create a new one.</p>
+          <h2 style="display:flex;align-items:center;gap:8px">Projects <span id="projects-hub-count" class="prod-strip-count">0</span></h2>
+          <p class="muted" style="margin:2px 0 0;font-size:.82rem">Folder: <code id="projects-hub-dir">loading…</code></p>
         </div>
-        <button type="button" class="cta" id="btn-hub-new-project">+ New project</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <input type="search" id="projects-hub-search" placeholder="Search projects…" style="height:32px;padding:0 10px;min-width:180px" />
+          <button type="button" class="btn-ghost" id="btn-hub-refresh">Refresh</button>
+          <button type="button" class="cta" id="btn-hub-new-project">+ New project</button>
+        </div>
       </div>
       <div class="projects-hub-grid" id="projects-hub-grid"></div>
     </div>
@@ -1812,18 +1826,20 @@
         syncComfy();
         new MutationObserver(syncComfy).observe(comfyEl, { childList: true, characterData: true, subtree: true });
       }
-      // Projects Hub (default landing tab)
+      // Projects Hub (connected to /api/projects-hub backend)
       var hub = document.getElementById("view-projects");
       var grid = document.getElementById("projects-hub-grid");
+      var countEl = document.getElementById("projects-hub-count");
+      var dirEl = document.getElementById("projects-hub-dir");
+      var searchEl = document.getElementById("projects-hub-search");
+      var refreshBtn = document.getElementById("btn-hub-refresh");
       var projBtn = document.getElementById("btn-projects");
       var newBtn = document.getElementById("btn-hub-new-project");
-      var STORE = "h3-projects-hub";
-      var readProjects = function () {
-        try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
-      };
-      var writeProjects = function (list) {
-        try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (e) {}
-      };
+      var settingsDirInput = document.getElementById("settings-projects-dir");
+      var settingsDirSave = document.getElementById("btn-save-projects-dir");
+      var settingsDirReset = document.getElementById("btn-reset-projects-dir");
+      var settingsDirStatus = document.getElementById("projects-dir-status");
+      var cachedProjects = [];
       var setHubVisible = function (show) {
         if (!hub) return;
         hub.classList.toggle("hidden", !show);
@@ -1834,14 +1850,20 @@
           });
           var wsOut = document.getElementById("sb-workspace");
           if (wsOut) wsOut.textContent = "Projects";
-          renderProjects();
+          loadProjects();
         }
       };
       var renderProjects = function () {
         if (!grid) return;
-        var list = readProjects();
+        var q = (searchEl?.value || "").trim().toLowerCase();
+        var list = q ? cachedProjects.filter(function (p) {
+          return (p.name || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q);
+        }) : cachedProjects;
+        if (countEl) countEl.textContent = String(cachedProjects.length);
         if (!list.length) {
-          grid.innerHTML = '<div class="projects-hub-empty">No projects yet — click <strong>+ New project</strong> to start your first film.</div>';
+          grid.innerHTML = q
+            ? '<div class="projects-hub-empty">No projects match your search.</div>'
+            : '<div class="projects-hub-empty">No projects yet — click <strong>+ New project</strong> to create your first project on disk.</div>';
           return;
         }
         grid.innerHTML = "";
@@ -1850,45 +1872,97 @@
           card.className = "project-hub-card";
           var title = document.createElement("h3");
           title.textContent = p.name || "Untitled project";
+          var desc = document.createElement("p");
+          desc.className = "muted";
+          desc.textContent = p.description || "Saved on disk";
           var meta = document.createElement("p");
           meta.className = "muted";
-          meta.textContent = p.updatedAt ? ("Updated " + new Date(p.updatedAt).toLocaleString()) : "Saved locally";
+          meta.style.opacity = ".75";
+          meta.textContent = p.updated_at ? ("Updated " + new Date(p.updated_at).toLocaleString()) : "";
           var actions = document.createElement("div");
           actions.className = "project-hub-actions";
           var openBtn = document.createElement("button");
           openBtn.type = "button";
           openBtn.className = "cta";
           openBtn.textContent = "Open";
-          openBtn.onclick = function () {
-            var nameEl = document.getElementById("active-project-name");
-            if (nameEl) nameEl.textContent = p.name;
-            setHubVisible(false);
-            document.getElementById("ws-director")?.click();
+          openBtn.onclick = async function () {
+            try {
+              var r = await fetch("/api/projects-hub/" + encodeURIComponent(p.id));
+              if (!r.ok) throw new Error("Failed to load project");
+              var full = await r.json();
+              window.h3ActiveProject = full;
+              var nameEl = document.getElementById("active-project-name");
+              if (nameEl) nameEl.textContent = full.name;
+              setHubVisible(false);
+              document.getElementById("ws-director")?.click();
+            } catch (err) { window.alert(err.message); }
           };
           var delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn-ghost";
           delBtn.textContent = "Delete";
-          delBtn.onclick = function () {
-            if (!confirm('Delete project "' + p.name + '"?')) return;
-            writeProjects(readProjects().filter(function (x) { return x.id !== p.id; }));
-            renderProjects();
+          delBtn.onclick = async function () {
+            if (!confirm('Delete project "' + p.name + '" from disk?')) return;
+            try {
+              var r = await fetch("/api/projects-hub/" + encodeURIComponent(p.id), { method: "DELETE" });
+              if (!r.ok) throw new Error("Failed to delete project");
+              loadProjects();
+            } catch (err) { window.alert(err.message); }
           };
           actions.append(openBtn, delBtn);
-          card.append(title, meta, actions);
+          card.append(title, desc, meta, actions);
           grid.append(card);
         });
       };
+      var loadProjects = async function () {
+        try {
+          var r = await fetch("/api/projects-hub", { cache: "no-store" });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          var data = await r.json();
+          cachedProjects = data.projects || [];
+          if (dirEl) dirEl.textContent = data.projects_dir || "";
+          if (settingsDirInput) settingsDirInput.value = data.projects_dir || "";
+          renderProjects();
+        } catch (err) {
+          if (grid) grid.innerHTML = '<div class="projects-hub-empty">Could not load projects from backend (' + err.message + ').</div>';
+        }
+      };
       if (newBtn) {
-        newBtn.addEventListener("click", function () {
+        newBtn.addEventListener("click", async function () {
           var name = (prompt("Project name:") || "").trim();
           if (!name) return;
-          var list = readProjects();
-          list.unshift({ id: "p_" + Date.now(), name: name, updatedAt: Date.now() });
-          writeProjects(list);
-          renderProjects();
+          var desc = (prompt("Short description (optional):") || "").trim();
+          try {
+            var r = await fetch("/api/projects-hub", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: name, description: desc, data: {} }),
+            });
+            if (!r.ok) throw new Error("Failed to create project");
+            loadProjects();
+          } catch (err) { window.alert(err.message); }
         });
       }
+      if (refreshBtn) refreshBtn.addEventListener("click", loadProjects);
+      if (searchEl) searchEl.addEventListener("input", renderProjects);
+      var saveProjectsDir = async function (val) {
+        try {
+          var r = await fetch("/api/projects-hub/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ projects_dir: val }),
+          });
+          var data = await r.json();
+          if (!r.ok) throw new Error(data.detail || "Failed to save folder");
+          if (settingsDirInput) settingsDirInput.value = data.projects_dir;
+          if (settingsDirStatus) settingsDirStatus.textContent = "Saved: " + data.projects_dir;
+          loadProjects();
+        } catch (err) {
+          if (settingsDirStatus) settingsDirStatus.textContent = "Error: " + err.message;
+        }
+      };
+      if (settingsDirSave) settingsDirSave.addEventListener("click", function () { saveProjectsDir(settingsDirInput?.value || ""); });
+      if (settingsDirReset) settingsDirReset.addEventListener("click", function () { saveProjectsDir(""); });
       if (projBtn) {
         projBtn.addEventListener("click", function (e) {
           e.preventDefault();
@@ -1900,7 +1974,6 @@
         var b = document.getElementById(id);
         if (b) b.addEventListener("click", function () { setHubVisible(false); });
       });
-      // Default to Projects tab on load
       setHubVisible(true);
     })();
   </script>

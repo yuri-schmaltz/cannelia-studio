@@ -10967,6 +10967,59 @@ async def agent_access_info():
     }
 
 
+from lib import projects_hub as _projects_hub
+
+
+@app.get("/api/projects-hub/config")
+def api_projects_hub_get_config():
+    return _projects_hub.get_config()
+
+
+@app.post("/api/projects-hub/config")
+def api_projects_hub_set_config(payload: dict):
+    try:
+        return _projects_hub.set_projects_dir(str(payload.get("projects_dir") or ""))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/projects-hub")
+def api_projects_hub_list():
+    cfg = _projects_hub.get_config()
+    return {"projects": _projects_hub.list_projects(), "projects_dir": cfg["projects_dir"], "default_dir": cfg["default_dir"]}
+
+
+@app.post("/api/projects-hub")
+def api_projects_hub_create(payload: dict):
+    name = str(payload.get("name") or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Project name is required")
+    return _projects_hub.create_project(name, str(payload.get("description") or ""), payload.get("data"))
+
+
+@app.get("/api/projects-hub/{pid}")
+def api_projects_hub_load(pid: str):
+    proj = _projects_hub.load_project(pid)
+    if proj is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return proj
+
+
+@app.put("/api/projects-hub/{pid}")
+def api_projects_hub_save(pid: str, payload: dict):
+    proj = _projects_hub.save_project(pid, payload)
+    if proj is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return proj
+
+
+@app.delete("/api/projects-hub/{pid}")
+def api_projects_hub_delete(pid: str):
+    if not _projects_hub.delete_project(pid):
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {"ok": True, "id": pid}
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
 
