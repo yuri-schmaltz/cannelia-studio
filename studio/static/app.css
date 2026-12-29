@@ -3311,6 +3311,15 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 .director-sequence > .cinema-shot:first-of-type .cinema-shot-head .idx,
 .director-sequence > .cinema-shot:first-of-type .cinema-shot-head .cinema-shot-link { display: none !important; }
 .director-sequence > .cinema-shot:first-of-type .cinema-shot-head { justify-content: flex-end !important; }
+.director-sequence > .cinema-shot:first-of-type > .cinema-shot-title {
+  margin: -30px 162px 0 0 !important;
+  min-height: 26px !important;
+  display: flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
 .director-sequence > [data-add-continuum-section] { align-self: flex-start; }
 .director-scene-tools [data-tool="up"],
 .director-scene-tools [data-tool="down"],
