@@ -3305,6 +3305,24 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
+.cinema-fold-body .cinema-card > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+.cinema-fold-body .cinema-card > div:first-child > :first-child {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  min-height: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.cinema-fold-body .cinema-card > div:last-child > label:first-child > span {
+  line-height: 1.2 !important;
+  min-height: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+}
 .cinema-fold-body .cinema-add-row {
   margin-top: 8px !important;
 }
