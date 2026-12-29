@@ -6382,7 +6382,7 @@ body:not(.ws-director) #btn-project-setup-toggle {
 .app-statusbar #sys-gpu { min-width: 92px; }
 .app-statusbar #sys-vram { min-width: 68px; }
 .app-statusbar #sys-disk { min-width: 48px; }
-.app-statusbar #sys-comfy { min-width: 28px; }
+.app-statusbar #sys-comfy { min-width: 28px; text-transform: uppercase !important; }
 .app-statusbar .sys-item meter {
   display: none !important;
 }
