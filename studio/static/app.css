@@ -6462,9 +6462,20 @@ body:not(.ws-director) #btn-project-setup-toggle {
   opacity: .75;
 }
 
-/* === Push Expand button to far right of Queue strip === */
-#view-cinema #view-studio .prod-strip-toggle {
+/* === Push Save queue & Expand buttons to far right of Queue strip === */
+#view-cinema #view-studio .prod-strip #btn-queue-save {
   margin-inline-start: auto !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: .71rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+#view-cinema #view-studio .prod-strip-toggle {
+  margin-inline-start: 0 !important;
 }
 
 /* === Hide Notifications & merged Presets tabs in Settings === */
