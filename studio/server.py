@@ -11037,6 +11037,31 @@ async def api_projects_hub_import_file(pid: str, file: UploadFile = File(...)):
     return res
 
 
+@app.post("/api/cinema/strip-bg")
+async def api_cinema_strip_bg(file: UploadFile = File(...)):
+    from lib import bg_remove as _bg_remove
+    raw = await file.read()
+    try:
+        out_bytes = _bg_remove.strip_background_bytes(raw)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=501, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+    return Response(content=out_bytes, media_type="image/png")
+
+
+@app.post("/api/prompt-lint")
+def api_prompt_lint(payload: dict):
+    from studio.lib.prompt_lint_api import lint_shot_payload
+    return lint_shot_payload(payload or {})
+
+
+@app.post("/api/prompt-lint/batch")
+def api_prompt_lint_batch(payload: dict):
+    from studio.lib.prompt_lint_api import lint_batch_payload
+    return lint_batch_payload(payload or {})
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
 
