@@ -3270,9 +3270,15 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 }
 .director-sequence { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 12px 0; min-width: 0; }
 .director-sequence > h3 { margin: 0; color: var(--accent); }
-.director-sequence-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.director-sequence-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+.director-sequence-title { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.director-sequence-title .idx { font-size: .72rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.director-sequence-title .cinema-shot-link { font-size: .64rem; letter-spacing: .04em; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); white-space: nowrap; }
 .director-sequence-head h3 { margin: 0; color: var(--accent); white-space: nowrap; }
-.director-sequence-head .muted { margin: 0; font-size: .74rem; white-space: nowrap; }
+.director-sequence-head > .muted { margin: 0; font-size: .72rem; white-space: nowrap; }
+.director-sequence > .cinema-shot:first-of-type .cinema-shot-head .idx,
+.director-sequence > .cinema-shot:first-of-type .cinema-shot-head .cinema-shot-link { display: none !important; }
+.director-sequence > .cinema-shot:first-of-type .cinema-shot-head { justify-content: flex-end !important; }
 .director-sequence > [data-add-continuum-section] { align-self: flex-start; }
 .director-scene-tools [data-tool="up"],
 .director-scene-tools [data-tool="down"] { display: none !important; }
