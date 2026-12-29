@@ -1569,6 +1569,12 @@
             <span>Auto-save film references to library</span>
           </label>
         </div>
+        <div class="cinema-limit-setting" style="margin-top: 0.5rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <label for="settings-strip-char-bg" style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+            <input type="checkbox" id="settings-strip-char-bg" />
+            <span>Remove background from character reference images before generation</span>
+          </label>
+        </div>
         <script>
           (function () {
             var el = document.getElementById("settings-auto-save-refs");
@@ -1582,6 +1588,17 @@
                 window.h3AutoSaveRefs = el.checked;
               });
             } catch (e) { window.h3AutoSaveRefs = true; }
+            var bgEl = document.getElementById("settings-strip-char-bg");
+            if (bgEl) {
+              try {
+                bgEl.checked = localStorage.getItem("h3-strip-char-bg") === "1";
+                window.h3StripCharBg = bgEl.checked;
+                bgEl.addEventListener("change", function () {
+                  localStorage.setItem("h3-strip-char-bg", bgEl.checked ? "1" : "0");
+                  window.h3StripCharBg = bgEl.checked;
+                });
+              } catch (e) { window.h3StripCharBg = false; }
+            }
           })();
         </script>
         <div id="h3x-settings-actions" class="chips wrap" style="margin-top: 1rem;"></div>
