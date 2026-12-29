@@ -6527,6 +6527,39 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #project-menu {
   display: none !important;
 }
+
+/* === Unified Spacing & Breathing Room (Header, Footer, 3 Columns) === */
+:root {
+  --layout-pad: 12px;
+  --layout-gap: 10px;
+}
+
+.topbar {
+  padding-inline: var(--layout-pad) !important;
+}
+
+.app-statusbar {
+  padding-inline: var(--layout-pad) !important;
+}
+
+#view-cinema .cinema-grid > .cinema-col,
+#view-cinema #view-studio > :is(.zone-player, .zone-prod) {
+  padding: var(--layout-pad) !important;
+  gap: var(--layout-gap) !important;
+  box-sizing: border-box !important;
+}
+
+#view-cinema #view-studio > .zone-prod {
+  padding-top: 0 !important;
+}
+
+#view-cinema .cinema-script-col {
+  gap: var(--layout-gap) !important;
+}
+
+#view-cinema .cinema-asset-stack {
+  gap: var(--layout-gap) !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
