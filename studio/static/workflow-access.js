@@ -10,16 +10,11 @@
     const style = document.documentElement.dataset.uiStyle || 'modern';
     const themes = [
       ['orange', 'Orange'],
-      ['blue', 'Blue'],
       ['graphite', 'Graphite'],
-      ['teal', 'Teal'],
-      ['forest', 'Forest'],
     ];
     const styles = [
       ['modern', 'Modern'],
-      ['old-school', 'Old School'],
       ['studio', 'Studio'],
-      ['soft', 'Soft'],
       ['editorial', 'Editorial'],
     ];
     $('studio-theme-settings').innerHTML = `<h3>${label('Appearance', 'Görünüm')}</h3>
