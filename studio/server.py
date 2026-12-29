@@ -799,6 +799,8 @@ from lib.music_workspace import create_router as create_music_workspace_router
 app.include_router(create_music_workspace_router(DATA))
 from lib.music_edit import create_router as create_music_edit_router
 app.include_router(create_music_edit_router(DATA, lambda: _jobs))
+from lib.ace_step_api import create_router as create_ace_step_router
+app.include_router(create_ace_step_router(DATA, llm=llm, jobs_provider=lambda: _jobs))
 from lib.game_api import create_router as create_game_router
 app.include_router(create_game_router(
     jobs=lambda: _jobs,

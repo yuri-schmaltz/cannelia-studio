@@ -1,0 +1,152 @@
+/* ACE-Step integrated panel for Cannelia Studio */
+.ace-step-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 42px;
+  z-index: 950;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.ace-step-fab:hover {
+  filter: brightness(1.08);
+}
+
+.ace-step-drawer {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(74vh, 680px);
+  overflow-y: auto;
+  z-index: 960;
+  background: #141821;
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+}
+
+.ace-step-drawer[hidden] {
+  display: none;
+}
+
+.ace-step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.ace-step-header h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ace-step-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+.ace-step-badge.ok {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.ace-step-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ace-step-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.ace-step-drawer input,
+.ace-step-drawer textarea,
+.ace-step-drawer select {
+  background: #0d1117;
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.ace-step-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+
+.ace-step-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1f2937;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ace-step-btn.primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+.ace-step-btn.danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.ace-step-jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ace-step-job {
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.ace-step-job audio {
+  width: 100%;
+  height: 30px;
+  margin-top: 6px;
+}
+
+.ace-step-msg {
+  font-size: 11px;
+  color: #93c5fd;
+  margin: 4px 0 8px;
+  white-space: pre-wrap;
+}
+
+.ace-step-divider {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 12px 0;
+}
