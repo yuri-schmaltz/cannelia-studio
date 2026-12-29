@@ -6388,19 +6388,24 @@ body:not(.ws-director) #btn-project-setup-toggle {
 }
 
 /* === Exact Equal Heights on Middle Toolbar & Queue Toolbar === */
+#view-cinema .cinema-script-col .cinema-col-head {
+  align-items: center !important;
+}
 #view-cinema .cinema-script-col .cinema-col-head :is(button, a):not(.hidden),
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan,
 #view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review button {
-  height: 30px !important;
-  min-height: 30px !important;
-  max-height: 30px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
   padding-block: 0 !important;
   margin-block: 0 !important;
+  align-self: center !important;
   line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   box-sizing: border-box !important;
+  border-width: 1px !important;
 }
 
 #view-cinema #view-studio .queue-toolbar {
