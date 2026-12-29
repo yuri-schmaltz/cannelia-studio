@@ -3062,7 +3062,7 @@
       htmlEsc(tt("film.ws.produceChapter")) +
       "</button>" +
       directorTools.chapterControls(chapterName) +
-      (active >= 2 ? '<button type="button" class="btn-ghost" data-tool="concat">Unir cenas</button>' : '') +
+      (active >= 2 ? '<button type="button" class="btn-ghost" data-tool="concat">Merge shots</button>' : '') +
       '<button type="button" class="btn-ghost cinema-chapter-json">' +
       htmlEsc(tt("cinema.json")) +
       "</button></div>";
@@ -3662,7 +3662,7 @@
         if (!chosen) throw new Error(tf("film.ws.concatMissing", { n: String(i + 1) }));
         if (ids.at(-1) !== chosen.id) ids.push(chosen.id);
       }
-      if (ids.length < 2) throw Error("As cenas já pertencem ao mesmo vídeo.");
+      if (ids.length < 2) throw Error("These shots already belong to the same video.");
       const r = await fetch("/api/cinema/concat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -4094,7 +4094,7 @@
     $("cinema-ai-total").min = String(clip);
     $("cinema-ai-total").max = String(40 * clip);
     if (ensureCinema().variable_duration) {
-      $("cinema-ai-count").textContent = count + " cenas · duração variável · meta de " + total + " s";
+      $("cinema-ai-count").textContent = count + " shots · variable duration · target " + total + " s";
       return;
     }
     $("cinema-ai-count").textContent = tf(cinemaStudioMode() === "seamless" ? "aiDirector.countContinuum" : "aiDirector.count", {count, clip, total:count * clip});

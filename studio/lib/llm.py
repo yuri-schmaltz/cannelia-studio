@@ -739,7 +739,7 @@ class LlmRouter:
         provider = self.provider()
         if on_progress:
             try:
-                on_progress({"type": "status", "text": f"{provider} yanıt hazırlıyor…"})
+                on_progress({"type": "status", "text": f"{provider} preparing response…"})
             except Exception:
                 pass
         if provider == "openai":
@@ -1094,7 +1094,7 @@ class LlmRouter:
         for cand in candidates:
             for attempt in range(max(1, retries)):
                 try:
-                    label = "JSON yazıyor" if format_json else "düşünüyor"
+                    label = "writing JSON" if format_json else "thinking"
                     _prog({"type": "status", "text": f"Gemini · {cand} {label}…"})
                     text = await self._gemini_stream_once(
                         key,

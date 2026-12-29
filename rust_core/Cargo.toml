@@ -1,0 +1,13 @@
+[package]
+name = "h3_core"
+version = "0.1.0"
+edition = "2021"
+description = "Rust core utilities for MiniMax H3 Studio (audit, queue, prompt lint, media triage, desktop shell config)"
+
+[lib]
+name = "h3_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "h3-core"
+path = "src/main.rs"

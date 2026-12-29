@@ -85,7 +85,7 @@ window.createDirectorTools = function createDirectorTools(api) {
   }
   function references(s) {
     const fid=get().film_id, draft=structuredClone(s);
-    const d=dialog('Referências da cena',`<div class="film-inspector"></div><div class="tool-head"><button data-action="library">Biblioteca</button><button data-action="preview">Prévia das referências</button><button data-action="apply">Salvar referências</button></div>`);
+    const d=dialog('Scene references',`<div class="film-inspector"></div><div class="tool-head"><button data-action="library">Library</button><button data-action="preview">Preview</button>évia das referências</button><button data-action="apply">Salvar referências</button></div>`);
     const panel=d.querySelector('.film-inspector');
     const draw=()=>{const y=panel.scrollTop;panel.innerHTML=refFields(draft);panel.scrollTop=y;};
     draw();
@@ -224,7 +224,7 @@ window.createDirectorTools = function createDirectorTools(api) {
       return commit(()=>Object.assign(get(),previous),true);
     }
     if(action==='concat'){
-      if(confirm('Unir as tomadas selecionadas das cenas ativas deste capítulo? Onde não houver seleção, será usada a primeira tomada disponível.')) await api.concatChapter(chapter);
+      if(confirm('Merge selected takes of the active shots in this chapter? Where there is no selection, the first available take will be used.')) await api.concatChapter(chapter);
       return;
     }
     if(action==='takes'&&s){
@@ -263,9 +263,9 @@ window.createDirectorTools = function createDirectorTools(api) {
     const fid=get().film_id;
     const r=await fetch('/api/cinema/markdown-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:await file.text()})});
     const data=await r.json();
-    if(!r.ok)throw Error(data.detail||'Não foi possível ler o roteiro.');
+    if(!r.ok)throw Error(data.detail||'Could not read the script.');
     check(fid);
-    const d=dialog('Importar roteiro Markdown',`<label>Título <input value="${esc(data.title)}"></label><p>${data.shots.length} cenas · O roteiro será aberto em um novo filme.</p><div class="outline">${data.shots.map((s,i)=>`<p>${i+1} · ${esc(s.chapter)} — ${esc(s.text)}</p>`).join('')}</div>${data.warnings.map(x=>`<p>${esc(x)}</p>`).join('')}<button data-create>Criar filme</button>`);
+    const d=dialog('Import Markdown script',`<label>Title <input value="${esc(data.title)}"></label><p>${data.shots.length} shots · The script will open in a new film.</p><div class="outline">${data.shots.map((s,i)=>`<p>${i+1} · ${esc(s.chapter)} — ${esc(s.text)}</p>`).join('')}</div>${data.warnings.map(x=>`<p>${esc(x)}</p>`).join('')}<button data-create>Criar filme</button>`);
     d.querySelector('[data-create]').onclick=async()=>{
       try{
         check(fid);d.inert=true;
@@ -281,14 +281,14 @@ window.createDirectorTools = function createDirectorTools(api) {
     const chapters=get().chapters;
     if(chapters.length<2)return '';
     const i=chapters.indexOf(chapter);
-    return button('chapter-up','↑ Capítulo',i===0)+button('chapter-down','↓ Capítulo',i===chapters.length-1);
+    return button('chapter-up','↑ Chapter',i===0)+button('chapter-down','↓ Chapter',i===chapters.length-1);
   }
   function controls(s,i,n){
     return `<div class="director-scene-tools">
       ${button('up','↑',i===0)}${button('down','↓',i===n-1)}
       ${button('refs','Referências'+(s.bindings?.length?' · '+s.bindings.length:''))}
       <select data-count aria-label="Quantidade de tomadas"><option value="2">2 tomadas</option><option value="3">3 tomadas</option></select>
-      ${button('takes','Gerar',!s.text?.trim()||s.enabled===false)}
+      ${button('takes','Generate',!s.text?.trim()||s.enabled===false)}
       ${button('review',s.review==='approved'?'✓ Aprovada':s.selected_job?'Selecionada':'Revisar')}</div>`;
   }
   return {controls,chapterControls,saved,sync,markdown,invalidate};

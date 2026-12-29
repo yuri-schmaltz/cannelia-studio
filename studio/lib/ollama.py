@@ -115,10 +115,10 @@ class OllamaClient:
                     {
                         "role": "user",
                         "content": (
-                            "[sistem] Önceki çıktın boş veya görünmezdi. "
-                            "Şimdi Türkçe, kullanıcıya görünen somut bir yönetmen cevabı yaz. "
-                            "Asıl cevap content'te olsun; düşünceyi gizleme bahanesi yok. "
-                            "En az 2 cümle."
+                            "[system] Your previous output was empty or hidden. "
+                            "Now write a clear, concrete, user-visible director response in English. "
+                            "Put the actual answer in content; do not hide reasoning. "
+                            "At least 2 sentences."
                         ),
                     }
                 ]

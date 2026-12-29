@@ -5619,7 +5619,7 @@ body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-he
 /* --- pílula de sistema na barra --- */
 .sys-inline { margin-left: 8px; color: var(--text-muted); font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sys-inline:empty { display: none; }
-/* com leitura disponível, a pílula substitui o rótulo para não alargar a barra */
+/* when reading is available, the pill replaces the label to avoid widening the bar */
 .sys-toggle.has-inline > span[data-i18n="sys.title"] { display: none; }
 .sys-toggle.has-inline .sys-inline { margin-left: 0; color: var(--text); }
 

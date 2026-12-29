@@ -1,5 +1,5 @@
 /* Layout "Foco" (Proposta A): gaveta "Avançado", faixa de fila, pílula de sistema e rail.
-   Não altera nenhum controle existente: apenas mostra/esconde e reflete estados. */
+   Does not alter any existing control: only shows/hides and mirrors states. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const main = $("view-studio");

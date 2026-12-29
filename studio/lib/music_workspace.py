@@ -173,7 +173,7 @@ def create_router(data_dir):
     def empty_draft_record():
         return {
             "id": "draft",
-            "name": "Yeni kayıt",
+            "name": "New draft",
             "updated_at": time.time(),
             "state": {
                 "version": 2, "project_id": "", "project_name": "", "settings": {},
