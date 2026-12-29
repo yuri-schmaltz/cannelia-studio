@@ -3302,6 +3302,8 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   margin-top: 8px !important;
 }
 .cinema-card-btns { display: flex !important; align-items: center !important; gap: 6px !important; flex-wrap: nowrap !important; }
+#view-cinema .cinema-card label.file-pick-inline,
+#view-cinema .cinema-card .cinema-del,
 #view-cinema .cinema-card .cinema-asset-regen,
 #view-cinema .cinema-card .cinema-look-generate,
 #view-cinema .cinema-card .cinema-look-clear,
@@ -3320,12 +3322,20 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   text-indent: -9999px !important;
   overflow: hidden !important;
   border-radius: 6px !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  background: rgba(255,255,255,.04) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex: 0 0 30px !important;
   cursor: pointer !important;
+  box-sizing: border-box !important;
 }
+#view-cinema .cinema-card label.file-pick-inline .file-pick-btn {
+  display: none !important;
+}
+#view-cinema .cinema-card label.file-pick-inline::before,
+#view-cinema .cinema-card .cinema-del::before,
 #view-cinema .cinema-card .cinema-asset-regen::before,
 #view-cinema .cinema-card .cinema-look-generate::before,
 #view-cinema .cinema-card .cinema-look-clear::before,
@@ -3347,11 +3357,25 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   mask-repeat: no-repeat !important;
   mask-position: center !important;
 }
+#view-cinema .cinema-card label.file-pick-inline:hover::before,
 #view-cinema .cinema-card .cinema-asset-regen:hover::before,
 #view-cinema .cinema-card .cinema-look-generate:hover::before,
 #view-cinema .cinema-card .cinema-look-clear:hover::before,
 #view-cinema .cinema-card label.cinema-asset-upload:hover::before,
 #view-cinema .cinema-card .cinema-asset-upload:hover::before { background-color: var(--text) !important; }
+#view-cinema .cinema-card .cinema-del:hover::before { background-color: #e07070 !important; }
+#view-cinema .cinema-card label.file-pick-inline::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E") !important;
+}
+#view-cinema .cinema-card label.file-pick-inline:has(.cinema-look-ref)::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z'/%3E%3C/svg%3E") !important;
+}
+#view-cinema .cinema-card .cinema-del::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E") !important;
+}
 #view-cinema .cinema-card label.cinema-asset-upload::before,
 #view-cinema .cinema-card .cinema-asset-upload::before {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E") !important;
