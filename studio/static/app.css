@@ -3375,10 +3375,16 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   width: 100% !important;
   margin-top: auto !important;
 }
-.cinema-fold-body .cinema-card .row-btns > * {
+.cinema-fold-body .cinema-card .row-btns > .cinema-img-cap {
+  display: none !important;
+}
+#view-cinema .cinema-fold-body .cinema-card .row-btns > button,
+#view-cinema .cinema-fold-body .cinema-card .row-btns > label {
   width: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
+  flex: 1 1 0 !important;
+  justify-self: stretch !important;
 }
 .cinema-fold-body .cinema-card > .fields {
   display: flex !important;
