@@ -3281,6 +3281,26 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 .director-sequence:nth-of-type(12n+10) { background: #27271d; }
 .director-sequence:nth-of-type(12n+11) { background: #291e2c; }
 .director-sequence:nth-of-type(12n+12) { background: #1e2624; }
+.cinema-fold-body {
+  padding: 10px 10px 12px !important;
+  box-sizing: border-box !important;
+}
+.cinema-fold-body .cinema-cards {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.cinema-fold-body .cinema-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 10px !important;
+  margin: 0 !important;
+}
+.cinema-fold-body .cinema-add-row {
+  margin-top: 8px !important;
+}
 .cinema-card-btns { display: flex !important; align-items: center !important; gap: 6px !important; flex-wrap: nowrap !important; }
 #view-cinema .cinema-card .cinema-asset-regen,
 #view-cinema .cinema-card .cinema-look-generate,
