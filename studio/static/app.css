@@ -6976,6 +6976,17 @@ body:not(.ws-director) #btn-project-setup-toggle {
   outline: none !important;
 }
 
+/* === Convert iOS capsule switches to flat rounded-square switches === */
+.cinema-ios-track,
+.h3-spectrum-track {
+  border-radius: 6px !important;
+}
+.cinema-ios-track > span,
+.h3-spectrum-track::before,
+.h3-spectrum-track > span {
+  border-radius: 4px !important;
+}
+
 /* === 3-Step New Project Wizard === */
 dialog#new-project-dialog {
   width: min(560px, calc(100vw - 32px));
