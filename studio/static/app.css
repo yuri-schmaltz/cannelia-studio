@@ -6471,6 +6471,11 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #settings-appearance label.check:has(#settings-chrome-fit) {
   display: none !important;
 }
+
+/* === Hide Optional base models (Singularity experimental) in Engine tab === */
+#optional-h3-models {
+  display: none !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
