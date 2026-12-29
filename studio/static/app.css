@@ -6939,6 +6939,30 @@ body:not(.ws-director) #btn-project-setup-toggle {
   overflow-y: auto !important;
   padding-right: 4px !important;
 }
+
+/* === Single-Row Action Buttons inside Asset Cards === */
+#view-cinema .cinema-asset-card .cinema-card-actions,
+#view-cinema .cinema-asset-card .row-btns {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  align-items: center !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#view-cinema .cinema-asset-card .cinema-card-actions::-webkit-scrollbar,
+#view-cinema .cinema-asset-card .row-btns::-webkit-scrollbar {
+  display: none !important;
+}
+#view-cinema .cinema-asset-card :is(button, .file-pick-btn) {
+  padding: 0 8px !important;
+  font-size: .7rem !important;
+  flex: 0 0 auto !important;
+}
+#view-cinema .cinema-asset-card .cinema-ref-hint,
+#view-cinema .cinema-asset-card .file-pick + span.muted {
+  display: none !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
