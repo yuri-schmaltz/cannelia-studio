@@ -41,6 +41,12 @@
       el('div',{className:'muted',style:'font-size:12px',textContent:[size(item.bytes),en()?item.note_en:item.note_tr,status(item)].filter(Boolean).join(' · ')}));
     if(item.installed) label.append(el('span',{className:'model-state installed',textContent:t('Kurulu','Installed')}));
     if(item.selected) label.append(el('span',{className:'model-state selected',textContent:t('Aktif','Active')}));
+    if(item.active) {
+      const pct = Math.max(0, Math.min(100, Number(item.progress) || 0));
+      const track = el('div',{style:'height:6px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden'},
+        el('div',{style:`height:100%;width:${pct}%;border-radius:99px;background:var(--accent,#d97706);transition:width 300ms ease`}));
+      label.append(track);
+    }
     if(item.error && !item.installed && !item.active)label.lastChild.style.color='var(--danger, #e66)';
     const button=el('button',{type:'button'});
     if(item.installed){
@@ -84,6 +90,22 @@
     }
     actions.append(el('span',{className:'muted',style:'font-size:12px',textContent:t('Boş alan: ','Free space: ')+size(state.free_bytes)}));
     host.append(actions);
+    if(state.busy){
+      const total = state.items.length || 1;
+      const done = state.items.filter(i=>i.installed).length;
+      const activeItem = state.items.find(i=>i.active);
+      const queuedCount = state.items.filter(i=>i.queued).length;
+      const activePct = activeItem ? Math.max(0, Math.min(100, Number(activeItem.progress) || 0)) : 0;
+      const overallPct = Math.round(((done + activePct / 100) / total) * 100);
+      const activeName = activeItem ? (en()?activeItem.label_en:activeItem.label_tr) : t('Hazırlanıyor…','Preparing…');
+      const wrap = el('div',{style:'margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#444);background:rgba(0,0,0,.2)'},
+        el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:6px'},
+          el('strong',{textContent:`${activeName} · ${activePct.toFixed(1)}%`}),
+          el('span',{className:'muted',textContent:t(`${done}/${total} kurulu · ${queuedCount} sırada · Genel %${overallPct}`,`${done}/${total} installed · ${queuedCount} queued · Overall ${overallPct}%`)})),
+        el('div',{style:'height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden'},
+          el('div',{style:`height:100%;width:${overallPct}%;border-radius:99px;background:var(--accent,#d97706);transition:width 300ms ease`})));
+      host.append(wrap);
+    }
     const list=el('div',{style:'margin-top:10px'});
     const loraExpanded = loraHost?.querySelector('details')?.open;
     groups.forEach(([id,tr,eng])=>{
