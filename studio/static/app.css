@@ -6316,48 +6316,67 @@ body:not(.ws-director) #btn-project-setup-toggle {
   display: none !important;
 }
 
-/* === System Performance Monitor inside Footer Status Bar === */
+/* === System Performance Monitor Inline in Footer Status Bar === */
 .app-statusbar .sys-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 20px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px !important;
-  background: transparent;
-  font-size: .71rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.app-statusbar .sys-toggle:hover,
-.app-statusbar .sys-toggle[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text);
+  display: none !important;
 }
 .app-statusbar .sys-drawer-panel {
-  position: fixed;
-  right: 12px;
-  bottom: 32px;
-  width: min(460px, calc(100vw - 24px));
-  z-index: 85;
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transition: grid-template-rows 240ms ease, opacity 200ms ease;
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+  width: auto !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+  grid-template-rows: none !important;
 }
-.app-statusbar:has(.sys-toggle[aria-expanded="true"]) .sys-drawer-panel {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  pointer-events: auto;
+.app-statusbar .sys-drawer-content {
+  display: flex !important;
+  align-items: center !important;
 }
 .app-statusbar .sysbar {
-  margin: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  box-shadow: 0 12px 32px rgb(0 0 0 / .55);
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.app-statusbar .sys-item {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: .7rem !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.app-statusbar .sys-item span,
+.app-statusbar .sys-item b {
+  display: inline !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+.app-statusbar .sys-item span {
+  color: var(--text-muted) !important;
+  font-size: .67rem !important;
+}
+.app-statusbar .sys-item b {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+  font-size: .7rem !important;
+}
+.app-statusbar .sys-item meter {
+  display: none !important;
 }
 
 /* === Exact Equal Heights on Middle Toolbar & Queue Toolbar === */
@@ -6376,6 +6395,9 @@ body:not(.ws-director) #btn-project-setup-toggle {
   box-sizing: border-box !important;
 }
 
+#view-cinema #view-studio .queue-toolbar {
+  align-items: center !important;
+}
 #view-cinema #view-studio .queue-toolbar > button:not(.hidden),
 #view-cinema #view-studio .queue-toolbar > #btn-cinema-produce {
   height: 28px !important;
@@ -6383,11 +6405,58 @@ body:not(.ws-director) #btn-project-setup-toggle {
   max-height: 28px !important;
   padding-block: 0 !important;
   margin-block: 0 !important;
+  align-self: center !important;
   line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   box-sizing: border-box !important;
+  border-width: 1px !important;
+}
+
+/* === Swap AI Director and Review with Director positions === */
+#cinema-plan-review > .row-btns {
+  display: contents !important;
+}
+#view-cinema .cinema-script-col .cinema-col-head #btn-cinema-add-t2v { order: 1; }
+#view-cinema .cinema-script-col .cinema-col-head #btn-cinema-save { order: 2; }
+#view-cinema .cinema-script-col .cinema-col-head #cinema-save-status { order: 3; }
+#view-cinema .cinema-script-col .cinema-col-head #ws-prompts { order: 4; }
+#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review button[data-review="ai"] { order: 5; }
+#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review button[data-review="basic"] { order: 6; }
+#view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan { order: 7; }
+
+/* === Swap Director and Project tabs positions === */
+#workspace-switch #btn-projects { order: 1; }
+#workspace-switch #ws-director { order: 2; }
+#workspace-switch #ws-music { order: 3; }
+#workspace-switch #btn-gallery { order: 4; }
+
+/* === Hide PRODUCTION LIST heading & add Queue Empty State === */
+#view-cinema #view-studio .production-heading {
+  display: none !important;
+}
+#view-cinema #view-studio .job-queue:has(#job-list:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#view-cinema #view-studio #job-list:empty::after {
+  content: "No jobs in queue — produce a scene or chapter to get started.";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 16px;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--text-muted);
+  opacity: .75;
+}
+
+/* === Push Expand button to far right of Queue strip === */
+#view-cinema #view-studio .prod-strip-toggle {
+  margin-inline-start: auto !important;
 }
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;

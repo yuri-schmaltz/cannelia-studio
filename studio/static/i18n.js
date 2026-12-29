@@ -1832,7 +1832,7 @@
       "cinema.filmImported": "Film imported",
       "cinema.export": "Zip",
       "cinema.import": "Import",
-      "cinema.json": "JSON",
+      "cinema.json": "Import",
       "cinema.jsonTitle": "Film JSON",
       "cinema.jsonHint": "JSON adds story, cast, locations, entities, vehicles and scenes into this chapter. Style / duration / quality stay on screen. Same-name assets are not regenerated.",
       "cinema.jsonFile": "Choose JSON file",
