@@ -17,7 +17,7 @@
     })();
   </script>
   <script src="/static/agent-token.js?v=1"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio29" />
+  <link rel="stylesheet" href="/static/app.css?v=studio30" />
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema112" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
@@ -1762,6 +1762,23 @@
       <div class="projects-hub-grid" id="projects-hub-grid"></div>
     </div>
   </section>
+  <dialog id="new-project-dialog" class="h3-dialog" aria-labelledby="new-project-dialog-title">
+    <form method="dialog" id="new-project-form" class="h3-dialog-form">
+      <h3 id="new-project-dialog-title" style="margin:0">New project</h3>
+      <label class="h3-dialog-field">
+        <span>Project name</span>
+        <input type="text" id="new-project-name" placeholder="e.g. My Short Film" required autocomplete="off" />
+      </label>
+      <label class="h3-dialog-field">
+        <span>Description (optional)</span>
+        <textarea id="new-project-desc" rows="3" placeholder="Brief summary of this project…"></textarea>
+      </label>
+      <div class="h3-dialog-actions">
+        <button type="button" class="btn-ghost" id="btn-new-project-cancel">Cancel</button>
+        <button type="submit" class="cta" id="btn-new-project-submit">Create project</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer id="app-statusbar" class="app-statusbar" role="status" aria-live="polite">
     <span class="sb-dot" aria-hidden="true"></span>
@@ -1927,11 +1944,24 @@
           if (grid) grid.innerHTML = '<div class="projects-hub-empty">Could not load projects from backend (' + err.message + ').</div>';
         }
       };
-      if (newBtn) {
-        newBtn.addEventListener("click", async function () {
-          var name = (prompt("Project name:") || "").trim();
+      var newDialog = document.getElementById("new-project-dialog");
+      var newForm = document.getElementById("new-project-form");
+      var newNameInput = document.getElementById("new-project-name");
+      var newDescInput = document.getElementById("new-project-desc");
+      var newCancelBtn = document.getElementById("btn-new-project-cancel");
+      if (newBtn && newDialog && newForm) {
+        newBtn.addEventListener("click", function () {
+          if (newNameInput) newNameInput.value = "";
+          if (newDescInput) newDescInput.value = "";
+          newDialog.showModal();
+          setTimeout(function () { newNameInput?.focus(); }, 20);
+        });
+        if (newCancelBtn) newCancelBtn.addEventListener("click", function () { newDialog.close(); });
+        newForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          var name = (newNameInput?.value || "").trim();
           if (!name) return;
-          var desc = (prompt("Short description (optional):") || "").trim();
+          var desc = (newDescInput?.value || "").trim();
           try {
             var r = await fetch("/api/projects-hub", {
               method: "POST",
@@ -1939,6 +1969,7 @@
               body: JSON.stringify({ name: name, description: desc, data: {} }),
             });
             if (!r.ok) throw new Error("Failed to create project");
+            newDialog.close();
             loadProjects();
           } catch (err) { window.alert(err.message); }
         });

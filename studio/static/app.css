@@ -6850,6 +6850,77 @@ html #view-cinema #view-studio .queue-toolbar > #btn-cinema-produce {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* === Styled Modal Dialog (replaces browser prompt) === */
+dialog.h3-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, #fff 12%);
+  border-radius: 16px !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-panel) 95%, #fff 5%) 0%,
+    color-mix(in srgb, var(--bg) 78%, var(--bg-panel)) 100%
+  );
+  color: var(--text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / .65);
+}
+dialog.h3-dialog::backdrop {
+  background: rgb(0 0 0 / .58);
+  backdrop-filter: blur(4px);
+}
+.h3-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+.h3-dialog-form h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.h3-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .8rem;
+  color: var(--text-muted);
+}
+.h3-dialog-field :is(input, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, #fff 12%);
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--bg) 78%, var(--bg-panel));
+  color: var(--text);
+  font-size: .86rem;
+  font-family: inherit;
+  resize: vertical;
+}
+.h3-dialog-field :is(input, textarea):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.h3-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.h3-dialog-actions > button {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: .82rem !important;
+  font-weight: 500;
+}
+.h3-dialog-actions > .cta {
+  font-weight: 600;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
