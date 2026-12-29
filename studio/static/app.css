@@ -3398,6 +3398,13 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   display: block !important;
   box-sizing: border-box !important;
 }
+.director-sequence .cinema-shot.cinema-shot-child:not(:last-of-type)::after {
+  bottom: -11px !important;
+  height: auto !important;
+  border-bottom: none !important;
+  border-bottom-left-radius: 0 !important;
+  background: linear-gradient(rgba(143, 186, 122, .45), rgba(143, 186, 122, .45)) left 35px / 14px 1px no-repeat !important;
+}
 .director-sequence .cinema-shot-head {
   display: flex !important;
   align-items: center !important;
