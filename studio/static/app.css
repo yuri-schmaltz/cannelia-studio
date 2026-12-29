@@ -6837,6 +6837,20 @@ body:not(.ws-director) #btn-project-setup-toggle {
 .project-cover-preview.hidden {
   display: none !important;
 }
+.project-type-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-size: .64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  vertical-align: middle;
+  border-radius: 99px !important;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  color: var(--text);
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;

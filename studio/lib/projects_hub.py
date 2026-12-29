@@ -80,6 +80,7 @@ def list_projects() -> list[dict[str, Any]]:
                 "id": data.get("id", sub.name),
                 "name": data.get("name", sub.name),
                 "description": data.get("description", ""),
+                "type": data.get("type", "director"),
                 "cover": data.get("cover", ""),
                 "created_at": data.get("created_at", 0),
                 "updated_at": data.get("updated_at", 0),
@@ -91,9 +92,10 @@ def list_projects() -> list[dict[str, Any]]:
     return items
 
 
-def create_project(name: str, description: str = "", data: dict[str, Any] | None = None, cover: str = "") -> dict[str, Any]:
+def create_project(name: str, description: str = "", data: dict[str, Any] | None = None, cover: str = "", project_type: str = "director") -> dict[str, Any]:
     root = _root()
     clean_name = name.strip() or "Untitled project"
+    clean_type = "music" if str(project_type).strip().lower() == "music" else "director"
     pid = _slug(clean_name)
     folder = root / pid
     folder.mkdir(parents=True, exist_ok=True)
@@ -102,6 +104,7 @@ def create_project(name: str, description: str = "", data: dict[str, Any] | None
         "id": pid,
         "name": clean_name,
         "description": description.strip(),
+        "type": clean_type,
         "cover": cover.strip() if cover else "",
         "created_at": now,
         "updated_at": now,

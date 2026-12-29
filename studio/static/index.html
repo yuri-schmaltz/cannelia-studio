@@ -1770,6 +1770,13 @@
         <input type="text" id="new-project-name" placeholder="e.g. My Short Film" required autocomplete="off" />
       </label>
       <label class="h3-dialog-field">
+        <span>Project type</span>
+        <select id="new-project-type">
+          <option value="director" selected>General (Director)</option>
+          <option value="music">Music Video</option>
+        </select>
+      </label>
+      <label class="h3-dialog-field">
         <span>Description (optional)</span>
         <textarea id="new-project-desc" rows="3" placeholder="Brief summary of this project…"></textarea>
       </label>
@@ -1901,6 +1908,10 @@
           }
           var title = document.createElement("h3");
           title.textContent = p.name || "Untitled project";
+          var badge = document.createElement("span");
+          badge.className = "project-type-badge";
+          badge.textContent = p.type === "music" ? "Music Video" : "Director";
+          title.append(" ", badge);
           var desc = document.createElement("p");
           desc.className = "muted";
           desc.textContent = p.description || "Saved on disk";
@@ -1923,7 +1934,8 @@
               var nameEl = document.getElementById("active-project-name");
               if (nameEl) nameEl.textContent = full.name;
               setHubVisible(false);
-              document.getElementById("ws-director")?.click();
+              var targetTab = full.type === "music" ? "ws-music" : "ws-director";
+              document.getElementById(targetTab)?.click();
             } catch (err) { window.alert(err.message); }
           };
           var delBtn = document.createElement("button");
@@ -1959,6 +1971,7 @@
       var newDialog = document.getElementById("new-project-dialog");
       var newForm = document.getElementById("new-project-form");
       var newNameInput = document.getElementById("new-project-name");
+      var newTypeSelect = document.getElementById("new-project-type");
       var newDescInput = document.getElementById("new-project-desc");
       var newCoverInput = document.getElementById("new-project-cover");
       var newCoverPreview = document.getElementById("new-project-cover-preview");
@@ -1979,6 +1992,7 @@
       if (newBtn && newDialog && newForm) {
         newBtn.addEventListener("click", function () {
           if (newNameInput) newNameInput.value = "";
+          if (newTypeSelect) newTypeSelect.value = "director";
           if (newDescInput) newDescInput.value = "";
           if (newCoverInput) newCoverInput.value = "";
           coverDataUrl = "";
@@ -1992,11 +2006,12 @@
           var name = (newNameInput?.value || "").trim();
           if (!name) return;
           var desc = (newDescInput?.value || "").trim();
+          var projType = newTypeSelect?.value === "music" ? "music" : "director";
           try {
             var r = await fetch("/api/projects-hub", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: name, description: desc, cover: coverDataUrl, data: {} }),
+              body: JSON.stringify({ name: name, type: projType, description: desc, cover: coverDataUrl, data: {} }),
             });
             if (!r.ok) throw new Error("Failed to create project");
             newDialog.close();

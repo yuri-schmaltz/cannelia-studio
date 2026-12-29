@@ -10994,7 +10994,7 @@ def api_projects_hub_create(payload: dict):
     name = str(payload.get("name") or "").strip()
     if not name:
         raise HTTPException(status_code=400, detail="Project name is required")
-    return _projects_hub.create_project(name, str(payload.get("description") or ""), payload.get("data"), str(payload.get("cover") or ""))
+    return _projects_hub.create_project(name, str(payload.get("description") or ""), payload.get("data"), str(payload.get("cover") or ""), str(payload.get("type") or "director"))
 
 
 @app.get("/api/projects-hub/{pid}")
