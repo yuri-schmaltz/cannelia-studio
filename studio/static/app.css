@@ -3443,9 +3443,9 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 #view-cinema .cinema-card label.cinema-asset-upload,
 #view-cinema .cinema-card .cinema-asset-upload {
   position: relative !important;
-  width: 30px !important;
-  min-width: 30px !important;
-  max-width: 30px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
   height: 28px !important;
   min-height: 28px !important;
   padding: 0 !important;
@@ -3460,7 +3460,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex: 0 0 30px !important;
+  flex: 1 1 0 !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
 }
