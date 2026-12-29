@@ -1492,6 +1492,15 @@
         </section>
         <section role="tabpanel" id="settings-engine" aria-labelledby="settings-tab-engine" hidden>
 <section id="h3-engine-control" class="h3-engine-card"></section>
+        <div id="comfy-standalone-setup" style="margin-top:0.75rem;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--bg) 45%,transparent)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div>
+              <strong>ComfyUI (standalone)</strong>
+              <div class="muted" style="font-size:12px">Instala e vincula o ComfyUI direto em <code>app/ComfyUI</code> sem depender do Pinokio.</div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="navigator.clipboard?.writeText('./install_comfy.sh'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy install cmd',1600)">Copy install cmd</button>
+          </div>
+        </div>
         <div id="optional-h3-models"></div>
         <div class="cinema-limit-setting" style="margin-top: 1rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <label for="settings-cinema-max-shots" style="display: flex; align-items: center; gap: 8px; margin: 0;">
