@@ -1789,6 +1789,16 @@
           if (btn) btn.setAttribute("aria-expanded", "false");
         }
       });
+      var comfyEl = document.getElementById("sys-comfy");
+      if (comfyEl) {
+        var syncComfy = function () {
+          var v = (comfyEl.textContent || "").trim().toLowerCase();
+          comfyEl.classList.toggle("is-on", v === "on" || v === "ok" || v === "online" || v === "ready");
+          comfyEl.classList.toggle("is-off", v === "off" || v === "offline" || v === "error");
+        };
+        syncComfy();
+        new MutationObserver(syncComfy).observe(comfyEl, { childList: true, characterData: true, subtree: true });
+      }
     })();
   </script>
 </body>
