@@ -3317,29 +3317,75 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 .cinema-shot-sum,
 .cinema-chapter-sum { cursor: default !important; }
 .director-sequence .cinema-shot {
+  position: relative !important;
+  margin-left: 26px !important;
   padding: 12px 14px !important;
   border-radius: 10px !important;
-  border: 1px solid rgba(255,255,255,.08) !important;
-  background: rgba(255,255,255,.02) !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  background: rgba(0,0,0,.18) !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
 }
+.director-sequence .cinema-shot::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -20px !important;
+  top: 20px !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.08) !important;
+  z-index: 2 !important;
+}
+.director-sequence .cinema-shot::after {
+  content: "" !important;
+  position: absolute !important;
+  left: -15.5px !important;
+  top: 30px !important;
+  bottom: -24px !important;
+  width: 1px !important;
+  background: rgba(255,255,255,.18) !important;
+  z-index: 1 !important;
+}
+.director-sequence .cinema-shot:last-of-type::after {
+  display: none !important;
+}
+.director-sequence .cinema-shot.cinema-shot-child {
+  margin-left: 44px !important;
+}
+.director-sequence .cinema-shot.cinema-shot-child::before {
+  left: -20px !important;
+  background: #8fba7a !important;
+  box-shadow: 0 0 0 3px rgba(143, 186, 122, .18) !important;
+}
+.director-sequence .cinema-shot.cinema-shot-child::after {
+  content: "" !important;
+  position: absolute !important;
+  left: -33.5px !important;
+  top: 24px !important;
+  bottom: auto !important;
+  width: 14px !important;
+  height: 1px !important;
+  background: rgba(143, 186, 122, .45) !important;
+  display: block !important;
+}
 .director-sequence .cinema-shot-head {
   display: flex !important;
   align-items: center !important;
-  gap: 5px !important;
-  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  flex-wrap: wrap !important;
   margin: 0 !important;
 }
 .director-sequence .cinema-shot-head .idx {
-  font-size: .72rem !important;
+  font-size: .70rem !important;
   font-weight: 600 !important;
   color: var(--text-muted) !important;
   white-space: nowrap !important;
 }
 .director-sequence .cinema-shot-head .cinema-shot-link {
-  font-size: .64rem !important;
+  font-size: .62rem !important;
   letter-spacing: .04em !important;
   padding: 2px 6px !important;
   border-radius: 5px !important;
@@ -3371,10 +3417,10 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   margin-left: auto !important;
 }
 .director-sequence .cinema-shot-head > button {
-  height: 26px !important;
-  min-height: 26px !important;
-  padding: 0 8px !important;
-  font-size: .69rem !important;
+  height: 25px !important;
+  min-height: 25px !important;
+  padding: 0 6px !important;
+  font-size: .66rem !important;
   border-radius: 6px !important;
   white-space: nowrap !important;
 }
