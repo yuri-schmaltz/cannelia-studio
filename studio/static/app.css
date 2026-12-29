@@ -7066,6 +7066,28 @@ dialog#new-project-dialog {
 #btn-cinema-film-delete {
   display: none !important;
 }
+
+/* === Flat Rounded Inputs inside .cinema-card (no pill / no 3D inset shadow) === */
+#view-cinema .cinema-card input,
+#view-cinema .cinema-card textarea {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  border: 1px solid var(--border) !important;
+  background: var(--bg) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  padding: 6px 10px !important;
+  box-sizing: border-box !important;
+}
+#view-cinema .cinema-card input:not([type="file"]):not([type="checkbox"]) {
+  height: 32px !important;
+  min-height: 32px !important;
+  line-height: 20px !important;
+}
+#view-cinema .cinema-card :is(input, textarea):focus {
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
