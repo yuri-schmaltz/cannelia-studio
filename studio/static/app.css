@@ -6162,24 +6162,28 @@ body.ws-director #view-cinema.cinema-dock:not(.hidden) .cinema-panel {
   }
 }
 
-/* === Inline Basic check / Review with Director in Middle Toolbar === */
+/* === AI Director Modal: Review & repair section === */
 #cinema-plan-review {
-  display: contents;
+  display: block;
 }
 #cinema-plan-review > .row-btns {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: 0;
+  gap: 8px;
+  margin: 0 0 8px;
 }
 #cinema-plan-review > p[role="status"] {
-  display: none;
+  display: block;
+  margin: 4px 0 8px;
+  font-size: .78rem;
+  color: var(--text-muted);
 }
 #cinema-plan-review button {
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 10px !important;
-  font-size: .74rem !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  font-size: .78rem !important;
   line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
