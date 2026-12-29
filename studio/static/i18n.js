@@ -1718,7 +1718,7 @@
       "cinema.locDescPh": "Place, time of day, atmosphere…",
       "cinema.voice": "Voice lock (same every shot)",
       "cinema.voicePh": "e.g. 28, warm low alto",
-      "cinema.uploadImg": "Upload still",
+      "cinema.uploadImg": "Upload still(s)",
       "cinema.del": "Delete",
       "cinema.deleteImage": "Delete image",
       "cinema.deleteAsset": "Delete card",
