@@ -6464,6 +6464,11 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #settings-notifications {
   display: none !important;
 }
+
+/* === Hide Pro chrome toggle (keep chrome-fit enabled by default) === */
+#settings-appearance label.check:has(#settings-chrome-fit) {
+  display: none !important;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0 !important;
   padding-inline: 0 !important;
