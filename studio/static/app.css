@@ -3300,7 +3300,8 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 .director-sequence > .cinema-shot:first-of-type .cinema-shot-head { justify-content: flex-end !important; }
 .director-sequence > [data-add-continuum-section] { align-self: flex-start; }
 .director-scene-tools [data-tool="up"],
-.director-scene-tools [data-tool="down"] { display: none !important; }
+.director-scene-tools [data-tool="down"],
+.director-scene-tools select[data-count] { display: none !important; }
 .cinema-shot-sum,
 .cinema-chapter-sum { cursor: default !important; }
 .director-sequence .cinema-shot {
