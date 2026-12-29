@@ -3332,7 +3332,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
-.director-sequence > [data-add-continuum-section] { align-self: flex-start; }
+.director-sequence > [data-add-continuum-section] { align-self: flex-end; }
 .director-scene-tools [data-tool="up"],
 .director-scene-tools [data-tool="down"],
 .director-scene-tools select[data-count] { display: none !important; }
