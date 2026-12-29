@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const source = fs.readFileSync('studio/static/app.js', 'utf8');
 const html = fs.readFileSync('studio/static/index.html', 'utf8');
-test('Director exposes scene and chapter creation in the main toolbar', () => {
-  const toolbar = html.match(/<div class="cinema-workspace-actions">([\s\S]*?)<\/div>/)[1];
+test('Director exposes scene and chapter creation alongside AI Director', () => {
+  const toolbar = html.match(/<section class="cinema-col cinema-script-col">\s*<div class="cinema-col-head">([\s\S]*?)<\/div>/)[1];
+  assert.match(toolbar, /btn-cinema-plan/);
   for (const id of ['btn-cinema-add-scene', 'btn-cinema-add-t2v']) {
     assert.ok(toolbar.includes(`id="${id}"`));
     assert.ok(!toolbar.match(new RegExp(`<button[^>]*id="${id}"[^>]*(?:disabled|hidden)`)));
@@ -27,6 +28,7 @@ test('Scene creation button opens a new-scene editor without needing existing sh
 test('Empty chapter offers scene creation and disables chapter production', () => {
   const context = {
     cinemaChapterOpen: () => true,
+    directorTools: {chapterControls: () => ''},
     htmlEsc: String, tt: x => x, tf: x => x,
     cinemaChapterDisplayName: String,
   };

@@ -1,10 +1,6 @@
 /* Shared compact selector cards retain each workspace's existing input handlers. */
 (() => {
   const groups = [
-    { host: 'scene-project', fields: [
-      ['scene-purpose-chips', '🎬'], ['scene-style-chips', '🎨'],
-      ['dur-chips', '◷'], ['aspect-chips', '▣'], ['quality-chips', '▦'],
-    ] },
     { host: 'director-chips', fields: [
       ['director-purpose-choices', '🎬', 'director-purpose-title'],
       ['director-style-choices', '🎨', 'director-style-title'],

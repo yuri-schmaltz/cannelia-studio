@@ -35,10 +35,15 @@ def planning_messages(current, template, story, count, clip, ui_lang, guidance="
         {key: asset.get(key, "") for key in ("name", "notes", "voice")}
         for asset in current.get(group, []) if isinstance(asset, dict)
     ] for group in GROUPS}
+    timing = f"Write exactly {count} sections, each describing {clip} seconds of visible action. "
+    if current.get("variable_duration"):
+        timing = (f"Write exactly {count} sections. Set an integer duration in seconds for each section "
+                  "according to its action and dialogue. Use 4, 5, 6, 8, 10 or 15 seconds. "
+                  f"Target a total of {current.get('target_seconds') or count * clip} seconds. ")
     system = (
         "You are the film director inside H3 Studio. Return one complete JSON object, no markdown. "
         "Use schema h3-cinema/v1: title, logline, characters, locations, creatures, vehicles, sections. "
-        f"Write exactly {count} sections, each describing {clip} seconds of visible action. "
+        f"{timing}"
         "All visual descriptions and section titles MUST be English; dialogue may use the story's language. "
         "Use the author fields in the provided template, including reference, opening/ending frame and camera fields. "
         "Do not return just a prose outline, shot titles, or a single prompt field. "
@@ -95,6 +100,9 @@ def planning_messages(current, template, story, count, clip, ui_lang, guidance="
             "to a real use of the finished object. A new angle is a new shot. Dialogue stays empty; "
             "sound is only the visible contact."
         )
+    if current.get("variable_duration"):
+        sample["duration"] = clip
+        context.pop("clip_seconds", None)
     if context["audio_policy"] == "silent" or context["setup"].get("purpose") == "music_video":
         system += "\nSilent production: dialogue and audio must be empty; music=N/A."
     return [{"role": "system", "content": system},
@@ -144,6 +152,11 @@ def validate_package(raw, current, count, *, continuum=False):
             raise ValueError("aiDirector.invalidContinuity")
         row = {key: str(section.get(key) or "").strip() for key in SECTION_FIELDS}
         row["mode"] = section["mode"]
+        if current.get("variable_duration"):
+            seconds = section.get("duration", section.get("durationSec", current.get("duration", 5)))
+            if str(seconds) not in ("4", "5", "6", "8", "10", "15"):
+                raise ValueError("aiDirector.invalidDuration")
+            row["duration"] = int(seconds)
         if row["location"] not in known["locations"]:
             raise ValueError("aiDirector.unknownAsset")
         if any(name.strip() not in subject_names for name in row["character"].split(",") if name.strip()):

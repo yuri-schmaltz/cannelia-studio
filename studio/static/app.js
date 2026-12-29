@@ -56,8 +56,8 @@
     directorBusy: false,
     directorOnline: false,
     directorOfflineDetail: "",
-    prodLane: "scene",
-    studioWorkspace: "scene", // scene | director
+    prodLane: "director",
+    studioWorkspace: null,
     musicId: null,
     musicMeta: null,
     musicConcept: "",
@@ -840,6 +840,7 @@
         style: "auto",
       },
       duration: 5,
+      variable_duration: false,
       continuum_grouping: 'cuts',
       quality: "736",
       steps: 20,
@@ -1214,7 +1215,7 @@
   }
 
   function directorTarget() {
-    return state.studioWorkspace || "scene";
+    return state.studioWorkspace || "director";
   }
 
   function directorTargetContext() {
@@ -1300,11 +1301,6 @@
     const n = Number(sec);
     if (![2, 3, 4, 5, 6, 8, 10, 15].includes(n)) return;
     state.duration = n;
-    document
-      .querySelectorAll("#dur-chips .chip, #dur-chips-cont .chip, #dur-chips-story .chip")
-      .forEach((b) => {
-        b.classList.toggle("on", Number(b.dataset.dur) === n);
-      });
     if (typeof keepLoraApplied === "function") keepLoraApplied();
     if (typeof syncProjectChips === "function") syncProjectChips();
   }
@@ -1384,9 +1380,6 @@
     const allowed = ["16:9", "9:16", "1:1", "21:9", "4:3"];
     const v = allowed.includes(a) ? a : "16:9";
     state.aspect = v;
-    document.querySelectorAll("#aspect-chips .chip").forEach((b) => {
-      b.classList.toggle("on", b.dataset.aspect === v);
-    });
     setQuality(state.quality);
   }
 
@@ -1417,11 +1410,6 @@
     const v = normalizeQuality(q);
     state.quality = v;
     const aspect = state.aspect || "16:9";
-    document.querySelectorAll("#quality-chips .chip, #quality-chips-cont .chip").forEach((b) => {
-      const key = normalizeQuality(b.dataset.q);
-      b.classList.toggle("on", key === v);
-      b.textContent = qualityChipLabel(b.dataset.q, aspect);
-    });
     const [w, h] = resolveSize(aspect, v);
     const hintTxt = `${w}×${h} · H3 (×32)`;
     const hint = $("quality-hint");
@@ -1459,9 +1447,6 @@
     const allowed = ["t2v", "continue", "ref", "face", "cinema", "storyboard"];
     const m = allowed.includes(mode) ? (mode === "storyboard" ? "cinema" : mode) : "t2v";
     state.produceMode = m;
-    document.querySelectorAll("#mode-chips .chip").forEach((b) => {
-      b.classList.toggle("on", b.dataset.mode === m);
-    });
     const showSettings = m === "t2v" || m === "ref" || m === "face";
     $("panel-mode-new")?.classList.toggle("hidden", !showSettings);
     $("fl2va-frames")?.classList.toggle("hidden", m !== "t2v" || state.newVideoInput !== "i2v");
@@ -1518,36 +1503,6 @@
     });
   }
 
-  async function uploadRefFiles(fileList, kind) {
-    const isFace = kind === "face";
-    const target = kind === "continue" ? state.continueImages : isFace ? state.faceImages : state.refImages;
-    const max = isFace ? 3 : 9;
-    const files = Array.from(fileList || []);
-    if (!files.length) return;
-    for (const file of files) {
-      if (target.length >= max) {
-        tToast(isFace ? "toast.faceMax3" : "toast.refMax9");
-        break;
-      }
-      const fd = new FormData();
-      fd.append("file", file);
-      tToast("toast.uploading", { name: file.name });
-      try {
-        const r = await fetch("/api/refs/upload", { method: "POST", body: fd });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(errDetail(data));
-        target.push({ name: data.name, filename: data.filename, url: data.url || `#` });
-        renderRefThumbs(kind);
-      } catch (e) {
-        toast(String(e.message || e));
-      }
-    }
-    renderRefThumbs(kind);
-    tToast(isFace ? "toast.faceReady" : "toast.refReady", { n: String(target.length) });
-  }
-
-  let imageStudioQueuePoll = null;
-
   async function refreshImageStudioQueue() {
     try {
       const r = await fetch("/api/image-studio/status");
@@ -1574,44 +1529,6 @@
   function stopImageStudioQueuePoll() {
     if (imageStudioQueuePoll) clearInterval(imageStudioQueuePoll);
     imageStudioQueuePoll = null;
-  }
-
-  async function generateImageStudioReference() {
-    const button = $("btn-image-studio-ref");
-    const status = $("image-studio-ref-status");
-    const prompt = $("prompt")?.value.trim() || "";
-    if (!prompt) {
-      toast(tt("prompt.ph"));
-      return;
-    }
-    if (state.refImages.length >= 9) {
-      tToast("imageStudio.limit");
-      return;
-    }
-    if (button) button.disabled = true;
-    if (status) status.textContent = tt("imageStudio.working");
-    startImageStudioQueuePoll();
-    try {
-      const r = await fetch("/api/image-studio/reference", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt,
-          aspect: state.aspect || "16:9",
-        }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      state.refImages.push({ name: data.name, filename: data.filename, url: data.url || "#" });
-      renderRefThumbs("ref");
-      tToast("imageStudio.imported");
-    } catch (e) {
-      toast(String(e.message || e));
-    } finally {
-      stopImageStudioQueuePoll();
-      if (button) button.disabled = false;
-      if (status) status.textContent = tt("imageStudio.hint");
-    }
   }
 
   async function deleteUploadedMedia(item) {
@@ -1771,6 +1688,7 @@
         setup: { ...base.setup, ...(data.setup || {}) },
         audio: { ...base.audio, ...(data.audio || {}) },
         duration: data.duration || 5,
+        variable_duration: data.variable_duration === true,
         continuum_grouping: data.continuum_grouping === 'chapter' ? 'chapter' : 'cuts',
         quality: normalizeQuality(data.quality || "736"),
         steps: data.steps || 20,
@@ -1787,6 +1705,7 @@
       };
       state.cinemaLoaded = true;
       cinemaChapterList();
+      directorTools.sync();
       if (data.studio_mode === "seamless" || data.studio_mode === "assets") {
         setCinemaStudioMode(data.studio_mode, { persist: true });
       }
@@ -1832,7 +1751,6 @@
         const ta = card.querySelector("[data-field='text']");
         if (ta) shot.text = ta.value;
       });
-    if ($("cinema-title")) c.title = $("cinema-title").value || c.title || "";
     if ($("cinema-role-script")) c.role_script = $("cinema-role-script").value || "";
     if ($("cinema-duration")) c.duration = Number($("cinema-duration").value) || 5;
     if ($("cinema-steps")) c.steps = Number($("cinema-steps").value) || 20;
@@ -1843,7 +1761,6 @@
 
   function cinemaPayload() {
     const c = flushCinemaFields();
-    c.title = $("cinema-title")?.value || c.title || "";
     if ($("cinema-duration")) c.duration = Number($("cinema-duration").value) || 5;
     if ($("cinema-steps")) c.steps = Number($("cinema-steps").value) || 20;
     const chapters = cinemaChapterList();
@@ -1859,6 +1776,7 @@
       setup: c.setup || {},
       audio: c.audio || {},
       duration: c.duration || 5,
+      variable_duration: !!c.variable_duration,
       continuum_grouping: c.continuum_grouping || 'cuts',
       quality: normalizeQuality(c.quality || "736"),
       steps: c.steps || 20,
@@ -2015,6 +1933,7 @@
         setup: { ...base.setup, ...(data.setup || payload.setup || {}) },
         audio: { ...base.audio, ...(data.audio || payload.audio || {}) },
         duration: data.duration || payload.duration,
+        variable_duration: data.variable_duration ?? payload.variable_duration,
         continuum_grouping: data.continuum_grouping ?? payload.continuum_grouping ?? 'cuts',
         quality: String(data.quality || payload.quality),
         steps: data.steps || payload.steps,
@@ -2032,6 +1951,7 @@
         cinemaForceLocalShots = false;
         cinemaForceLocalChapters = false;
       }
+      directorTools.saved();
       cinemaSaveStatus("cinema.savedStatus");
       if (!quiet) toast(tt("cinema.saved"));
       return true;
@@ -2527,6 +2447,7 @@
   function setCinemaShotFrame(shotId, name) {
     const shot = cinemaShotById(shotId);
     if (!shot) return;
+    directorTools.invalidate(shot);
     shot.first_frame_name = name || "";
     cinemaForceLocalShots = true;
     renderCinemaShots();
@@ -3022,7 +2943,12 @@
     return open.length ? open[open.length - 1] : list[list.length - 1];
   }
 
-  function cinemaShotHtml(shot, globalIndex, sceneIndex) {
+  function cinemaClipSeconds(shot, film = ensureCinema()) {
+    const seconds = film.variable_duration && (shot.durationSec || shot.duration);
+    return Number(seconds) || Number(film.duration) || 5;
+  }
+
+  function cinemaShotHtml(shot, globalIndex, sceneIndex, chapterSize) {
     const mode = shot.mode === "continue" ? "continue" : "t2v";
     const chainParent = globalThis.H3DirectorChains?.sceneParents(ensureCinema().shots || []).get(shot.id);
     const enabled = shot.enabled !== false;
@@ -3058,7 +2984,7 @@
       '" data-id="' +
       htmlEsc(shot.id) +
       '"><div class="cinema-shot-head"><span class="idx">' +
-      htmlEsc(tf("cinema.sectionLabel", { n: String(sceneIndex + 1), duration: String(ensureCinema().duration || 5) })) +
+      htmlEsc(tf("cinema.sectionLabel", { n: String(sceneIndex + 1), duration: String(cinemaClipSeconds(shot)) })) +
       "</span>" +
       modeHtml + (chainParent ? '<span class="director-chain-badge">↳ Continuum</span>' : '') +
       (jobLabel
@@ -3091,6 +3017,7 @@
       '<button type="button" class="btn-secondary cinema-shot-edit">' +
       tt("cinema.sectionEdit") +
       "</button></div>" +
+      directorTools.controls(shot, sceneIndex, chapterSize) +
       (mode === "t2v" && cinemaStudioMode() !== "seamless" && String(shot.text || "").trim()
         ? cinemaShotFrameHtml(shot)
         : "") +
@@ -3112,17 +3039,18 @@
     const open = cinemaChapterOpen(chapterName);
     const n = shots.length;
     const active = shots.filter(s => s.enabled !== false && String(s.text || '').trim()).length;
-    const total = active ? active * Number(ensureCinema().duration || 5) : 0;
+    const total = shots.reduce((sum, shot) =>
+      shot.enabled !== false && String(shot.text || "").trim() ? sum + cinemaClipSeconds(shot) : sum, 0);
     const body =
       n > 0
         ? (cinemaStudioMode() === 'seamless' && globalThis.H3DirectorChains?.sequenceGroups
             ? globalThis.H3DirectorChains.sequenceGroups(shots).map((group, chainIndex) =>
                 '<section class="director-sequence"><h3>' + htmlEsc('Continuum ' + (chainIndex + 1)) +
                 '</h3><p class="muted">' + htmlEsc(uiLang() !== 'tr' ? 'New video → ordered continuation sections' : 'Yeni video → sırayla işlenen devam bölümleri') + '</p>' +
-                group.shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + shots.indexOf(s), shots.indexOf(s)) +
+                group.shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + shots.indexOf(s), shots.indexOf(s), n) +
                   '<details class="director-section-prompt"><summary>' + htmlEsc((uiLang() !== 'tr' ? 'Section prompt ' : 'Bölüm promptu ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>').join('') +
                 '<button type="button" class="btn-secondary" data-add-continuum-section="' + htmlEsc(group.shots[group.shots.length - 1].id) + '">' + htmlEsc(uiLang() !== 'tr' ? '+ Continuation section' : '+ Devam bölümü') + '</button></section>').join('')
-            : shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + i, i)).join(''))
+            : shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + i, i, n)).join(''))
         : '<p class="muted cinema-chapter-empty">' + htmlEsc(tt("cinema.chapterEmpty")) + "</p>";
     const tools =
       '<div class="cinema-chapter-tools">' +
@@ -3133,6 +3061,8 @@
       '"' + (shots.some((s) => s.enabled !== false && String(s.text || "").trim()) ? '' : ' disabled') + '>' +
       htmlEsc(tt("film.ws.produceChapter")) +
       "</button>" +
+      directorTools.chapterControls(chapterName) +
+      (active >= 2 ? '<button type="button" class="btn-ghost" data-tool="concat">Unir cenas</button>' : '') +
       '<button type="button" class="btn-ghost cinema-chapter-json">' +
       htmlEsc(tt("cinema.json")) +
       "</button></div>";
@@ -3167,6 +3097,7 @@
     if (!field) return;
     const shot = cinemaShotById(field.dataset.directorPrompt);
     if (!shot) return;
+    directorTools.invalidate(shot);
     shot.text = field.value.trim();
     delete shot.structured;
     cinemaForceLocalShots = true;
@@ -3339,6 +3270,7 @@
     if (cinemaSceneEditId) {
       const shot = cinemaShotById(cinemaSceneEditId);
       if (!shot) return;
+      directorTools.invalidate(shot);
       shot.structured = structured;
       shot.text = text;
       shot.durationSec = durationSec;
@@ -3509,6 +3441,9 @@
     if (grouping && document.activeElement !== grouping) grouping.value = c.continuum_grouping || 'cuts';
     $('cinema-continuum-grouping-wrap')?.classList.toggle('hidden', cinemaStudioMode() !== 'seamless');
     const dur = $("cinema-duration");
+    const variable = $("cinema-variable-duration");
+    if (variable) variable.checked = !!c.variable_duration;
+    if (dur) dur.disabled = !!c.variable_duration;
     if (dur && document.activeElement !== dur) dur.value = String(c.duration || 5);
     syncFilmModeSummary();
     const steps = $("cinema-steps");
@@ -3645,15 +3580,11 @@
       global += list.length;
     }
     host.innerHTML = parts.join("");
-    if (filmWorkspace) renderFilmWorkspace();
+    if (planReview) renderPlanReview();
   }
 
-  const sceneAssetReferences = null;
-  let filmWorkspace = null;
   let planReview = null;
-  let filmSaveStatus = "saved";
-  let filmNavList = [];
-  function renderFilmWorkspace() {
+  function renderPlanReview() {
     if (!planReview && window.createPlanReview) {
       planReview = window.createPlanReview({
         get: () => ({...ensureCinema(), active_lora_names: (collectLoraPayload().lora_name || '').split('|').filter(Boolean)}), toast,
@@ -3663,112 +3594,86 @@
       });
     }
     planReview?.render();
-    if (!window.createFilmWorkspace) return;
-    if (!filmWorkspace) {
-      filmWorkspace = window.createFilmWorkspace({
-        get: ensureCinema,
-        jobs: () => state.jobs || [],
-        toast,
-        saveStatus: () => (filmSaveStatus === "saved" || filmSaveStatus === "Kaydedildi") ? tt("film.ws.saved") : filmSaveStatus,
-        films: () => filmNavList,
-        switchFilm: async (id) => {
-          if (!id || id === ensureCinema().film_id) return;
-          await cinemaFilmAction("switch", id);
-          await fillCinemaFilms();
-          toast(tt("cinema.filmSwitched") || "Film switched");
-        },
-        openLibrary: () => {
-          toast(tt("cinema.libSoon") || "Asset library opens in a separate panel in this build.");
-        },
-        saveAllToLibrary: async () => {
-          toast(tt("cinema.libSoon") || "Library transfer is not wired yet.");
-        },
-        save: async () => {
-          renderCinemaShots();
-          if ((await saveCinema(true)) === false) {
-            throw new Error(tt("ui.saveFailed"));
-          }
-        },
-        select: (id) => {
-          const card = document.querySelector(`#cinema-shots .cinema-shot[data-id="${CSS.escape(String(id))}"]`);
-          card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          if (typeof openCinemaSceneModal === "function") openCinemaSceneModal(id);
-        },
-        filter: (chapter) => {
-          document.querySelectorAll("#cinema-shots .cinema-shot").forEach((el) => {
-            const s = cinemaShotById(el.dataset.id);
-            el.hidden = !!s && cinemaChapterOf(s) !== chapter;
-          });
-        },
-        produce: async (selected) => {
-          if (Array.isArray(selected) && selected.length) {
-            await produceCinema({ shots: selected });
-          } else {
-            await produceCinema({ chapter: cinemaActiveChapter() });
-          }
-        },
-        produceTakes: async (shot, count) => {
-          const n = count === 3 ? 3 : 2;
-          const base = Math.floor(Math.random() * 1000000000);
-          for (let i = 0; i < n; i++) {
-            const ok = await produceCinemaOne(shot.id, null, {
-              seed: (base + i * 10007) % 2147483646,
-              quiet: true,
-              throwOnError: true,
-            });
-            if (ok === false) throw new Error(tt("film.ws.takesFailed"));
-          }
-          toast(tf("film.ws.takesQueued", { n: String(n) }));
-        },
-        concatChapter: async () => {
-          const cine = ensureCinema();
-          const chapter = cinemaActiveChapter();
-          const shots = (cine.shots || []).filter((s) => cinemaChapterOf(s) === chapter && String(s.text || "").trim());
-          if (shots.length < 2) throw new Error(tt("film.ws.concatNeed"));
-          let gallery = state.galleryItems || [];
-          if (!gallery.length) {
-            try {
-              const data = await fetch("/api/gallery").then((r) => r.json());
-              gallery = data.items || [];
-            } catch {
-              gallery = [];
-            }
-          }
-          const ids = [];
-          for (let i = 0; i < shots.length; i++) {
-            const shot = shots[i];
-            const seen = new Set();
-            const done = [];
-            for (const job of [...(state.jobs || []), ...gallery]) {
-              if (!job || !job.id || seen.has(job.id) || job.shot_id !== shot.id) continue;
-              if (job.status && job.status !== "done") continue;
-              seen.add(job.id);
-              done.push(job);
-            }
-            const chosen = done.find((job) => job.id === shot.selected_job) || done[0];
-            if (!chosen) throw new Error(tf("film.ws.concatMissing", { n: String(i + 1) }));
-            ids.push(chosen.id);
-          }
-          const r = await fetch("/api/cinema/concat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ job_ids: ids, color_match: true, level_audio: true }),
-          });
-          const data = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(errDetail(data));
-          toast(tt("film.ws.concatOk"));
-          if (data.final_url) window.open(data.final_url, "_blank");
-        },
-        approve: async () => {
-          throw new Error(tt("ui.reviewUnavailable"));
-        },
-        importFilm: async () => {
-          throw new Error(tt("ui.markdownUnavailable"));
-        },
-      });
-    }
-    filmWorkspace.render();
   }
+
+  async function directorGallery() {
+    const response = await fetch("/api/gallery");
+    if (!response.ok) throw Error("Falha ao consultar as tomadas.");
+    const data = await response.json();
+    return [...(state.jobs || []), ...(data.items || [])];
+  }
+
+  const directorTools = window.createDirectorTools({
+    get: ensureCinema, chapter: cinemaChapterOf, escape: htmlEsc, toast,
+    render: renderCinema, gallery: directorGallery,
+    library: openCinemaAssetLibrary,
+    saveLibrary: async () => {
+      if (confirm("Copiar as referências deste filme para a biblioteca local?")) await saveAllCinemaAssetsToLibrary();
+    },
+    save: async () => {
+      cinemaForceLocalShots = true;
+      renderCinemaShots();
+      if (!await saveCinema(true)) throw Error(tt("ui.saveFailed"));
+      scheduleCinemaPreview();
+    },
+    importFilm: async data => {
+      if (!await saveCinema(true)) throw Error(tt("ui.saveFailed"));
+      await cinemaFilmAction("new");
+      Object.assign(ensureCinema(),data);
+      cinemaForceLocalShots = true;
+      renderCinema();
+      if (!await saveCinema(true)) throw Error(tt("ui.saveFailed"));
+      await fillCinemaFilms();
+    },
+    produceTakes: async (shot, count) => {
+      const film = ensureCinema().film_id;
+      const n = count === 3 ? 3 : 2;
+      const base = Math.floor(Math.random() * 1000000000);
+      for (let i = 0; i < n; i++) {
+        if (film !== ensureCinema().film_id) throw Error("O filme ativo mudou.");
+        const ok = await produceCinemaOne(shot.id, null, {
+          seed: (base + i * 10007) % 2147483646,
+          quiet: true,
+          throwOnError: true,
+        });
+        if (ok === false) throw new Error(tt("film.ws.takesFailed"));
+      }
+      toast(tf("film.ws.takesQueued", { n: String(n) }));
+    },
+    concatChapter: async (chapter) => {
+      const cine = ensureCinema();
+
+      const shots = (cine.shots || []).filter((s) => cinemaChapterOf(s) === chapter && s.enabled !== false && String(s.text || "").trim());
+      if (shots.length < 2) throw new Error(tt("film.ws.concatNeed"));
+      const gallery = await directorGallery();
+      if (cine.film_id !== ensureCinema().film_id) throw Error("O filme ativo mudou.");
+      const ids = [];
+      for (let i = 0; i < shots.length; i++) {
+        const shot = shots[i];
+        const seen = new Set();
+        const done = [];
+        for (const job of gallery) {
+          if (!job || (job.film_id && job.film_id !== cine.film_id) || !job.id || seen.has(job.id) || (job.shot_id !== shot.id && !job.continuum_scene_ids?.includes(shot.id))) continue;
+          if (job.status && job.status !== "done") continue;
+          seen.add(job.id);
+          done.push(job);
+        }
+        const chosen = shot.selected_job ? done.find((job) => job.id === shot.selected_job) : done[0];
+        if (!chosen) throw new Error(tf("film.ws.concatMissing", { n: String(i + 1) }));
+        if (ids.at(-1) !== chosen.id) ids.push(chosen.id);
+      }
+      if (ids.length < 2) throw Error("As cenas já pertencem ao mesmo vídeo.");
+      const r = await fetch("/api/cinema/concat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ job_ids: ids, color_match: true, level_audio: true }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(errDetail(data));
+      toast(tt("film.ws.concatOk"));
+      if (data.final_url) window.open(data.final_url, "_blank");
+    },
+  });
 
   function syncCinemaShotJobs() {
     const host = $("cinema-shots");
@@ -3827,9 +3732,6 @@
 
   function renderCinema() {
     const c = hydrateCinemaStructuredShots(ensureCinema());
-    if ($("cinema-title") && document.activeElement !== $("cinema-title")) {
-      $("cinema-title").value = c.title || "";
-    }
     if ($("cinema-role-script") && document.activeElement !== $("cinema-role-script")) {
       $("cinema-role-script").value = c.role_script || "";
     }
@@ -3885,11 +3787,6 @@
     try {
       const data = await fetch("/api/cinema/films").then((r) => r.json());
       const films = data.films || [];
-      filmNavList = films.map((f) => ({
-        id: f.id,
-        title: f.title || f.id,
-        meta: f.meta || "",
-      }));
       const active = ensureCinema().film_id || data.active || "";
       sel.innerHTML = films
         .map((f) => {
@@ -3908,7 +3805,7 @@
       if (!films.length) {
         sel.innerHTML = '<option value="">—</option>';
       }
-      if (filmWorkspace) renderFilmWorkspace();
+      if (planReview) renderPlanReview();
     } catch {
       /* ignore */
     }
@@ -3979,6 +3876,7 @@
       audio: { ...base.audio, ...(data.audio || {}) },
     };
     renderCinema();
+    directorTools.sync(true);
     await fillCinemaFilms();
     if(state.loraCatalog?.length) fillLoraSelect();
     void refreshCinemaPreview();
@@ -4195,6 +4093,10 @@
     const count = Math.ceil(total / clip);
     $("cinema-ai-total").min = String(clip);
     $("cinema-ai-total").max = String(40 * clip);
+    if (ensureCinema().variable_duration) {
+      $("cinema-ai-count").textContent = count + " cenas · duração variável · meta de " + total + " s";
+      return;
+    }
     $("cinema-ai-count").textContent = tf(cinemaStudioMode() === "seamless" ? "aiDirector.countContinuum" : "aiDirector.count", {count, clip, total:count * clip});
   }
   async function planCinemaWithDirector() {
@@ -4233,7 +4135,7 @@
       if (!await saveCinema(true)) throw Error(tt("ui.saveFailed"));
       const filmId = ensureCinema().film_id;
       const response = await fetch("/api/cinema/ai-plan", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({story, shot_count:count, film_id:filmId, continuum:cinemaStudioMode() === "seamless", ui_lang:window.h3Lang?.() || "tr", model:$("director-model")?.value || null})});
+        body:JSON.stringify({story, shot_count:count, target_seconds:ensureCinema().variable_duration ? total : undefined, film_id:filmId, continuum:cinemaStudioMode() === "seamless", ui_lang:window.h3Lang?.() || "tr", model:$("director-model")?.value || null})});
       const plan = await response.json();
       if (!response.ok) throw Error(tt(errDetail(plan)));
       if (ensureCinema().film_id !== filmId) throw Error(tt("aiDirector.filmChanged"));
@@ -4736,20 +4638,22 @@ function renderCinemaLibrary(kind) {
 async function saveAllCinemaAssetsToLibrary() {
     const c = ensureCinema();
     let n = 0;
+    const failed = [];
     for (const kind of ["character", "creature", "vehicle", "location"]) {
       const meta = cinemaKindMeta(kind);
       for (const asset of c[meta.key] || []) {
         if (!asset?.id) continue;
+        if (ensureCinema().film_id !== c.film_id) throw Error("Cópia interrompida após troca de filme.");
         try {
           await saveCinemaAssetToLibrary(meta.kind, asset.id, { quiet: true });
           n += 1;
         } catch {
-          /* keep going */
+          failed.push(asset.name || asset.id);
         }
       }
     }
     await loadCinemaLibrary();
-    toast(tf("cinema.savedAllLib", { n: String(n) }));
+    toast(failed.length ? `${n} referências salvas. Falhas: ${failed.join(", ")}` : tf("cinema.savedAllLib", { n: String(n) }));
     return n;
   }
 
@@ -4822,16 +4726,21 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       setCinemaFold(meta.fold, true);
     }
     renderCinema();
-    if (filmWorkspace) filmWorkspace.render();
+
     toast(tf("cinema.pulledLib", { name: data.asset?.name || "" }));
   }
 
 
+  // Keep the original player and queue, including their controls and listeners.
+  const studioHome = document.createComment("studio workspace");
+  $("view-studio").before(studioHome);
   async function openCinemaStudio() {
+    const grid = document.querySelector("#view-cinema .cinema-grid");
+    if ($("view-studio").parentElement !== grid) grid.append($("view-studio"));
     if (state.studioWorkspace !== "director") {
       state.studioWorkspace = "director";
       document.body.classList.add("ws-director");
-      document.body.classList.remove("ws-scene", "ws-game", "ws-music");
+      document.body.classList.remove("ws-game", "ws-music");
       $("view-studio")?.classList.remove("hidden");
       $("view-music-video")?.classList.add("hidden");
       $("view-influencer")?.classList.add("hidden");
@@ -4844,8 +4753,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         btn.setAttribute("aria-selected", on ? "true" : "false");
       });
       $("panel-workspace-director")?.classList.add("hidden");
-      $("panel-workspace-scene")?.classList.add("hidden");
-      refreshStudioWorkspaceChrome();
       setProdLane("director");
     }
     $("view-gallery")?.classList.add("hidden");
@@ -4868,10 +4775,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     await loadCinema();
     void loadCinemaLibrary();
     syncCinemaStudioMode();
-    renderFilmWorkspace();
+    renderPlanReview();
   }
 
   function closeCinemaStudio() {
+    studioHome.after($("view-studio"));
     if(state.cinemaLibraryView)setCinemaLibraryView(false);
     $("view-cinema")?.classList.add("hidden");
     document.body.classList.remove("cinema-dock-open");
@@ -4959,7 +4867,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (index < 0) return;
     const source = shots[index];
     const clone = {
-      ...source,
+      ...structuredClone(source),
       id: typeof crypto?.randomUUID === "function"
         ? crypto.randomUUID()
         : `shot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -4967,6 +4875,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       enabled: source.enabled !== false,
     };
     cinemaForceLocalShots = true;
+    directorTools.invalidate(clone);
     shots.splice(index + 1, 0, clone);
     if (clone.chapter) setCinemaChapterOpen(clone.chapter, true);
     renderCinemaShots();
@@ -5573,6 +5482,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           link_continue: true,
           seamless: wantSeamless,
           seamless_backend: globalThis.getDirectorContinuumBackend?.() || 'continuum',
+          variable_duration: !!cine.variable_duration,
           continuum_grouping: cine.continuum_grouping || 'cuts',
           prepare_sheets: true,
           force_sheets: !!$("cinema-force-sheets")?.checked,
@@ -5760,7 +5670,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const seedValue = Number.isFinite(options.seed) ? options.seed : Number($("cinema-seed")?.value);
       const payload = {
         shot_id: shotId,
-        duration: Number(shot.durationSec || shot.duration || $("cinema-duration")?.value) || cine.duration || 5,
+        duration: cinemaClipSeconds(shot, cine),
         aspect: state.aspect || "16:9", quality,
         steps: Number($("cinema-steps")?.value) || cine.steps || 20,
         seed: Number.isFinite(seedValue) ? seedValue : -1,
@@ -6680,9 +6590,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   }
 
   function syncDirectorBriefFromResponse(data) {
-    if (!handmadeSceneWorkflow()) applyCinemaFromDirector(data);
+    applyCinemaFromDirector(data);
     const brief = data && data.brief;
-    if (data?.ready) fillHandmadeSections(brief);
     const shots = brief && Array.isArray(brief.shots) ? brief.shots : [];
     if (shots.length) {
       state.directorBrief = brief;
@@ -6710,7 +6619,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       clipDurationSec: clip,
       expectedShotCount: shots.length,
       shots: shots.map((s, i) => ({
-        durationSec: clip,
+        durationSec: cinemaClipSeconds(s, c),
         camera: "",
         action: "",
         dialogue: [],
@@ -6788,7 +6697,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     return [...host.querySelectorAll(".dir-plan-shot")].map((el, i) => {
       const prompt = (el.querySelector("[data-field=h3Prompt]")?.value || "").trim();
       return {
-        durationSec: clip,
+        durationSec: state.directorBrief?.shots?.[i]?.durationSec || clip,
         camera: "",
         action: "",
         dialogue: [],
@@ -6867,10 +6776,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     $("btn-director-send").disabled = !!state.directorBusy;
     document.querySelectorAll("#director-chips .chip").forEach((b) => {
       b.disabled = !!state.directorBusy;
-    });
-    // Sahne / Proje chips stay clickable while director thinks
-    document.querySelectorAll("#scene-purpose-chips .chip, #scene-style-chips .chip").forEach((b) => {
-      b.disabled = false;
     });
   }
 
@@ -7614,7 +7519,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   function syncProjectChips() {
     const musicContext = directorTarget() === "music" ? window.H3MusicProduction?.directorContext?.() : null;
     document
-      .querySelectorAll("#director-chips .chip, #scene-purpose-chips .chip, #scene-style-chips .chip")
+      .querySelectorAll("#director-chips .chip")
       .forEach((btn) => {
         const g = btn.dataset.group;
         let on = false;
@@ -7659,30 +7564,17 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     prepareDraftLora("draft");
     setCinemaStudioMode("seamless", { persist: false });
     renderCinemaKnobs();
-    if (state.studioWorkspace === "scene") window.openContinuumSections?.();
   }
 
-  function handmadeSceneWorkflow() {
-    return state.projectPurpose === "handmade" && state.studioWorkspace === "scene";
-  }
-
-  function fillHandmadeSections(brief) {
-    if (!handmadeSceneWorkflow()) return false;
-    const prompts = (brief?.shots || []).map(shot => String(shot.h3Prompt || shot.prompt || "").trim());
-    return prompts.length > 0 && prompts.every(Boolean) &&
-      window.openContinuumSections?.(prompts);
-  }
-
-  function selectProjectChip(btn, opts) {
+  function selectProjectChip(btn) {
     if (!btn || btn.disabled) return;
     const g = btn.dataset.group;
-    const fromScene = !!(opts && opts.fromScene);
-    if (!fromScene && directorTarget() === "music") {
+    if (directorTarget() === "music") {
       window.H3MusicProduction?.setDirectorSettings?.({ style: btn.dataset.style, duration: btn.dataset.clip });
       syncProjectChips();
       return;
     }
-    if (!fromScene) setDirectorOpen(true);
+    setDirectorOpen(true);
     if (g === "purpose") {
       const p = btn.dataset.purpose;
       state.projectPurpose = state.projectPurpose === p ? null : p;
@@ -7701,21 +7593,19 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       syncProjectChips();
       const label = purposeLabel(state.projectPurpose) || "—";
       if (!state.projectPurpose) {
-        if (!fromScene) appendDirectorMsg("assistant", tt("dir.purposeCleared"));
-        else toast(tt("toast.purposeCleared"));
+        appendDirectorMsg("assistant", tt("dir.purposeCleared"));
         return;
       }
       let note = tf("dir.purposeSet", { label });
       if (state.projectPurpose === "music_video") {
         note += tt("dir.purposeMv");
-        if (fromScene) toast(tt("toast.purposeMv")); } else {
+      } else {
         const extra = ["documentary", "explainer", "intro", "outro"].includes(state.projectPurpose)
           ? tt("dir.extra." + state.projectPurpose)
           : "";
         note += tt("dir.purposeAv") + extra;
-        if (fromScene) toast(tf("toast.purposeAv", { label }));
       }
-      if (!fromScene) appendDirectorMsg("assistant", note);
+      appendDirectorMsg("assistant", note);
       return;
     }
     if (g === "style") {
@@ -7723,13 +7613,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       state.projectStyle = state.projectStyle === s ? null : s;
       syncProjectChips();
       if (!state.projectStyle) {
-        if (!fromScene) appendDirectorMsg("assistant", tt("dir.styleCleared"));
-        else toast(tt("toast.styleCleared"));
+        appendDirectorMsg("assistant", tt("dir.styleCleared"));
         return;
       }
       const sl = styleLabel(state.projectStyle) || state.projectStyle;
-      if (fromScene) toast(tf("toast.style", { style: sl }));
-      else appendDirectorMsg("assistant", tf("dir.styleSet", { style: sl }));
+      appendDirectorMsg("assistant", tf("dir.styleSet", { style: sl }));
       return;
     }
     if (g === "clip") {
@@ -7755,17 +7643,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     };
     message += "\n\n[Active H3 Studio workspace]\n" + JSON.stringify(targetContext);
     if (instructions[targetContext.workspace]) message += "\n" + instructions[targetContext.workspace];
-    const sections = handmadeSceneWorkflow()
-      ? window.getVideoWorkflowPayload?.().continuum_segment_prompts : null;
-    if (sections?.length) {
-      const existing = sections.map((prompt, i) => prompt ? `Section ${i + 1}: ${prompt}` : "").filter(Boolean);
-      message += `\n\nScene Continuum: ${sections.length} cards, ${state.duration || 5} seconds each. ` +
-        "Use the current card count unless I explicitly request a new duration. " +
-        "Return one finished English h3Prompt per card in brief.shots, in order, up to 16 cards. " +
-        "Keep one continuous craft action per card and advance the material from the previous card. " +
-        "Use the same hands, tools, workbench and lighting. Use workshop sounds only.";
-      if (existing.length) message += "\nCurrent card drafts (use as context):\n" + existing.join("\n");
-    }
     const payload = {
       lora_names: (collectLoraPayload().lora_name || "").split("|").filter(Boolean),
       session_id: state.directorSessionId,
@@ -8525,17 +8402,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     return true;
   }
 
-  async function addPromptFromScene() {
-    const ok = await submitGenerate();
-    if (!ok) return false;
-    const ta = $("prompt");
-    if (ta) {
-      ta.value = "";
-      ta.focus();
-    }
-    return true;
-  }
-
   function setQueueFromTexts(texts) {
     state.queueItems = (texts || [])
       .map((t) => (t || "").trim())
@@ -8597,19 +8463,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         endDirectorActivity(activity);
         state.directorApplying = false;
         buttons.forEach(button => { button.disabled = false; });
-      }
-      return;
-    }
-    if (handmadeSceneWorkflow()) {
-      if (!fillHandmadeSections(state.directorBrief)) {
-        toast(tt("dir.handmadeSectionsMissing"));
-        return;
-      }
-      if (queue) {
-        setDirectorOpen(false);
-        await submitGenerate();
-      } else {
-        tToast("toast.shotListTransfer");
       }
       return;
     }
@@ -8850,21 +8703,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     renderJobs();
   }
 
-  function refreshStudioWorkspaceChrome() {
-    const ws = normLane(state.studioWorkspace);
-    const key = ws === "director" ? ws : "scene";
-    const titleEl = $("scene-zone-title");
-    const subEl = $("scene-zone-sub");
-    if (titleEl) titleEl.textContent = tt(`ws.${key}Title`);
-    if (subEl) subEl.innerHTML = tt(`ws.${key}Sub`);
-  }
-
   function setStudioWorkspace(ws) {
-    const next = ws === "music" || ws === "influencer" ? ws : normLane(ws);
+    const next = ["music", "influencer", "game"].includes(ws) ? ws : "director";
     const changed = state.studioWorkspace !== next;
     state.studioWorkspace = next;
     document.body.classList.toggle("ws-director", next === "director");
-    document.body.classList.toggle("ws-scene", next === "scene");
     document.body.classList.toggle("ws-game", next === "game");
     document.body.classList.toggle("ws-music", next === "music");
     $("view-studio")?.classList.toggle("hidden", next === "music" || next === "influencer");
@@ -8878,9 +8721,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     });
     // Landing unused — Direktör opens cinema dock directly
     $("panel-workspace-director")?.classList.add("hidden");
-    $("panel-workspace-scene")?.classList.toggle("hidden", next === "director" || next === "game");
-    refreshStudioWorkspaceChrome();
-    if (next === "scene" && state.produceMode === "cinema") setProduceMode("t2v");
     if (changed) {
       if (next !== "influencer") setProdLane(next === "music" ? "scene" : next);
       if (next === "director") {
@@ -9359,6 +9199,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     document.querySelectorAll("#gallery-kind-switch [data-gallery-kind]").forEach((button) => {
       button.classList.toggle("on", button.dataset.galleryKind === state.galleryKind);
     });
+    $("gallery-edit-video")?.classList.toggle("hidden", state.galleryKind !== "video");
     $("btn-gallery-concat")?.classList.toggle("hidden", state.galleryKind !== "video");
     $("btn-gallery-video-select")?.classList.toggle("hidden", state.galleryKind !== "video");
     $("btn-gallery-download-zip")?.classList.toggle("hidden", state.galleryKind !== "video");
@@ -10099,13 +9940,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const typed = $("prompt")?.value.trim() || "";
     const sectionPrompt = String(window.getContinuumMainPrompt?.() || "").trim();
     let prompt = sectionPrompt || typed;
-    if (handmadeSceneWorkflow()) {
-      const sections = window.getVideoWorkflowPayload?.().continuum_segment_prompts;
-      if (sections?.some(section => !section)) {
-        noteGenerate(tt("dir.handmadeSectionsMissing"));
-        return;
-      }
-    }
     if (!prompt) {
       noteGenerate(tf("toast.writePrompt"));
       return false;
@@ -10134,11 +9968,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         return false;
       }
     }
-    if (isRef && !state.refImages.length && !sceneAssetReferences?.payload().asset_bindings?.length && !window.hasPreparedSceneAudioReference?.()) {
+    if (isRef && !state.refImages.length) {
       noteGenerate(tf("toast.refNeedImage"));
       return false;
     }
-    if (isFace && !state.faceImages.length && !sceneAssetReferences?.payload().asset_bindings?.length) {
+    if (isFace && !state.faceImages.length) {
       noteGenerate(tf("toast.faceNeedPortrait"));
       return false;
     }
@@ -10161,8 +9995,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         project_id: localStorage.getItem("h3.activeProject") || null,
         scene_id: localStorage.getItem("h3.activeScene") || null,
         prompt: withStyleLock(prompt),
-        ...window.getSceneAudioPayload?.(),
-        ...sceneAssetReferences?.payload(),
         duration: state.duration,
         aspect: state.aspect || "16:9",
         quality: state.quality,
@@ -11095,11 +10927,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       }).catch(() => {});
     }, 800);
   }
-  document.addEventListener("click", (e) => {
-    if (e.target.closest?.("#dur-chips, #dur-chips-cont, #quality-chips, #quality-chips-cont, #aspect-chips")) {
-      autosaveProductionSettings();
-    }
-  });
   ["steps", "seed", "sampler", "scheduler", "lora-select"].forEach((id) => {
     $(id)?.addEventListener("change", autosaveProductionSettings);
   });
@@ -11298,20 +11125,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
   });
 
-  document.querySelectorAll("#mode-chips .chip").forEach((btn) => {
-    btn.addEventListener("click", () => setProduceMode(btn.dataset.mode));
-  });
-  document.querySelectorAll("#new-video-input-chips .chip").forEach((btn) => {
-    btn.addEventListener("click", () => setNewVideoInput(btn.dataset.newinput));
-  });
-  document
-    .querySelectorAll("#dur-chips .chip, #dur-chips-cont .chip, #dur-chips-story .chip")
-    .forEach((btn) => {
-      btn.addEventListener("click", () => setDuration(btn.dataset.dur));
-    });
-  document.querySelectorAll("#quality-chips .chip, #quality-chips-cont .chip").forEach((btn) => {
-    btn.addEventListener("click", () => setQuality(btn.dataset.q));
-  });
   document.querySelectorAll(".fps-toggle").forEach((input) => {
     input.addEventListener("change", () => setPostPass(input.checked ? "vfi" : ""));
   });
@@ -11322,33 +11135,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     syncFilePickName(e.target);
     const f = e.target.files && e.target.files[0];
     if (f) void uploadCinemaVoiceClip(f);
-    e.target.value = "";
-  });
-  document.querySelectorAll("#aspect-chips .chip").forEach((btn) => {
-    btn.addEventListener("click", () => setAspect(btn.dataset.aspect));
-  });
-  document.querySelectorAll("#ref-size-chips .chip").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.refImageSize = btn.dataset.refsize || "match";
-      document.querySelectorAll("#ref-size-chips .chip").forEach((b) => {
-        b.classList.toggle("on", b.dataset.refsize === state.refImageSize);
-      });
-    });
-  });
-  $("ref-files")?.addEventListener("change", (e) => {
-    syncFilePickName(e.target);
-    void uploadRefFiles(e.target.files, "ref");
-    e.target.value = "";
-  });
-  $("continue-ref-files")?.addEventListener("change", (e) => {
-    syncFilePickName(e.target);
-    void uploadRefFiles(e.target.files, "continue");
-    e.target.value = "";
-  });
-  $("btn-image-studio-ref")?.addEventListener("click", () => void generateImageStudioReference());
-  $("face-files")?.addEventListener("change", (e) => {
-    syncFilePickName(e.target);
-    void uploadRefFiles(e.target.files, "face");
     e.target.value = "";
   });
   async function refreshPromptRewriterStatus() {
@@ -11543,12 +11329,16 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-cinema-save")?.addEventListener("click", () => void saveCinema(false));
   $("btn-cinema-produce")?.addEventListener("click", () => void produceCinema({ all: true }));
   $("btn-cinema-redo-failed")?.addEventListener("click", () => void redoFailedCinemaShots());
-  $("cinema-duration")?.addEventListener("change", () => {
-    ensureCinema().duration = Number($("cinema-duration").value) || 5;
+  $("cinema-variable-duration")?.addEventListener("change", e => {
+    const film = ensureCinema();
+    film.variable_duration = e.target.checked;
+    $("cinema-duration").disabled = film.variable_duration;
+    renderCinemaShots();
     void saveCinema(true);
   });
-  $("cinema-title")?.addEventListener("change", () => {
-    ensureCinema().title = $("cinema-title").value;
+  $("cinema-duration")?.addEventListener("change", () => {
+    ensureCinema().duration = Number($("cinema-duration").value) || 5;
+    renderCinemaShots();
     void saveCinema(true);
   });
   $("cinema-steps")?.addEventListener("change", () => {
@@ -11718,6 +11508,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       cinemaChapterList().forEach((ch) => setCinemaChapterOpen(ch, ch === targetChapter));
     }
     renderCinema();
+    directorTools.sync(true);
     await fillCinemaFilms();
     const c = data && data.counts ? data.counts : null;
     const extra = c
@@ -11877,6 +11668,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     e.target.value = "";
     if (!f) return;
     const name = String(f.name || "").toLowerCase();
+    if (/\.(md|markdown)$/.test(name)) {
+      void directorTools.markdown(f).catch(err => toast(err.message));
+      return;
+    }
     if (name.endsWith(".json")) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -11992,6 +11787,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const shot = cinemaShotById(card.dataset.id);
     if (!shot) return;
     if (e.target.dataset.field === "text") {
+      directorTools.invalidate(shot);
       shot.text = e.target.value;
       void saveCinema(true);
       scheduleCinemaPreview();
@@ -12122,6 +11918,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const card = modeBtn.closest(".cinema-shot");
       const shot = card ? cinemaShotById(card.dataset.id) : null;
       if (!shot) return;
+      directorTools.invalidate(shot);
       shot.mode = modeBtn.dataset.mode === "continue" ? "continue" : "t2v";
       shot.mode_locked = true;
       renderCinemaShots();
@@ -12281,13 +12078,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     btn.addEventListener("click", () => setFrameSource(btn.dataset.frame, btn.dataset.frameSource));
   });
   $("btn-first-frame-generate")?.addEventListener("click", () => void generateSingleFrame("first"));
-  $("continue-source")?.addEventListener("change", () => {
-    const id = $("continue-source").value;
-    if (id) {
-      state.continueSourceManual = true;
-      void setContinueMode(id);
-    }
-  });
   $("cinema-image-provider")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-image-provider]");
     if (!btn) return;
@@ -12334,77 +12124,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     await useClipAsContinue(job);
   });
 
-  $("btn-batch-add")?.addEventListener("click", () => addPromptFromScene());
-  $("prompt")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      addPromptFromScene();
-    }
-  });
-  $("btn-batch-clear")?.addEventListener("click", () => {
-    state.queueItems = [];
-    renderQueue();
-    tToast("toast.listCleared");
-  });
-
-  $("btn-batch")?.addEventListener("click", async () => {
-    const lines = state.queueItems.map((x) => x.text.trim()).filter(Boolean);
-    if (!lines.length) {
-      tToast("toast.batchAddFirst");
-      return;
-    }
-    state.queueItems.forEach((item, i) => {
-      const ta = $("batch-list")?.querySelectorAll("textarea")[i];
-      if (ta) item.text = ta.value;
-    });
-    const prompts = state.queueItems.map((x) => x.text.trim()).filter(Boolean);
-    const tip = chainTipJob();
-    const faceLockOn = !!$("face-lock-chain")?.checked && state.faceImages.length > 0;
-    try {
-      const payload = {
-        prompts: prompts.map(withStyleLock),
-        ...sceneAssetReferences?.payload(),
-        duration: state.duration,
-        aspect: state.aspect || "16:9",
-        quality: state.quality,
-        link_continue: !!$("link-continue")?.checked,
-        append_to_chain: !!$("link-continue")?.checked,
-        face_lock: true,
-        seed: numOr("seed", -1),
-        purpose: state.projectPurpose || null,
-        silent_audio: state.projectSilent || state.projectPurpose === "music_video",
-        music_id: state.projectPurpose === "music_video" ? state.musicId : null,
-        ...collectGenerateKnobs(),
-        backdrop: state.backdrop || null,
-      };
-      if (faceLockOn) {
-        payload.ref_images = state.faceImages.map((x) => x.name);
-        payload.ref_image_size = "max";
-        payload.ref_role = "face";
-      }
-      const r = await fetch("/api/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await r.json();
-      if (!r.ok) throw new Error(errDetail(data));
-      toast(
-        faceLockOn
-          ? tf("toast.batchFaceLock", { n: String(data.count) })
-          : tip
-            ? tf("toast.batchContinueChain", { n: String(data.count) })
-            : data.count > 1
-              ? tf("toast.batchMixed", { n: String(data.count) })
-              : tf("toast.batchQueued", { n: String(data.count) })
-      );
-      setDirectorOpen(false);
-      state.playerCleared = false;
-      await refreshJobs();
-    } catch (e) {
-      toast(String(e.message || e));
-    }
-  });
 
   $("btn-stop").onclick = async () => {
     try {
@@ -12663,13 +12382,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   document.querySelectorAll("#director-chips .chip").forEach((btn) => {
     btn.addEventListener("click", () => selectProjectChip(btn));
   });
-  const sceneProject = $("scene-project");
-  if (sceneProject) {
-    sceneProject.addEventListener("click", (e) => {
-      const btn = e.target.closest("#scene-purpose-chips .chip, #scene-style-chips .chip");
-      if (btn) selectProjectChip(btn, { fromScene: true });
-    });
-  }
   syncProjectChips();
   $("llm-provider")?.addEventListener("change", () => {
     void onLlmProviderChanged($("llm-provider").value);
@@ -13633,7 +13345,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (!$("view-settings")?.classList.contains("hidden")) { void loadH3Models(); void refreshNotifySettings(); }
     if (state.musicMeta) renderMusicLyricTimeline();
     ensureCinema();
-    refreshStudioWorkspaceChrome();
     syncProjectChips();
     refreshModeHints();
     updateProjectAudioHint();
@@ -13690,7 +13401,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   setPostPass(state.postPass);
   setProduceMode("t2v");
   syncChromeFitFromStorage();
-  setStudioWorkspace("scene");
   // Açılış / yenileme: player hattı sıfır; Comfy kuyruğuna dokunulmaz
   clearPlayer({ quiet: true });
   setDirectorOpen(false);
@@ -13721,7 +13431,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   let projectMenuOpen = false;
   const projectMenu = $("project-menu");
   const projectList = $("project-list");
-  const projectSceneList = $("project-scene-list");
   const projectName = $("active-project-name");
   const projectRequest = async (url, options) => {
     const response = await fetch(url, options);
@@ -13750,7 +13459,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         $("btn-projects")?.setAttribute("aria-expanded", "false");
         renderProjectList(projects);
         document.dispatchEvent(new CustomEvent("h3-project-changed", { detail: project }));
-        void refreshProjectScenes(project.id);
       });
       projectList.appendChild(button);
     });
@@ -13765,35 +13473,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         projectName.textContent = current.name;
       }
       renderProjectList(data.projects);
-      if (current) await refreshProjectScenes(current.id);
     } catch (error) {
       projectList.innerHTML = `<span class="muted">${escapeHtml(error.message)}</span>`;
     }
-  };
-  const refreshProjectScenes = async (projectId) => {
-    try {
-      const data = await projectRequest(`/api/projects/${encodeURIComponent(projectId)}/scenes`);
-      projectSceneList.innerHTML = "";
-      if (!data.scenes.length) {
-        projectSceneList.innerHTML = '<span class="muted">Nenhuma cena ainda.</span>';
-        return;
-      }
-      data.scenes.forEach((scene) => {
-        const item = document.createElement("div");
-        item.className = "project-scene";
-        item.innerHTML = `<strong>${escapeHtml(scene.title)}</strong><small>${scene.status} · ${scene.position + 1}</small>`;
-        item.title = scene.prompt || "Cena sem prompt";
-        item.addEventListener("click", async () => {
-          openFocusScene(projectId, scene);
-          try {
-            const takes = await projectRequest(`/api/projects/${encodeURIComponent(projectId)}/scenes/${encodeURIComponent(scene.id)}/takes`);
-            const versions = takes.takes.map((take) => `v${take.version} ${take.status}`).join(" · ") || "sem takes";
-            item.querySelector("small").textContent = `${scene.status} · ${versions}`;
-          } catch (error) { toast(error.message); }
-        });
-        projectSceneList.appendChild(item);
-      });
-    } catch (error) { projectSceneList.innerHTML = `<span class="muted">${escapeHtml(error.message)}</span>`; }
   };
   let focusProjectId = "";
   let focusScene = null;
@@ -13912,6 +13594,21 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     $("focus-video-a").src = `/api/clips/${encodeURIComponent(a.job_id)}/video`;
     $("focus-video-b").src = `/api/clips/${encodeURIComponent(b.job_id)}/video`;
   });
+  function closeProjectMenu() {
+    if (!projectMenuOpen) return;
+    projectMenuOpen = false;
+    projectMenu.classList.add("hidden");
+    $("btn-projects").setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("pointerdown", e => {
+    if (!e.target.closest("#project-menu, #btn-projects")) closeProjectMenu();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && projectMenuOpen) {
+      closeProjectMenu();
+      $("btn-projects").focus();
+    }
+  });
   $("btn-projects")?.addEventListener("click", () => {
     projectMenuOpen = !projectMenuOpen;
     projectMenu.classList.toggle("hidden", !projectMenuOpen);
@@ -13929,20 +13626,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       await refreshProjects();
     } catch (error) { toast(error.message); }
   });
-  $("btn-scene-new")?.addEventListener("click", async () => {
-    const projectId = localStorage.getItem(PROJECT_KEY);
-    if (!projectId) return toast("Selecione um projeto primeiro");
-    const title = window.prompt("Nome da cena:");
-    if (!title?.trim()) return;
-    const prompt = window.prompt("Descrição inicial da cena:") || "";
-    try {
-      await projectRequest(`/api/projects/${encodeURIComponent(projectId)}/scenes`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), prompt })
-      });
-      await refreshProjectScenes(projectId);
-      toast("Cena criada");
-    } catch (error) { toast(error.message); }
-  });
   void refreshProjects();
+  setStudioWorkspace("director");
 })();

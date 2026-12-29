@@ -170,6 +170,7 @@ _EMPTY: dict[str, Any] = {
     "setup": dict(_DEFAULT_SETUP),
     "audio": dict(_DEFAULT_AUDIO),
     "duration": 5,
+    "variable_duration": False,
     "quality": "720",
     "steps": 20,
     "lora_selection": [],
@@ -1130,6 +1131,23 @@ def parse_h3_prompt(text: Any) -> dict[str, str]:
     return out
 
 
+def clip_seconds(shot, default, variable):
+    return int((shot.get("durationSec") if variable else None) or default)
+
+
+def split_duration_runs(chunks, default):
+    """Native runs share one duration. Preserve cuts, order and prompt alignment."""
+    result = []
+    for shots, prompts in chunks:
+        start = 0
+        for i in range(1, len(shots)):
+            if clip_seconds(shots[i], default, True) != clip_seconds(shots[start], default, True):
+                result.append((shots[start:i], prompts[start:i]))
+                start = i
+        result.append((shots[start:], prompts[start:]))
+    return result
+
+
 def _clean_shot(item: Any, index: int = 0, look_id: str = "") -> dict[str, Any]:
     if isinstance(item, str):
         item = {"text": item}
@@ -1169,9 +1187,10 @@ def _clean_shot(item: Any, index: int = 0, look_id: str = "") -> dict[str, Any]:
     section_id = str(item.get("sectionId") or item.get("section_id") or "").strip()
     if section_id:
         out["section_id"] = section_id
-    if item.get("durationSec") not in (None, ""):
+    seconds = item.get("durationSec") or item.get("duration")
+    if seconds not in (None, ""):
         try:
-            out["durationSec"] = max(1, min(15, int(item.get("durationSec") or 5)))
+            out["durationSec"] = max(1, min(15, int(seconds)))
         except Exception:
             pass
     if _has_author_fields(structured):
@@ -1386,6 +1405,7 @@ def save(data: dict[str, Any], *, preserve_stills: bool = True,
         "setup": _clean_setup(data.get("setup")),
         "audio": _clean_audio(data.get("audio")),
         "duration": duration,
+        "variable_duration": bool(data.get("variable_duration", prev.get("variable_duration", False) if fid == prev.get("film_id") else False)),
         "continuum_grouping": ('chapter' if data.get('continuum_grouping', prev.get('continuum_grouping')) == 'chapter' else 'cuts'),
         "quality": str(data.get("quality") or "720"),
         "steps": steps,
@@ -2357,8 +2377,7 @@ def lint_shots(
     audio = _clean_audio(lib.get("audio"))
     silent = audio.get("mode") == "silent"
     voice_key = _lint_lang_key(audio.get("voice_lang") or "English")
-    dur = max(1.0, float(duration or 5))
-    word_cap = int(round(dur * _LINT_WORDS_PER_SEC))
+
     full_ids = [str(s.get("id") or "") for s in (lib.get("shots") or []) if isinstance(s, dict)]
     first_text_id = next(
         (str(s.get("id") or "") for s in (lib.get("shots") or [])
@@ -2379,6 +2398,8 @@ def lint_shots(
     for pos, shot in enumerate(shots or []):
         if not isinstance(shot, dict):
             continue
+        dur = clip_seconds(shot, duration or 5, lib.get("variable_duration"))
+        word_cap = int(round(dur * _LINT_WORDS_PER_SEC))
         text = str(shot.get("text") or "").strip()
         sid = str(shot.get("id") or "")
         idx = (full_ids.index(sid) + 1) if sid and sid in full_ids else pos + 1
@@ -3342,8 +3363,8 @@ def _shot_from_section(item: Any, index: int, look_id: str = "") -> dict[str, An
         "section_id": item.get("id") or item.get("section_id") or "",
         "mode_locked": bool(item.get("type") or item.get("mode")),
     }
-    if item.get("duration") not in (None, ""):
-        payload["durationSec"] = item.get("duration")
+    if item.get("durationSec") or item.get("duration"):
+        payload["durationSec"] = item.get("durationSec") or item.get("duration")
     if _has_author_fields(structured):
         payload["structured"] = structured
     for key in ("take_index", "take_title", "take_id"):
@@ -3489,7 +3510,7 @@ def import_project_json(
         data = json.loads(json.dumps(_EMPTY))
         data["film_id"] = uuid.uuid4().hex[:10]
         # A new film must inherit the UI production choices, not JSON defaults.
-        for key in ("setup", "audio", "duration", "quality", "steps", "seed", "seed_lock", "studio_mode"):
+        for key in ("setup", "audio", "duration", "variable_duration", "quality", "steps", "seed", "seed_lock", "studio_mode"):
             data[key] = json.loads(json.dumps(cur.get(key)))
     else:
         data = cur

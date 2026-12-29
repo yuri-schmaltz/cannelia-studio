@@ -154,6 +154,17 @@ See "Next up" above.
 
 **Builds on:** FL2VA `last_frame_name` (already in t2v graph), storyboard keyframe mode.
 
+### 8. Cinematic style library for Scene and Director
+
+**Proposed project.** Let creators compare a visual style on the same storyboard frame, then apply it to a standalone video, a whole film, a chapter or an individual shot.
+
+- [ ] Inventory existing genre packs and expose them as searchable cards with a preview, palette, lighting, texture, framing and camera movement. Allow users to duplicate, edit, version and share presets as local JSON without project media.
+- [ ] Resolve each field from film to chapter to shot. Preserve explicit shot directions by default. Show inherited values, conflicts and affected shots before applying. Allow reverting to the previous version.
+- [ ] Keep sound, music and dialogue settings independent and opt-in. Protect cast and location bindings, IDs, duration, continuity and approved takes. Applying a preset must never enqueue a render.
+- [ ] Record the resolved settings and preset version with each take. Verify that a saved project reopens with identical settings after the library changes and that legacy projects remain unchanged without a selection.
+
+**Builds on** `studio/lib/skills.py` genre packs, `cinema.compose_h3_prompt`, Director storyboard previews and shot variants.
+
 ---
 
 ## Later

@@ -1457,6 +1457,7 @@ class ImageStudioReferenceBody(BaseModel):
 
 
 class BatchBody(BaseModel):
+    shot_durations: Optional[list[int]] = None
     asset_auto_match: bool = False
     first_frame_names: Optional[list[Optional[str]]] = None
     asset_bindings: Optional[list[dict[str, Any]]] = None
@@ -1503,6 +1504,7 @@ class BatchBody(BaseModel):
 
 
 class CinemaProduceBody(BaseModel):
+    variable_duration: bool = False
     shots: Optional[list[Any]] = None
     script: Optional[str] = None
     shot_modes: Optional[list[str]] = None
@@ -3344,6 +3346,10 @@ async def batch(body: BatchBody):
     prompts = [cinema.resolve_cinematic_viewpoint(p.strip()) for p in body.prompts if p.strip()]
     if not prompts:
         raise HTTPException(400, "no prompt")
+    if body.shot_durations is not None and (
+        len(body.shot_durations) != len(prompts) or any(d not in ALLOWED_DURATIONS for d in body.shot_durations)
+    ):
+        raise HTTPException(400, f"Use uma duração por cena entre as opções {ALLOWED_DURATIONS}.")
     if body.prompt_rewriter_enabled:
         rewritten_prompts = []
         for i, p in enumerate(prompts):
@@ -3433,6 +3439,7 @@ async def batch(body: BatchBody):
         native_chain = bool(caps.get("native_tail_ready") and caps.get("continuum_ready"))
     async with _lock:
         for i, text in enumerate(prompts):
+            seconds = body.shot_durations[i] if body.shot_durations else body.duration
             seed = body.seed if body.seed >= 0 else (int(time.time() * 1000) + i) % (2**53)
             want_continue = False
             if use_per_shot:
@@ -3484,7 +3491,7 @@ async def batch(body: BatchBody):
                 "id": str(uuid.uuid4()),
                 "status": "queued",
                 "prompt": shot_text,
-                "duration": body.duration,
+                "duration": seconds,
                 "aspect": body.aspect,
                 "quality": normalize_quality(body.quality),
                 "width": w,
@@ -3556,8 +3563,8 @@ async def batch(body: BatchBody):
                 job["batch_id"] = body.cinema_batch
             if body.score_id:
                 job["score_id"] = body.score_id
-            if native_chain and cont_from and mode in ("continue", "face_continue"):
-                _make_native_continue(job, body.duration)
+            if native_chain and seconds >= 4 and cont_from and mode in ("continue", "face_continue"):
+                _make_native_continue(job, seconds)
                 source = next((j for j in created if j["id"] == cont_from), None)
                 if source and source.get("mode") != "continuum":
                     source["save_continuation_tail"] = True
@@ -4159,6 +4166,18 @@ class CinemaIngestBody(BaseModel):
     model: Optional[str] = None
     duration: Optional[int] = None
     prompt_rewriter_enabled: bool = False
+
+
+@app.post("/api/cinema/markdown-preview")
+async def cinema_markdown_preview(body: CinemaIngestBody):
+    from lib.film_project import parse_markdown
+    try:
+        film = parse_markdown(body.text)
+    except ValueError as exc:
+        raise HTTPException(400, "Use listas com **Cena 1** e ação: descrição.") from exc
+    if any(not shot["text"].strip() for shot in film["shots"]):
+        raise HTTPException(400, "Cada cena precisa de uma ação.")
+    return film
 
 
 @app.get("/api/prompt-rewriter/status")
@@ -4886,6 +4905,8 @@ async def _queue_cinema_seamless(
     grouping = getattr(body, 'continuum_grouping', 'cuts')
     chunks = (continuum.director_takes(parsed, prompts, pack=pack, grouping=grouping) if use_continuum
               else cinema.group_seamless_takes(parsed, prompts, pack=pack))
+    if getattr(body, "variable_duration", False):
+        chunks = cinema.split_duration_runs(chunks, body.duration)
     take_total = len(chunks)
     w, h = resolve_size(body.aspect, body.quality)
     steps = body.steps if body.steps and body.steps > 0 else 20
@@ -4895,6 +4916,7 @@ async def _queue_cinema_seamless(
     base_seed = body.seed if body.seed >= 0 else int(time.time() * 1000) % (2**53)
     shot_offset = 0
     for take_i, (chunk_parsed, chunk_prompts) in enumerate(chunks, start=1):
+        seconds = cinema.clip_seconds(chunk_parsed[0], body.duration, getattr(body, "variable_duration", False))
         texts: list[str] = []
         bound_hits: list[dict] = []
         for local_i, text in enumerate(chunk_prompts):
@@ -4953,7 +4975,7 @@ async def _queue_cinema_seamless(
             "status": "queued",
             "prompt": script,
             "script": script,
-            "duration": body.duration,
+            "duration": seconds,
             "aspect": body.aspect,
             "quality": normalize_quality(body.quality),
             "width": w,
@@ -4972,7 +4994,7 @@ async def _queue_cinema_seamless(
             "created_at": time.time(),
             "mode": "continuum" if use_continuum else "multishot",
             **({'continuum_run':'studio_' + uuid.uuid4().hex,
-                'continuum_prompts':texts, 'continuum_chunk_seconds':body.duration,
+                'continuum_prompts':texts, 'continuum_chunk_seconds':seconds,
                 'continuum_ref_assignments':ref_assignments,
                 'reference_manifest':take_manifest,
                 'reference_selection':{
@@ -5014,7 +5036,7 @@ async def _queue_cinema_seamless(
             job['continuum_scene_ids'] = [s.get('id') for s in chunk_parsed]
             job['continuum_grouping'] = grouping
             job['continuum_ignored_guides'] = ignored_guides
-            job['planned_duration'] = body.duration * len(texts)
+            job['planned_duration'] = seconds * len(texts)
             continuing_chapter = (chapter_sequence and take_i > 1 and
                                   (chunk_parsed[0].get('chapter') or 'Bölüm 1') == (chunks[take_i-2][0][-1].get('chapter') or 'Bölüm 1'))
             if continuing_chapter:
@@ -5131,7 +5153,7 @@ async def _queue_director_chains(*, body, parsed, prompts, lib, audio, cinema_ba
                 director_root_id=root_id,
                 director_parent_id=(None if idx == 0 and first_mode != 'continue' else root_id),
                 director_chain_role=('new' if idx == 0 and first_mode != 'continue' else 'continue'),
-                save_continuation_tail=bool(capabilities.get('native_tail_ready') and body.duration >= 4),
+                save_continuation_tail=bool(capabilities.get('native_tail_ready') and job.get('duration', body.duration) >= 4),
                 film_id=lib.get('film_id'),
             )
             job['shot_index'] = scene_order.get(job.get('shot_id'), job.get('shot_index') or (offset + 1))
@@ -6315,7 +6337,7 @@ async def cinema_produce_one(body: CinemaSingleProduceBody):
     refs = []
     batch_id = str(uuid.uuid4())[:8]
     native_tail_ready = (await workflow_capabilities()).get('native_tail_ready', False)
-    if mode == 'continue':
+    if mode == 'continue' or (lib.get('variable_duration') and 4 <= body.duration <= 15 and body.duration not in ALLOWED_DURATIONS):
         chain_body = CinemaProduceBody(**body.model_dump(exclude={'shot_id'}), prepare_sheets=False)
         return await _queue_director_chains(
             body=chain_body, parsed=[shot], prompts=[prompt], lib=lib, audio=audio,
@@ -6755,6 +6777,12 @@ async def cinema_produce(body: CinemaProduceBody):
     max_shots = _get_cinema_max_shots()
     if len(parsed) > max_shots:
         raise HTTPException(400, f"At most {max_shots} shots")
+    if getattr(body, "variable_duration", False):
+        allowed = range(4, 16) if body.seamless_backend == "continuum" else ALLOWED_DURATIONS
+        for index, shot in enumerate(parsed, 1):
+            seconds = cinema.clip_seconds(shot, body.duration, True)
+            if seconds not in allowed:
+                raise HTTPException(400, f"Cena {index}: {seconds}s incompatível com este modo. Durações em segundos: {list(allowed)}.")
     if body.prepare_sheets and (not body.seamless or body.seamless_backend == 'continuum'):
         lib0 = cinema.load()
         already = lib0.get("pending_produce")
@@ -6772,6 +6800,7 @@ async def cinema_produce(body: CinemaProduceBody):
         if body.audio is not None:
             lib0["audio"] = cinema._clean_audio(body.audio)
         lib0["duration"] = body.duration
+        lib0["variable_duration"] = body.variable_duration
         lib0["quality"] = normalize_quality(body.quality)
         lib0["steps"] = body.steps if body.steps and body.steps > 0 else 20
         cinema.save(lib0)
@@ -6810,6 +6839,7 @@ async def cinema_produce(body: CinemaProduceBody):
     lib["shots"] = _merge_produce_shots_into_lib(lib.get("shots") or [], parsed)
     lib["script"] = "\n\n---\n\n".join(s["text"] for s in parsed if s.get("text"))
     lib["duration"] = body.duration
+    lib["variable_duration"] = body.variable_duration
     lib["quality"] = normalize_quality(body.quality)
     lib["steps"] = body.steps if body.steps and body.steps > 0 else 20
     look = cinema.setup_preamble(lib.get("setup") or {})
@@ -6936,6 +6966,7 @@ async def cinema_produce(body: CinemaProduceBody):
             modes=modes,
             shot_bindings=[s.get("bindings") for s in to_queue],
             first_frame_names=[s.get("first_frame_name") or None for s in to_queue],
+            shot_durations=[cinema.clip_seconds(s, body.duration, True) for s in to_queue] if body.variable_duration else None,
             duration=body.duration,
             aspect=body.aspect,
             quality=body.quality,
@@ -7515,6 +7546,7 @@ async def cinema_import_json(body: CinemaImportJsonBody):
 
 
 class CinemaAIPlanBody(BaseModel):
+    target_seconds: Optional[int] = Field(default=None, ge=4, le=600)
     story: str = Field(min_length=1, max_length=24000)
     shot_count: int = Field(default=12, ge=1, le=40)
     film_id: str
@@ -7541,6 +7573,8 @@ async def cinema_ai_plan(body: CinemaAIPlanBody):
         model = await llm.resolve_model(body.model or _director_model)
         clip = int(current.get("duration") or 5)
         continuum_mode = body.continuum if body.continuum is not None else current.get('studio_mode') == 'seamless'
+        if current.get("variable_duration"):
+            current = {**current, "target_seconds": body.target_seconds}
         messages = cinema_planner.planning_messages(current, cinema.project_json_template(),
             body.story.strip(), body.shot_count, clip, body.ui_lang, "",
             continuum=continuum_mode)

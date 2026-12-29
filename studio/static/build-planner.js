@@ -1,4 +1,4 @@
-/* Handmade step-by-step build planner — Scene + Director. Never queues GPU jobs. */
+/* Handmade step-by-step build planner — Director. Never queues GPU jobs. */
 (() => {
   const tr = () => window.h3Lang?.() === "tr";
   const t = (key, fallback) => {
@@ -13,12 +13,8 @@
       || window.state?.cinema?.setup?.purpose === "handmade";
   }
 
-  function isDirector() {
-    return document.body.classList.contains("ws-director");
-  }
-
   function panel() {
-    const id = isDirector() ? "build-planner-panel-director" : "build-planner-panel-scene";
+    const id = "build-planner-panel-director";
     return document.getElementById(id);
   }
 
@@ -205,7 +201,7 @@
     if (!plan) return;
     readDomIntoPlan();
     const key = (window.state?.cinema?.film_id || "scene") + ":handmade";
-    const workspace = isDirector() ? "director" : "scene";
+    const workspace = "director";
     const response = await fetch("/api/build-plan/saved", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -216,38 +212,6 @@
     if (workspace === "director" && window.state?.cinema) window.state.cinema.build_plan = plan;
     try { localStorage.setItem("h3-build-plan:" + key, JSON.stringify(plan)); } catch {}
     setStatus(t("buildPlan.saved", "Plan saved."));
-  }
-
-  async function applyScene(partIndex = 1) {
-    if (!plan) return;
-    readDomIntoPlan();
-    const response = await fetch("/api/build-plan/transfer/scene", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan, part_index: partIndex }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "transfer failed");
-    if (data.queued_render) throw new Error("unexpected render");
-    const transfer = data.transfer || {};
-    const opened = window.openContinuumPart?.(transfer)
-      || (window.openContinuumSections?.(transfer.continuum_segment_prompts || [], transfer.continuum_context || "")
-        ? { ok: true, partIndex: 1, partCount: 1 } : false);
-    await savePlan().catch(() => {});
-    if (!opened || !opened.ok) {
-      setStatus(t("buildPlan.applySceneFail", "Could not open Continuum sections."));
-      return;
-    }
-    if ((transfer.part_count || opened.partCount || 1) > 1) {
-      setStatus(
-        (transfer.message || "")
-        || t("buildPlan.appliedSceneParts", "Opened Continuum part {n}/{total}. Remaining stages are kept for later parts — nothing was dropped.")
-          .replace("{n}", String(opened.partIndex || partIndex))
-          .replace("{total}", String(transfer.part_count || opened.partCount))
-      );
-      return;
-    }
-    setStatus(t("buildPlan.appliedScene", "Stages applied to Continuum sections. Generate separately when ready."));
   }
 
   async function applyDirector() {
@@ -402,7 +366,6 @@
     if (event.target.closest("[data-bp-audit]")) return void reaudit();
     if (event.target.closest("[data-bp-save]")) return void savePlan().catch((e) => setStatus(String(e.message || e)));
     if (event.target.closest("[data-bp-add]")) return addStage();
-    if (event.target.closest("[data-bp-scene]")) return void applyScene().catch((e) => setStatus(String(e.message || e)));
     if (event.target.closest("[data-bp-director]")) return void applyDirector().catch((e) => setStatus(String(e.message || e)));
     bindStageClicks(event);
   }

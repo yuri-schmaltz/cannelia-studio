@@ -181,28 +181,34 @@ def parse_markdown(text):
     for line in text.splitlines():
         if line.startswith("# "):
             title = line[2:].strip()
-        if re.match(r"###\s+(Characters|Karakterler)", line, re.I): section = "characters"
-        elif re.match(r"###\s+(Places|Locations|Mekanlar|Mekânlar)", line, re.I): section = "locations"
-        elif re.match(r"###\s+(Creatures|Yaratıklar)", line, re.I): section = "creatures"
-        elif re.match(r"###\s+(PART|BÖLÜM)\s+\d+", line, re.I):
+        if re.match(r"###\s+(Characters|Karakterler|Personagens)", line, re.I): section = "characters"
+        elif re.match(r"###\s+(Places|Locations|Mekanlar|Mekânlar|Locais|Cenários)", line, re.I): section = "locations"
+        elif re.match(r"###\s+(Creatures|Yaratıklar|Criaturas)", line, re.I): section = "creatures"
+        elif re.match(r"###\s+(Vehicles|Veículos)", line, re.I): section = "vehicles"
+        elif re.match(r"#{2,3}\s+(PART|BÖLÜM|Cap[ií]tulo|Chapter)\s+\d+", line, re.I):
             chapter, section = line.lstrip("# ").strip(), ""
         m = re.match(r"\s*[*-]\s+\*\*(.+?)\*\*\s*[—–-]\s*(.+)", line)
         if section and m:
             name, notes = m.groups()
             kind = "creatures" if section == "characters" and re.search(r"\bdragon\b", notes, re.I) else section
             assets[kind].append({"id": uuid.uuid4().hex, "name": name, "notes": notes, "kind": kind[:-1], "images": []})
-        m = re.match(r"\s*[*-]\s+\*\*(?:Shot|Çekim)\s+(\d+)\*\*", line, re.I)
+        m = re.match(r"\s*[*-]\s+\*\*(?:Shot|Çekim|Cena)\s+(\d+)\*\*", line, re.I)
         if m:
             current = {"id": uuid.uuid4().hex, "chapter": chapter, "scene": "", "text": "", "mode": "t2v", "bindings": [], "review": "draft", "_names": []}
             shots.append(current)
-        m = re.match(r"\s*[*-]\s+(mode|cast|place|action):\s*(.*)", line, re.I)
+        m = re.match(r"\s*[*-]\s+(mode|cast|place|action|modo|elenco|local|ação|acao|duration|durationSec|duração|duracao):\s*(.*)", line, re.I)
         if current is not None and m:
             key, value = m.groups()
-            if key.lower() == "mode": current["mode"] = "continue" if value == "continue" else "t2v"
-            elif key.lower() == "action": current["text"] = value
+            if key.lower() in ("mode", "modo"): current["mode"] = "continue" if value.strip().lower() in ("continue", "continuação") else "t2v"
+            elif key.lower() in ("duration", "durationsec", "duração", "duracao"):
+                seconds = int(value.strip().lower().removesuffix("s").strip())
+                if not 2 <= seconds <= 15:
+                    raise ValueError("Duração inválida")
+                current["durationSec"] = seconds
+            elif key.lower() in ("action", "ação", "acao"): current["text"] = value
             else:
                 current["_names"].extend(n.strip() for n in value.split(",") if n.strip() not in ("—", "-"))
-                if key.lower() == "place": current["scene"] = value
+                if key.lower() in ("place", "local"): current["scene"] = value
     by_name = {a["name"].casefold(): a for k in KINDS for a in assets[k]}
     warnings = []
     for a in assets["characters"]:
