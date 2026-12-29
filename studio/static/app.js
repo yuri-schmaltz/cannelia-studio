@@ -3007,9 +3007,9 @@
       (title
         ? '<p class="cinema-shot-title">' + htmlEsc(title) + "</p>"
         : "") +
-      '<p class="cinema-shot-summary">' +
-      htmlEsc(summary) +
-      "</p>" +
+      (summary && (!title || summary.trim().toLowerCase() !== title.trim().toLowerCase())
+        ? '<p class="cinema-shot-summary">' + htmlEsc(summary) + "</p>"
+        : "") +
       '<div class="cinema-shot-actions">' +
       '<button type="button" class="cta cinema-shot-produce">' +
       tt("cinema.sectionProduce") +
