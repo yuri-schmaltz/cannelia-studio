@@ -3045,8 +3045,8 @@
       n > 0
         ? (cinemaStudioMode() === 'seamless' && globalThis.H3DirectorChains?.sequenceGroups
             ? globalThis.H3DirectorChains.sequenceGroups(shots).map((group, chainIndex) =>
-                '<section class="director-sequence"><h3>' + htmlEsc('Continuum ' + (chainIndex + 1)) +
-                '</h3><p class="muted">' + htmlEsc(uiLang() !== 'tr' ? 'New video → ordered continuation sections' : 'Yeni video → sırayla işlenen devam bölümleri') + '</p>' +
+                '<section class="director-sequence"><div class="director-sequence-head"><h3>' + htmlEsc('Continuum ' + (chainIndex + 1)) +
+                '</h3><span class="muted">' + htmlEsc(uiLang() !== 'tr' ? 'New video → ordered continuation sections' : 'Yeni video → sırayla işlenen devam bölümleri') + '</span></div>' +
                 group.shots.map((s, i) => {
                   const promptHtml = '<details class="director-section-prompt"><summary>' + htmlEsc((uiLang() !== 'tr' ? 'Section prompt ' : 'Bölüm promptu ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>';
                   const cardHtml = cinemaShotHtml(s, globalIndexStart + shots.indexOf(s), shots.indexOf(s), n);

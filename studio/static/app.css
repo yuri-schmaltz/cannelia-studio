@@ -3270,7 +3270,9 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 }
 .director-sequence { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 12px 0; min-width: 0; }
 .director-sequence > h3 { margin: 0; color: var(--accent); }
-.director-sequence > p.muted { margin: 0; }
+.director-sequence-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.director-sequence-head h3 { margin: 0; color: var(--accent); white-space: nowrap; }
+.director-sequence-head .muted { margin: 0; font-size: .74rem; white-space: nowrap; }
 .director-sequence > [data-add-continuum-section] { align-self: flex-start; }
 .director-scene-tools [data-tool="up"],
 .director-scene-tools [data-tool="down"] { display: none !important; }
