@@ -3047,8 +3047,11 @@
             ? globalThis.H3DirectorChains.sequenceGroups(shots).map((group, chainIndex) =>
                 '<section class="director-sequence"><h3>' + htmlEsc('Continuum ' + (chainIndex + 1)) +
                 '</h3><p class="muted">' + htmlEsc(uiLang() !== 'tr' ? 'New video → ordered continuation sections' : 'Yeni video → sırayla işlenen devam bölümleri') + '</p>' +
-                group.shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + shots.indexOf(s), shots.indexOf(s), n) +
-                  '<details class="director-section-prompt"><summary>' + htmlEsc((uiLang() !== 'tr' ? 'Section prompt ' : 'Bölüm promptu ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>').join('') +
+                group.shots.map((s, i) => {
+                  const promptHtml = '<details class="director-section-prompt"><summary>' + htmlEsc((uiLang() !== 'tr' ? 'Section prompt ' : 'Bölüm promptu ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>';
+                  const cardHtml = cinemaShotHtml(s, globalIndexStart + shots.indexOf(s), shots.indexOf(s), n);
+                  return cardHtml.endsWith('</article>') ? cardHtml.slice(0, -10) + promptHtml + '</article>' : cardHtml + promptHtml;
+                }).join('') +
                 '<button type="button" class="btn-secondary" data-add-continuum-section="' + htmlEsc(group.shots[group.shots.length - 1].id) + '">' + htmlEsc(uiLang() !== 'tr' ? '+ Continuation section' : '+ Devam bölümü') + '</button></section>').join('')
             : shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + i, i, n)).join(''))
         : '<p class="muted cinema-chapter-empty">' + htmlEsc(tt("cinema.chapterEmpty")) + "</p>";

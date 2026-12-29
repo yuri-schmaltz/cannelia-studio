@@ -3270,7 +3270,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 }
 .director-sequence { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 12px 0; min-width: 0; }
 .director-sequence > h3 { margin: 0 0 6px; color: var(--accent); }
-.director-section-prompt { margin: 0 0 14px; padding: 8px; border-left: 2px solid var(--accent); }
+.director-section-prompt { margin: 8px 0 0; padding: 8px 10px; border-left: 2px solid var(--accent); border-top: 1px solid rgba(255,255,255,.06); border-radius: 0 6px 6px 0; background: rgba(255,255,255,.02); }
 .director-section-prompt textarea { width: 100%; min-height: 150px; margin-top: 8px; box-sizing: border-box; resize: vertical; }
 .cinema-lora-drop .res-drop-toggle {
   min-width: 88px;
