@@ -3276,7 +3276,108 @@ body.ws-director .zone-player .player-actions .btn-ghost {
 .director-sequence > [data-add-continuum-section] { align-self: flex-start; }
 .director-scene-tools [data-tool="up"],
 .director-scene-tools [data-tool="down"] { display: none !important; }
+.cinema-shot-sum,
 .cinema-chapter-sum { cursor: default !important; }
+.director-sequence .cinema-shot {
+  padding: 12px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255,255,255,.08) !important;
+  background: rgba(255,255,255,.02) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.director-sequence .cinema-shot-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  margin: 0 !important;
+}
+.director-sequence .cinema-shot-head .idx {
+  font-size: .72rem !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  white-space: nowrap !important;
+}
+.director-sequence .cinema-shot-head .cinema-shot-link {
+  font-size: .64rem !important;
+  letter-spacing: .04em !important;
+  padding: 2px 6px !important;
+  border-radius: 5px !important;
+  background: rgba(255,255,255,.05) !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  white-space: nowrap !important;
+  margin-right: auto !important;
+}
+.director-sequence .cinema-shot-head > button {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 8px !important;
+  font-size: .69rem !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+}
+.director-sequence .cinema-shot-title {
+  margin: 0 !important;
+  font-size: .88rem !important;
+  font-weight: 650 !important;
+  line-height: 1.3 !important;
+}
+.director-sequence .cinema-shot-summary {
+  margin: 0 !important;
+  font-size: .78rem !important;
+  line-height: 1.4 !important;
+  color: var(--text-muted) !important;
+}
+.director-sequence .cinema-shot-actions {
+  display: none !important;
+}
+.director-sequence .director-scene-tools {
+  margin: 0 !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(255,255,255,.06) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.director-sequence .director-scene-tools button,
+.director-sequence .director-scene-tools select {
+  height: 28px !important;
+  min-height: 28px !important;
+  font-size: .72rem !important;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+}
+.director-sequence .director-scene-tools [data-tool="takes"] {
+  background: var(--accent) !important;
+  color: #111 !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+.director-sequence .cinema-shot-binds {
+  margin: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+.director-sequence .director-section-prompt {
+  margin: 2px 0 0 !important;
+  padding: 6px 10px !important;
+  border: 1px solid rgba(255,255,255,.06) !important;
+  border-left: 2px solid var(--accent) !important;
+  border-radius: 0 6px 6px 0 !important;
+  background: rgba(0,0,0,.18) !important;
+  font-size: .78rem !important;
+}
+.director-sequence .director-section-prompt > summary {
+  cursor: pointer !important;
+  user-select: none !important;
+  color: var(--text-muted) !important;
+}
+.director-sequence .director-section-prompt > summary:hover {
+  color: var(--text) !important;
+}
 .cinema-chapter-sum .cinema-chapter-arrow { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; cursor: pointer; color: var(--text-muted); user-select: none; flex: 0 0 auto; }
 .cinema-chapter-sum .cinema-chapter-arrow::before { content: "▸"; font-size: .8rem; line-height: 1; }
 .cinema-chapter[open] > .cinema-chapter-sum .cinema-chapter-arrow::before { content: "▾"; }
