@@ -6680,7 +6680,7 @@ body:not(.ws-director) #btn-project-setup-toggle {
   font-size: .72rem;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 99px !important;
+  border-radius: 6px !important;
   background: color-mix(in srgb, var(--accent) 16%, var(--bg));
   color: var(--text);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
@@ -6850,7 +6850,7 @@ body:not(.ws-director) #btn-project-setup-toggle {
   text-transform: uppercase;
   letter-spacing: .05em;
   vertical-align: middle;
-  border-radius: 99px !important;
+  border-radius: 6px !important;
   background: color-mix(in srgb, var(--accent) 16%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   color: var(--text);

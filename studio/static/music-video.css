@@ -131,7 +131,7 @@ button.music-video-lyric:hover { background: var(--bg-elevated); color: var(--te
 #music-video-queue-count { font-size: .7rem; margin: 0 0 8px; }
 #music-video-queue-list { max-height: 420px; overflow-y: auto; }
 .music-video .music-video-lyrics-actions > .file-pick { margin: 0; }
-.music-video-lyrics-actions > button, .music-video-lyrics-actions .file-pick-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 7px 12px; border-radius: 999px; font: inherit; font-size: .78rem; line-height: 18px; }
+.music-video-lyrics-actions > button, .music-video-lyrics-actions .file-pick-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 7px 12px; border-radius: 8px; font: inherit; font-size: .78rem; line-height: 18px; }
 #music-video-queue-list > p { margin: 5px 4px; font-size: .74rem; }
 .music-video-queue-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 12px; border-top: 1px solid var(--border); padding: 10px 4px; }
 .music-video-queue-item strong { font-size: .76rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
