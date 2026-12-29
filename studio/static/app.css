@@ -7060,6 +7060,12 @@ dialog#new-project-dialog {
 .h3-dialog-actions .wiz-spacer {
   flex: 1 1 auto;
 }
+
+/* === Hide redundant New film & Delete film buttons (handled in Projects Hub) === */
+#btn-cinema-film-new,
+#btn-cinema-film-delete {
+  display: none !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
