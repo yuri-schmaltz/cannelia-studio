@@ -16,7 +16,7 @@ set -euo pipefail
 
 # --- Configurações padrão ---
 CANNELIA_DIR="${CANNELIA_DIR:-$HOME/Documentos/cannelia_studio}"
-CANNELIA_REPO="${CANNELIA_REPO:-}"
+CANNELIA_REPO="${CANNELIA_REPO:-https://github.com/yuri-schmaltz/cannelia_studio.git}"
 COMFYUI_DIR="${COMFYUI_DIR:-$HOME/ComfyUI}"
 COMFYUI_REPO="https://github.com/comfyanonymous/ComfyUI.git"
 ACESTEP_DIR="${ACESTEP_DIR:-$HOME/ACE-Step}"
@@ -26,6 +26,9 @@ STUDIO_PROJECTS_DIR="${STUDIO_PROJECTS_DIR:-$HOME/Videos/Studio}"
 DRY_RUN=0
 SKIP_COMFYUI=0
 SKIP_ACESTEP=0
+ASSUME_YES=0
+COMFYUI_DIR_SET=0
+ACESTEP_DIR_SET=0
 
 # --- Cores ---
 if [ -t 1 ]; then
@@ -62,6 +65,7 @@ Opções:
   --acestep-dir DIR Pasta do ACE-Step (padrão: $HOME/ACE-Step)
   --skip-comfyui    Não verifica/instala o ComfyUI
   --skip-acestep    Não verifica/instala o ACE-Step
+  -y, --yes         Aceita os caminhos padrão sem perguntar
   --dry-run         Apenas simula as ações sem instalar nada
   -h, --help        Exibe esta ajuda
 EOF
@@ -71,10 +75,11 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --repo)         CANNELIA_REPO="$2"; shift 2 ;;
     --dir)          CANNELIA_DIR="$2"; shift 2 ;;
-    --comfy-dir)    COMFYUI_DIR="$2"; shift 2 ;;
-    --acestep-dir)  ACESTEP_DIR="$2"; shift 2 ;;
+    --comfy-dir)    COMFYUI_DIR="$2"; COMFYUI_DIR_SET=1; shift 2 ;;
+    --acestep-dir)  ACESTEP_DIR="$2"; ACESTEP_DIR_SET=1; shift 2 ;;
     --skip-comfyui) SKIP_COMFYUI=1; shift ;;
     --skip-acestep) SKIP_ACESTEP=1; shift ;;
+    -y|--yes)       ASSUME_YES=1; shift ;;
     --dry-run)      DRY_RUN=1; shift ;;
     -h|--help)      usage; exit 0 ;;
     *) log_err "Opção desconhecida: $1"; usage; exit 1 ;;
@@ -135,6 +140,22 @@ check_port() {
     lsof -iTCP:"${port}" -sTCP:LISTEN -t >/dev/null 2>&1
   else
     return 1
+  fi
+}
+
+ask_dir() {
+  local label="$1"
+  local default_dir="$2"
+  local reply=""
+  if [ "$ASSUME_YES" -eq 1 ] || [ ! -t 0 ]; then
+    echo "$default_dir"
+    return 0
+  fi
+  read -r -p "Pasta para instalar/usar ${label} [${default_dir}]: " reply
+  if [ -z "$reply" ]; then
+    echo "$default_dir"
+  else
+    echo "${reply/#\~/$HOME}"
   fi
 }
 
@@ -240,12 +261,16 @@ fi
 # ==============================================================================
 # 5. ComfyUI (opcional / acessório)
 # ==============================================================================
-log_info "=== 5/6 Verificando ComfyUI ==="
+log_info "=== 5/7 Verificando ComfyUI ==="
 if [ "$SKIP_COMFYUI" -eq 1 ]; then
   log_info "Verificação do ComfyUI pulada (--skip-comfyui)."
 else
   if check_port 8188; then
     log_ok "ComfyUI já está em execução na porta 8188"
+  fi
+
+  if [ "$COMFYUI_DIR_SET" -eq 0 ] && [ ! -d "$COMFYUI_DIR" ]; then
+    COMFYUI_DIR="$(ask_dir "ComfyUI" "$COMFYUI_DIR")"
   fi
 
   if [ -d "$COMFYUI_DIR" ]; then
@@ -291,8 +316,15 @@ else
     log_ok "ACE-Step encontrado em: $FOUND_ACESTEP"
     ACESTEP_DIR="$FOUND_ACESTEP"
   else
-    log_info "ACE-Step não encontrado. Clonando em $ACESTEP_DIR..."
-    run_cmd "git clone \"$ACESTEP_REPO\" \"$ACESTEP_DIR\""
+    if [ "$ACESTEP_DIR_SET" -eq 0 ]; then
+      ACESTEP_DIR="$(ask_dir "ACE-Step" "$ACESTEP_DIR")"
+    fi
+    if [ -d "$ACESTEP_DIR" ]; then
+      log_ok "ACE-Step encontrado em: $ACESTEP_DIR"
+    else
+      log_info "ACE-Step não encontrado. Clonando em $ACESTEP_DIR..."
+      run_cmd "git clone \"$ACESTEP_REPO\" \"$ACESTEP_DIR\""
+    fi
   fi
 
   if [ -d "$ACESTEP_DIR" ] && [ -f "$ACESTEP_DIR/requirements.txt" ]; then
