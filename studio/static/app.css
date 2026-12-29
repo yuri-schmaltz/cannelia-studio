@@ -6987,6 +6987,52 @@ body:not(.ws-director) #btn-project-setup-toggle {
   border-radius: 4px !important;
 }
 
+/* === Chapter & Shot Card Refinement === */
+#view-cinema .cinema-chapter-actions,
+#view-cinema .cinema-section-head .row-btns {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#view-cinema .cinema-chapter-actions::-webkit-scrollbar,
+#view-cinema .cinema-section-head .row-btns::-webkit-scrollbar {
+  display: none !important;
+}
+#view-cinema .cinema-chapter-actions > button {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 9px !important;
+  font-size: .72rem !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+#view-cinema .cinema-continuum-card,
+#view-cinema .cinema-take-card {
+  border: 0 !important;
+  background: transparent !important;
+  padding-inline: 0 !important;
+  box-shadow: none !important;
+}
+#view-cinema .cinema-take-sub,
+#view-cinema .cinema-continuum-hint {
+  display: none !important;
+}
+#view-cinema .cinema-shot :is(button, select) {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding-block: 0 !important;
+  font-size: .72rem !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+}
+#view-cinema .cinema-shot .cinema-asset-chip,
+#view-cinema .cinema-shot .cinema-tag {
+  border-radius: 6px !important;
+}
+
 /* === 3-Step New Project Wizard === */
 dialog#new-project-dialog {
   width: min(560px, calc(100vw - 32px));
