@@ -6969,6 +6969,12 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #cinema-save-status {
   display: none !important;
 }
+
+/* === Globally remove yellow browser focus outline on all elements === */
+*:focus,
+*:focus-visible {
+  outline: none !important;
+}
 .project-hub-actions > .cta {
   flex: 1 1 auto;
   font-weight: 600;
