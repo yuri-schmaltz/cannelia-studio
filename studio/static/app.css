@@ -103,7 +103,7 @@ html[data-theme] * { scrollbar-color: var(--border) var(--bg-elevated); }
 *::-webkit-scrollbar-thumb {
   background: #6b5749;
   border: 2px solid #1c1612;
-  border-radius: 999px;
+  border-radius: 6px;
 }
 *::-webkit-scrollbar-thumb:hover { background: #a87850; }
 *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
@@ -960,7 +960,7 @@ body.director-modal-open .zone-scene {
   width: 40px;
   height: 23px;
   padding: 2px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #4b4540;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   transition: background 160ms ease;
@@ -1401,7 +1401,7 @@ label.fps-switch.cinema-seamless-switch { display: inline-flex !important; align
   width: 38px;
   height: 38px;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(18, 16, 14, 0.76);
   color: #fff;
   font-size: 2rem;
@@ -1509,7 +1509,7 @@ label.fps-switch.cinema-seamless-switch { display: inline-flex !important; align
   flex: 1;
   min-width: 0;
   height: 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #0a0908;
   border: 1px solid var(--border);
   overflow: hidden;
@@ -1812,7 +1812,7 @@ body:not(.ws-game) #game-results {
   pointer-events: auto;
   padding: 5px 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(12, 12, 12, 0.72);
   color: var(--text);
   font-size: 0.74rem;
@@ -1850,7 +1850,7 @@ body:not(.ws-game) #game-results {
   gap: 2px;
   padding: 3px;
   border: 1px solid #514238;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #0d0b0a;
 }
 .view-switch::before {
@@ -1860,7 +1860,7 @@ body:not(.ws-game) #game-results {
   bottom: 3px;
   left: 3px;
   width: calc(50% - 4px);
-  border-radius: 999px;
+  border-radius: 6px;
   background: linear-gradient(135deg, #d25d29, #a9441e);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
   transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1883,7 +1883,7 @@ html:is([data-theme="blue"],[data-theme="orange"],[data-theme="graphite"]) .view
   min-height: 32px;
   padding: 5px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -2081,7 +2081,7 @@ body.ws-game .player-stage > .player-empty { display: none; }
 .gs-info {
   pointer-events: none;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(12, 12, 12, 0.72);
   color: var(--text);
   font: 600 0.7rem/1.4 ui-monospace, monospace;
@@ -2416,7 +2416,7 @@ body.ws-game .player-stage > .player-empty { display: none; }
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
@@ -2767,7 +2767,7 @@ body.ws-game .player-stage > .player-empty { display: none; }
   font-weight: 700;
   color: #fff;
   background: var(--accent, #6ea8fe);
-  border-radius: 999px;
+  border-radius: 6px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
@@ -3410,7 +3410,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   gap: 8px;
   min-width: 92px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.35);
   color: var(--text);
@@ -3631,7 +3631,7 @@ button.cinema-fold-toggle:hover {
 .cinema-fold-chip {
   font-size: 0.75rem;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.28);
   color: var(--text);
@@ -3759,7 +3759,7 @@ button.cinema-fold-toggle:hover {
 
 .chip {
   min-height: 30px;
-  border-radius: 999px;
+  border-radius: 6px;
   border-color: rgba(255, 232, 210, 0.1);
   background: rgba(255, 255, 255, 0.028);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
@@ -3853,12 +3853,12 @@ input:focus-visible, textarea:focus-visible {
   padding: 3px;
   margin-bottom: 8px;
   border: 1px solid #514238;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #0d0b0a;
 }
 .ios-segment button {
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 5px 11px;
   color: var(--text-muted);
   background: transparent;
@@ -4575,7 +4575,7 @@ select option:disabled {
   font-size: 0.68rem;
   font-family: ui-monospace, Consolas, monospace;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(212, 160, 23, 0.16);
   border: 1px solid rgba(212, 160, 23, 0.35);
 }
@@ -4749,7 +4749,7 @@ select option:disabled {
 .cinema-shot-mode button {
   font-size: 0.72rem;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-muted);
@@ -4936,7 +4936,7 @@ select option:disabled {
   grid-column: 2;
   grid-row: 1 / span 2;
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgb(212 160 23 / 12%);
 }
 #view-settings .lora-shop .is-ready .lora-shop-status { color: #93cf9f; background: rgb(60 150 80 / 14%); }
@@ -4962,7 +4962,7 @@ select option:disabled {
   height: 22px;
   margin: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #69645f;
   cursor: pointer;
 }
