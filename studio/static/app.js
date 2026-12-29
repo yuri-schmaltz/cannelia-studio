@@ -13631,12 +13631,22 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     } catch (error) { toast(error.message); }
   });
   document.addEventListener("click", (ev) => {
+    const arrow = ev.target && ev.target.closest ? ev.target.closest(".cinema-chapter-arrow") : null;
+    if (arrow) {
+      const details = arrow.closest("details.cinema-chapter");
+      if (details) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        details.open = !details.open;
+        setCinemaChapterOpen(details.dataset.chapter, details.open);
+      }
+      return;
+    }
     const sum = ev.target && ev.target.closest ? ev.target.closest("summary.cinema-chapter-sum") : null;
     if (!sum) return;
     if (ev.target.closest && ev.target.closest("button")) return;
-    if (!ev.target.closest || !ev.target.closest(".cinema-chapter-arrow")) {
-      ev.preventDefault();
-    }
+    ev.preventDefault();
+    ev.stopPropagation();
   }, true);
   void refreshProjects();
   setStudioWorkspace("director");
