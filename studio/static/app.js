@@ -1521,6 +1521,8 @@
     }
   }
 
+  let imageStudioQueuePoll = null;
+
   function startImageStudioQueuePoll() {
     void refreshImageStudioQueue();
     if (!imageStudioQueuePoll) imageStudioQueuePoll = setInterval(() => void refreshImageStudioQueue(), 2500);
