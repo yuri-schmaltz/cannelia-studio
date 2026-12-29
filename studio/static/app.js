@@ -13634,7 +13634,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (!sum) return;
     if (ev.target.closest && ev.target.closest("button")) return;
     const x = ev.clientX - sum.getBoundingClientRect().left;
-    if (x > 34) ev.preventDefault();
+    if (x > 26 || (ev.target.closest && ev.target.closest(".cinema-chapter-title, .cinema-chapter-meta"))) {
+      ev.preventDefault();
+    }
   }, true);
   void refreshProjects();
   setStudioWorkspace("director");
