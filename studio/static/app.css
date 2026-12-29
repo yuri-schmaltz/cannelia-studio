@@ -6374,7 +6374,15 @@ body:not(.ws-director) #btn-project-setup-toggle {
   color: var(--text) !important;
   font-weight: 600 !important;
   font-size: .7rem !important;
+  font-variant-numeric: tabular-nums !important;
+  text-align: right !important;
 }
+.app-statusbar #sys-cpu { min-width: 38px; }
+.app-statusbar #sys-ram { min-width: 82px; }
+.app-statusbar #sys-gpu { min-width: 92px; }
+.app-statusbar #sys-vram { min-width: 68px; }
+.app-statusbar #sys-disk { min-width: 48px; }
+.app-statusbar #sys-comfy { min-width: 28px; }
 .app-statusbar .sys-item meter {
   display: none !important;
 }
