@@ -6601,6 +6601,23 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema #view-studio > .zone-player > *:first-child,
 #view-cinema #view-studio .player-stage {
   margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+#view-cinema .cinema-col-stack > .cinema-asset-stack {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+#view-cinema .cinema-col-stack .cinema-fold-summary {
+  margin-top: 0 !important;
+}
+#view-cinema .cinema-grid > .cinema-col-stack > :first-child {
+  display: block !important;
+}
+#view-cinema .cinema-grid > .cinema-col-stack,
+#view-cinema .cinema-grid > .cinema-script-col,
+#view-cinema #view-studio > .zone-player {
+  padding-top: 12px !important;
+  margin-top: 0 !important;
 }
 #view-cinema #view-studio > .zone-prod > *:last-child,
 #view-cinema #view-studio .queue-toolbar {
