@@ -1,13 +1,13 @@
 ---
-name: Post-production H3 features
-status: in_progress — started 2026-08-13
-overview: Üretim bitince restart; galeri üretim süresi; prompt skill; V2V; Direktör; FL2VA+storyboard; süre; UI son. Müzik ayırma yok (H3 tek track).
+name: H3 post-production features
+status: in progress — started 2026-08-13
+overview: Restart after production; render time in Gallery; prompt skill; V2V; Director; FL2VA + storyboard; duration; UI last. No music separation (H3 has one track).
 todos:
   - id: restart-verify
-    content: Üretim idle doğrula + smoke (VRAM/Telegram/progress)
+    content: Verify production is idle + smoke check (VRAM/Telegram/progress)
     status: completed
   - id: gallery-render-time
-    content: Galeri kart meta — video kaç dk/sn’de üretildi (started_at→done_at)
+    content: Gallery card metadata — how many minutes/seconds the video took to render (`started_at` → `done_at`)
     status: completed
   - id: prompt-skill
     content: MiniMax h3-prompt-writing → director_system
@@ -16,68 +16,68 @@ todos:
     content: Video-to-Video — Ref2VA video refs ≤3
     status: completed
   - id: director-mode
-    content: Direktör modu ProjectBible
+    content: Director mode ProjectBible
     status: completed
   - id: fl2va-last
-    content: build_t2v_prompt last_frame + API/UI first+last
+    content: `build_t2v_prompt` last_frame + API/UI first and last frames
     status: completed
   - id: storyboard-chain
-    content: Storyboard zinciri N görsel
+    content: Storyboard chain with N images
     status: completed
   - id: flex-duration
-    content: Esnek süre 4/6/8 + Fast preset
+    content: Flexible duration 4/6/8 + Fast preset
     status: completed
   - id: ui-higgsfield
-    content: SON İŞ — Seedance/Higgsfield shell (stage, ref slots, generation bar)
+    content: FINAL TASK — Seedance/Higgsfield shell (stage, reference slots, generation bar)
     status: pending
   - id: bgm-bleed-fix
-    content: Müzik ayırma — vazgeçildi
+    content: Music separation — abandoned
     status: cancelled
 ---
 
-# Üretim bitince: H3 Studio planı
+# After Production: H3 Studio Plan
 
 ## Durum (2026-08-13)
 
-Fonksiyonel maddeler uygulandı. **Studio’yu bir kez restart et** ki `server.py` / `comfy.py` / `director.py` yüklensin (statik UI soft-refresh olabilir).
+The functional items are implemented. **Restart Studio once** to load `server.py` / `comfy.py` / `director.py` (a soft refresh may be enough for the static UI).
 
-Kalan: **UI shell (Higgsfield)** — en son iş.
+Remaining: **UI shell (Higgsfield)** — the final task.
 
-### Yapılanlar
+### Completed
 - Galeri `render_sec` + `started_at` (disk backfill 33 klip)
 - H3 prompt skill dosyaları `studio/prompts/h3_skill/`
-- V2V: `upload-video`, Ref2VA video graph, UI mod
-- FL2VA last_frame + first/last UI
+- V2V: `upload-video`, Ref2VA video graph, UI mode
+- FL2VA `last_frame` + first/last UI
 - Storyboard `/api/storyboard`
 - Süre 4/5/6/8/10/15 + Fast preset
-- Direktör sekmesi + `/api/director/bible/generate`
+- Director tab + `/api/director/bible/generate`
 
 
-## Güncel açık işler — 2026-12-29
+## Current Open Work — 2026-12-29
 
-Bu bölüm mevcut uygulama için geçerli plandır. Ağustos listesindeki UI shell maddesi tarihsel bir hedeftir; güncel arayüz geliştirmeleri sonrası yeniden değerlendirilmeden aktif işe çevrilmeyecek. Eski LoRA araştırma listesi yeni indirme veya geliştirme emri değildir; kullanıcının yeni LoRA istememe tercihi geçerlidir.
+This section is the current plan for the app. The August UI shell item is a historical goal; do not reactivate it without reassessing it after current UI work. The old LoRA research list is not an instruction to download or develop anything; the user's preference not to add new LoRAs remains in effect.
 
-### Öncelikli: Continuum üretimini kurtarma
-- [x] Her iş için tamamlanan bölüm sayısını ve güvenilir kayıt durumunu göster.
-- [x] Hata veya ComfyUI yeniden başlatması sonrası retry, aynı Run ID ile son doğrulanmış bölümden devam etsin.
-- [x] Studio süreci yeniden başladığında kuyruktaki Continuum işi kaynak revision ve kayıtlı prefix kontrolünden sonra tekrar kuyruğa girsin.
-- [x] Host reboot sonrası son doğrulanmış bölümden devam etme doğrulandı. 2026-12-30: host yeniden başladı; `./iniciar_cannelia.sh` iniciou Studio + ComfyUI manualmente; `/api/health` confirmou ambos saudáveis, `queue_busy=false`, Spectrum carregado e desligado. O take `198c1ebe-8cf4-4210-9137-96e17f1bc4da` passou pelo Continuation Check (revisão `201539958cee7e9a`, 8/8 chunks); a continuação `a4bd69d3-e3ec-4650-9ae9-d123941ce843` reutilizou os oito chunks, gerou o nono e finalizou em 36 s. A revisão `3af1f64d9827e10e` passou no Continuation Check com 9/9 chunks. O launcher não inicia automaticamente após boot; a inicialização permanece manual.
-- [x] Model, referans, seed, sampler ve kaynak kayıt uyumunu doğrula; önceki bölümleri sessizce yeniden üretme.
-- [x] Eksik/bozuk/uyumsuz kayıtları açıkça belirt. Standart MP4 veya eski Spectrum’lu Continuum kaydını kurtarılabilir native kayıt gibi sunma.
+### Priority: Recover Continuum Production
+- [x] Show completed section count and trusted storage status for each job.
+- [x] After an error or ComfyUI restart, retry from the last verified section using the same Run ID.
+- [x] When the Studio process restarts, requeue a Continuum job only after checking its source revision and saved prefix.
+- [x] Resume from the last verified section after a host reboot was confirmed. 2026-12-30: the host restarted; `./iniciar_cannelia.sh` manually started Studio + ComfyUI; `/api/health` confirmed both healthy, `queue_busy=false`, Spectrum loaded and off. Take `198c1ebe-8cf4-4210-9137-96e17f1bc4da` passed Continuation Check (revision `201539958cee7e9a`, 8/8 chunks); continuation `a4bd69d3-e3ec-4650-9ae9-d123941ce843` reused all eight chunks, generated the ninth, and finished at 36 s. Revision `3af1f64d9827e10e` passed Continuation Check with 9/9 chunks. The launcher does not start automatically after boot; startup remains manual.
+- [x] Verify compatibility of model, references, seed, sampler, and source storage; do not silently regenerate earlier sections.
+- [x] Clearly report missing, corrupt, or incompatible storage. Do not present a standard MP4 or an older Spectrum Continuum run as recoverable native storage.
 
-### Tamamlanan: Seçilen bölümden itibaren yeniden üretim
-- [x] Kullanıcı yeniden üretimin başlayacağı bölümü seçebilsin.
-- [x] Önceki bölümler aynen korunsun; seçilen bölüm ve sonrası yeniden üretilsin.
-- [x] Yeni sonuç ayrı galeri kaydı olsun; önceki video korunmaya devam etsin.
-- [x] Yeni dalın kaynak revision bilgisini sakla; başka bir dalın kaydını yanlışlıkla kullanma.
+### Completed: Regenerate from a Selected Section
+- [x] Let the user choose the section where regeneration starts.
+- [x] Preserve earlier sections exactly; regenerate the selected section and everything after it.
+- [x] Save the new result as a separate Gallery item and keep the previous video.
+- [x] Store the new branch's source revision; do not accidentally use storage from another branch.
 
-### Açık kalite ve doğrulama işleri
-- [x] Continuum içinde yüz/kadraj referans boyutu karşılaştırması yapıldı: aynı H3-Image sentetik yetişkin portresi, prompt, seed, model ve 16 adım ayarıyla Match Output ile Max Identity karşılaştırıldı; iki 8 saniyelik/two-chunk take de iki doğrulanmış prefix bölümü yeniden kullanılarak 16 saniyeye uzatıldı. Her iki final manifestte 4/4 bölüm `resume_safe=true`; her uzatma 2 bölümü yeniden kullanıp 2 bölüm üretti. İki take de aynı yüz kimliğini tuttu. Match Output daha açık; Max Identity daha yakın kadrajı ve merkezde yaklaşık %35 büyük cilt-maskesi alanını (23,8k vs 17,7k piksel, ölçüm anında) verdi. Tam 16 saniyelik toplam duvar saati her iki ilk take ve uzatma birlikte Match Output 702 s, Max Identity 1.246 s oldu; tarihsel GPU tepe belleği yok. Kare 95→96 farkları (RGB ortalama mutlak değer) 4/8/12 s sınırlarında Match 0,078/1,303/0,118, Max 1,602/1,111/0,100; 8 s sınırında fark yakın karelerden yüksek olsa da kontakt sayfada büyük kesme/kadraj sıçraması görünmedi. Her iki take de yaklaşık 12 s’den sonra gülümseme/ağız hareketi ekledi; prompt ve ses sessiz olmasına karşın ifade tam kilitlenmedi. Bu kontrollü 16 saniyelik tek kişi/seed karşılaştırması daha uzun projelerde tekrarlanmalı. 24 saniyeye uzatma denemesi karşılaştırma için geçerli değil: route denetiminde R1 yalnızca chunk 1–2’de bulundu, chunk 3–6’da referans yoktu. İki take de 16–17 saniye civarında teal arka plandan turuncuya geçti ve devamında ghost/çift görüntüler gösterdi. Düzeltme sonrası job `290e51bc-7fe5-4f76-884c-8fb297a04837` başarıyla 32 saniyeye uzatıldı: prefixteki 6 chunk yeniden kullanıldı, 2 yeni chunk üretildi ve R1 chunk 7–8’e yönlendirildi. 24–31 saniye kontakt sayfasında teal arka plan ve yüz kimliği sabit; bazı karelerde ağız açılıyor. Bu yalnızca yeni referans yönlendirmesini doğrular; bu dalın chunks 3–6’sında eski eksik referans nedeniyle oluşmuş drift/ghosting aynen duruyor. Ardından job `37fdefc2-e453-4d12-a1dc-299b6d2bb053` chunk 3’ten reroll edildi: iki chunk prefix aynen korundu, altı chunk yeniden üretildi ve R1 sekiz chunk’ın tamamına atandı; böylece temiz 32 saniyelik uzun yüz/framing kontrolü alındı.
+### Open Quality and Verification Work
+- [x] Compare face/framing reference sizes in Continuum: Match Output and Max Identity used the same H3-Image synthetic adult portrait, prompt, seed, model, and 16-step settings. Both 8-second/two-chunk takes were extended to 16 seconds by reusing two verified prefix sections. Both final manifests show 4/4 sections with `resume_safe=true`; each extension reused two sections and generated two. Both takes preserved the same face identity. Match Output was wider; Max Identity gave a closer framing and an approximately 35% larger central skin-mask area (23.8k vs. 17.7k pixels at measurement time). Total wall time for each initial take plus extension was 702 s for Match Output and 1,246 s for Max Identity; no historical peak GPU memory was recorded. Frame 95→96 differences (mean absolute RGB value) at 4/8/12 s boundaries were 0.078/1.303/0.118 for Match and 1.602/1.111/0.100 for Max; the 8 s difference exceeded nearby frame changes, but no major cut/framing jump was visible in the contact sheet. Both takes added smiling/mouth movement after about 12 s; the expression was not fully locked despite a silent prompt and audio. Repeat this controlled 16-second, one-person/one-seed comparison on longer projects. The 24-second extensions are not valid for comparison: route auditing found R1 only in chunks 1–2, with no reference in chunks 3–6. Both takes shifted from teal to orange backgrounds around 16–17 s and then showed ghosting/double images. After the fix, job `290e51bc-7fe5-4f76-884c-8fb297a04837` was successfully extended to 32 s: six prefix chunks were reused, two new chunks generated, and R1 routed to chunks 7–8. The 24–31 s contact sheet showed stable teal background and face identity, though the mouth opens in some frames. This confirms only the new reference routing; drift/ghosting caused by the earlier missing references in chunks 3–6 remains in that branch. Job `37fdefc2-e453-4d12-a1dc-299b6d2bb053` was then rerolled from chunk 3: both prefix chunks were preserved, six chunks regenerated, and R1 assigned to all eight chunks, producing a clean 32-second long face/framing check.
 - [x] Max Identity ile Match Output farkını aynı kaynak ve ayarlarla karşılaştır; bellek, süre ve kadraj etkisini kaydet.
 - [x] Uzun Continuum ses üretimi ve bölüm sınırları için 32 saniyelik take’i ölç; teknik sinyal ölçümleri aşağıda.
-- [x] O usuário classificou como satisfatório o áudio do primeiro take de 32 s. A avaliação subjetiva fica registrada como retorno do usuário; as medições abaixo mostram que o pico de +17,83 dB não se repetiu no take de seed diferente, mas isso não identifica a causa do evento no primeiro take. İlk take’te 100 ms mono RMS 19,0–19,9 s medyanı −43,08 dBFS, 20,0 s’de −25,01 ve 20,1 s’de −21,26 dBFS oldu; 20,7–21,2 s boyunca yaklaşık −28 ila −30 dBFS’te kaldı, 21,3 s’de −25,12 dBFS’e yükseldi. Ayrı seed’li tekrar take’inde 19,0–19,9 s medyanı −41,16 dBFS; 20,0/20,1/21,3 s RMS −40,85/−40,67/−40,41 dBFS oldu; ani artış yinelenmedi. Yarım saniyelik birleşik stereo RMS sınır ölçümünde eski take’in 20 s farkı +17,83 dB, tekrarda +0,32 dB. Bu, anomalinin tekrarlanabilir sınır sıçraması olmadığını gösterir; ilk take’teki olayı dinleme olmadan sınıflandırmaz. İlk take’in 18–22 s aralığı [MP3](studio/data/review/a9492462-seam-18-22s.mp3) ve [PCM WAV](studio/data/review/a9492462-seam-18-22s.wav); tekrar take’inin aynı aralığı [MP3](studio/data/review/198c1ebe-seam-18-22s.mp3) ve [PCM WAV](studio/data/review/198c1ebe-seam-18-22s.wav) olarak hazır. Bu oturumdaki video aracı sesi modele aktaramıyor.
-- [x] Uzun dönem ses devamlılığını ayrı bir seed’li take ile tekrar et. Job `198c1ebe-8cf4-4210-9137-96e17f1bc4da`, run `studio_b831ba26ed6c4e848147276ce5423cd7`, seed `8675310`; 8 × 4 s, toplam 32,000 s, 1056×608 H.264/AAC ve stereo 32 kHz çıktı. Run Storage manifest `complete`, `resume_safe=true`, 8/8 chunk, revision `201539958cee7e9a`; chunk dosyalarının sekiz SHA-256 toplamı manifestle eşleşti. Continuation Check `ready=true`, 8 saved/8 required. Yarım saniyelik RMS farkları 4/8/12/16/20/24/28 s sınırlarında +0,23/+0,97/+0,24/−0,01/+0,32/+0,27/+1,15 dB; ilk take’teki +17,83 dB sıçrama yinelenmedi. `silencedetect` 200 ms boyunca −60 dB altı sessizlik bulmadı. Bütünleşik ses −33,8 LUFS, LRA 10,0 LU, true peak −20,6 dBFS, kanal korelasyonu 0,3624. Bu teknik karşılaştırma uzun-run tekrarını doğrular, fakat algısal dinlemeyi ikame etmez.
-- [x] Müzik/güdümlü ses geçişlerini Continuum boyunca gerçek kaynak sesle test et. Orijinal ACE-Step `Amanhecer — teste local` WAV'ının 8 saniyelik kesitiyle iki 4 saniyelik bölüm üretildi; kaynakla çıktı ses korelasyonu 0,999964, kesintisiz 8,000 saniye ve en az 200 ms boyunca -60 dB altı sessizlik yok. Bu, kaynak sesin taşınmasını doğrular; algısal dinleme ayrı açık kalır.
+- [x] The user rated the audio in the first 32-second take as satisfactory. This subjective assessment is recorded as user feedback; the measurements below show that the +17.83 dB peak did not recur in a take with a different seed, but they do not identify the cause of the event in the first take. In the first take, 100 ms mono RMS had a median of −43.08 dBFS from 19.0–19.9 s, then reached −25.01 at 20.0 s and −21.26 dBFS at 20.1 s; it stayed around −28 to −30 dBFS from 20.7–21.2 s and rose to −25.12 dBFS at 21.3 s. In the repeat take with a different seed, the 19.0–19.9 s median was −41.16 dBFS; RMS at 20.0/20.1/21.3 s was −40.85/−40.67/−40.41 dBFS, so the sudden rise did not recur. In the half-second combined stereo RMS boundary measurement, the original take changed by +17.83 dB at 20 s and the repeat by +0.32 dB. This shows the anomaly was not a repeatable boundary jump; it does not classify the event in the first take without listening. The first take’s 18–22 s excerpt is available as [MP3](studio/data/review/a9492462-seam-18-22s.mp3) and [PCM WAV](studio/data/review/a9492462-seam-18-22s.wav); the same interval from the repeat is available as [MP3](studio/data/review/198c1ebe-seam-18-22s.mp3) and [PCM WAV](studio/data/review/198c1ebe-seam-18-22s.wav). The video tool in this session cannot pass audio to the model.
+- [x] Repeat long-term audio continuity with a separate take using a different seed. Job `198c1ebe-8cf4-4210-9137-96e17f1bc4da`, run `studio_b831ba26ed6c4e848147276ce5423cd7`, seed `8675310`; 8 × 4 s, toplam 32,000 s, 1056×608 H.264/AAC ve stereo 32 kHz çıktı. Run Storage manifest `complete`, `resume_safe=true`, 8/8 chunk, revision `201539958cee7e9a`; chunk dosyalarının sekiz SHA-256 toplamı manifestle eşleşti. Continuation Check `ready=true`, 8 saved/8 required. Yarım saniyelik RMS farkları 4/8/12/16/20/24/28 s sınırlarında +0,23/+0,97/+0,24/−0,01/+0,32/+0,27/+1,15 dB; ilk take’teki +17,83 dB sıçrama yinelenmedi. `silencedetect` 200 ms boyunca −60 dB altı sessizlik bulmadı. Bütünleşik ses −33,8 LUFS, LRA 10,0 LU, true peak −20,6 dBFS, kanal korelasyonu 0,3624. Bu teknik karşılaştırma uzun-run tekrarını doğrular, fakat algısal dinlemeyi ikame etmez.
+- [x] Test music/guided audio transitions throughout Continuum with real source audio. Orijinal ACE-Step `Amanhecer — teste local` WAV'ının 8 saniyelik kesitiyle iki 4 saniyelik bölüm üretildi; kaynakla çıktı ses korelasyonu 0,999964, kesintisiz 8,000 saniye ve en az 200 ms boyunca -60 dB altı sessizlik yok. Bu, kaynak sesin taşınmasını doğrular; algısal dinleme ayrı açık kalır.
 - [x] Spectrum + Singularity v1.3: checkpoint de 20.967.647.456 bytes baixado pelo Studio e SHA-256 verificado (`412a7b126595a958964193f3b42513d7cf2df4196ef04223a0f05e3622949cce`). Dois pares T2V controlados usaram prompt, seed 8675310, modelo, 1056×608, 4 s, 20 passos, sampler e scheduler iguais; ordem off→on e depois on→off. Tempos off: 462,58/460,87 s (média 461,73); on: 311,37/313,45 s (média 312,41), redução de 32,3% nos dois pares. Os jobs on registraram `effective_spectrum.enabled=true`, blend 0,5 e replay offline; jobs off ficaram false. Os quatro MP4s têm 4,458 s, H.264/AAC stereo 32 kHz. Contact sheets de 0/1/2/3 s nos dois primeiros jobs mostram a mesma cena/barco sem salto grosseiro nos instantes amostrados. Média da diferença de luminância por pixel em 95 pares consecutivos: off 0,850/0,864, on 0,921/0,908; isso descreve movimento entre frames, não mede qualidade percebida. Conclusão limitada a este prompt, seed, resolução e número de passos; não prova ganhos em outros cenários nem uma qualidade visual superior. Engine e Spectrum foram restaurados para MiniMax e off/balanced. O motor Hybrid foi removido (`docs/hybrid-h3.md`), portanto não há variante Hybrid para comparar. Singularity V3 (~21 GB pruned INT8) é outra versão, não integrada; não foi baixada nem testada.
 - [x] Spectrum MiniMax instalado na revisão pinada `7df883bb2361b7884ad789e97effd1dc37c8963a`; ComfyUI reiniciado e classe `SpectrumApplyMiniMaxH3` confirmada em `/object_info`. Benchmark T2V pareado MiniMax, mesma prompt/seed/modelo/1056×608/4 s/20 passos: off→on, 477,01/313,10 s; on efetivo em blend 0,5 e replay offline. Esta medição inicial foi repetida e está detalhada no item Singularity abaixo; os dois MP4s têm 4,458 s, H.264/AAC estéreo 32 kHz. Contact sheet em 0/1/2/3 s mostra barco e cena coerentes, sem salto grosseiro nos instantes amostrados. Média da diferença de luminância por pixel entre quadros consecutivos foi 0,903 off vs 0,808 on; métrica pequena, sem conclusão de qualidade superior. Resultado de velocidade consistente neste caso pareado, sem generalização para outros prompts/seeds. Configuração restaurada para Spectrum off/balanced.
 - [x] Continuum + Spectrum kayıt uyumluluğu: código mantém Spectrum fora de runs Continuum extensíveis, desativa native storage em runs Spectrum não extensíveis e recusa estender via Continuum uma origem renderizada com Spectrum. Após instalar o provider, o nó foi confirmado no ComfyUI; a política e a extensão pós-boot foram exercitadas com Spectrum desligado (o job final marcou `effective_spectrum.enabled=false`, prefixo 8/8 e revisão 9/9). Não há suporte pretendido para Spectrum em runs Continuum que precisam ser retomáveis.

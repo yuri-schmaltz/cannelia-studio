@@ -1,38 +1,39 @@
-# H3 Studio — AI beceri merkezi
+# H3 Studio — AI Skills Hub
 
-Derleme tarihi: 23 Kasım 2026. AI'ların H3 Studio'yu kullanması için başlangıç noktası:
+Compiled November 23, 2026. This is the starting point for AI agents using H3 Studio:
 
-**[H3 Studio Production / SKILL.md](h3-studio-production/SKILL.md)**
+- [H3 Studio Production](h3-studio-production/SKILL.md) — local production, reference preparation, Director, Motion, Continuum, quality comparisons, and troubleshooting.
+- [H3 Studio Authoring](h3-studio-authoring/SKILL.md) — film planning and JSON authoring.
+- [H3 Prompt Writing](../prompts/h3_skill/SKILL.md) — MiniMax H3 prompt formats.
 
-Bu paket yerel üretim, referans hazırlama, Direktör, Motion, Continuum, kalite karşılaştırması ve hata inceleme akışlarını bir araya getirir. İlgili diğer sohbetlerden alınan kararlar ve fikirler kaynaklarıyla ayrılmıştır.
+This package brings together local production, reference preparation, Director, Motion, Continuum, quality comparison, and troubleshooting workflows. Decisions and ideas from related conversations are attributed to their sources.
 
-## Ne için hangi dosya?
+## Which file should I use?
 
-- **Film/storyboard/çekim listesi hazırlamadan önce:** [Sinematografi rehberi](h3-studio-production/references/cinematography.md). Önce karar sırası ve son kontrol listesini, sonra gereken tekniği oku. Kadraj, lens, hareket, aks, coverage, ışık, ses ve kurgu kararlarını birlikte ele alır.
-- **Açı, birden fazla kurulum veya çekim listesi:** [Plan coverage kuralı](h3-studio-production/references/shot-coverage.md). Aynı beş satır normal promptta ve Continuum bölümünde geçerlidir.
+- **Before preparing a film, storyboard, or shot list:** [Cinematography guide](h3-studio-production/references/cinematography.md). Start with the decision order and final checklist, then read only the relevant technique. It covers framing, lenses, movement, axis, coverage, lighting, sound, and editing together.
+- **Angles, multiple setups, or shot lists:** [Shot coverage rules](h3-studio-production/references/shot-coverage.md). The same five-line structure applies to a normal prompt and a Continuum section.
+- [Workspaces and correct usage](h3-studio-production/references/workspaces.md): Scene/Director, H3 Image character references, FaceSwap vs. Character Swap, and music.
+- [Local preferences and common mistakes](h3-studio-production/references/local-profile.md): actual app paths, Draft/quality, five-second sections, queue handling, and film preservation.
+- [Prompt writing](h3-studio-production/references/prompt-design.md): input types, camera, dialogue, and audio fields.
+- [Continuity](h3-studio-production/references/continuity.md): characters, wardrobe, locations, and continuation chains.
+- [Craft process videos](h3-studio-production/references/craft-process.md): benches, workshops, and hand-built processes. Read before writing this kind of work for Director, Scene, or Cinema.
+- [Production recipes](h3-studio-production/references/recipes.md): bushcraft, mechanical transformations, drama, and educational videos. Craft-process rules are in the guide above.
+- [Ideas and status](h3-studio-production/references/ideas.md): priorities, local Director/Rewrite, music stems, games, the community library, and limited or abandoned experiments.
+- [Sources](h3-studio-production/references/sources.md): conversations and files reviewed, plus review limitations.
+- [Runtime](h3-studio-production/references/runtime.md) and [evaluation](h3-studio-production/references/evaluation.md): discover the live API, record jobs, and verify output.
 
-- [Bölümler ve doğru kullanım](h3-studio-production/references/workspaces.md): Sahne/Direktör, H3 Image karakter referansları, FaceSwap/Character Swap ayrımı ve müzik.
-- [Yerel tercihler ve sık hatalar](h3-studio-production/references/local-profile.md): gerçek uygulama yolu, Taslak/kalite, beş saniyelik bölümler, kuyruk ve film koruma.
-- [Prompt yazımı](h3-studio-production/references/prompt-design.md): giriş türleri, kamera, diyalog ve ses alanları.
-- [Süreklilik](h3-studio-production/references/continuity.md): karakter, kıyafet, mekân ve devam zinciri.
-- [El işi süreç videoları](h3-studio-production/references/craft-process.md): tezgâh, atölye ve elde yapım. Yönetmen, Sahne veya Cinema ile bu türü yazmadan önce oku.
-- [Üretim reçeteleri](h3-studio-production/references/recipes.md): bushcraft, mekanik dönüşüm, drama ve eğitim videoları. El işi kuralı yukarıdaki dosyadadır.
-- [Fikirler ve durumları](h3-studio-production/references/ideas.md): öncelikler, yerel yönetmen/Rewrite, müzik stem kullanımı, oyun, topluluk kütüphanesi ve sınırlı/terk edilmiş denemeler.
-- [Kaynaklar](h3-studio-production/references/sources.md): hangi sohbetler ve dosyalar incelendi, incelemenin sınırları.
-- [Çalıştırma](h3-studio-production/references/runtime.md) ve [karşılaştırma](h3-studio-production/references/evaluation.md): gerçek API'yi keşfetme, işi kaydetme ve çıktıyı doğrulama.
+## Relationship to other skills
 
-## Mevcut becerilerle ilişkisi
+**Running production:** use the `h3-studio-production` package above. It checks the running app and actual settings.
 
-**Üretimi yürütme:** Yukarıdaki `h3-studio-production` paketi. Çalışan uygulamayı ve gerçek ayarları kontrol eder.
+**Screenplays and importable JSON:** use [h3-studio-authoring](h3-studio-authoring/SKILL.md). Use the [standard](../schemas/h3-cinema-v1.example.json) or [seamless](../schemas/h3-cinema-seamless-v1.example.json) schema with its camera and scene conventions.
 
-**Senaryo / içe aktarılacak JSON:** [h3-studio-authoring](h3-studio-authoring/SKILL.md). Kamera ve sahne diliyle birlikte [standart](../schemas/h3-cinema-v1.example.json) veya [seamless](../schemas/h3-cinema-seamless-v1.example.json) şema kullanılır.
+**Model prompt formats:** use [H3 Prompt Writing](../prompts/h3_skill/SKILL.md). The Base and Ref2VA guides are not interchangeable.
 
-**Modelin prompt biçimi:** [H3 Prompt Writing](../prompts/h3_skill/SKILL.md). Base ve Ref2VA rehberleri birbirinin yerine geçirilmez.
+**Genres and visual language:** use the [current catalog](catalog.json) and the science-fiction, advertising, title, micro-expression, music video, drawing/live action, and 3D short-film packages under `vendor/`. These do not authorize external services; existing workflows are preserved.
 
-**Tür ve görsel dil:** [mevcut katalog](catalog.json) ve `vendor/` altındaki bilimkurgu, reklam, başlık, mikro ifade, müzik videosu, çizim/canlı ve 3D kısa film paketleri. Bunlar haricî servisleri çalıştırma izni vermez; mevcut çalışma biçimleri korunmuştur.
+## Short instruction for another AI
 
-## Başka AI'a verilecek kısa talimat
+> Read `studio/skills/h3-studio-production/SKILL.md` first, then open only references relevant to the task. For multiple camera setups, shot lists, or sequences of cinematic angles, also read `studio/skills/h3-studio-production/references/shot-coverage.md`. Do not treat plans as implemented features. For production, verify the running Studio and API schema; preserve the active film and queue. Apply the requested preset, including its LoRA, and verify the settings actually used in the job record.
 
-> Önce `studio/skills/h3-studio-production/SKILL.md` dosyasını oku; yalnızca görevle ilgili referansları aç. Birden fazla kamera kurulumu, çekim listesi veya sinematik açı dizisinde `studio/skills/h3-studio-production/references/shot-coverage.md` dosyasını da oku. Mevcut planları uygulanmış özellik sayma. Üretim için çalışan Studio'yu ve API şemasını doğrula; aktif filmi ve kuyruğu koru. İstenen hazır ayarı LoRA dahil uygula ve gerçekten kullanılan ayarları iş kaydından kontrol et.
-
-Paket dosya okuyabilen AI'lar için taşınabilirdir. Codex'te `h3-studio-production` kişisel beceri kopyası da güncellenmiştir; başka bir sistemde otomatik keşif o sistemin beceri kurulumuna bağlıdır. Bu derleme uygulamanın iç LLM prompt'una kendiliğinden enjekte edilmez.
+This package is portable for AI agents that can read files. The personal Codex copy of `h3-studio-production` was also updated; automatic discovery on another system depends on that system's skill installation. This compilation is not automatically injected into the app's internal LLM prompt.

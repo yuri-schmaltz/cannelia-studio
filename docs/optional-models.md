@@ -1,22 +1,22 @@
-# İsteğe bağlı H3 ana modeller
+# Optional H3 Base Models
 
-Ayarlar > Video motoru ve İsteğe bağlı ana modeller.
+Settings > Video Engine > Optional Base Models.
 
-Singularity Pruned INT8 deneysel bir ana modeldir; karakter LoRA'sı değildir.
-İndirme boyutu 20.967.647.456 bayt (yaklaşık 21 GB). Varsayılan kurulum bunu indirmez.
-İndir düğmesi yalnız dosyayı kurar; mevcut model seçimini değiştirmez.
-İndirme sonrası SHA256 doğrulanır. Eksik .part dosyası model seçimine sunulmaz.
-Bağlantı kesilirse indirme aynı kısmi dosyadan devam edebilir.
-Aynı Civitai/Hugging Face sürümü farklı bilinen dosya adıyla zaten yüklüyse tekrar indirilmez.
+Singularity Pruned INT8 is an experimental base model, not a character LoRA.
+The download is 20,967,647,456 bytes (about 21 GB). The default installation does not download it.
+The **Download** button installs the file only; it does not change the current model selection.
+The file's SHA-256 is verified after download. An incomplete `.part` file is not offered for model selection.
+If the connection drops, the download can resume from the same partial file.
+If the same Civitai/Hugging Face release is already installed under another recognized filename, it is not downloaded again.
 
-Yüklendikten sonra üstteki H3 Singularity düğmesi FL2VA ve REF2VA seçimlerini birlikte kaydeder.
-Varsayılana dön düğmesi mevcut Studio modellerine döndürür, indirilen dosyayı silmez.
+After installation, the H3 Singularity control at the top selects both the FL2VA and REF2VA models.
+**Restore Defaults** switches back to the Studio models without deleting the downloaded file.
 
 Kaynak: https://civitai.com/models/2917208/minimax-h3singularity
-Üretici: https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity
+Publisher: https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity
 SHA256: 412a7b126595a958964193f3b42513d7cf2df4196ef04223a0f05e3622949cce
 
-Yerel karşılaştırma: singularity-comparison.json. İlk test 480p / 10 step kısa karşılaştırmadır; tam kaliteye dair genelleme yapılmamalı.
+Local comparison: `singularity-comparison.json`. The first test was a short 480p / 10-step comparison; do not generalize it to full-quality output.
 
-## Motor seçimi
-Ayarların üstündeki MiniMax H3 / H3 Singularity seçicisi hem FL2VA hem REF2VA ana modelini değiştirir. Yeni Sahne ve Direktör işleri bu seçimi kaydeder; mevcut kuyruk işleri kendi model seçimlerini korur. CLIP ve VAE seçimleri korunur. Yüklü Singularity yeniden indirilmez. Gelişmiş bölümde farklı ana modeller seçilirse motor Özel modeller olarak görünür.
+## Engine selection
+The MiniMax H3 / H3 Singularity selector at the top of Settings changes both the FL2VA and REF2VA base models. New Scene and Director jobs save this selection; jobs already in the queue keep their own model selections. CLIP and VAE selections are preserved. An installed Singularity model is not downloaded again. If different base models are selected in Advanced settings, the engine is shown as **Custom Models**.

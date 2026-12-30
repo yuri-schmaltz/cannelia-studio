@@ -1,49 +1,49 @@
-# Cinema Stüdyo Brief (Claude / geliştirme)
+# Cinema Studio Brief (Claude / Development)
 
-Bu belge H3 Studio **Direktör · Sinema stüdyosu** için ürün brief’idir: istekler, mevcut sistem, mimari, new vs continue, yol haritası.
+This document is the product brief for H3 Studio **Director · Cinema Studio**: requirements, current system, architecture, New vs. Continue, and roadmap.
 
-## 1. Amacımız
+## 1. Goal
 
-1. Kullanıcı **karakter** tanımlar (ad + görünüm şablonu + referans görsel)
-2. İsterse **mekan** tanımlar
-3. Sistem shot’ları yazar / kullanıcı düzenler
-4. Sistem tutarsızlığı bozmadan videoları üretir
-5. Her shot için **New Video (t2v)** mi **Continue (son kare)** mi doğru seçilir
+1. The user defines a **character** (name + appearance template + reference image).
+2. The user can optionally define a **location**.
+3. The system writes shots; the user can edit them.
+4. The system produces videos without breaking continuity.
+5. For each shot, the system chooses whether **New Video (t2v)** or **Continue (last frame)** is appropriate.
 
-Başarı = karakter/mekân film boyunca tanınır; cutaway sonrası drift yok; kullanıcı 5 dk’da üretir.
+Success means characters and locations remain recognizable throughout the film, there is no drift after a cutaway, and the user can start production in five minutes.
 
-## 2. İstediklerimiz
+## 2. Requirements
 
-- Kart adı shot’ta geçince otomatik görsel + şablon kilidi
-- Sistem `new` / `continue` kararını anlasın ve uygulasın
-- Kolay UI: cast → shot → kuyruk
-- Mevcut H3 / Comfy motorunu bozmadan üstüne bina
-- **Sahne** (tek klip) ile **Direktör** (film) net ayrı workspace
+- When a card name appears in a shot, automatically bind its image and appearance template.
+- Understand and apply the `new` / `continue` decision.
+- Simple UI flow: cast → shot → queue.
+- Build on the existing H3 / Comfy engine without breaking it.
+- Keep **Scene** (one clip) and **Director** (a film) as clearly separate workspaces.
 
-## 3. Olanlar
+## 3. Current capabilities
 
-| Parça | Durum |
-|-------|--------|
-| Cinema UI, karakter/mekan kartları, shot listesi | Var |
-| `bind_prompt` → Picture + ref_images | Var |
-| `face_continue` yüz kilidi | Var |
-| Yönetmen FAZ A/B | Var |
-| Cutaway / cast örtüşmezse hard-cut (`apply_reentry_modes`) | Var |
-| Sahne: t2v / continue / ref / face / v2v | Ayrı |
+| Component | Status |
+|---|---|
+| Cinema UI, character/location cards, shot list | Available |
+| `bind_prompt` → Picture + `ref_images` | Available |
+| `face_continue` face lock | Available |
+| Director phases A/B | Available |
+| Hard cut after a cutaway / when cast does not overlap (`apply_reentry_modes`) | Available |
+| Scene: t2v / continue / ref / face / v2v | Separate modes |
 
-## 4. Çalışma prensibi
+## 4. Workflow
 
-```
-Kart (ad + notes + image)
-  → shot metninde ad
+```text
+Card (name + notes + image)
+  → name in shot text
   → bind_prompt
   → t2v | continue | face | ref | face_continue
-  → Comfy H3 → galeri
+  → Comfy H3 → Gallery
 ```
 
-Referans görsel ≠ I2V başlangıç. Continue = önceki klipin **son karesi**.
+A reference image is not the same as an I2V starting frame. Continue uses the **last frame** of the previous clip.
 
-## 5. Motorlar
+## 5. Components
 
 - UI: `studio/static/`
 - API: `studio/server.py`
@@ -52,27 +52,27 @@ Referans görsel ≠ I2V başlangıç. Continue = önceki klipin **son karesi**.
 - LLM: `studio/lib/llm.py`
 - Video: ComfyUI + MiniMax H3
 
-## 6. New vs Continue
+## 6. New vs. Continue
 
-| Durum | Mode |
-|-------|------|
-| Aynı beat / cast / mekân | Continue |
-| Cutaway sonrası karakter dönüşü | **t2v + refs** |
-| İlk shot / yeni mekân+karakter | t2v + refs |
+| Situation | Mode |
+|---|---|
+| Same beat / cast / location | Continue |
+| Character returns after a cutaway | **t2v + references** |
+| First shot / new location and character | t2v + references |
 
-**Her klip continue olmamalı** — cutaway’de continue drift üretir.
+**Do not use Continue for every clip**; it can cause drift across a cutaway.
 
-## 7. Yol haritası
+## 7. Roadmap
 
-- Faz 1: checklist, tek CTA, produce kapısı, bind badge, isim chip
-- Faz 2: guided empty, gelişmiş fold, progress özeti
-- Faz 3: cast QA, storyboard, tür presetleri
+- Phase 1: checklist, single CTA, production gate, binding badge, name chip
+- Phase 2: guided empty state, advanced section collapse, progress summary
+- Phase 3: cast QA, storyboard, genre presets
 
-## 8. Claude’dan istenen
+## 8. Requested from Claude
 
-1. New/continue karar ağacı + UX copy  
-2. Cinema bilgi mimarisi (Faz 1–2)  
-3. `bind_prompt` / reentry’yi bozmadan UX  
-4. Dosya bazlı görev listesi  
+1. New/Continue decision tree and UX copy
+2. Cinema information architecture (Phases 1–2)
+3. UX that preserves `bind_prompt` and reentry behavior
+4. File-by-file task list
 
-Kısıt: H3 graph yeniden yazma yok; kart→isim→ref sözleşmesi korunur.
+Constraint: do not rewrite the H3 graph; preserve the card → name → reference contract.

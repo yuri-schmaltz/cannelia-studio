@@ -1,13 +1,13 @@
-# AI Yönetmen
+# AI Director
 
-Direktör içindeki AI Yönetmen düğmesi hikâye ve hedef süre ister. Klip süresi mevcut film ayarından alınır; hedef süre klip sayısına yukarı yuvarlanır (en fazla 40 sahne).
+The AI Director button inside Director asks for a story and target runtime. Clip duration comes from the current film settings; the target runtime is rounded up to a whole number of clips (up to 40 scenes).
 
-Ayarlar içindeki aktif LLM sağlayıcısı ve model kullanılır. Yönetmen mevcut karakter, mekân, yaratık ve araç kartlarını bağlam olarak görür; görsel alanları İngilizce, diyalogları hikâyenin konuşma dilinde hazırlar. Ana model, kalite, adım ve LoRA seçimleri film ayarlarında kalır.
+The active LLM provider and model from Settings are used. The Director receives the existing character, location, creature, and vehicle cards as context. It writes visual fields in English and dialogue in the story's spoken language. Main model, quality, step, and LoRA selections remain in the film settings.
 
-POST /api/cinema/ai-plan geçerli h3-cinema/v1 paketi döndürür. Sahne sayısı, aksiyon/kamera, açılış/son kadraj, kart adları ve devam bağlantıları kontrol edilir; eksik yanıt bir kez yeniden istenir. Bu endpoint filme yazmaz.
+`POST /api/cinema/ai-plan` returns a valid `h3-cinema/v1` package. Scene count, action/camera direction, opening and closing frames, card names, and continuation links are validated; an incomplete response is requested once more. This endpoint does not write to the film.
 
-Arayüz sonucu mevcut POST /api/cinema/import-json üzerinden ayrı bölüme ekler. Yeni kartlar eklenir; mevcut kartların LoRA, ses, görsel ve notları korunur. expected_film_id kontrolü başka filme aktarımı engeller. Görsel/video üretimi başlatılmaz; kullanıcı sahneleri kontrol edip Üret ile başlatır.
+The interface adds the result to a separate chapter through the existing `POST /api/cinema/import-json` endpoint. New cards are added; existing cards keep their LoRAs, audio, images, and notes. The `expected_film_id` check prevents importing into another film. No image or video generation starts automatically; the user reviews the scenes and starts production with **Produce**.
 
-JSON içe/dışa aktarma seçenekleri kullanılmaya devam eder. Senaryo üretimi başarısızsa hikâye kutusu korunur ve hiçbir eksik paket filme aktarılmaz.
+JSON import and export remain available. If story generation fails, the story field is preserved and no incomplete package is imported into the film.
 
-Doğrulama: canlı Gemini denemesi 2 ayrıntılı sahne (t2v + continue) üretti; gerçek paket geçici film deposuna aktarıldı ve sahne editörü alanları kontrol edildi. Kullanıcının açık filmi değiştirilmedi. Gemini akışındaki boşluk kaybı da düzeltildi: parça sınırlarında karakter/mekân adları birleşmez.
+Validation: a live Gemini run generated two detailed scenes (`t2v` + `continue`); the real package was imported into a temporary film and the scene editor fields were checked. The user's open film was not changed. A whitespace loss in Gemini streaming was also fixed so character and location names no longer run together at chunk boundaries.

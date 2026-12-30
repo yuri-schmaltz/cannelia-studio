@@ -1,28 +1,27 @@
 # minimax-h3-pinokio.git
 
-> Akiagent otomatik proje hafizasi. Klasor acilinca olusur; geri donunce buradan devam edilir.
+> Automatically generated Akiagent project memory. Created when the folder opens; use it to resume work later.
 
-## Proje ozeti
-(henuz yazilmadi — ilk gorevde doldur)
+## Project summary
+(not written yet — fill in during the first task)
 
-## Stack / yapisi
-- (bilinmiyor)
+## Stack / structure
+- (unknown)
 
-## Son durum
-- **Ne zaman:** 2026-08-15 03:05
-- **Mod:** agent-plan
-- **Nerede kalindi:**  Anladigim Proje (`minimax-h3-pinokio.git`) henüz tam islenmediği için ilk oturumdayız (aki.md özet boş). Kullanıcı LoRA dosyalarının fiziksel konumu soruyor. Standart AI proje yapısında model ağırlıkları ve loralar, ç
-- **Son istek:** kanka loraları nereye yüklicem
-- **Sırada:** Onay bekleniyor (Uygula / Basla)
+## Latest status
+- **When:** 2026-08-15 03:05
+- **Mode:** agent-plan
+- **Where work stopped:** We are in the first session because the understood project (`minimax-h3-pinokio.git`) has not yet been fully reviewed (the `aki.md` summary is empty). The user asked where LoRA files are stored on disk. In a standard AI project, model weights and LoRAs are stored in the model directories, but the exact path was not confirmed.
+- **Latest request:** “Hey, where do I upload the LoRAs?”
+- **Next:** Waiting for approval (Apply / Start)
 
+## Completed
+- 2026-08-15 03:05 [agent-plan] “Hey, where do I upload the LoRAs?” → Understood project (`minimax-h3-pinokio.git`) has not yet been fully reviewed, so this is the first session (the `aki.md` summary is empty). The user asked where LoRA files are stored on disk. In a standard AI project, model weights and LoRAs are stored in the model directories, but the exact path was not confirmed.
 
-## Yapilanlar
-- 2026-08-15 03:05 [agent-plan] kanka loraları nereye yüklicem →  Anladigim Proje (`minimax-h3-pinokio.git`) henüz tam islenmediği için ilk oturumdayız (aki.md özet boş). Kullanıcı LoRA dosyalarının fiziksel konumu soruyor. Standart AI proje yapısında model ağırlıkları ve loralar, ç
+## Conversation summary
+- 2026-08-15 03:05 **You:** “Hey, where do I upload the LoRAs?”
+- 2026-08-15 03:05 **Aki:** The project has not yet been fully reviewed, so this is the first session. The user asked where LoRA files are stored on disk; the exact path was not confirmed.
 
-## Sohbet ozeti
-- 2026-08-15 03:05 **Sen:** kanka loraları nereye yüklicem
-- 2026-08-15 03:05 **Aki:**  Anladigim Proje (`minimax-h3-pinokio.git`) henüz tam islenmediği için ilk oturumdayız (aki.md özet boş). Kullanıcı LoRA dosyalarının fiziksel konumu soruyor. Standart AI proje yapısında model ağırlıkları ve loralar, ç
-
-## Notlar
-- Bu dosyayi silme.
-- Tam sohbet gecmisi: `.aki/chat.json`
+## Notes
+- Do not delete this file.
+- Full conversation history: `.aki/chat.json`

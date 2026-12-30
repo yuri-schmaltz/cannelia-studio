@@ -1,43 +1,44 @@
 # Cannelia Studio
 
-## Instalação local no Linux
+## Local Installation on Linux
 
-Execute na pasta do repositório. O instalador verifica dependências do sistema,
-pode solicitar sudo e instala as bibliotecas em ambientes separados. Os pacotes
-CUDA podem exigir vários gigabytes. Para conferir os destinos antes de instalar,
-use `./instalar_cannelia.sh --dry-run`.
+Run the installer from the repository directory. It checks system dependencies,
+may request `sudo`, and installs libraries in separate environments. CUDA
+packages may require several gigabytes. To review installation paths first,
+run `./instalar_cannelia.sh --dry-run`.
 
 ```bash
 ./instalar_cannelia.sh
 ./iniciar_cannelia.sh
 ```
 
-Abra [o Studio](http://127.0.0.1:8787). O inicializador usa o ComfyUI local
-na porta 8188 e reaproveita um servidor ativo. O ComfyUI roda em processo
-separado e pode continuar ativo depois que o Studio fechar. Use
-`./iniciar_cannelia.sh --studio-only` para pular a inicialização automática.
-O ACE-Step usa seu próprio Python 3.10 sob demanda.
+Open [Studio](http://127.0.0.1:8787). The launcher uses local ComfyUI on port
+8188 and reuses a server that is already running. ComfyUI runs as a separate
+process and may remain active after Studio closes. Use
+`./iniciar_cannelia.sh --studio-only` to skip automatic startup.
+ACE-Step uses its own Python 3.10 environment on demand.
 
-| Componente | Destino padrão | Opção |
+| Component | Default location | Option |
 |---|---|---|
-| Studio | Repositório atual | `--dir` |
-| ComfyUI | `~/Aplicativos/ComfyUI` | `--comfy-dir` |
-| ACE-Step | `~/Aplicativos/ACE-Step` | `--acestep-dir` |
-| Projetos | `~/Videos/Studio` | `--projects-dir` |
+| Studio | Current repository | `--dir` |
+| ComfyUI | `~/Applications/ComfyUI` | `--comfy-dir` |
+| ACE-Step | `~/Applications/ACE-Step` | `--acestep-dir` |
+| Projects | `~/Videos/Studio` | `--projects-dir` |
 
-O instalador reutiliza os caminhos de `config/paths.json`, que fica fora do
-Git. Para trocar uma pasta, repita a instalação com a opção correspondente.
-A escolha de projetos feita na interface tem prioridade sobre o padrão.
-O banco de dados e os arquivos internos continuam em `studio/data`.
-Use `--skip-comfyui` ou `--skip-acestep` para pular um componente.
-O comando antigo `./instalar_cannelia_v2.sh` encaminha para o instalador principal.
+The installer reuses paths from `config/paths.json`, which is outside Git.
+To change a location, rerun installation with the corresponding option. The
+project location selected in the interface takes precedence over the default.
+The database and internal files remain in `studio/data`. Use `--skip-comfyui`
+or `--skip-acestep` to skip a component. The legacy
+`./instalar_cannelia_v2.sh` command forwards to the main installer.
 
-Os pesos H3 ficam em `models` dentro do ComfyUI e precisam ser instalados
-separadamente. O ACE-Step pode baixar os pesos na primeira geração. A integração
-HTTP opcional usa `ACE_STEP_URL` (padrão `http://127.0.0.1:8000`) e requer que
-o servidor local acesse a mesma pasta de saída do Studio.
+H3 weights belong in ComfyUI's `models` directory and must be installed
+separately. ACE-Step can download its weights during the first generation.
+The optional HTTP integration uses `ACE_STEP_URL` (default
+`http://127.0.0.1:8000`) and requires the local server to access the same
+output directory as Studio.
 
-## Histórico do MiniMax H3 Studio
+## MiniMax H3 Studio History
 
 Optional H3 tools: [LightVAE decoder, ColorAnchor, Spectrum and Meridian prerequisites](studio/docs/OPTIONAL_H3_EXTRAS.md).
 

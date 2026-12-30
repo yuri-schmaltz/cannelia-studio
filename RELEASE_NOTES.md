@@ -14,7 +14,7 @@
 Update through Pinokio, restart Studio, and refresh the browser to load the new assets.
 
 ---
-# H3 Studio — Güncelleme Notları
+# H3 Studio — Release Notes
 
 **Sürüm:** 2026-08-20 (Studio patch 2)  
 **Repo:** https://github.com/erdinoral/minimax-h3-studio  
@@ -22,89 +22,89 @@ Update through Pinokio, restart Studio, and refresh the browser to load the new 
 
 ---
 
-## Özet
+## Summary
 
-Yönetmen LLM (Gemini / NVIDIA), Plan modu, Sinema stüdyosu, arayüz (TR/EN), dosya seçici ve üretim kuyruğu için toplu düzeltme ve iyileştirme paketi.
+Bundle of fixes and improvements for the Director LLM (Gemini / NVIDIA), Plan mode, Cinema Studio, interface (Turkish/English), file picker, and production queue.
 
 ---
 
-## 1. Yönetmen LLM — Gemini, NVIDIA, Kaydet / Uygula
+## 1. Director LLM — Gemini, NVIDIA, Save / Apply
 
 ### Gemini
-- `/api/director/chat` artık `ui_lang` ve `plan_mode` alanlarını kabul ediyor — **“istek başarısız”** / sunucu hatası düzeltildi.
-- Kaydettiğin model (ör. `gemini-3.6-flash`) listede ve durum çubuğunda korunur.
-- **Ayarlar** → sağlayıcı **Gemini** → key (`AIza…`) → model → **API ayarlarını kaydet** → Yönetmen panelinde **Yönetmeni uygula**.
+- `/api/director/chat` now accepts `ui_lang` and `plan_mode`; the **“request failed”** / server error was fixed.
+- The saved model (for example, `gemini-3.6-flash`) remains selected in the list and status bar.
+- **Settings** → provider **Gemini** → key (`AIza…`) → model → **Save API settings** → **Apply Director** in the Director panel.
 
 ### NVIDIA NIM
-- `nvapi-…` anahtarları ayrı **NVIDIA NIM** sağlayıcısı ile gider (OpenAI alanından otomatik taşıma devam ediyor).
-- Durum sorgusu: varsayılan model kapalıysa hafif bir yedek model denenir; tüm NVIDIA “kapalı” yanlış pozitifi azaltıldı.
-- **429 rate limit** için net uyarı (ör. `minimaxai/minimax-m3` kotası dolunca `meta/llama-3.1-8b-instruct` dene).
+- `nvapi-…` keys use the separate **NVIDIA NIM** provider (automatic migration from the OpenAI field remains supported).
+- Status probe: if the default model is unavailable, a lightweight fallback model is tried; false “all NVIDIA models unavailable” results were reduced.
+- Clear **429 rate limit** guidance (for example, try `meta/llama-3.1-8b-instruct` when the `minimaxai/minimax-m3` quota is exhausted).
 
 ### Kaydet / Yönetmeni uygula
-- Butonlar artık “Kaydediliyor…” / “Uygulanıyor…” durumunda takılı kalmıyor.
-- Kaydetmeden önce kaydedilmemiş key uyarısı; üretim panelinde sağlayıcı seçimi Ayarlar ile senkron.
+- Buttons no longer get stuck on “Saving…” / “Applying…”.
+- Warns about an unsaved key before saving; the provider selected in the production panel stays in sync with Settings.
 
-> Video üretimi (Comfy / H3) bu LLM ayarlarından **etkilenmez** — sadece Yönetmen sohbeti, Plan ve senaryo ingest.
-
----
-
-## 2. Plan modu
-
-- Shot başına **tek prompt alanı**; gereksiz alt alanlar kaldırıldı.
-- Her shot’ta çalışan **Sil** butonu.
-- Plan → Kaydet / Stüdyoya aktar / Üretime al akışı aynı.
+> Video generation (Comfy / H3) is **not affected** by these LLM settings; they apply only to Director chat, Plan, and screenplay ingestion.
 
 ---
 
-## 3. Sinema stüdyosu
+## 2. Plan Mode
 
-- **Karakter ekle+** / **Mekan ekle+** sonrası kartların görünmemesi düzeltildi.
-- Silme / ekleme sonrası kartlar zorla yeniden çiziliyor; ilgili bölüm açılıp yeni karta kaydırılıyor.
-- Kuyruk / müzik / kaydet toast’ları dile göre güncelleniyor.
-
----
-
-## 4. Arayüz — TR / EN
-
-- **Varsayılan dil: EN** (yeni kullanıcılar).
-- Son seçim `localStorage` ile hatırlanır (TR seçtiysen bir sonraki açılışta TR).
-- Sinema stüdyosu ipuçları (ör. *Add characters / locations → name them in shots → queue*) ve eksik çeviriler tamamlandı.
-- Sahne paneli: Üretim türü / Görsel tarz chip’leri yönetmen modalı açıkken de tıklanabilir.
+- **One prompt field** per shot; unnecessary subfields were removed.
+- The **Delete** button works on every shot.
+- The Plan → Save / Import to Studio / Start Production flow is unchanged.
 
 ---
 
-## 5. Dosya seçici (Görsel seç)
+## 3. Cinema Studio
 
-- Görseli × ile kaldırınca dosya adı (**yamal.png** vb.) artık **Seçilmedi** / **Not selected** olarak sıfırlanır.
-- İlk/son kare, referans, yüz ve V2V listelerinde aynı mantık.
+- Fixed cards not appearing after **Add character+** / **Add location+**.
+- Cards are force-rendered after deletion or addition; the relevant section opens and scrolls to the new card.
+- Queue / music / save toasts now follow the selected language.
 
 ---
 
-## 6. Launcher / backend
+## 4. Interface — Turkish / English
+
+- **Default language: English** for new users.
+- The last selection is remembered in `localStorage` (if Turkish was selected, Turkish opens next time).
+- Cinema Studio hints (for example, *Add characters / locations → name them in shots → queue*) and missing translations were completed.
+- Scene panel: production type / visual style chips remain clickable while the Director modal is open.
+
+---
+
+## 5. File Picker (Choose Image)
+
+- Removing an image with × now resets the filename (such as **yamal.png**) to **Not selected**.
+- The same behavior applies to first/last frame, reference, face, and V2V lists.
+
+---
+
+## 6. Launcher / Backend
 
 - `start.js`: Comfy kapanışı için `--timeout-graceful-shutdown 8`.
-- Studio: kapanışta tek örnek kilidi ve Comfy bellek boşaltma iyileştirmeleri.
+- Studio: improved single-instance locking on shutdown and Comfy memory cleanup.
 
 ---
 
-## Güncelleme sonrası
+## After Updating
 
-1. Pinokio → **Update** (veya repo’yu çek).
+1. Pinokio → **Update** (or pull the repository).
 2. **Stop** → **Start**.
-3. Studio’da **Ctrl+F5** (önbellek: `cinema54`).
-4. LLM: Ayarlar → sağlayıcı + key + model → **Kaydet** → Yönetmen → **Yönetmeni uygula**.
+3. In Studio, press **Ctrl+F5** (cache version: `cinema54`).
+4. LLM: Settings → provider + key + model → **Save** → Director → **Apply Director**.
 
 ---
 
-## Pinokio post özeti (kopyala-yapıştır)
+## Pinokio Post Summary (Copy and Paste)
 
-**TR:** H3 Studio güncellendi — Gemini/NVIDIA yönetmen düzeltmeleri, Plan shot silme, sinema kartları, EN varsayılan + TR hatırlama, görsel seçici temizleme, sahne chip’leri. Update → Stop → Start → Ctrl+F5.
+**Turkish:** H3 Studio updated — Gemini/NVIDIA Director fixes, Plan shot deletion, Cinema cards, English default + remembered Turkish, file picker reset, Scene chips. Update → Stop → Start → Ctrl+F5.
 
 **EN:** H3 Studio update — Director LLM (Gemini/NVIDIA), Plan delete, cinema cards fix, default EN + remembered locale, file-picker label reset, scene chips under modal. Update → Stop → Start → hard refresh.
 
 ---
 
-## Teknik (geliştiriciler)
+## Technical Details (Developers)
 
 | Alan | Dosyalar |
 |------|----------|

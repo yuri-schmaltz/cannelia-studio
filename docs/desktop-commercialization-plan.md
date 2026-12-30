@@ -1,125 +1,125 @@
-# H3 Studio — Masaüstü uygulaması, Community / Pro ve ödeme planı
+# H3 Studio — Desktop App, Community / Pro, and Payments Plan
 
-Tarih: 24 Kasım 2026
-Durum: Plan / kapsam tanımı. Uygulandı veya satışa hazır anlamına gelmez.
+Date: November 24, 2026
+Status: Planning and scope definition. This does not mean the plan has been implemented or is ready for sale.
 
-## Kullanıcının kararı ve sınırlar
+## User decisions and boundaries
 
-- H3 Studio bağımsız kurulabilir masaüstü uygulamasına dönüştürülecek.
-- Ücretsiz ve ücretli erişim olacak. Motion, Game/Sprites ve AI Influencer ticari paket adaylarıdır.
-- Mevcut açık kaynak depo silinmeyecek. Daha önce MIT ile verilen haklar geri alınmayacak.
-- Hangi mevcut işlevin hangi yeni pakette yer alacağı henüz kesinleşmedi; bugün uygulamaya kilit eklenmeyecek.
-- Bu belge geliştirme planıdır; ödeme hesabı açma, şirket kurma, ücret tahsil etme, model indirme veya yayınlama talimatı değildir.
-- Önceki yüksek/orta/düşük ürün öncelikleri değişmez. Masaüstü ve ticari geçiş ayrı bir iş akışıdır; başlangıç sırası kullanıcıyla netleştirilecek.
+- H3 Studio will become a standalone desktop application.
+- There will be free and paid access. Motion, Game/Sprites, and AI Influencer are candidates for commercial packages.
+- The existing open-source repository will not be deleted. Rights already granted under MIT will not be revoked.
+- Which existing features belong in each new package is not yet final; no access restrictions will be added to the app today.
+- This is a development plan, not an instruction to open a payment account, form a company, collect payments, download models, or publish anything.
+- Existing high / medium / low product priorities remain unchanged. Desktop and commercial transition work is separate; the starting order will be clarified with the user.
 
-## 1. Lisans ve ürün envanteri
+## 1. License and product inventory
 
-1. Son herkese açık sürüm/tag/commit tespit edilecek; o sürümdeki özellikler ve lisanslar kaydedilecek. Bugünkü yerel çalışma ağacı yayımlanan sürüm sayılmayacak.
-2. Kendi kodumuz, üçüncü taraf katkılar, kopyalanmış bileşenler ve bağımlılıklar ayrı envantere alınacak. Kapalı paket için katkı hakları ayrıca doğrulanacak.
-3. Mevcut MIT sürümlerinin kullanım/dağıtım hakları korunacak. Ücretli paket yapılması eski kopyaların kullanımını veya forklarını engellemez.
-4. Community kodu ile gelecekteki özel Pro modülleri için paket/lisans sınırı belirlenecek. Sadece arayüz düğmesi gizlemek erişim sistemi sayılmayacak.
-5. MiniMax H3, H3 Image, her LoRA, ComfyUI, FFmpeg ve diğer paketlerin dağıtım koşulları sürüm bazında incelenecek. MIT üst depo lisansı bunların yerine geçmez. GPL bileşenlerinin dağıtımı ve kaynak sağlama yükümlülükleri paket mimarisiyle birlikte değerlendirilecek; ayrı süreç tek başına lisans çözümü değildir.
-6. H3 model lisansındaki bölgesel kapsam, ticari arayüz bildirimi, lisans/NOTICE, kullanıcı koşulları ve gerekiyorsa özel izin tamamlanmadan ilgili ülkeye satış/erişim açılmayacak. Türkiye merkezli ödeme hesabı, model için dünya çapında izin sağlamaz. H3 Image şartları ayrıca kontrol edilecek.
-7. Ürün adı, MiniMax ile resmî ortaklık izlenimi vermeden uygulamanın bağımsız kimliğini anlatacak.
+1. Identify the latest public release, tag, and commit; record its features and licenses. The current local working tree does not count as a published release.
+2. Inventory our own code, third-party contributions, copied components, and dependencies separately. Verify contribution rights for any closed package.
+3. Preserve usage and distribution rights for existing MIT releases. A paid package does not prevent use of or forks from earlier copies.
+4. Define the package and license boundary between Community code and future proprietary Pro modules. Hiding a UI button alone is not an access-control system.
+5. Review distribution terms for MiniMax H3, H3 Image, each LoRA, ComfyUI, FFmpeg, and all other packages by version. The top-level MIT license does not replace their licenses. Evaluate GPL distribution and source-provision obligations alongside the package architecture; using a separate process does not by itself resolve licensing.
+6. Do not enable sales or access in a country until the H3 model license's regional scope, commercial interface notice, license/NOTICE, user terms, and any required permissions are complete. A payment account based in Türkiye does not provide worldwide model authorization. Review H3 Image terms separately.
+7. The product name should communicate the app's independent identity without implying an official partnership with MiniMax.
 
-Çıkış ölçütü: sürümlenmiş özellik envanteri, hak sahipliği ve dağıtılabilir bileşen listesi; belirsiz lisanslar çözümlenmiş.
+Exit criteria: a versioned feature inventory, ownership records, and a list of distributable components; uncertain licenses resolved.
 
-## 2. Community / Pro taslağı
+## 2. Community / Pro draft
 
-- Community: açık kaynak kurulum yolu, yayımlanmış temel üretim işlevleri ve mevcut projelere erişim. Ücretsiz sürüme geçişte kullanıcı dosyaları kaybolmayacak.
-- Pro adayları: gelişmiş Motion düzenleme/maske/takip/toplu işler; Game/Sprites gelişmiş düzenleme, atlas ve motorlara dışa aktarma; tamamlandığında AI Influencer kimlik ve seri üretim iş akışları.
-- Bu örnekler henüz uygulanmış yetenek veya kesin paket taahhüdü değildir. Özellikle AI Influencer önizleme sekmesi tam ürün sayılmayacak.
-- Mevcut Motion/Sprites özelliklerinin ücretli resmî pakette bulunması mümkün olabilir; geçmiş MIT sürümünün ücretsiz kurulabildiği açıkça anlatılacak. Kullanıcıya hangi ek değeri satın aldığı gösterilecek.
-- İlk çıkışta çok sayıda ayrı modül aboneliği yerine Community + tek Pro paketi değerlendirilecek. İç erişim izinleri yine modül bazında tutulacak.
-- Yerel GPU üretimi için bulut üretim kredisi satıldığı izlenimi verilmeyecek. Bulut işlem eklenirse ayrı ürün ve maliyet hesabı yapılacak.
-- Fiyatlar henüz belirlenmedi. Aylık/yıllık abonelik ile tek seferlik sürüm lisansı karşılaştırılacak. Sürekli özellik geliştirme için abonelik ilk aday; tek seferlik lisans varsa güncelleme ve destek süresi açıkça yazılacak.
+- Community: open-source installation path, published core production features, and access to existing projects. User files must remain intact when moving to the free version.
+- Pro candidates: advanced Motion editing/masks/tracking/batch jobs; advanced Game/Sprites editing, atlases, and engine export; AI Influencer identity and series-production workflows when complete.
+- These examples are not implemented capabilities or firm package commitments. In particular, the AI Influencer preview tab does not count as a finished product.
+- Existing Motion/Sprites features may be included in an official paid package; clearly explain that the historical MIT release can still be installed for free. Show users what additional value they are buying.
+- Consider one Community + Pro package at launch instead of many separate module subscriptions. Internal access permissions should still be tracked by module.
+- Do not imply that local GPU generation includes cloud generation credits. If cloud compute is added, treat it as a separate product and cost model.
+- Prices are not set. Compare monthly/annual subscriptions with a one-time version license. Subscription is the initial candidate for ongoing feature development; if a one-time license is offered, state update and support periods clearly.
 
-Çıkış ölçütü: her özelliğin Community/Pro durumu, destek kapsamı, abonelik sona erme davranışı ve fiyat modeli onaylı.
+Exit criteria: approved Community/Pro status for each feature, support scope, behavior after subscription expiration, and pricing model.
 
-## 3. Bağımsız masaüstü mimarisi
+## 3. Standalone desktop architecture
 
-- İlk hedef Windows + desteklenen NVIDIA GPU. Diğer platformlar doğrulanmadan destek sözü verilmeyecek.
-- Mevcut HTML/CSS/JS arayüz korunacak; Electron veya Tauri kabuğu küçük bir paketleme deneyiyle seçilecek. Boyut, video oynatma, WebView bağımlılığı, güncelleme ve süreç yönetimi karşılaştırılacak.
-- Studio Python sunucusu ile ComfyUI ayrı yerel süreçler olarak uygulama tarafından yönetilecek. Sabit Pinokio yolları ve portlar kaldırılıp yapılandırılabilir kök/dinamik port/sağlık kontrolü kullanılacak.
-- Yerel API yalnızca loopback üzerinde dinleyecek; rastgele oturum anahtarı, origin kontrolü ve kabuk iletişim sınırları eklenecek. Uzak web içeriğine yerel dosya veya terminal yetkisi verilmeyecek.
-- Program dosyaları, modeller, projeler, çıktılar ve önbellek ayrı dizinlerde tutulacak. Program güncellemesi kullanıcı verisini değiştirmeyecek.
-- İlk kurulumda Python/ComfyUI ve uyumlu bağımlılık sürümleri sabit manifest ile hazırlanacak; hata günlükleri ve onarım akışı sunulacak.
-- Model ağırlıkları küçük kurulum dosyasına gömülmeyecek. Lisans kabulünden sonra model yöneticisi üzerinden seçmeli indirme, boyut/boş disk kontrolü, devam ettirme ve checksum doğrulaması yapılacak.
-- GPU/VRAM/RAM/driver kontrolü yapılacak; desteklenmeyen cihazda anlaşılır sonuç verilecek. Donanım hatası ödeme yapıldıktan sonra ilk kez ortaya çıkmamalı.
-- Pinokio kurulumu isteğe bağlı içe aktarılacak: mevcut modeller kullanıcı onayıyla yeniden kullanılabilecek. Aktif kurulum taşınmayacak/silinmeyecek; proje kopyalarıyla geçiş doğrulanacak.
-- Kapatırken aktif üretim için bekleme/iptal davranışı kullanıcıya gösterilecek; uygulama yalnızca kendi başlattığı süreçleri yönetecek.
+- Initial target: Windows + supported NVIDIA GPU. Do not promise support for other platforms before validation.
+- Keep the existing HTML/CSS/JS interface; choose an Electron or Tauri shell through a small packaging experiment. Compare size, video playback, WebView dependencies, updates, and process management.
+- The app will manage the Studio Python server and ComfyUI as separate local processes. Replace fixed Pinokio paths and ports with configurable roots, dynamic ports, and health checks.
+- The local API will listen only on loopback; add a random session token, origin checks, and shell communication boundaries. Do not grant remote web content access to local files or the terminal.
+- Keep program files, models, projects, outputs, and caches in separate directories. Updating the app must not modify user data.
+- Prepare Python/ComfyUI and compatible dependency versions from a pinned manifest during first setup; provide error logs and a repair flow.
+- Do not bundle model weights in the small installer. After license acceptance, allow selective downloads through a model manager with size/free-space checks, resume, and checksum verification.
+- Check GPU/VRAM/RAM/driver and provide a clear result for unsupported devices. Hardware incompatibility should not first appear after payment.
+- Pinokio installation may be imported by choice: existing models can be reused with the user's approval. Do not move or delete the active installation; validate migration with project copies.
+- Show wait/cancel behavior for active production during shutdown; manage only processes started by this app.
 
-Çıkış ölçütü: temiz Windows makinede Pinokio olmadan kurulum, açılış, model indirme, üretim, kapanış ve mevcut proje içe aktarma çalışıyor.
+Exit criteria: installation, launch, model download, production, shutdown, and existing-project import work on a clean Windows machine without Pinokio.
 
-## 4. Ödeme sağlayıcısı ve işletme hazırlığı
+## 4. Payment provider and business preparation
 
-İlk aday: Paddle Merchant of Record. Türkiye işletmelerine yönelik hizmeti mevcut; hesap, ürün ve işletme doğrulaması kabul garantisi değildir. AI yazılımı, lisanslı model dağıtımı ve hedef ülkeler sağlayıcıya doğru açıklanacak.
+Initial candidate: Paddle Merchant of Record. Its service for businesses in Türkiye is listed, but account, product, and business approval is not guaranteed. Accurately disclose AI software, licensed model distribution, and target countries to the provider.
 
-- Merchant of Record alıcıya satışın kayıtlı satıcısı olarak ödeme, satış vergisi/KDV ve ilgili ticari süreçlerin bir kısmını yönetir. Türkiye'deki kendi gelir/kurumlar vergisi, muhasebe ve işletme yükümlülüklerimizi ortadan kaldırmaz. Yerel mali müşavir ile işletme türü ve kayıt düzeni netleştirilecek.
-- Alternatif: iyzico Sanal POS. Türkiye odaklı tahsilat için değerlendirilecek; şirket/başvuru belgeleri, yabancı kart/para birimi/abonelik uygunluğu ayrıca doğrulanacak. MoR ile aynı vergi ve satıcı sorumluluğu modeli varsayılmayacak.
-- Lemon Squeezy yeni proje için seçilmeyecek: resmî duyuruya göre 16 Kasım 2026'da yeni kayıtları durdurdu, 31 Mart 2027'de işlemleri sonlandıracak. Stripe Managed Payments'a geçiş Türkiye uygunluğu otomatik kabul edilmeyecek.
-- Komisyon, kur dönüşümü, ödeme aktarma takvimi, iade/itiraz masrafı ve destek şartları sözleşme gününde tekrar kontrol edilip net gelir hesabına işlenecek; bu belgede sabit oran/fiyat taahhüdü yok.
-- Ürün sitesi, paket açıklaması, destek adresi, gizlilik, kullanım/lisans koşulları, iade ve abonelik iptal politikaları hazırlanacak.
-- Sağlayıcının satış yapabildiği ülkeler ile model lisansının izin verdiği ülkeler ayrı kontrol edilecek. Sağlayıcı onayı model izni değildir.
+- A Merchant of Record handles payment, sales tax/VAT, and some related commercial processes as the seller of record to the buyer. It does not remove our Turkish income/corporate tax, accounting, or business obligations. Clarify business type and records with a local accountant.
+- Alternative: iyzico Virtual POS. Evaluate it for Türkiye-focused payments; separately verify company/application documents and eligibility for foreign cards, currencies, and subscriptions. Do not assume it has the same tax and seller-responsibility model as an MoR.
+- Do not select Lemon Squeezy for a new project: its official notice says it stopped new registrations on November 16, 2026 and will stop processing transactions on March 31, 2027. Do not assume Stripe Managed Payments automatically supports Türkiye.
+- Recheck commissions, currency conversion, payout schedule, refund/dispute fees, and support terms when signing, and include them in net-revenue calculations. This document makes no fixed-rate or pricing commitment.
+- Prepare the product site, package descriptions, support address, privacy policy, terms of use/license, refund policy, and subscription cancellation policy.
+- Check countries supported by the provider separately from countries allowed by the model license. Provider approval is not model permission.
 
-## 5. Satın alma → Pro erişim akışı
+## 5. Purchase → Pro access flow
 
-1. Kullanıcı Pro ekranında paketi, fiyatı, yenileme koşullarını, desteklenen donanımı ve ülke uygunluğunu görür.
-2. Satın al düğmesi sistem tarayıcısında sağlayıcının barındırılan ödeme sayfasını açar. Kart bilgisi Studio'ya veya kendi sunucumuza gelmez.
-3. Ödeme sağlayıcısı herkese açık HTTPS lisans sunucumuza imzalı webhook yollar. Kullanıcının bilgisayarındaki localhost webhook hedefi olamaz.
-4. Sunucu imzayı ve olay kimliğini doğrular; tekrarlı/sırasız bildirimleri güvenle işler. Tarayıcıdaki “ödeme başarılı” dönüşü tek başına Pro açmaz.
-5. Doğrulanmış tahsilat/abonelik durumundan modül erişim hakları oluşturulur; kullanıcı hesabına veya lisans anahtarına bağlanır. Ödeme sağlayıcısı kimlikleriyle izlenebilir kayıt tutulur.
-6. Uygulama kısa ömürlü tarayıcı giriş akışı veya lisans anahtarıyla aktivasyon yapar. Hesap/anahtar seçimi ürün kararıdır; ilk taslak e-posta girişi + hesapta cihaz yönetimidir.
-7. Lisans sunucusu uygulamanın doğrulayabildiği imzalı erişim belgesi verir. İmzalama özel anahtarı ve ödeme API sırları yalnızca sunucuda; istemcide sadece doğrulama anahtarı bulunur.
-8. Pro modülleri yetki doğrulamasından sonra indirilir; paket imzası ve hash doğrulanır. Sadece JS'de bir boolean erişim koruması sayılmaz; yerel yazılımın mutlak kopya koruması olmadığı kabul edilir.
-9. Kullanıcı yenileme/iptal/fatura/cihaz işlemlerini hesap ekranından yapabilir; ödeme sağlayıcısının müşteri portalına bağlantı verilir.
+1. The user sees the package, price, renewal terms, supported hardware, and country eligibility on the Pro screen.
+2. The purchase button opens the provider's hosted checkout in the system browser. Card details never pass through Studio or our server.
+3. The payment provider sends a signed webhook to our public HTTPS license server. A localhost webhook target on the user's computer is not acceptable.
+4. The server verifies the signature and event ID, and safely handles duplicate or out-of-order notifications. A browser redirect saying “payment successful” does not by itself enable Pro.
+5. Module entitlements are created from verified payment/subscription status and linked to a user account or license key. Keep traceable records using payment-provider IDs.
+6. The app activates through a short-lived browser login flow or license key. Account vs. key is a product decision; the initial draft uses email login plus device management in the account.
+7. The license server issues a signed entitlement that the app can verify. The signing private key and payment API secrets stay on the server; the client contains only the verification key.
+8. Pro modules are downloaded after entitlement verification; verify package signatures and hashes. A JavaScript boolean alone is not access control; recognize that local software cannot provide absolute copy protection.
+9. Users can manage renewal, cancellation, invoices, and devices from the account screen, with a link to the payment provider's customer portal.
 
-## 6. Lisans yaşam döngüsü
+## 6. License lifecycle
 
-- Öneri: iki cihaz aktivasyonu; sayı kesin karar değil. Kullanıcı eski cihazı kaldırabilmeli, destek ekibi yeniden aktivasyon yapabilmeli.
-- Öneri: son başarılı doğrulamadan sonra 14 gün çevrimdışı kullanım; süre ve periyodik yenileme ürün kararıyla kesinleşecek. Uygulama ilk aktivasyonda internet gerektiğini açıkça söyler.
-- İptalde ücretli dönem sonuna kadar hak korunur. Başarısız tahsilatta tanımlı ek süre ve anlaşılır uyarı olur. İade/chargeback/sona erme ayrı durumlar olarak ele alınır.
-- Erişim kaybı proje veya çıktıları silmez. Mevcut çalışmaların açılması ve kullanıcı dosyalarının dışarı alınması korunur. Başlamış yerel üretim, periyodik lisans kontrolü nedeniyle ortasında kesilmez; yeni Pro işleri duruma göre engellenir.
-- Lisans sunucusu kesintisi ilk anda tüm müşterileri kilitlemez; çevrimdışı politika uygulanır. Süresiz lisans teklif edilirse abonelik kuralları ona uygulanmaz.
-- Veriler: gerekli müşteri/ödeme referansı, erişim durumu ve minimum cihaz aktivasyon bilgisi. Videolar, yüzler ve promptlar lisans doğrulaması için yüklenmez. Gizli anahtarlar, ödeme bilgileri ve kişisel veriler günlüklerden ayıklanır.
+- Proposal: activation on two devices; this is not a final decision. Users should be able to remove an old device, and support should be able to reactivate access.
+- Proposal: 14 days of offline use after the last successful verification; the duration and refresh schedule require a product decision. The app should clearly say that internet access is required for initial activation.
+- On cancellation, access remains through the paid period. Failed payments receive a defined grace period and clear warning. Refund, chargeback, and expiration are handled as separate states.
+- Losing access does not delete projects or outputs. Preserve opening existing work and exporting user files. Do not interrupt local production already underway because of periodic license checks; restrict new Pro jobs as appropriate.
+- A license-server outage must not immediately lock out every customer; apply the offline policy. If a perpetual license is offered, subscription rules do not apply to it.
+- Data: necessary customer/payment reference, access status, and minimal device activation information. Do not upload videos, faces, or prompts for license checks. Redact secret keys, payment information, and personal data from logs.
 
-## 7. Güncelleme, dağıtım ve işletim
+## 7. Updates, distribution, and operations
 
-- İmzalı Windows kurulum ve uygulama dosyaları, sürümlenmiş indirme manifesti; Community/Pro aynı proje biçimini okuyabilmeli.
-- Güncelleme aktif üretim sırasında uygulanmaz. Önce proje yedeği ve şema geçişi; bozuk sürümden geri dönüş yolu bulunur.
-- Uygulama kabuğu, Studio, ComfyUI, custom node ve modeller ayrı uyumluluk manifestiyle takip edilir. Her açılışta en son upstream kodu çekilmez.
-- Pro paketleri, güncelleme dosyaları ve lisans hizmeti ayrı erişim kontrolleriyle barındırılır. Açık GitHub deposuna özel Pro kodu veya sırlar yanlışlıkla eklenmez.
-- Lisans sunucusu için yedek, izleme, webhook yeniden işleme, hesap kurtarma ve destek prosedürü hazırlanır.
-- Sabit giderler: alan adı, lisans sunucusu/veritabanı, paket barındırma ve trafik, kod imzalama, e-posta, muhasebe ve destek. Yerel GPU kullanımı bu giderleri sıfırlamaz.
+- Signed Windows installer and app files, with a versioned download manifest; Community and Pro must read the same project format.
+- Do not apply updates during active production. Back up projects and migrate schemas first; provide a rollback path from a broken release.
+- Track the app shell, Studio, ComfyUI, custom nodes, and models with separate compatibility manifests. Do not pull the latest upstream code on every launch.
+- Host Pro packages, update files, and license service behind separate access controls. Do not accidentally add proprietary Pro code or secrets to the public GitHub repository.
+- Prepare backup, monitoring, webhook replay, account recovery, and support procedures for the license server.
+- Fixed costs: domain, license server/database, package hosting and bandwidth, code signing, email, accounting, and support. Local GPU use does not eliminate these costs.
 
-## 8. Uygulama sırası ve kabul testleri
+## 8. Implementation order and acceptance checks
 
-1. Envanter ve lisans kararı: yayımlanmış sürüm, katkı hakları, ülke kapsamı ve Community/Pro listesi.
-2. Masaüstü teknik deneme: Pinokio'suz temiz makinede mevcut ücretsiz akış; henüz ödeme kilidi yok.
-3. Kurulum/model yöneticisi/geçiş: kesilen indirme, yetersiz disk, unsupported GPU ve eski proje testleri.
-4. Sağlayıcı başvurusu ve fiyat kararı: ürün incelemesi, mali müşavir görüşü, politika sayfaları; canlı tahsilattan önce tamamlanır.
-5. Sandbox ödeme ve lisans hizmeti: başarılı/başarısız ödeme, sahte imza, tekrarlı ve sırasız webhook, iptal, yenileme, iade, chargeback, sunucu kesintisi testleri.
-6. Pro paketleme: UI ve yerel API'de aynı yetkiler; Community'nin Pro API'yi doğrudan çağırması; bozuk/yanlış imzalı paket ve geçersiz lisans reddi.
-7. Kapalı beta: izin verilen pazarlarda az sayıda test kullanıcısı; cihaz değişimi, çevrimdışı açılış, süre sonu, proje koruma ve güncelleme geri dönüş testi.
-8. Satışa çıkış: ücretler, ülke sınırları, donanım, yenileme/iptal ve eski ücretsiz sürümün durumu açık; gerçek küçük ödeme/iade uçtan uca doğrulanmış.
+1. Inventory and licensing decision: published release, contribution rights, country scope, and Community/Pro list.
+2. Desktop technical experiment: current free workflow on a clean machine without Pinokio; no payment gate yet.
+3. Installer/model manager/migration: interrupted download, insufficient disk, unsupported GPU, and older-project checks.
+4. Provider application and pricing decision: product review, accountant input, policy pages; complete before live payments.
+5. Sandbox payment and license service: successful/failed payment, forged signature, duplicate and out-of-order webhook, cancellation, renewal, refund, chargeback, and server outage checks.
+6. Pro packaging: same entitlements in UI and local API; reject direct Community calls to Pro API, corrupt/mis-signed packages, and invalid licenses.
+7. Closed beta: a small number of test users in allowed markets; device replacement, offline launch, expiration, project preservation, and update rollback checks.
+8. Launch: clearly state price, country limits, hardware, renewal/cancellation, and the status of the older free release; verify a real small payment/refund end to end.
 
-## Kesinleştirilecek kararlar
+## Decisions to finalize
 
-- Şahıs işletmesi/şirket ve ödeme sağlayıcısı kabul durumu.
-- Paket sınırı, fiyat, abonelik veya sürüm lisansı; mevcut kullanıcıya geçiş indirimi olup olmayacağı.
-- İlk desteklenen ülkeler ve gereken MiniMax izinleri.
-- Electron/Tauri seçimi; ayrı Pro paket mimarisinin bağımlılık lisanslarıyla uyumu.
-- Hesap veya anahtar, cihaz sayısı, çevrimdışı süre ve destek taahhüdü.
+- Sole proprietorship/company and payment-provider approval.
+- Package boundaries, price, subscription or version license, and whether existing users receive a transition discount.
+- First supported countries and required MiniMax permissions.
+- Electron/Tauri choice; compatibility of the separate Pro package architecture with dependency licenses.
+- Account or key, device count, offline period, and support commitment.
 
-## Kontrol edilen resmî kaynaklar
+## Official sources reviewed
 
-24 Kasım 2026 kontrolü; satışa geçmeden tekrar doğrulanacak:
+Checked November 24, 2026; verify again before sales:
 
-- H3 model lisansı: https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE
+- H3 model license: https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE
 - Paddle Türkiye: https://www.paddle.com/billing/turkey
-- Paddle ülke desteği: https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle
-- Paddle webhook imza doğrulaması: https://developer.paddle.com/webhooks/about/signature-verification/
-- iyzico Sanal POS başvurusu: https://www.iyzico.com/isim-icin/sanal-pos
-- Lemon Squeezy kapanış duyurusu: https://docs.lemonsqueezy.com/migration
+- Paddle supported countries: https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle
+- Paddle webhook signature verification: https://developer.paddle.com/webhooks/about/signature-verification/
+- iyzico Virtual POS application: https://www.iyzico.com/isim-icin/sanal-pos
+- Lemon Squeezy closure notice: https://docs.lemonsqueezy.com/migration
 
-Bu çalışmada plan belgesi dışında paketleme, ödeme entegrasyonu, erişim kilidi veya yayın işlemi yapılmadı.
+No packaging, payment integration, access restriction, or publication was performed as part of this planning document.
