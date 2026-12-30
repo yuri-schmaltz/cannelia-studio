@@ -21,13 +21,13 @@ def test_dry_run_from_another_directory(tmp_path):
     root = tmp_path / "my studio"
     (root / "studio/lib").mkdir(parents=True)
     (root / "studio/server.py").touch()
-    for path in ("instalar_cannelia.sh", "studio/lib/runtime_paths.py"):
+    for path in ("install_cannelia.sh", "studio/lib/runtime_paths.py"):
         shutil.copy(runtime_paths.ROOT / path, root / path)
     (root / "config").mkdir()
     config = root / "config/paths.json"
     config.write_text(json.dumps({"COMFYUI_DIR": str(tmp_path / "custom engine")}))
     env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"]}
-    result = subprocess.run(["bash", str(root / "instalar_cannelia.sh"), "--dry-run", "--yes"],
+    result = subprocess.run(["bash", str(root / "install_cannelia.sh"), "--dry-run", "--yes"],
                             env=env, cwd=tmp_path, capture_output=True, text=True, check=True)
     assert f"Cannelia — {root}" in result.stdout
     assert f"ComfyUI — {tmp_path / 'custom engine'}" in result.stdout

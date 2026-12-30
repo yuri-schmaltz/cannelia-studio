@@ -5,17 +5,17 @@
 Run the installer from the repository directory. It checks system dependencies,
 may request `sudo`, and installs libraries in separate environments. CUDA
 packages may require several gigabytes. To review installation paths first,
-run `./instalar_cannelia.sh --dry-run`.
+run `./install_cannelia.sh --dry-run`.
 
 ```bash
-./instalar_cannelia.sh
-./iniciar_cannelia.sh
+./install_cannelia.sh
+./start_cannelia.sh
 ```
 
 Open [Studio](http://127.0.0.1:8787). The launcher uses local ComfyUI on port
 8188 and reuses a server that is already running. ComfyUI runs as a separate
 process and may remain active after Studio closes. Use
-`./iniciar_cannelia.sh --studio-only` to skip automatic startup.
+`./start_cannelia.sh --studio-only` to skip automatic startup.
 ACE-Step uses its own Python 3.10 environment on demand.
 
 | Component | Default location | Option |

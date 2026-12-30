@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# instalar_cannelia.sh
-# Instalador inteligente e idempotente para o Cannelia Studio e dependências
-# (ComfyUI, FFmpeg/FFprobe, Python 3, ferramentas base e checagem de GPU/CUDA).
+# install_cannelia.sh
+# Smart, idempotent installer for Cannelia Studio and its dependencies
+# (ComfyUI, FFmpeg/FFprobe, Python 3, base tools, and GPU/CUDA checks).
 #
-# Só instala o que não for identificado como já instalado no sistema.
-# Uso:
-#   ./instalar_cannelia.sh
-#   ./instalar_cannelia.sh --dry-run
-#   ./instalar_cannelia.sh --repo https://github.com/SEU_USUARIO/cannelia-studio.git
-#   ./instalar_cannelia.sh --skip-comfyui
+# Installs only components that are not already present on the system.
+# Usage:
+#   ./install_cannelia.sh
+#   ./install_cannelia.sh --dry-run
+#   ./install_cannelia.sh --repo https://github.com/YOUR_USERNAME/cannelia-studio.git
+#   ./install_cannelia.sh --skip-comfyui
 # ==============================================================================
 
 set -euo pipefail
