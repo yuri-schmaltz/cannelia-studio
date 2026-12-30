@@ -1,5 +1,5 @@
 ---
-name: Idea / İyileştirme
+name: Idea / Improvement
 about: Feature, UX, Director, Plan, cinema studio, i18n…
 title: "[Idea] "
 labels: enhancement

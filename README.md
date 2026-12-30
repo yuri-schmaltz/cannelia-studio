@@ -194,7 +194,7 @@ Studio never replaces Comfy. If Studio fails, open ComfyUI at `http://127.0.0.1:
 Three tools sit next to the Studio workspaces. Each has its own guide under `studio/docs/`.
 
 - **Auto-Tune** (button in the bottom-right corner) reads the GPU, VRAM and system RAM and proposes starting settings for a render: short edge, clip length, steps, sampler, scheduler and acceleration. Pick a goal (draft, balanced, quality) and a mode, then **Apply to Scene** writes the values into the Scene controls. It never loads a model, and a request that does not fit the card is clamped with a warning. See [Auto-Tune](studio/docs/AUTO_TUNE.md). The tiers are a heuristic table, not a benchmark; the guide says how to recalibrate them.
-- **Editor** (`/editor`, or **Editör** in the menu) cuts finished clips into one video: trim and reorder clips, set volume or mute, place extra audio, add titles, and export a single MP4. A project is a small JSON file that stores decisions only, so editing never rewrites a generated clip and deleting a project never touches the gallery. One video track, no transitions or effects. See [Editor](studio/docs/EDITOR.md).
+- **Editor** (`/editor`, or **Editor** in the menu) cuts finished clips into one video: trim and reorder clips, set volume or mute, place extra audio, add titles, and export a single MP4. A project is a small JSON file that stores decisions only, so editing never rewrites a generated clip and deleting a project never touches the gallery. One video track, no transitions or effects. See [Editor](studio/docs/EDITOR.md).
 - **Agent Access (MCP)** lets an AI agent drive the Studio through a local Model Context Protocol server: status, Auto-Tune, render, queue, gallery and editor export. The server is standard library only and talks to `127.0.0.1`, so no extra package and no new port. Start it with `python -m lib.mcp_server` from the `studio` folder. If the Studio is reachable from another machine, set `H3_STUDIO_TOKEN` to require a bearer token from non-local clients. See [Agent Access](studio/docs/AGENT_ACCESS.md).
 
 ### Shot review, reference excerpts and LoRA guidance
@@ -206,7 +206,7 @@ Vehicle sheets use four full-vehicle views in a 2×2 grid: front, rear, right si
 Director's shot reference selections now feed the same resolver. Explicit selections take priority over name matching, and **Preview references** is available in the shot inspector. New clips use Ref2VA when assets are present. Continue uses the previous final frame as Picture 1 and asset references from Picture 2 onward, with the final frame also connected as the H3 first-frame guide. Missing files, stale film selection and reference overflow fail before queuing; the image limit is 9, or 8 with an opening frame. Asset references guide appearance rather than replacing the opening composition. This verifies the inputs, not the model's ability to preserve every detail in rendered output.
 
 
-- Open **Cinema → Shot review** (TR: **Sahne denetimi**). **Basic check** detects empty/identical prompts, malformed dialogue tags and invalid continuation boundaries. **Review with Director** uses your configured LLM to suggest event, dialogue and state-consistency warnings. This reviews written plans, not rendered video quality.
+- Open **Cinema → Shot review**. **Basic check** detects empty/identical prompts, malformed dialogue tags, and invalid continuation boundaries. **Review with Director** uses your configured LLM to suggest event, dialogue, and state-consistency warnings. This reviews written plans, not rendered video quality.
 - Select flagged shots → **Repair selected shots** → inspect current/proposed prompts → **Apply preview**. Drafting never saves or queues videos. Only selected shots are changed; approved shots stay intact. Queued/running shots cannot be repaired. Editing the plan, settings, references or active LoRA guidance invalidates the old checkpoint. Checkpoints expire after one hour or a server restart.
 - Video references and character voice uploads now offer a preview with exact start/end seconds, 3/5/10-second shortcuts, video filmstrip or audio waveform where supported. **Use selection** creates a separate excerpt (0.1–15 seconds); **Use full file** retains the existing upload behavior. Originals are not overwritten. FFmpeg must be available in the environment that runs the Studio.
 - Choose LoRAs, then **LoRA guidance** beside the selector. Edit usage recommendations and comma-separated triggers. Guides are saved locally in `studio/data/lora_guidance.json`; a `<filename>.guide.txt` beside a LoRA can also supply initial guidance. Only selected adapters' bounded guides reach Director, scene rewriting and repair; cast/action/dialogue instructions take priority.
@@ -307,17 +307,17 @@ ref = httpx.post(f'{BASE_URL}/api/image-studio/reference',
 
 Bugs and ideas: Studio top bar **Destek / Support**, or [GitHub Issues](https://github.com/erdinoral/minimax-h3-studio/issues). Use **Bug** for breakage and **Idea** for improvements.
 
-### H3 Yönetmen (Director persona)
+### H3 Director (Director persona)
 
-Bottom chat uses the local **H3 Yönetmen** persona (`studio/prompts/director_system.md`) over a Director LLM. Default is **Ollama** (`http://127.0.0.1:11434`). You can also pick **LM Studio** (`http://127.0.0.1:1234/v1`) or **llama.cpp** (`http://127.0.0.1:8080/v1`) — both use the OpenAI-compatible `/v1/chat/completions` API, no cloud key. Cloud providers (OpenAI, NVIDIA NIM, Gemini, Grok, Claude) stay available. The Director interviews for purpose / style / 5·10·15s clips, then returns a FilmBrief + shot list with H3-ready prompts. Every chat turn injects the current shot board (and Direktör studio cards) so the model can see shot text. **Plan** mode is for reading/editing those SCENE prompts without queuing; say “shot 3’ü değiştir” and save, then **Üretime al**. Production still runs on Comfy; on generate a local Ollama model is unloaded to free VRAM. When the last clip in the queue finishes (or you reset production), Studio asks ComfyUI to unload H3 models (`POST /free`) so VRAM is released. Continue / cinema shots in the same batch keep the models loaded between clips.
+The bottom chat uses the local **H3 Director** persona (`studio/prompts/director_system.md`) through a Director LLM. Default is **Ollama** (`http://127.0.0.1:11434`). You can also choose **LM Studio** (`http://127.0.0.1:1234/v1`) or **llama.cpp** (`http://127.0.0.1:8080/v1`); both use the OpenAI-compatible `/v1/chat/completions` API and require no cloud key. Cloud providers (OpenAI, NVIDIA NIM, Gemini, Grok, Claude) remain available. The Director asks about purpose, style, and 5/10/15-second clips, then returns a FilmBrief and shot list with H3-ready prompts. Each chat turn includes the current shot board and Director Studio cards so the model can see shot text. **Plan** mode lets you review/edit SCENE prompts without queueing; say “change shot 3” and save, then choose **Start Production**. Production still runs on Comfy; when generating, a local Ollama model is unloaded to free VRAM. When the last queued clip finishes (or production is reset), Studio asks ComfyUI to unload H3 models (`POST /free`) and release VRAM. Continue/Cinema shots in the same batch keep models loaded between clips.
 
 1. Start a Director backend: Ollama (`ollama serve` + a chat model such as `qwen3:8b`), **or** LM Studio Local Server with a loaded model (Gemma etc.), **or** `llama-server --port 8080`.
-2. Pick the provider and model under **Ayarlar → Yönetmen LLM**.
-3. Chat or tap chips → when brief is ready: **Sahneye aktar** or **Aktar + kuyruğa al**.
+2. Pick the provider and model under **Settings → Director LLM**.
+3. Chat or tap chips → when the brief is ready: **Import to Scene** or **Import + Queue**.
 
 These local servers power **Director / Rewrite only**. H3 video still needs Comfy + DiT weights.
 
-**Music video from a song:** expand the Director dock → **Şarkı seç** → optional concept/lyrics → **Şarkıdan brief**. Studio measures loudness per clip window (not beat-sync) and the Director writes a silent continue chain (same face/wardrobe). Queue with **Üretime al**, keep **Devam zincirine ekle** on, then **Şarkılı final** to mux your track. Face/reference stills in Reference mode help identity further. H3 will not lipsync to the file.
+**Music video from a song:** expand the Director dock → **Choose Song** → optional concept/lyrics → **Create Brief from Song**. Studio measures loudness per clip window (not beat-sync), and the Director writes a silent continuation chain (same face/wardrobe). Queue with **Start Production**, keep **Add to Continuation Chain** on, then choose **Final with Song** to mux your track. Face/reference stills in Reference mode can further help identity. H3 will not lip-sync to the file.
 
 One-time after update (if Studio deps missing):
 
@@ -355,11 +355,11 @@ Spoken dialogue uses `<d>` tags, e.g. `<d>[English] Follow the wind, live free.<
 
 ### LoRA (H3 Studio)
 
-Production **Ayarlar**: named list — **click a LoRA to download it**, then **Uygula**. That attaches the file (and strength). **Steps stay whatever you typed** in the Steps box — a turbo LoRA can run at 4 or 10 (or any count). Sampler is also yours. The list still shows a recommended step count in the hint.
+Production **Settings**: named list — **click a LoRA to download it**, then **Apply**. That attaches the file (and strength). **Steps stay whatever you typed** in the Steps box — a turbo LoRA can run at 4 or 10 (or any count). Sampler is also yours. The list still shows a recommended step count in the hint.
 
 | LoRA | Size | What it does |
 |---|---|---|
-| **Yok** | — | Default 20 step · `res_multistep` |
+| **None** | — | Default 20 step · `res_multistep` |
 | **LightX2V Turbo** | ~1.8 GB | FL2VA 4-step distill · `er_sde` · strength 0.75. New video / first-last only — skipped on Ref / face. |
 | **ErosMax Turbo** | ~1.8 GB | FL2VA 4-step · same skip on Ref / face. |
 | **H3 Turbo 6-step EMA** | ~0.8 GB | FL2VA 6-step · same skip on Ref / face. |
@@ -370,11 +370,11 @@ Production **Ayarlar**: named list — **click a LoRA to download it**, then **U
 | **Spatial & Physics** | ~148 MB | Collision / gravity / objects · stacks with turbo. |
 | **Ref2V Turbo (8 step)** | ~933 MB | Ref/face only · 8-step · skipped on T2V (fills the Ref turbo gap). |
 | **Photoreal still** | ~148 MB | Character/location sheets only · trigger `ph0t0r34l` · **not** applied to the video queue. |
-Missing files download into `app/models/loras` from Hugging Face when you click the name (or **Uygula**).
+Missing files download into `app/models/loras` from Hugging Face when you click the name (or **Apply**).
 
-Drop extra H3 `.safetensors` via **LoRA ekle**, paste a Hugging Face **resolve** URL into **URL’den al**, or copy the file into `app/models/loras` — they appear in the same list. Studio hides SDXL / Pony / Wan / Flux / ClipProj files; those are not MiniMax H3 video LoRAs. Catalog hints may mention 4-step / 6-step as a recommendation only.
+Drop extra H3 `.safetensors` via **Add LoRA**, paste a Hugging Face **resolve** URL into **Fetch from URL**, or copy the file into `app/models/loras` — they appear in the same list. Studio hides SDXL / Pony / Wan / Flux / ClipProj files; those are not MiniMax H3 video LoRAs. Catalog hints may mention 4-step / 6-step as a recommendation only.
 
-Cinema studio has the **same LoRA list** next to duration/steps (film-wide; still-only rows stay in the shop). Character identity comes from image references: use **Yüz referansı** or a Direktör still (Ref2VA). If **Photoreal still** is on disk, sheet jobs pick it automatically.
+Cinema studio has the **same LoRA list** next to duration/steps (film-wide; still-only rows stay in the shop). Character identity comes from image references: use **Face Reference** or a Director still (Ref2VA). If **Photoreal still** is on disk, sheet jobs pick it automatically.
 
 **Post-pass (one, no community workflow JSON):** next to quality chips — **1.5× upscale** (`ImageScaleBy` lanczos) or **24→48 VFI** when a FILM/RIFE file is in `app/models/frame_interpolation`. Not both.
 
@@ -385,7 +385,7 @@ POST /api/loras/upload     # multipart .safetensors
 POST /api/loras/import     # { url, filename? } direct HF / .safetensors link
 ```
 
-### H3 Multishot — Kesintisiz zincir (Seamless Chain)
+### H3 Multishot — Continuum chain (Seamless Chain)
 
 [ComfyUI-H3-Multishot](https://github.com/jlucasmcrell/ComfyUI-H3-Multishot) (jlucasmcrell) is a **custom node pack**, not a LoRA. It welds 10–15s H3 blocks into **one take** (picture + audio, no cut at the join). Studio queues that as a single Comfy graph (`H3MultishotSampler`, CORE path — last-frame hand-off, no Motion-Context / JoyEcho). v2.7: decoded frames pass through **`H3ChainNormalize`** (colour/texture drift) and optional character **voice clips** (`voice_ref` / `_2` / `_3`) from the character card.
 
@@ -395,9 +395,9 @@ In Scene settings, **Fast draft preview (TAE)** is an opt-in for testing composi
 
 **Install:** download the H3 Multishot pack from **Settings → Models**, then restart ComfyUI so it loads the pack.
 
-**Cinema:** **Kesintisiz zincir** (on when the pack is present). Shot texts are joined with `---` and render as one clip per **take** (max 8 shots, e.g. 8×5s = 40s). In JSON, `takes[]` is the scene list of **one continuing film**: “5 sahneli” = 5 takes × 8 shots (Sahne 1…5), then concat. A flat `sections[]` list still auto-chunks every 8. Pack limit is 8 shots **per take**, not per film. Uncheck it to use the older per-shot Continue chain (last-frame I2V, up to 80 shots).
+**Cinema:** **Continuum chain** (on when the pack is present). Shot texts are joined with `---` and render as one clip per **take** (max 8 shots, e.g. 8×5s = 40s). In JSON, `takes[]` is the scene list of **one continuing film**: “5 chapters” = 5 takes × 8 shots (Scenes 1–5), then concat. A flat `sections[]` list still auto-chunks every 8. Pack limit is 8 shots **per take**, not per film. Uncheck it to use the older per-shot Continue chain (last-frame I2V, up to 80 shots).
 
-**Continuum JSON** (`h3-cinema-seamless/v1`): Direktör → **JSON → Continuum örneği**. You fill only `_user.scenes` + `_user.about`, send the file to an AI. It writes detailed author fields; Studio composes the official H3 three-block prompt (`integrated_multimodal_description` / `overall_soundscape` / `non_diegetic_music`). Delete `_instructions` + `_user`, import, then **Üret**. Each take renders as one Continuum chain (Multishot is the fallback). Do not add portraits. **Karakter / mekan örneği** (`h3-cinema/v1`) is the face-lock package for the Character / location mode (same `_user` brief).
+**Continuum JSON** (`h3-cinema-seamless/v1`): Director → **JSON → Continuum example**. You fill only `_user.scenes` + `_user.about`, send the file to an AI. It writes detailed author fields; Studio composes the official H3 three-block prompt (`integrated_multimodal_description` / `overall_soundscape` / `non_diegetic_music`). Delete `_instructions` + `_user`, import, then **Generate**. Each take renders as one Continuum chain (Multishot is the fallback). Do not add portraits. **Character / Location example** (`h3-cinema/v1`) is the face-lock package for the Character / location mode (same `_user` brief).
 
 Both packages accept an optional `chapter` on each section (or on a `takes[]` block). Continue chains never cross a chapter boundary, so chapters survive import and export. Sections also accept `duration` (4–15 s); exported sections keep `chapter`, `take_index` and `take_title`.
 
@@ -443,36 +443,36 @@ curl -s -X POST http://127.0.0.1:8787/api/cinema/import-json \
 
 Optional full v2 extras (LLM writer, `context_pin`, accelerators) stay out of Studio; CORE + v2.7 normalize / voice refs is enough for cinema. Continuum (chunked latent long-form) is not installed this round.
 
-### Direktör · Sinema stüdyosu
+### Director · Cinema Studio
 
-**Sahne → Direktör** opens a two-column cinema studio for long-form films.
+**Scene → Director** opens a two-column cinema studio for long-form films.
 
-- **Sol sütun (üst/alt):** **Karakter ekle+** opens a card (name, description, reference still). **Mekan ekle+** is the same for locations (region name, description, still).
-- **Film setup presets:** the first pill (**Ön ayar / Preset**) fills camera, color palette, lighting, era, purpose, style, and audio mode. You can still override any pill afterwards. **Auto** clears those locks.
+- **Left column (top/bottom):** **Add Character+** opens a card (name, description, reference still). **Add Location+** is the same for locations (region name, description, still).
+- **Film setup presets:** the first pill (**Preset**) fills camera, color palette, lighting, era, purpose, style, and audio mode. You can still override any pill afterwards. **Auto** clears those locks.
 - **Gallery delete** removes the card and the files: studio clip, last frame, Comfy `app/output/video/H3_Studio` copy, and uploaded last-frame stills.
-- **Kalite:** duration, 480/720/1080, steps, film LoRA, and **Kesintisiz zincir** live in this panel and drive the queue.
-- **Ses / müzik (Higgsfield film):** H3 cannot emit the *same* song on every shot — each clip invents a new score. **Diyalog + SFX** mode forbids generated BGM, locks each character’s **Ses tarifi** into every prompt, then you upload **one** film track and **Aynı müziği filme karıştır** after the queue finishes (dialogue stays; the score is mixed underneath). Do not use the music-video mux here — that *replaces* audio and kills speech.
-- **Sağ sütun — shot listesi:** write a shot, then **+ Yeni video** (t2v / new chain) or **+ Continue** (last frame of the previous shot). Tags on each card can flip the mode later.
+- **Quality:** duration, 480/720/1080, steps, film LoRA, and **Continuum chain** live in this panel and drive the queue.
+- **Audio / music (Higgsfield film):** H3 cannot emit the *same* song on every shot — each clip invents a new score. **Dialogue + SFX** mode forbids generated BGM, locks each character’s **Voice description** into every prompt, then you upload **one** film track and **Mix the same music into the film** after the queue finishes (dialogue stays; the score is mixed underneath). Do not use the music-video mux here — that *replaces* audio and kills speech.
+- **Right column — shot list:** write a shot, then **+ Yeni video** (t2v / new chain) or **+ Continue** (last frame of the previous shot). Tags on each card can flip the mode later.
 - Mention a character or location **name** in a shot — that still is attached on New Video shots (Ref2VA). Continue shots keep last-frame I2V and put identity in the prompt text.
 
-#### Film modu — 1 dakikalık film reçetesi (TR)
+#### Film Mode — One-Minute Film Recipe
 
-Uzun filmlerde **New Video / Continue** ile uğraşmak yerine **Film modu** panelini kullan:
+For long films, use the **Film Mode** panel instead of managing **New Video / Continue** manually:
 
-1. **Karakterler:** her role **2–3 yüz stilli** yükle; shot metninde çağrı adını kullan (`@Ayşe`).
-2. **H3 Yönetmen:** “1 dakikalık film, 10 saniyelik klipler, karakterler …” de → Plan kaydet (**Sinema’ya aktar**).
-3. **Film modu:** hedef **60 sn**, klip **10 sn**, segment **6 shot** (dengeli: 2 segment × 6).
-4. **Otomatik devam/kes** açıkken shot kartlarında T2V/Continue gizlenir; sistem `linkToPrev` + yüz kilidini uygular.
-5. **Film modu · kuyruğa al** → segment 1 kuyruğa girer; bitince segment 2 otomatik; **Bitince birleştir** ile tek MP4.
-6. Yönetmen **Üretime al** (Sinema açıkken) artık düz batch yerine **`/api/cinema/produce`** kullanır (karakter stilleri + akıllı continue).
+1. **Characters:** upload **2–3 face stills** for each role; use the call name in shot text (`@Ayşe`).
+2. **H3 Director:** say “One-minute film, 10-second clips, characters …” → save the Plan (**Import to Cinema**).
+3. **Film Mode:** target **60 sn**, clip **10 s**, segment **6 shots** (balanced: 2 segments × 6).
+4. **Automatic Continue/Cut** is on, T2V/Continue controls are hidden on shot cards; the system applies `linkToPrev` + face lock.
+5. **Film Mode · Queue** → segment 1 enters the queue; segment 2 starts automatically when it finishes; **Concatenate When Done** creates one MP4.
+6. Director **Start Production** (when Cinema is open) now uses **`/api/cinema/produce`** instead of a plain batch (character stills + smart continuation).
 
-Still eksik karakterler sarı uyarı ile gösterilir — kimlik için still şart.
+Characters without stills are shown with a yellow warning; stills are required for identity.
 
 ```text
-POST /api/cinema/produce-film   # segmentli üretim (total_sec, clip_sec, segment_size)
-GET  /api/cinema/film-plan      # segment durumu
+POST /api/cinema/produce-film   # segmented production (total_sec, clip_sec, segment_size)
+GET  /api/cinema/film-plan      # segment status
 POST /api/cinema/film-plan/concat
-POST /api/clips/concat          # seçili klipleri birleştir
+POST /api/clips/concat          # concatenate selected clips
 ```
 
 ```javascript
@@ -488,7 +488,7 @@ await fetch("/api/cinema/produce-film", {
     auto_concat: true,
   }),
 });
-// Segment 2 otomatik (UI) veya:
+// Segment 2 starts automatically in the UI, or:
 await fetch("/api/cinema/produce-film", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -529,8 +529,8 @@ POST /api/clips/concat
 POST /api/cinema/lint      # { shots?, duration? } pre-production prompt check, queues nothing
 POST /api/cinema/redo-failed  # re-queue the active film's failed / cancelled shots
 GET  /api/cinema/final/{batch_id}
-POST /api/director/chat            # plan_mode: true → shot tahtasını görür, patch ile düzenler
-POST /api/director/plan            # { session_id, shots, apply_cinema } Plan kaydet / stüdyoya aktar
+POST /api/director/chat            # plan_mode: true → reads the shot board and edits it with patches
+POST /api/director/plan            # { session_id, shots, apply_cinema } save Plan / import to Studio
 POST /api/director/commit          # cinema_studio → cinema/produce + face lock
 GET  /api/llm/settings
 GET  /api/llm/models               # ?provider=gemini|ollama|lmstudio|llamacpp|…  (does not switch saved provider)
@@ -603,11 +603,11 @@ mux = requests.post(f"{base}/api/cinema/mux", json={"score_id": music_id}).json(
 print(mux["final_url"])
 ```
 
-#### Üretim öncesi kontrol · hatalıları yeniden üret · birleştirme cilası / Pre-production check · redo failed · concat polish
+#### Pre-Production Check · Rerun Failed Shots · Concatenation Polish
 
-- **Tümünü üret** önce `/api/cinema/lint` çağırır. Hata veya uyarı varsa listeyi gösterip onay ister: kapanmamış `<d>`, `<d>` içindeki karakter adı (H3 adı da okur), film dilinden farklı diyalog etiketi, klip süresine sığmayan diyalog, sessiz filmde diyalog, ilk sahnede Devam modu, çok kısa prompt, metinde adı geçtiği halde sahnenin asset seçiminde olmayan karakter (`cast_unbound` — referans ve oyuncu kilidi almaz). Görseli olmayan karakterler yalnızca bilgi olarak döner. / **Produce all** runs `/api/cinema/lint` first and asks for confirmation on errors or warnings.
-- **Hatalıları yeniden üret**, aktif filmin hata veren veya iptal edilen shot'larını aynı ayarlarla kuyruğa geri alır. Bitmiş ya da kuyrukta olan shot'lara dokunmaz. / **Redo failed shots** re-queues the active film's failed or cancelled shots and leaves finished or queued ones alone.
-- Birleştirme (`/api/clips/concat`, `/api/cinema/concat`, `/api/cinema/mux`) her klibin sesini -16 LUFS'a çeker. Oda sesi gibi sessiz klipler olduğu gibi kalır, tepe sinyali -1 dBTP'yi aşmaz. Aynı sahnedeki kliplerin parlaklık ve renk tonu sahnenin ilk klibine yaklaştırılır, büyük sıçramalar sahne geçişi sayılır. Kapatmak için `level_audio: false` / `color_match: false`. Yanıttaki `polish` alanı uygulanan kazancı ve ofsetleri gösterir. / Concat levels each clip to -16 LUFS and matches color within a scene; turn off with `level_audio: false` / `color_match: false`. The `polish` field reports what was applied.
+- **Produce All** runs `/api/cinema/lint` first and shows a list and asks for confirmation when errors or warnings are found: unclosed `<d>`, character names inside `<d>` (H3 reads the name too), dialogue language tag that differs from the film language, dialogue too long for the clip, dialogue in a silent film, Continue mode on the first scene, a very short prompt, or a character named in text but missing from the scene asset selection (`cast_unbound` — receives no reference or cast lock). Characters without images are returned as informational notices only. / **Produce all** runs `/api/cinema/lint` first and asks for confirmation on errors or warnings.
+- **Rerun Failed Shots**, requeues failed or cancelled shots in the active film with the same settings. Finished or already queued shots are left alone. / **Redo failed shots** re-queues the active film's failed or cancelled shots and leaves finished or queued ones alone.
+- Concatenation (`/api/clips/concat`, `/api/cinema/concat`, `/api/cinema/mux`) levels each clip to -16 LUFS. Quiet clips such as room tone stay as they are; true peak does not exceed -1 dBTP. Brightness and color in clips from the same scene are matched toward the scene’s first clip; large jumps count as scene transitions. Disable with `level_audio: false` / `color_match: false`. The response `polish` field reports applied gain and offsets.
 
 ```javascript
 const lint = await fetch("/api/cinema/lint", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then((r) => r.json());

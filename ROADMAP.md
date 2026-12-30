@@ -37,7 +37,7 @@ User-approved direction (24 November 2026): distribute H3 Studio as a standalone
 - [x] Chapter-scoped produce (active chapter only)
 - [x] Continue last-frame chain (`mode_locked`, parent after mid-chapter New)
 - [x] Vehicles as named assets (spaceship / craft identity on Continue)
-- [x] Director LoRA Kaydet (download if missing, then apply)
+- [x] Director LoRA Save (download if missing, then apply)
 - [x] Per-shot face/vehicle refs (don’t flood Continues with whole-cast stills)
 
 ---
@@ -93,10 +93,10 @@ Each item builds on what already exists — noted under "Builds on".
 **Why:** Cheapest way to catch wrong cast / location / framing before a slow video render.
 Competitors (LTX Studio, Flow, Sora storyboard) all gate video behind a cheap frame.
 
-- [x] Per New shot: "Kare üret" queues one Qwen frame (`/api/cinema/shot-frame`, job mode `qwen_frame`)
+- [x] Per New shot: "Generate frame" queues one Qwen frame (`/api/cinema/shot-frame`, job mode `qwen_frame`)
 - [x] Named cards in the shot (cast → craft → set, max 3) go to Qwen Edit as Picture 1..3
 - [x] "Onayla" sets the frame as the shot's `first_frame_name`; New video starts from it
-- [ ] Chapter Üret option: "only approved shots"
+- [ ] Chapter Generate option: "only approved shots"
 - [ ] Warn when shot text changed after the frame was approved
 
 **Builds on:** Qwen still pipeline (`qwen_still.py`, sheet jobs), shot cards, `first_frame_name`, film-workspace review states (`draft / review / approved`).
@@ -121,7 +121,7 @@ See "Next up" above.
 **Why:** Long Continue chains drift in color / exposure; cuts look like different days.
 
 - Optional post step: match each Continue clip to its parent's last frame
-- Toggle per chapter ("Renk eşitle")
+- Toggle per chapter ("Match color")
 
 **Builds on:** `chain_normalize` / `colour_match` already used inside Multishot packs — extend to per-shot Continue jobs.
 
@@ -129,9 +129,9 @@ See "Next up" above.
 
 **Why:** Users want a watchable file, not 12 loose clips.
 
-- "Bölümü birleştir": selected takes in shot order → one mp4
+- "Concatenate chapter": selected takes in shot order → one mp4
 - Optional film score / ducking under dialogue
-- Then "Filmi birleştir" across chapters
+- Then "Concatenate film" across chapters
 
 **Builds on:** `/api/cinema/concat`, `/api/cinema/film-plan/concat`, `music.concat_keep_audio_mix_score`. Mostly UI + "selected take" wiring.
 
@@ -139,7 +139,7 @@ See "Next up" above.
 
 **Why:** Camera language is the most-asked control; typing it is error-prone.
 
-- Chips: Sabit, Dolly-in, Dolly-out, Orbit, Crane up, Handheld, Tracking
+- Chips: Locked-off, Dolly-in, Dolly-out, Orbit, Crane up, Handheld, Tracking
 - Selection injects a fixed camera line into the composed prompt (not free text)
 
 **Builds on:** structured shot fields / `compose_h3_prompt`, setup "camera" pill.
@@ -148,7 +148,7 @@ See "Next up" above.
 
 **Why:** Control where a shot **ends** — chapter transitions, landing a ship, a door closing.
 
-- Optional "bitiş karesi" on a New shot (upload or approved storyboard still)
+- Optional "end frame" on a New shot (upload or approved storyboard still)
 - Next Continue starts from that controlled end
 
 **Builds on:** FL2VA `last_frame_name` (already in t2v graph), storyboard keyframe mode.

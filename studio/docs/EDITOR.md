@@ -3,7 +3,7 @@
 The editor turns finished clips into one finished video: cut, order, sound
 and titles, then export a single MP4.
 
-Open it from **Editör** in the Studio menu, or at `/editor`.
+Open it from **Editor** in the Studio menu, or at `/editor`.
 
 ## Model
 

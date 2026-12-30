@@ -10,7 +10,7 @@ The in-app Director reads this rule from `studio/prompts/director_system.md` on 
 
 ## Where it goes
 
-**Normal üretim.** One prompt. The shared facts are written once at the top. Each shot is a numbered block inside `integrated_multimodal_description`, with its own start and end time. The times fit the duration chosen for that generate: 2, 3, 4, 5, 6, 8, 10, or 15 seconds. A story longer than that duration becomes the next normal prompt, beginning from the previous shot's end state.
+**Normal generation.** One prompt. The shared facts are written once at the top. Each shot is a numbered block inside `integrated_multimodal_description`, with its own start and end time. The times fit the duration chosen for that generate: 2, 3, 4, 5, 6, 8, 10, or 15 seconds. A story longer than that duration becomes the next normal prompt, beginning from the previous shot's end state.
 
 **Continuum.** Use it when that mode is already on, or when the user asked to extend one continuous shot. Each section is one shot and uses the same five lines. The next section begins from the previous end frame and does not replay the action. Do not paste the whole shot list into a single section.
 

@@ -22,4 +22,4 @@ labels: bug
 - TR or EN UI:
 
 **Log (varsa)**
-`studio/logs/latest.log` — gizlilik için key sil.
+`studio/logs/latest.log` — remove keys for privacy.

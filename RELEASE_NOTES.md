@@ -16,8 +16,8 @@ Update through Pinokio, restart Studio, and refresh the browser to load the new 
 ---
 # H3 Studio — Release Notes
 
-**Sürüm:** 2026-08-20 (Studio patch 2)  
-**Repo:** https://github.com/erdinoral/minimax-h3-studio  
+**Version:** 2026-08-20 (Studio patch 2)
+**Repo:** https://github.com/erdinoral/minimax-h3-studio
 **Pinokio:** `minimax-h3-studio` → **Update** → **Stop** → **Start** (tarayıcıda **Ctrl+F5**)
 
 ---
@@ -40,7 +40,7 @@ Bundle of fixes and improvements for the Director LLM (Gemini / NVIDIA), Plan mo
 - Status probe: if the default model is unavailable, a lightweight fallback model is tried; false “all NVIDIA models unavailable” results were reduced.
 - Clear **429 rate limit** guidance (for example, try `meta/llama-3.1-8b-instruct` when the `minimaxai/minimax-m3` quota is exhausted).
 
-### Kaydet / Yönetmeni uygula
+### Save / Apply Director
 - Buttons no longer get stuck on “Saving…” / “Applying…”.
 - Warns about an unsaved key before saving; the provider selected in the production panel stays in sync with Settings.
 
@@ -82,7 +82,7 @@ Bundle of fixes and improvements for the Director LLM (Gemini / NVIDIA), Plan mo
 
 ## 6. Launcher / Backend
 
-- `start.js`: Comfy kapanışı için `--timeout-graceful-shutdown 8`.
+- `start.js`: `--timeout-graceful-shutdown 8` for graceful Comfy shutdown.
 - Studio: improved single-instance locking on shutdown and Comfy memory cleanup.
 
 ---
