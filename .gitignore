@@ -34,3 +34,11 @@ venv
 /backups/
 /output-*.log
 /config/paths.json
+
+# Local build and test artifacts
+/.pytest_cache/
+/.coverage
+/htmlcov/
+/.ruff_cache/
+/.mypy_cache/
+/rust_core/target/
