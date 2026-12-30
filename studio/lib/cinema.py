@@ -158,7 +158,7 @@ _DEFAULT_AUDIO: dict[str, str] = {
     "last_batch": "",
 }
 
-MAX_ASSET_IMAGES = 5
+MAX_ASSET_IMAGES = 6
 
 _EMPTY: dict[str, Any] = {
     "film_id": "",

@@ -1991,6 +1991,8 @@
   }
 
   
+  const CINEMA_MAX_ASSET_IMAGES = 6;
+
   function cinemaRefUrl(file) {
     const f = String(file || "").trim();
     if (!f) return "";
@@ -2000,7 +2002,7 @@
 
   function cinemaAssetImages(item) {
     const imgs = Array.isArray(item?.images) ? item.images.filter((x) => x && (x.file || x.url)) : [];
-    if (imgs.length) return imgs.slice(0, 5);
+    if (imgs.length) return imgs.slice(0, CINEMA_MAX_ASSET_IMAGES);
     if (item?.image) {
       return [{ name: "", file: item.image, url: item.url || "/api/refs/" + item.image }];
     }
@@ -2213,7 +2215,7 @@
         : "") +
       '<div class="row-btns"><label class="file-pick file-pick-inline">' +
       '<input type="file" class="file-pick-input cinema-img" accept="image/*" multiple' +
-      (cinemaAssetImages(item).length >= 5 ? " disabled" : "") +
+      (cinemaAssetImages(item).length >= CINEMA_MAX_ASSET_IMAGES ? " disabled" : "") +
       " />" +
       '<span class="file-pick-btn">' +
       htmlEsc(tt("cinema.uploadImg")) +

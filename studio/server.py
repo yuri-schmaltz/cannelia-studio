@@ -7656,7 +7656,7 @@ async def cinema_still_from_clip(body: CinemaStillBody):
         raise HTTPException(404, "no card")
     images = list(found.get("images") or [])
     if len(images) >= cinema.MAX_ASSET_IMAGES:
-        raise HTTPException(400, "At most 5 images per card")
+        raise HTTPException(400, f"At most {cinema.MAX_ASSET_IMAGES} images per card")
     rid = str(uuid.uuid4())[:12]
     dest = REFS / f"h3_ref_{rid}.png"
     REFS.mkdir(parents=True, exist_ok=True)
