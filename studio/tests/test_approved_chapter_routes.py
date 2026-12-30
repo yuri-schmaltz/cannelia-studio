@@ -1,6 +1,7 @@
 import copy
 import sys
 import unittest
+from unittest.mock import AsyncMock
 from pathlib import Path
 from unittest.mock import patch
 
@@ -77,6 +78,25 @@ class ApprovedChapterRouteTests(unittest.IsolatedAsyncioTestCase):
                 film_id="film-1", chapter="Chapter A"))
         self.assertEqual(stale.exception.status_code, 409)
         self.assertIn("changed after", str(stale.exception.detail))
+
+    async def test_chapter_endpoint_concatenates_only_selected_approved_takes_in_order(self):
+        first = self.film["shots"][0]
+        first.update(review="approved", selected_job="take-1")
+        first["approved_signature"] = film_project.signature(first)
+        second = {"id": "shot-2", "chapter": "Chapter A", "text": "She leaves.",
+                  "review": "approved", "selected_job": "take-2"}
+        second["approved_signature"] = film_project.signature(second)
+        self.film["shots"].append(second)
+        self.jobs.extend([
+            {"id": "take-2", "film_id": "film-1", "shot_id": "shot-2", "status": "done"},
+            {"id": "unselected-render", "film_id": "film-1", "shot_id": "shot-2", "status": "done"},
+        ])
+        concat_result = {"ok": True, "clips": 2, "job_ids": ["take-1", "take-2"]}
+        with patch.object(server, "clips_concat", new=AsyncMock(return_value=concat_result)) as concat:
+            result = await server.cinema_approved_chapter_concat(server.ApprovedChapterBody(
+                film_id="film-1", chapter="Chapter A"))
+        self.assertIs(result, concat_result)
+        self.assertEqual(concat.await_args.args[0].job_ids, ["take-1", "take-2"])
 
 
 if __name__ == "__main__":
