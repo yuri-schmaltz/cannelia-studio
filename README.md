@@ -29,8 +29,7 @@ The installer reuses paths from `config/paths.json`, which is outside Git.
 To change a location, rerun installation with the corresponding option. The
 project location selected in the interface takes precedence over the default.
 The database and internal files remain in `studio/data`. Use `--skip-comfyui`
-or `--skip-acestep` to skip a component. The legacy
-`./instalar_cannelia_v2.sh` command forwards to the main installer.
+or `--skip-acestep` to skip a component.
 
 H3 weights belong in ComfyUI's `models` directory and must be installed
 separately. ACE-Step can download its weights during the first generation.
