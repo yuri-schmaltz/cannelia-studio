@@ -4,7 +4,7 @@ Consolidated 2026-11-23 from local files and accessible Codex conversations. Tit
 
 ## Conversations inspected
 
-- **İncele son eklenen özellikleri** — `01a1b5e6-ecb9-7563-afaa-d5302723cfca` (this conversation). Local Studio operation; separate FaceSwap/Character Swap; removed face-overlay experiment; character reference views through H3 Image; Music Video, Sprites, community library, local assistant and game ideas; requested priority order.
+- **İncele son eklenen özellikleri** — `01a1b5e6-ecb9-7563-afaa-d5302723cfca` (this conversation). Local Studio operation; separate FaceSwap/Character Swap; removed face-overlay experiment; character reference views through H3 Image; Music Video, community library and local assistant ideas; requested priority order.
 - **Yayıncı portresi oluştur** — `01a12b4e-bb71-7331-81bd-bff221da4c9e`. Recent production turns: approved full-body identity, Director JSON, independent rooted shots for shop/street/club, Continuum only within a plan, draft recipe and reproduction of saved jobs.
 - **Tezgâh ASMR video kurallarını belirle** — `01a1fb54-2be0-78e3-ab6f-9eea72bbe8e1`. Two recent-history pages: material-state jumps, raw-clay start, foot-powered wheel, contact-linked audio, proper draft adapter, twelve five-second main sections and explicit no-monitor requests for those jobs.
 - **Ev yapma videoları youtube** — `01a1c6a8-95dc-7323-8e7a-d632ab7b8d48`. Two recent-history pages: shelter production context, separate ASMR handoff, Motion parts versus Continuum color/identity joins, varied titles and historical publication requests.

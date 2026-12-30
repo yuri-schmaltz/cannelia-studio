@@ -11,7 +11,7 @@ Bu paket yerel üretim, referans hazırlama, Direktör, Motion, Continuum, kalit
 - **Film/storyboard/çekim listesi hazırlamadan önce:** [Sinematografi rehberi](h3-studio-production/references/cinematography.md). Önce karar sırası ve son kontrol listesini, sonra gereken tekniği oku. Kadraj, lens, hareket, aks, coverage, ışık, ses ve kurgu kararlarını birlikte ele alır.
 - **Açı, birden fazla kurulum veya çekim listesi:** [Plan coverage kuralı](h3-studio-production/references/shot-coverage.md). Aynı beş satır normal promptta ve Continuum bölümünde geçerlidir.
 
-- [Bölümler ve doğru kullanım](h3-studio-production/references/workspaces.md): Sahne/Direktör, H3 Image karakter referansları, FaceSwap/Character Swap ayrımı, müzik ve Sprites.
+- [Bölümler ve doğru kullanım](h3-studio-production/references/workspaces.md): Sahne/Direktör, H3 Image karakter referansları, FaceSwap/Character Swap ayrımı ve müzik.
 - [Yerel tercihler ve sık hatalar](h3-studio-production/references/local-profile.md): gerçek uygulama yolu, Taslak/kalite, beş saniyelik bölümler, kuyruk ve film koruma.
 - [Prompt yazımı](h3-studio-production/references/prompt-design.md): giriş türleri, kamera, diyalog ve ses alanları.
 - [Süreklilik](h3-studio-production/references/continuity.md): karakter, kıyafet, mekân ve devam zinciri.

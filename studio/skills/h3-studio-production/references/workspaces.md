@@ -40,7 +40,7 @@ The removed experimental source-preservation step pasted a generated face over s
 
 For segmented Motion, compare color and identity at joins. Continuum can carry more context than one last frame, but does not guarantee perfect joins. For final audio mux, keep the job-owned video snapshot; deleting a UI upload must not invalidate a running job's sound source.
 
-## Music Video and Sprites
+## Music Video
 
 Music Video combines song/character references, scene prompts, a waveform timeline, lyrics, stem processing and queued performance clips. Inspect actual endpoints and saved workspace state. Four/six-channel separation depends on the selected model: do not promise perfect isolation of everything inside an `other` stem. Stem-conditioned instrument gestures are a planned use case, not evidence that extracted drums/piano already drive accurate body animation.
 
@@ -48,6 +48,5 @@ The editable Music workspace keeps scene slots, selected alternatives, prompts a
 
 In the current implementation, project state version 2 saves `edit_timeline` alongside song/character assets; version 1 remains readable. The export route is `POST /api/music-edit/export`, using a saved song `file_id` and ordered `clips` with `job_id`, `start`, `duration`, `trim_in`. It validates completed local media, trims, contiguous timing and song length, and returns a download URL. Recheck OpenAPI before using this contract in another version.
 
-Sprites uses one approved character design for idle, walk, run, jump and other requested animations. Reuse the reference rather than generating a new character from text for every action. Review frame registration, feet, scale, background removal, loop boundary and engine import. Do not treat the user's asset-sales idea as blanket permission to publish or as a legal/licensing conclusion.
 
-AI Influencer and Editing workspace proposals need status checks. A preview tab or roadmap item is not a finished generation feature.
+Editing workspace proposals need status checks before planning implementation.

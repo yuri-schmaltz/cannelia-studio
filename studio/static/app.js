@@ -1246,7 +1246,6 @@
       clip_duration: state.duration || 5, quality: state.quality, aspect: state.aspect,
       visual_style: state.projectStyle,
       current_prompt: $("prompt")?.value || "",
-      ...(workspace === "game" ? window.H3GameDirector?.context?.() : {}),
     };
   }
 
@@ -1254,8 +1253,8 @@
     const workspace = directorTarget();
     const tr = document.documentElement.lang === "tr";
     const names = tr
-      ? { scene: "Sahne", director: "Direktör", music: "Müzik Klibi", game: "Oyun / Sprites", influencer: "AI Influencer" }
-      : { scene: "Scene", director: "Director", music: "Music Video", game: "Game / Sprites", influencer: "AI Influencer" };
+      ? { scene: "Sahne", director: "Direktör", music: "Müzik Klibi" }
+      : { scene: "Scene", director: "Director", music: "Music Video" };
     $("director-dock").dataset.workspace = workspace;
     $("director-target").textContent = (tr ? "Çalışılan bölüm · " : "Working in · ") + names[workspace];
     const label = document.querySelector('[data-director-text="llmSettings"]');
@@ -4759,10 +4758,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (state.studioWorkspace !== "director") {
       state.studioWorkspace = "director";
       document.body.classList.add("ws-director");
-      document.body.classList.remove("ws-game", "ws-music");
+      document.body.classList.remove("ws-music");
       $("view-studio")?.classList.remove("hidden");
       $("view-music-video")?.classList.add("hidden");
-      $("view-influencer")?.classList.add("hidden");
       $("music-video-result")?.pause();
       $("music-video-source")?.pause();
       $("music-video-original")?.pause();
@@ -7485,7 +7483,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (typeof d === "string" && d.trim()) return d;
     if (typeof d === "object" && d !== null) {
       if (typeof d.code === "string" && d.code.startsWith("lora.")) return tt(d.code);
-      if (typeof d.code === "string" && d.code.startsWith("game.")) return tf(d.code, { detail: d.detail || "" });
       if (typeof d.message === "string" && d.message.trim()) return d.message;
       if (typeof d.detail === "string" && d.detail.trim()) return d.detail;
       const s = JSON.stringify(d);
@@ -7657,8 +7654,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const targetContext = directorTargetContext();
     const instructions = {
       music: "Help operate the Music Video workspace with its selected song interval and performer image. Write visual performance directions in brief.shots. Keep the requested section count. Normal mode uses the song as an audio reference. Continuum has an explicit experimental Sing the song option using the scene's exact audio interval as Driving Audio. Do not promise exact lip sync; visual-only Continuum uses song playback without audio guidance.",
-      game: "Help operate Game / Sprites using its selected character and animations. Return a static character description of at most 400 characters in brief.shots[0].h3Prompt. Existing animation templates handle movement, fixed camera and background. Do not introduce cinematic camera movement or scenery.",
-      influencer: "The AI Influencer workspace is in development. Help plan the request within that context.",
     };
     message += "\n\n[Active Cannelia Studio workspace]\n" + JSON.stringify(targetContext);
     if (instructions[targetContext.workspace]) message += "\n" + instructions[targetContext.workspace];
@@ -8467,8 +8462,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         let applied = false;
         if (target === "music") {
           applied = await window.H3MusicProduction?.applyDirector?.(texts, { queue });
-        } else if (target === "game") {
-          applied = await window.H3GameDirector?.apply?.(texts, { queue });
         } else {
           toast(document.documentElement.lang === "tr" ? "Bu bölüm geliştirme aşamasında." : "This workspace is in development.");
         }
@@ -8693,21 +8686,19 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     selectJob(newly[0], { play: true, quiet: true });
   }
 
-  const PROD_LANES = ["scene", "director", "game"];
+  const PROD_LANES = ["scene", "director"];
 
   function normLane(lane) {
     return PROD_LANES.includes(lane) ? lane : "scene";
   }
 
   function laneLabel(lane) {
-    return lane === "director" ? tt("prod.laneDirector") : lane === "game" ? tt("prod.laneGame")
-      : tt("prod.laneScene");
+    return lane === "director" ? tt("prod.laneDirector") : tt("prod.laneScene");
   }
 
   function jobLane(j) {
     const lane = String(j?.lane || "").trim().toLowerCase();
     if (lane === "director") return lane;
-    if (lane === "game") return lane;
     if (lane === "scene") return lane;
     if (j?.cinema_batch || j?.batch_id) return "director";
     return "scene";
@@ -8723,15 +8714,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   }
 
   function setStudioWorkspace(ws) {
-    const next = ["music", "influencer", "game"].includes(ws) ? ws : "director";
+    const next = ws === "music" ? "music" : "director";
     const changed = state.studioWorkspace !== next;
     state.studioWorkspace = next;
     document.body.classList.toggle("ws-director", next === "director");
-    document.body.classList.toggle("ws-game", next === "game");
     document.body.classList.toggle("ws-music", next === "music");
-    $("view-studio")?.classList.toggle("hidden", next === "music" || next === "influencer");
+    $("view-studio")?.classList.toggle("hidden", next === "music");
     $("view-music-video")?.classList.toggle("hidden", next !== "music");
-    $("view-influencer")?.classList.toggle("hidden", next !== "influencer");
     document.dispatchEvent(new CustomEvent("h3-workspace", { detail: { workspace: next } }));
     document.querySelectorAll("#workspace-switch .chip[data-ws]").forEach((btn) => {
       const on = btn.dataset.ws === next;
@@ -8741,7 +8730,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     // Landing unused — Direktör opens cinema dock directly
     $("panel-workspace-director")?.classList.add("hidden");
     if (changed) {
-      if (next !== "influencer") setProdLane(next === "music" ? "scene" : next);
+      setProdLane(next === "music" ? "scene" : next);
       if (next === "director") {
         void openCinemaStudio();
       } else if (!$("view-cinema")?.classList.contains("hidden")) {

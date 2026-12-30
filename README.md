@@ -302,67 +302,6 @@ ref = httpx.post(f'{BASE_URL}/api/image-studio/reference',
     json={'prompt': 'An old fisherman on a harbour pier at dusk', 'aspect': '16:9'}, timeout=1800).json()
 ```
 
-### Game / Sprites (first version)
-
-The **Game / Sprites** tab turns one character image into side-view game animations and exports transparent sprite sheets. It reuses the normal H3 reference job, queue, retry and green/blue screen code.
-
-- **Generate.** Upload one full-body character, pick animations (idle, walk, run and crouch loop; jump, attack, hurt, defeat, cast and victory play once) and queue them. Every animation is a separate H3 job in the **Game** lane, so a failed one can be retried alone. The prompt asks for a fixed camera, a right-facing side view, in-place walking/running, the whole body in frame, no cuts, zoom, motion blur or cast shadow, and the same identity, outfit, colours and held objects. H3 does not guarantee any of this; check the clip.
-- **Quality preset.** **Fast** (480p · 16 steps), **Balanced** (608p · 20 steps, default) or **Quality** (736p · 24 steps). Sprite clips never use a speed LoRA. Queueing switches on Spectrum (when installed) and Sol-Attn sparse attention in the shared Studio settings if they are off, like the Scene speed presets; SageAttention stays automatic. These step counts have not been compared on real renders yet.
-- **Screen colour.** Studio suggests green or blue from the character's colours; you can override it.
-- **Background removal (local, no AI model).** Frames are keyed at source resolution before any downscaling, using an adjustable YCbCr colour tolerance. Screen areas touching the border are removed; enclosed pockets (between arms, body and legs) are removed only when they clearly match the screen (*Enclosed gap tolerance*, 0 turns it off). Edge spill is cleaned, colours near the border are taken from the character, and a three-frame vote steadies only uncertain pixels. **Preview mask** shows source, removed area (magenta) and cutout without exporting anything.
-- **Sprite processing.** 32, 64 or 128 px cells (default 64). One scale for the whole animation, nearest-neighbour sampling and hard alpha (no blurred edges). Idle/walk/run/crouch pin the feet and torso; jump and the other one-shots keep their own movement, so a jump keeps its height. Frame count, FPS, an optional shared palette (computed from all frames together), and a manual time range are adjustable. Loops are cut at a detected repeat; the **Loop boundary** view shows the last frames next to the first ones and a seam grade, without claiming the loop is seamless.
-- **Reprocess without H3.** The source clip is kept. Changing tolerance, cell size or palette and pressing **Reprocess** only runs the CPU step. An empty or broken mask is reported as failed and produces no export.
-- **Export.** One ZIP with `<anim>_sheet.png`, `frames/<anim>_000.png …`, `<anim>.json` and a README. **Set atlas** combines every processed animation of a set (same cell size) into one sheet, one row per animation.
-
-JSON (`format: "h3-studio-sprite-sheet"`, `version: 1`); every `frames[].x/y/w/h` is the exact rectangle in the sheet:
-
-```json
-{
-  "format": "h3-studio-sprite-sheet", "version": 1,
-  "image": "walk_sheet.png", "image_size": {"w": 512, "h": 64},
-  "cell": {"w": 64, "h": 64},
-  "layout": {"columns": 8, "rows": 1, "order": "row-major"},
-  "animations": [{
-    "name": "walk", "loop": true, "fps": 10, "frame_duration_ms": 100,
-    "pivot": {"x": 32, "y": 62}, "pivot_mode": "locked", "facing": "right",
-    "frames": [{"index": 0, "x": 0, "y": 0, "w": 64, "h": 64, "duration_ms": 100,
-                "file": "frames/walk_000.png", "source_frame": 31}]
-  }],
-  "palette": null
-}
-```
-
-`pivot` is the ground contact point in pixels from a cell's top-left corner (`y` is the row under the feet). Frames face right; mirror them in the engine for left-facing movement.
-
-```javascript
-// Upload the character (POST /api/refs/upload returns {name}), then queue animations.
-const {set_id, jobs} = await fetch(`${BASE_URL}/api/game/animations`, {
-  method: 'POST', headers: {'Content-Type': 'application/json'},
-  body: JSON.stringify({ref: 'UPLOADED_CHARACTER.png', animations: ['idle', 'walk', 'jump'],
-    backdrop: 'green', preset: 'balanced', sprite: {cell: 64}})
-}).then(r => r.json());
-// When a job reports status "done", process it (again with new settings at any time).
-const result = await fetch(`${BASE_URL}/api/game/jobs/${jobs[0].id}/process`, {
-  method: 'POST', headers: {'Content-Type': 'application/json'},
-  body: JSON.stringify({sprite: {cell: 32, palette: 16, tolerance: 26}})
-}).then(r => r.json());
-if (result.ok) location.href = BASE_URL + result.base_url + result.files.zip;
-```
-
-```python
-import httpx
-hint = httpx.post(f'{BASE_URL}/api/game/backdrop', json={'ref': 'UPLOADED_CHARACTER.png'}).json()
-r = httpx.post(f'{BASE_URL}/api/game/jobs/JOB_ID/process', json={'sprite': {'hole_tolerance': 10}}, timeout=600).json()
-print(r['ok'], r['status'], r['issues'])
-```
-
-```bash
-curl "$BASE_URL/api/game/presets"   # animations, sprite defaults and render presets (fast / balanced / quality)
-curl -X POST "$BASE_URL/api/game/jobs/JOB_ID/preview" -H "Content-Type: application/json" -d '{"sprite":{"tolerance":24}}'
-curl -X POST "$BASE_URL/api/game/sets/SET_ID/atlas"
-curl -X POST "$BASE_URL/api/jobs/JOB_ID/retry"   # retry a failed H3 animation
-```
-
 ### Support
 
 Bugs and ideas: Studio top bar **Destek / Support**, or [GitHub Issues](https://github.com/erdinoral/minimax-h3-studio/issues). Use **Bug** for breakage and **Idea** for improvements.

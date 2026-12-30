@@ -18,7 +18,6 @@ User-approved direction (24 November 2026): distribute H3 Studio as a standalone
 ### Medium
 
 1. **Music Video.** Extend single performance clips into editable multi-scene music videos.
-2. **AI Influencer.** The preview tab is in place. Verify character identity across outfits and locations before building the full workflow.
 
 ### Low
 
@@ -169,7 +168,6 @@ See "Next up" above.
 
 ## Later
 
-- [ ] **AI Influencer workspace.** Add a dedicated top-level menu inspired by Higgsfield's AI Influencer Studio. The workspace should cover character creation and reuse, photo and video formats, editable shot plans, and preview before generation. Build on the existing character references, storyboard and video tools. Start with a feasibility test that checks whether one saved character keeps the same identity across separate videos with different wardrobe and locations.
 - [ ] Character costume variants as named stills under one character card (UI flow)
 - [ ] Clearer scene-card call list (characters / locations / creatures / vehicles / refs)
 - [ ] Optional: reference role presets in the create form (pose / motion / costume)

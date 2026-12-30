@@ -16,7 +16,6 @@ Music Video is a separate workspace. The desired shape includes normal/Continuum
 
 The future stem idea is to map vocal/drum/piano/other activity to the visible performer's singing or playing. Extraction alone does not solve hand motion, instrument fingering, beat alignment or lip synchronization. A small instrument/performance test must establish feasibility.
 
-AI Influencer should reuse one approved identity across outfits, locations and episodes. It has been a development/preview module; do not equate its tab with a complete production system.
 
 ## Low priority
 

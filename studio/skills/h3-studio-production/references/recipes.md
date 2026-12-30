@@ -30,7 +30,7 @@ A user's Roman-isekai story and helpful ghost are story seeds, not universal Dir
 
 ## Tutorials, transitions and narrator clips
 
-The Motion tutorial plan separated H3 Video, MotionBricks, Qwen drawing and Sprites. Reuse approved example outputs and narrator references. English narration was the agreed choice for those videos, not a global language requirement. Keep the approved burgundy narrator outfit where requested; do not generate extra costume changes for Sprites.
+The Motion tutorial plan separated H3 Video, MotionBricks and Qwen drawing. Reuse approved example outputs and narrator references. English narration was the agreed choice for those videos, not a global language requirement. Keep the approved burgundy narrator outfit where requested.
 
 Prepare short narrator segments to the requested memory-safe duration. Keep title transitions visually consistent, changing only their labels. Intro, chapter transitions, demonstrations and outro are separate deliverables; identify what already exists before generating replacements. If instructed to use Studio, do not generate the transition elsewhere.
 

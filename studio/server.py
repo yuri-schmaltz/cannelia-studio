@@ -804,17 +804,6 @@ from lib.music_edit import create_router as create_music_edit_router
 app.include_router(create_music_edit_router(DATA, lambda: _jobs))
 from lib.ace_step_api import create_router as create_ace_step_router
 app.include_router(create_ace_step_router(DATA, llm=llm, jobs_provider=lambda: _jobs))
-from lib.game_api import create_router as create_game_router
-app.include_router(create_game_router(
-    jobs=lambda: _jobs,
-    lock=lambda: _lock,
-    save_jobs=lambda: _save_jobs(),
-    generate=lambda body: generate(body),
-    body_cls=lambda **fields: GenerateBody(**fields),
-    ensure_video=lambda job: _ensure_job_video(job),
-    refs_dirs=lambda: [REFS, COMFY_INPUT],
-    out_root=lambda: DATA / "game",
-))
 from lib.autotune_api import create_router as create_autotune_router
 app.include_router(create_autotune_router())
 from lib.editor_api import create_router as create_editor_router
@@ -3501,8 +3490,7 @@ async def generate(body: GenerateBody):
         "silent_audio": silent,
         "purpose": purpose,
         "sage_attention": _sage_mode(body),
-        "lane": "director" if (body.lane or "").strip().lower() == "director" else (
-            "game" if (body.lane or "").strip().lower() == "game" else "scene"),
+        "lane": "director" if (body.lane or "").strip().lower() == "director" else "scene",
         "prompt_rewritten": bool(body.prompt_rewriter_enabled),
         "h3_models": h3_models.resolve("ref2va" if audio_reference or (mode == 'continuum' and ref_images) else h3_models.graph_for_mode(mode)),
         "post_pass": _normalize_post_pass(getattr(body, "post_pass", None)),
@@ -3990,16 +3978,16 @@ class ClearJobsBody(BaseModel):
     # finished = error+cancelled+done; all = everything except running/queued
     scope: str = "errors"
     delete_files: bool = True
-    # Optional: only clear jobs in this lane (scene | director | game)
+    # Optional: only clear jobs in this lane (scene | director)
     lane: Optional[str] = None
 
 
-JOB_LANES = ("scene", "director", "game")
+JOB_LANES = ("scene", "director")
 
 
 def _job_lane(job: dict) -> str:
     lane = str(job.get("lane") or "").strip().lower()
-    if lane in ("director", "game"):
+    if lane == "director":
         return lane
     if lane == "scene":
         return lane
@@ -4017,7 +4005,7 @@ async def clear_jobs(body: ClearJobsBody):
         raise HTTPException(400, "scope: errors | done | finished | all")
     lane_filter = (body.lane or "").strip().lower()
     if lane_filter and lane_filter not in JOB_LANES:
-        raise HTTPException(400, "lane: scene | director | game")
+        raise HTTPException(400, "lane: scene | director")
 
     def _match(j: dict) -> bool:
         st = j.get("status")
@@ -4126,7 +4114,7 @@ async def save_queue(body: QueueSaveBody):
     """Move the queue into a named save; the running clip is stopped and saved to render from scratch."""
     lane = (body.lane or "").strip().lower()
     if lane and lane not in JOB_LANES:
-        raise HTTPException(400, "lane: scene | director | game")
+        raise HTTPException(400, "lane: scene | director")
     async with _lock:
         picked = [j for j in _jobs if j.get("status") in ("running", "queued")
                   and (not lane or _job_lane(j) == lane)]
