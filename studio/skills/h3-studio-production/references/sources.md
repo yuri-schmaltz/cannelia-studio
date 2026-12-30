@@ -22,7 +22,7 @@ Consolidated 2026-11-23 from local files and accessible Codex conversations. Tit
 - `studio/schemas/`: standard/seamless import examples; actual `cinema.py` and server parser are the compatibility check.
 - `studio/lib/h3_image.py`: current separate-view image builder, reference/anchor conditioning and native image model recipe.
 - `studio/static/app.js`, LoRA catalog and job/graph records: draft adapter routing and effective settings; UI selection alone is insufficient evidence.
-- `ROADMAP.md`: living priorities and deferred local Director/Rewrite design. Status must be rechecked, not inferred from this snapshot.
+- `ideas.md` in this reference set: dated conversation-derived proposals, not a maintained product backlog. Verify current implementation and instructions before relying on them.
 - Local ASMR pack at `C:/Users/ERDIN/Desktop/tezgah-asmr/tezgah-asmr/` was the historical source for [craft-process.md](craft-process.md). Craft themes are summarized in the idea register. The old intake menu, fixed-duration template, and external image/video pipeline were not copied.
 - Legacy API note kept outside this repository: upload/generate/job retrieval and provenance guidance. It is a pointer source, not the actual running app repository.
 

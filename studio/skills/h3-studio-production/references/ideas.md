@@ -1,8 +1,8 @@
 # Ideas, decisions and implementation status
 
-Snapshot: 2026-11-23. The living product backlog is the repository's `ROADMAP.md`; check it and the actual code before promising a feature. These notes consolidate intent from conversations. They do not authorize implementation, model downloads or rendering by themselves.
+Snapshot: 2026-11-23. These notes consolidate intent from conversations; their priority groupings are historical proposals, not a maintained product backlog. Check current code and explicit user instructions before describing or implementing a feature. This document does not authorize implementation, model downloads or rendering by itself.
 
-## High priority in the current roadmap
+## High-priority ideas in this snapshot
 
 1. Continuum reliability: all section prompts, correct take boundaries, selected parent, expected final duration, recovery from confirmed sections, face/framing/audio continuity.
 2. Director/storyboard: starting frames side by side, approved-shot production, selectable takes, pose/motion/costume references and shared camera techniques.
