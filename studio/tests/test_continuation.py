@@ -45,7 +45,7 @@ class ContinuationTests(unittest.IsolatedAsyncioTestCase):
     def body(self, **kw):
         return NS(**dict(dict(prompts=['Walk'], modes=['continue'], continue_from_job_id='source',parent_job_ids=None,
             shot_bindings=None, asset_bindings=None, asset_auto_match=False, asset_film_id=None, first_frame_names=None,
-            duration=5,quality='736',aspect='9:16',purpose='short_film',silent_audio=False,music_id=None,
+            shot_durations=None,duration=5,quality='736',aspect='9:16',purpose='short_film',silent_audio=False,music_id=None,
             prompt_rewriter_enabled=False,link_continue=False,append_to_chain=False,steps=18,sampler='s',scheduler='s',
             face_lock=True,ref_images=None,seed=7,lane='director',cinema_batch='film',score_id=None),**kw))
 

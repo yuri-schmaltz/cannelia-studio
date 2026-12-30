@@ -5,6 +5,8 @@ import contextvars
 from contextlib import contextmanager
 from pathlib import Path
 
+from . import runtime_paths
+
 SETTINGS_PATH = Path(__file__).resolve().parents[1] / "data" / "h3_acceleration.json"
 PRESETS = {"light": 0.25, "balanced": 0.5, "strong": 0.75}
 LOW_VRAM_PROFILES = ("balanced", "low_vram", "minimum_vram", "maximum_speed", "custom")
@@ -97,8 +99,10 @@ def load_settings(path=None):
     try:
         return clean_settings(json.loads((path or SETTINGS_PATH).read_text(encoding="utf-8")))
     except FileNotFoundError:
-        # Nothing saved yet: run with every accelerator; Sol-Attn falls back to dense on unsupported GPUs.
-        return clean_settings({"spectrum_enabled": True, "sparse_enabled": True})
+        # Spectrum is an optional custom node. A fresh ComfyUI only has Sol-Attn.
+        root = runtime_paths.paths()["COMFYUI_DIR"]
+        spectrum = root / "custom_nodes" / "ComfyUI-Spectrum-MiniMax-H3" / "__init__.py"
+        return clean_settings({"spectrum_enabled": spectrum.is_file(), "sparse_enabled": True})
     except (OSError, ValueError, TypeError):
         # A broken file is not a saved "on". A real {} file still defaults on.
         return clean_settings(None)

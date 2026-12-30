@@ -20,7 +20,7 @@ test('loading a film retains chapter grouping, with old projects defaulting to c
 test('saving chapter grouping sends the choice and retains it after the server response',async()=>{
   const requests=[];
   const state={cinemaLoaded:true,cinema:{film_id:'f',shots:[{text:'first action'}],continuum_grouping:'chapter'}};
-  const ctx={state,AbortController,flushCinemaFields:()=>state.cinema,$:()=>null,
+  const ctx={state,directorTools:{saved(){}},AbortController,flushCinemaFields:()=>state.cinema,$:()=>null,
     cinemaChapterList:()=>['A'],normalizeQuality:String,normalizeCinemaImageProvider:String,
     cinemaStudioMode:()=> 'seamless',emptyCinema:()=>({setup:{},audio:{}}),
     ensureCinema:()=>state.cinema,cinemaTypingIn:()=>false,cinemaTypingShots:()=>false,

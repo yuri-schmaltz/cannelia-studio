@@ -73,6 +73,17 @@ class H3ImageGraphs(unittest.TestCase):
             self.assertEqual(h3_image.missing_models(root), [])
             self.assertEqual(h3_image.text_encoder(root), h3_image.TEXT_ENCODERS[1])
 
+    def test_prompt_enhancement_encoder_is_not_used_for_image_conditioning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _touch(root, "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors")
+            self.assertEqual(h3_image.text_encoder(root), h3_image.TEXT_ENCODERS[0])
+            self.assertEqual(h3_image.missing_models(root), [
+                "diffusion_models/" + h3_image.UNET,
+                "vae/" + h3_image.VAE,
+                "text_encoders/" + h3_image.TEXT_ENCODERS[0],
+            ])
+
 
 class StudioStills(unittest.TestCase):
     def test_only_h3_image_draws_even_when_qwen_files_exist(self):

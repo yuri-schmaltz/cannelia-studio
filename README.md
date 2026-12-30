@@ -1,4 +1,43 @@
-# MiniMax H3 Studio
+# Cannelia Studio
+
+## Instalação local no Linux
+
+Execute na pasta do repositório. O instalador verifica dependências do sistema,
+pode solicitar sudo e instala as bibliotecas em ambientes separados. Os pacotes
+CUDA podem exigir vários gigabytes. Para conferir os destinos antes de instalar,
+use `./instalar_cannelia.sh --dry-run`.
+
+```bash
+./instalar_cannelia.sh
+./iniciar_cannelia.sh
+```
+
+Abra [o Studio](http://127.0.0.1:8787). O inicializador usa o ComfyUI local
+na porta 8188 e reaproveita um servidor ativo. O ComfyUI roda em processo
+separado e pode continuar ativo depois que o Studio fechar. Use
+`./iniciar_cannelia.sh --studio-only` para pular a inicialização automática.
+O ACE-Step usa seu próprio Python 3.10 sob demanda.
+
+| Componente | Destino padrão | Opção |
+|---|---|---|
+| Studio | Repositório atual | `--dir` |
+| ComfyUI | `~/Aplicativos/ComfyUI` | `--comfy-dir` |
+| ACE-Step | `~/Aplicativos/ACE-Step` | `--acestep-dir` |
+| Projetos | `~/Videos/Studio` | `--projects-dir` |
+
+O instalador reutiliza os caminhos de `config/paths.json`, que fica fora do
+Git. Para trocar uma pasta, repita a instalação com a opção correspondente.
+A escolha de projetos feita na interface tem prioridade sobre o padrão.
+O banco de dados e os arquivos internos continuam em `studio/data`.
+Use `--skip-comfyui` ou `--skip-acestep` para pular um componente.
+O comando antigo `./instalar_cannelia_v2.sh` encaminha para o instalador principal.
+
+Os pesos H3 ficam em `models` dentro do ComfyUI e precisam ser instalados
+separadamente. O ACE-Step pode baixar os pesos na primeira geração. A integração
+HTTP opcional usa `ACE_STEP_URL` (padrão `http://127.0.0.1:8000`) e requer que
+o servidor local acesse a mesma pasta de saída do Studio.
+
+## Histórico do MiniMax H3 Studio
 
 Optional H3 tools: [LightVAE decoder, ColorAnchor, Spectrum and Meridian prerequisites](studio/docs/OPTIONAL_H3_EXTRAS.md).
 
@@ -28,7 +67,7 @@ Director JSON keeps `mode: "t2v"` as a normal standalone main clip. Consecutive 
 
 ## 9.3.1 — Director continuity and production reliability
 
-Director references now use fixed Continuum slots, new reference preprocessing defaults to Match Output, and production details distinguish native context from last-frame handoffs. Stop/completion races are guarded, Hybrid models can be selected from subfolders, and Spectrum has presets plus a manual video blend control. See [9.3.1 release notes](docs/releases/v9.3.1.md).
+Director references now use fixed Continuum slots, and Scene Continuum exposes Match Output and Max Identity reference sizing (Match Output remains the default). Production details distinguish native context from last-frame handoffs. Stop/completion races are guarded, Hybrid models can be selected from subfolders, and Spectrum has presets plus a manual video blend control. See [9.3.1 release notes](docs/releases/v9.3.1.md).
 
 ## 9.3.0 — Experimental video workflows and sponsors
 
@@ -92,7 +131,7 @@ Default output is a 768-pixel short edge, but that is a default, not a limit —
 
 Plus ComfyUI and its virtualenv (~10 GB).
 
-Needed for every still image, from **Settings → Models → H3-Image** (22.2 GB): `minimax_h3_image_pruned_int8_convrot.safetensors` and `minimax_h3_image_vae_fp16.safetensors`. It draws Studio's still images and reuses the H3-Encoder above. See [Still images](#still-images-h3-image-only).
+Needed for every still image: the **H3-Image** pack (NVFP4 image model and FP16 image VAE, about 13.7 GB) plus the **Shared** pack's Qwen3-VL H3-Encoder above. H3-Image reuses that encoder; `qwen3.5_9b_w4a8_gptq.safetensors` is for prompt enhancement and cannot condition the image model. See [Still images](#still-images-h3-image-only).
 
 ### Why these files and not the official ones
 
@@ -228,7 +267,7 @@ httpx.post(f'{BASE_URL}/api/models/downloads/install', json={'all': True}).raise
 
 ### Still images: H3-Image, plus H3 Studio for Director cards
 
-Every still Studio draws uses **MiniMax-H3-Image** in Studio's own ComfyUI: a shot's opening frame, a frame with reference pictures, drawing → frame, and Scene's **Generate with H3-Image** reference and first/last-frame buttons. Qwen-Image and the separate Image Studio app are no longer used. Without the H3-Image files the request fails and names the files to download from **Settings → Models → H3-Image**.
+Every still Studio draws uses **MiniMax-H3-Image** in Studio's own ComfyUI: a shot's opening frame, a frame with reference pictures, drawing → frame, and Scene's **Generate with H3-Image** reference and first/last-frame buttons. Qwen-Image and the separate Image Studio app are no longer used. Install the H3-Image pack and the Shared pack's H3 Qwen3-VL encoder in **Settings → Models**.
 
 Director's **Image generation method** switch (saved per film) picks how character/creature/vehicle/location card images are made:
 

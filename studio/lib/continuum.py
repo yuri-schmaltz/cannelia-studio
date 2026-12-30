@@ -1,9 +1,11 @@
 """Native AV context within a run; explicit last-frame handoff across Director runs."""
 import json
 import copy
+import hashlib
 import re
 from pathlib import Path
 from .comfy import build_t2v_prompt
+from . import h3_acceleration
 
 SAMPLER = 'H3ContinuumSamplerV39'
 SCHEMA = json.loads(Path(__file__).with_name('continuum_schema.json').read_text(encoding='utf-8'))
@@ -103,6 +105,155 @@ def has_spectrum(graph):
     return any(n.get('class_type') == 'SpectrumApplyMiniMaxH3' for n in graph.values())
 
 
+def has_unobservable_resume_patch(graph):
+    """Sol-Attn's captured runtime state prevents Continuum prefix reuse."""
+    return any(n.get('class_type') == 'BlockSparseAttention' for n in graph.values())
+
+
+def saved_prefix_status(output_root: Path, run_id: str, expected_chunks: int,
+                        allow_short_prefix: bool = False) -> dict:
+    """Fail closed unless the canonical saved prefix and all chunk files are reusable."""
+    if not run_id or Path(run_id).name != run_id or expected_chunks < 1:
+        return {'ready': False, 'reason': 'Invalid Continuum run identity'}
+    root = output_root / 'h3_continuum' / 'runs' / run_id
+    try:
+        project = json.loads((root / 'project.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'ready': False, 'reason': 'Continuum run metadata is missing or unreadable'}
+    if not isinstance(project, dict):
+        return {'ready': False, 'reason': 'Continuum run metadata is invalid'}
+    chain = project.get('canonical_chain')
+    revisions = {row.get('revision_id'): row for row in project.get('group_revisions', [])
+                 if isinstance(row, dict) and row.get('revision_id')}
+    if isinstance(chain, list) and not chain and allow_short_prefix:
+        return {'ready': True, 'reason': '', 'saved_chunks': 0}
+    if not isinstance(chain, list) or not chain:
+        return {'ready': False, 'reason': 'Continuum run has no confirmed canonical chunks'}
+    saved = {}
+    for revision_id in chain:
+        revision = revisions.get(revision_id)
+        if not revision:
+            return {'ready': False, 'reason': 'Continuum canonical revision is missing'}
+        if revision.get('generation_reusable') is not True:
+            reasons = revision.get('resume_disabled_reasons') or []
+            detail = '; '.join(str(item) for item in reasons[:3])
+            return {'ready': False, 'reason': detail or 'Continuum saved conditions are not verifiably reusable'}
+        for record in revision.get('records') or []:
+            if not isinstance(record, dict):
+                return {'ready': False, 'reason': 'Continuum chunk record is invalid'}
+            index = record.get('sequence_index')
+            filename = record.get('filename')
+            storage_revision = record.get('storage_revision_id')
+            if type(index) is not int or not isinstance(filename, str) or Path(filename).name != filename:
+                return {'ready': False, 'reason': 'Continuum chunk record is invalid'}
+            if not isinstance(storage_revision, str) or Path(storage_revision).name != storage_revision:
+                return {'ready': False, 'reason': 'Continuum storage revision is invalid'}
+            chunk = root / 'revisions' / storage_revision / 'chunks' / filename
+            if not chunk.is_file():
+                return {'ready': False, 'reason': f'Confirmed Continuum chunk {index + 1} is missing'}
+            expected_size = record.get('file_size')
+            if type(expected_size) is int and chunk.stat().st_size != expected_size:
+                return {'ready': False, 'reason': f'Confirmed Continuum chunk {index + 1} has an invalid size'}
+            expected_hash = record.get('file_sha256')
+            if isinstance(expected_hash, str):
+                with chunk.open('rb') as stream:
+                    digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                if digest != expected_hash:
+                    return {'ready': False, 'reason': f'Confirmed Continuum chunk {index + 1} failed its integrity check'}
+            if index in saved:
+                return {'ready': False, 'reason': f'Continuum chunk {index + 1} has conflicting canonical records'}
+            saved[index] = record
+    indexes = sorted(saved)
+    if indexes != list(range(len(indexes))) or len(indexes) > expected_chunks:
+        return {'ready': False, 'reason': 'Saved Continuum prefix is not a contiguous confirmed sequence'}
+    if not allow_short_prefix and len(indexes) != expected_chunks:
+        return {'ready': False, 'reason': 'Saved Continuum prefix does not match the confirmed chunk count'}
+    return {'ready': True, 'reason': '', 'saved_chunks': len(saved)}
+
+
+def revision_is_canonical_ancestor(output_root: Path, run_id: str, revision_id: str) -> bool:
+    """Accept a group or storage revision ID only when it belongs to the canonical branch."""
+    if not run_id or Path(run_id).name != run_id or not revision_id:
+        return False
+    root = output_root / 'h3_continuum' / 'runs' / run_id
+    try:
+        project = json.loads((root / 'project.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return False
+    chain = project.get('canonical_chain') if isinstance(project, dict) else None
+    if not isinstance(chain, list) or not chain:
+        return False
+    revisions = {row.get('revision_id'): row for row in project.get('group_revisions', [])
+                 if isinstance(row, dict) and row.get('revision_id')}
+    return any(revision_id == group_id or revision_id == revisions.get(group_id, {}).get('storage_revision_id')
+               for group_id in chain)
+
+
+def saved_run_summary(output_root: Path, run_id: str, revision_id: str | None = None) -> dict:
+    """Read the pinned node's canonical summary for UI-visible save/reuse status."""
+    if not run_id or Path(run_id).name != run_id:
+        return {'state': 'missing', 'reason': 'Invalid Continuum run identity'}
+    root = output_root / 'h3_continuum' / 'runs' / run_id
+    try:
+        project = json.loads((root / 'project.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'state': 'missing', 'reason': 'Continuum run metadata is missing or unreadable'}
+    if not isinstance(project, dict):
+        return {'state': 'unverified', 'reason': 'Continuum run metadata is invalid'}
+    revisions = {row.get('revision_id'): row for row in project.get('group_revisions', [])
+                 if isinstance(row, dict) and row.get('revision_id')}
+    if revision_id:
+        chain = []
+        current = revision_id
+        seen = set()
+        while current:
+            if current in seen or current not in revisions:
+                return {'state': 'unverified', 'reason': 'Saved Continuum branch ancestry is missing or cyclic'}
+            seen.add(current)
+            chain.append(current)
+            current = revisions[current].get('parent_revision_id')
+        chain.reverse()
+    else:
+        chain = project.get('canonical_chain')
+    if not isinstance(chain, list) or not chain:
+        return {'state': 'missing', 'reason': 'Continuum run has no confirmed canonical chunks'}
+    records = []
+    disabled_reasons = []
+    for revision_id in chain:
+        row = revisions.get(revision_id)
+        if not row:
+            return {'state': 'unverified', 'reason': 'Canonical Continuum revision is missing'}
+        row_records = row.get('records') or []
+        if not isinstance(row_records, list) or any(not isinstance(record, dict) for record in row_records):
+            return {'state': 'unverified', 'reason': 'Canonical Continuum chunk records are invalid'}
+        records.extend(row_records)
+        if row.get('generation_reusable') is not True:
+            reasons = row.get('resume_disabled_reasons') or []
+            disabled_reasons.extend(str(item) for item in reasons[:3])
+            if not reasons:
+                disabled_reasons.append('Saved conditions are not verifiably reusable')
+    saved_chunks = len({r.get('sequence_index') for r in records})
+    if disabled_reasons:
+        return {'state': 'unverified', 'saved_chunks': saved_chunks,
+                'reason': '; '.join(dict.fromkeys(disabled_reasons))
+                          or 'Saved conditions are not verifiably reusable'}
+    storage_revision = revisions[chain[-1]].get('storage_revision_id')
+    if not isinstance(storage_revision, str) or Path(storage_revision).name != storage_revision:
+        return {'state': 'unverified', 'reason': 'Continuum storage revision is invalid'}
+    try:
+        manifest = json.loads((root / 'revisions' / storage_revision / 'manifest.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'state': 'unverified', 'reason': 'Continuum storage manifest is missing or unreadable'}
+    report = str(manifest.get('report_summary') or '')
+    match = re.search(r'(?m)^Run Storage:\s*[^/]+/\s*revision\s+([A-Za-z0-9_-]+);\s*(\d+) reused,\s*(\d+) generated,\s*(\d+) total;', report)
+    if not match:
+        return {'state': 'unverified', 'saved_chunks': saved_chunks,
+                'reason': 'Continuum reuse summary is unavailable'}
+    return {'state': 'verified', 'saved_chunks': saved_chunks,
+            'revision_id': match.group(1), 'reused_chunks': int(match.group(2)),
+            'generated_chunks': int(match.group(3)), 'total_chunks': int(match.group(4)), 'reason': ''}
+
+
 def remove_spectrum(graph):
     # Continuum storage cannot observe Spectrum's mutable runtime binding.
     # Keep native sampling and safe prefix reuse rather than rerendering old chunks.
@@ -130,11 +281,18 @@ def build(job):
         raise ValueError('Continuum supports 1–16 chunks per run')
     if not 4 <= duration <= 15:
         raise ValueError('Continuum supports 4–15 second chunks in Studio')
-    graph = build_t2v_prompt(text='', width=job['width'], height=job['height'], length=124,
-                            seed=job['seed'], steps=job['steps'], models=job['h3_models'],
-                            sampler=job.get('sampler') or 'res_multistep',
-                            scheduler=job.get('scheduler') or 'simple', sage_attention=job.get('sage_attention') or 'auto',
-                            lora_name=job.get('lora_name'), lora_strength=job.get('lora_strength') or 0.75)
+    build_settings = h3_acceleration.load_settings()
+    if job.get('continuum_extendable') and not job.get('continuum_base_graph'):
+        # Comfy's Sol-Attn patch captures runtime state that Continuum cannot
+        # fingerprint. Leaving it in the graph disables Auto Resume and makes
+        # an extension silently resample the saved prefix.
+        build_settings['sparse_enabled'] = False
+    with h3_acceleration.render_settings(build_settings):
+        graph = build_t2v_prompt(text='', width=job['width'], height=job['height'], length=124,
+                                seed=job['seed'], steps=job['steps'], models=job['h3_models'],
+                                sampler=job.get('sampler') or 'res_multistep',
+                                scheduler=job.get('scheduler') or 'simple', sage_attention=job.get('sage_attention') or 'auto',
+                                lora_name=job.get('lora_name'), lora_strength=job.get('lora_strength') or 0.75)
     # Spectrum's mutable binding cannot safely participate in persisted prefix
     # reuse (see below), so the user chooses speed or a run that can be extended.
     if job.get('continuum_extendable') and not job.get('continuum_base_graph'):
@@ -171,6 +329,9 @@ def build(job):
                   size_source='Manual', width=job['width'], height=job['height'],
                   run_storage='Off' if has_spectrum(graph) else 'Save + Auto Resume', run_name=job['continuum_run'],
                   project_id=job['continuum_run'], generation_mode='Full Run',
+                  reroll_from_chunk=(f"Chunk {int(job['continuum_reroll_from_chunk'])}"
+                                     if job.get('continuum_reroll_from_chunk') else 'Auto'),
+                  reroll_nonce=int(job.get('continuum_reroll_nonce') or 0),
                   audio_continuity=not job.get('silent_audio',False),
                   reference_size=job.setdefault('continuum_reference_size','Match Output'),
                   continuity=('Strong — 39 frames (Experimental)' if job.get('continuum_continuity')=='strong' else 'Balanced — 22 frames'))

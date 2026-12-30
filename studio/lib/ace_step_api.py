@@ -1,7 +1,9 @@
 """FastAPI router for the local ACE-Step music generation module."""
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import re
 import subprocess
 import time
@@ -211,7 +213,7 @@ def create_router(data_dir: Path, llm: Any = None, jobs_provider: Callable[[], A
         return FileResponse(out_path, filename=out_name)
 
     @router.post("/suggest-prompt")
-    def suggest_prompt(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    async def suggest_prompt(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
         description = str(payload.get("description") or payload.get("scene") or "").strip()
         mood = str(payload.get("mood") or "").strip()
         instrumental = bool(payload.get("instrumental", True))
@@ -233,10 +235,11 @@ def create_router(data_dir: Path, llm: Any = None, jobs_provider: Callable[[], A
                 f"Instrumental only: {instrumental}"
             )
             try:
-                raw = llm.chat(
+                raw = await asyncio.wait_for(llm.chat(
+                    await llm.resolve_model(None),
                     [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
-                    temperature=0.4,
-                )
+                    temperature=0.4, format_json=True, think=False, num_predict=512,
+                ), timeout=45)
                 text = raw if isinstance(raw, str) else str(raw.get("content") or raw.get("text") or raw)
                 parsed = _extract_json(text)
                 if parsed and parsed.get("prompt"):
@@ -249,7 +252,7 @@ def create_router(data_dir: Path, llm: Any = None, jobs_provider: Callable[[], A
                         "source": "llm",
                     }
             except Exception:
-                pass
+                logging.getLogger(__name__).warning("Falha na sugestão do LLM", exc_info=True)
 
         return _heuristic_music_suggestion(description, duration_sec, instrumental, mood)
 

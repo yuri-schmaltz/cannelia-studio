@@ -58,9 +58,7 @@ def read_status(folder):
 
 
 def launch_worker(folder, suffix, ffmpeg, *options):
-    python = ROOT.parent / "app" / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    if not python.is_file():
-        python = Path(sys.executable)
+    python = Path(sys.executable)
     with (folder / "worker.log").open("ab") as log:
         subprocess.Popen(
             [str(python), "-m", "lib.music_workspace", str(folder), suffix, ffmpeg, *map(str, options)],

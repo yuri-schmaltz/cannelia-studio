@@ -11,6 +11,7 @@ import uuid
 import zipfile
 from io import BytesIO
 from pathlib import Path
+from . import runtime_paths
 from typing import Any, Optional
 
 from . import backdrop as chroma_backdrop
@@ -19,7 +20,7 @@ STUDIO_ROOT = Path(__file__).resolve().parent.parent
 CINEMA_FILE = STUDIO_ROOT / "data" / "cinema.json"
 FILMS_DIR = STUDIO_ROOT / "data" / "films"
 REFS_DIR = STUDIO_ROOT / "data" / "refs"
-COMFY_INPUT_DIR = STUDIO_ROOT.parent / "app" / "input"
+COMFY_INPUT_DIR = runtime_paths.paths()["COMFYUI_DIR"] / "input"
 MUSIC_DIR = STUDIO_ROOT / "data" / "music"
 LIBRARY_FILE = STUDIO_ROOT / "data" / "asset_library.json"
 

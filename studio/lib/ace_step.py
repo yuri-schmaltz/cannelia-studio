@@ -4,7 +4,7 @@ Designed to stay isolated from the video render process (same pattern as
 ``lib.music_workspace``). Supports two local backends without external SaaS:
 
 1. Local ACE-Step Python package / repo (``acestep`` importable or via ``ACE_STEP_ROOT``).
-2. Local ACE-Step HTTP server (``ACE_STEP_URL``, e.g. ``http://127.0.0.1:7865``).
+2. Local ACE-Step HTTP server (``ACE_STEP_URL``, e.g. ``http://127.0.0.1:8000``).
 
 All job metadata and generated audio files live under ``<data_dir>/ace_step/``.
 """
@@ -17,9 +17,9 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.request
 import uuid
+from . import runtime_paths
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,7 +27,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
 
-DEFAULT_SERVER_URL = "http://127.0.0.1:7865"
+DEFAULT_SERVER_URL = "http://127.0.0.1:8000"
 ALLOWED_FORMATS = ("wav", "mp3", "flac")
 MIN_DURATION_SEC = 5.0
 MAX_DURATION_SEC = 360.0
@@ -136,10 +136,7 @@ def _check_python_acestep() -> bool:
 
 
 def _find_repo_root() -> Path | None:
-    env_root = os.environ.get("ACE_STEP_ROOT", "").strip()
-    candidates = []
-    if env_root:
-        candidates.append(Path(env_root))
+    candidates = [runtime_paths.paths()["ACE_STEP_ROOT"]]
     candidates.extend([
         REPO_ROOT / "ACE-Step",
         REPO_ROOT / "ace-step",
@@ -161,9 +158,7 @@ def _check_http_server(url: str, timeout: float = 0.8) -> bool:
     req = urllib.request.Request(probe, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return 200 <= resp.status < 500
-    except urllib.error.HTTPError as err:
-        return err.code < 500
+            return resp.status == 200 and json.load(resp).get("status") in ("healthy", "ok")
     except Exception:
         return False
 
@@ -175,7 +170,7 @@ def detect_status() -> AceStepStatus:
     http_ok = _check_http_server(http_url)
 
     active: str | None = None
-    if has_pkg or repo is not None:
+    if has_pkg or (repo and os.access(repo / ".venv/bin/python", os.X_OK)):
         active = "python"
     elif http_ok:
         active = "http"
@@ -259,47 +254,46 @@ def delete_job(data_dir: Path, job_id: str) -> bool:
 
 def launch_worker(data_dir: Path, job_id: str) -> None:
     folder = _job_dir(data_dir, job_id)
-    python = REPO_ROOT / "app" / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    if not python.is_file():
-        python = Path(sys.executable)
+    repo = _find_repo_root()
+    worker = repo / ".venv/bin/python" if repo else None
+    python = worker if worker and worker.is_file() else Path(sys.executable)
     log_path = folder / "worker.log"
     with log_path.open("ab") as log:
-        proc = subprocess.Popen(
+        subprocess.Popen(
             [str(python), "-m", "lib.ace_step", str(folder)],
             cwd=ROOT,
             stdout=log,
             stderr=log,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
-    rec = get_job(data_dir, job_id)
-    if rec is not None:
-        rec["pid"] = proc.pid
-        rec["updated_at"] = time.time()
-        _write_json_atomic(folder / "status.json", rec)
 
 
 def _run_http_backend(folder: Path, rec: dict[str, Any], url: str) -> Path:
     req_data = rec["request"]
+    # infer-api.py writes to a shared filesystem. Never open arbitrary paths
+    # supplied by an HTTP response.
+    output = (folder / "output.wav").resolve()
     payload = {
-        "prompt": rec["full_tags"],
-        "lyrics": req_data["lyrics"],
-        "audio_duration": req_data["duration_sec"],
-        "infer_step": req_data["steps"],
-        "guidance_scale": req_data["guidance_scale"],
-        "manual_seeds": str(req_data["seed"]) if req_data.get("seed") is not None else "",
-        "format": req_data["output_format"],
+        "checkpoint_path": str(runtime_paths.paths()["ACE_STEP_ROOT"] / "checkpoints"),
+        "output_path": str(output), "prompt": rec["full_tags"], "lyrics": req_data["lyrics"],
+        "audio_duration": req_data["duration_sec"], "infer_step": req_data["steps"],
+        "guidance_scale": req_data["guidance_scale"], "scheduler_type": "euler",
+        "cfg_type": "apg", "omega_scale": 10,
+        "actual_seeds": [] if req_data.get("seed") is None else [req_data["seed"]],
+        "guidance_interval": 0.5, "guidance_interval_decay": 0.0,
+        "min_guidance_scale": 3, "use_erg_tag": True, "use_erg_lyric": True,
+        "use_erg_diffusion": True, "oss_steps": [],
     }
-    endpoint = url.rstrip("/") + "/api/generate"
-    http_req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    out_path = folder / f"output.{req_data['output_format']}"
-    with urllib.request.urlopen(http_req, timeout=600) as resp:
-        data = resp.read()
-    out_path.write_bytes(data)
+    request = urllib.request.Request(url.rstrip("/") + "/generate",
+        data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=600) as resp:
+        result = json.load(resp)
+    if (result.get("status") != "success" or result.get("output_path") != str(output)
+            or not output.is_file() or output.is_symlink() or not output.stat().st_size):
+        raise RuntimeError("ACE-Step não produziu o WAV local esperado.")
+    out_path = output.with_suffix("." + req_data["output_format"])
+    if out_path != output:
+        subprocess.run(["ffmpeg", "-nostdin", "-y", "-i", str(output), str(out_path)], check=True)
     return out_path
 
 
@@ -316,6 +310,7 @@ def _run_python_backend(folder: Path, rec: dict[str, Any], repo_root: Path | Non
         torch_compile=False,
     )
     pipe(
+        format=req_data["output_format"],
         audio_duration=float(req_data["duration_sec"]),
         prompt=rec["full_tags"],
         lyrics=req_data["lyrics"],
@@ -331,6 +326,7 @@ def _worker_main(folder_str: str) -> int:
     folder = Path(folder_str)
     status_file = folder / "status.json"
     rec = json.loads(status_file.read_text(encoding="utf-8"))
+    rec["pid"] = os.getpid()
     rec["status"] = "running"
     rec["updated_at"] = time.time()
     _write_json_atomic(status_file, rec)
@@ -346,6 +342,8 @@ def _worker_main(folder_str: str) -> int:
         else:
             raise RuntimeError(st.detail)
 
+        if not out.is_file() or not out.stat().st_size:
+            raise RuntimeError("ACE-Step não criou o arquivo de áudio.")
         rec["status"] = "done"
         rec["output_file"] = out.name
         rec["error"] = None

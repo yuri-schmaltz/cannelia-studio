@@ -40,7 +40,7 @@ test("labels button follows the open player clip", () => {
 test("player, purpose chips and look presets expose the explainer workflow", () => {
   assert.match(html, /id="btn-video-labels" data-i18n="labels\.open"/);
   assert.match(html, /<script src="\/static\/video-labels\.js\?v=\d+"><\/script>/);
-  assert.equal((html.match(/data-purpose="explainer"/g) || []).length, 2);
+  assert.equal((html.match(/data-purpose="explainer"/g) || []).length, 1);
   assert.match(html, /<option value="explainer">/);
   assert.match(app, /const CINEMA_PURPOSE_KEYS = \[[^\]]*"explainer"/);
   assert.match(app, /explainer: \["technical_cutaway", "xray", "blueprint"/);

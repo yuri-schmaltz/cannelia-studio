@@ -5,12 +5,12 @@ import re
 import json
 import hashlib
 from pathlib import Path
+from . import runtime_paths
 from typing import Any, Optional
 from urllib.parse import unquote, urlparse
 
-# studio/ → launcher root → app/models/loras
 STUDIO_ROOT = Path(__file__).resolve().parent.parent
-LORAS_DIR = STUDIO_ROOT.parent / "app" / "models" / "loras"
+LORAS_DIR = runtime_paths.paths()["COMFYUI_DIR"] / "models" / "loras"
 
 CATALOG: list[dict[str, Any]] = [{
   'id': 'erosmax-beta1-fl2v-4step',

@@ -2483,6 +2483,9 @@ body.ws-game .player-stage > .player-empty { display: none; }
   cursor: text;
 }
 .muted { color: var(--text-muted); font-size: 0.85rem; }
+.continuation-check-ok, .continuation-check-warn { font-size: 0.82rem; line-height: 1.45; margin: 6px 0; }
+.continuation-check-ok { color: var(--success, #62c98b); }
+.continuation-check-warn { color: var(--warning, #e8b65a); }
 .hidden { display: none !important; }
 
 .overlay {

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import ast
 import asyncio
@@ -8,9 +9,9 @@ import uuid
 import time
 from types import SimpleNamespace
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from fastapi import HTTPException
-from lib import continuum, asset_references, local_quality
+from lib import cinema, continuum, asset_references, local_quality
 from lib.comfy import DEFAULT_MODELS, build_t2v_prompt
 
 
@@ -21,6 +22,135 @@ def broken_links(graph):
 
 
 class WorkflowContracts(unittest.TestCase):
+    def test_extendable_continuum_build_omits_unobservable_sparse_attention_patch(self):
+        job = dict(id='new', prompt='Test', duration=4, width=608, height=352, steps=10,
+                   seed=7, h3_models=DEFAULT_MODELS, continuum_run='new',
+                   continuum_extendable=True, sage_attention='disabled')
+        settings = {'sparse_enabled': True, 'spectrum_enabled': False}
+        with patch('lib.h3_acceleration.load_settings', return_value=settings):
+            graph = continuum.build(job)
+        self.assertFalse(any(node.get('class_type') == 'BlockSparseAttention' for node in graph.values()))
+        self.assertFalse(continuum.has_unobservable_resume_patch(job.get('continuum_base_graph') or {}))
+
+    def test_continuum_reroll_selects_chunk_and_nonce(self):
+        job = dict(id='reroll', prompt='Test', duration=4, width=608, height=352, steps=10,
+                   seed=7, h3_models=DEFAULT_MODELS, continuum_run='run-reroll',
+                   continuum_extendable=True, continuum_prompts=['one', 'two', 'three'],
+                   continuum_reroll_from_chunk=2, continuum_reroll_nonce=123,
+                   sage_attention='disabled')
+        with patch('lib.h3_acceleration.load_settings', return_value={'sparse_enabled': False, 'spectrum_enabled': False}):
+            graph = continuum.build(job)
+        self.assertEqual(graph['c_sample']['inputs']['reroll_from_chunk'], 'Chunk 2')
+        self.assertEqual(graph['c_sample']['inputs']['reroll_nonce'], 123)
+
+    def test_continuum_reference_size_request_is_preserved(self):
+        import server
+        request = server.GenerateBody(prompt='Same test prompt', continuation_method='continuum',
+                                      continuum_reference_size='Max Identity')
+        self.assertEqual(request.continuum_reference_size, 'Max Identity')
+
+    def test_extendable_continuum_retry_keeps_its_saved_run_identity(self):
+        import server
+        job = {'id': 'retry-run', 'mode': 'continuum', 'status': 'error',
+               'continuum_run': 'saved-run', 'continuum_extendable': True,
+               'continuum_prompts': ['one', 'two']}
+        with patch('server.decode_recovery.available', return_value=False):
+            server._reset_job_for_retry(job)
+        self.assertEqual(job['continuum_run'], 'saved-run')
+
+    def test_saved_prefix_status_requires_compatible_complete_chunk_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = root / 'h3_continuum' / 'runs' / 'run-a'
+            chunk = run / 'revisions' / 'rev-a' / 'chunks' / 'chunk-0001.safetensors'
+            chunk.parent.mkdir(parents=True)
+            chunk.write_bytes(b'confirmed')
+            project = {'canonical_chain': ['rev-a'], 'group_revisions': [{
+                'revision_id': 'rev-a', 'generation_reusable': True,
+                'storage_revision_id': 'storage-a',
+                'records': [{'sequence_index': 0, 'filename': chunk.name,
+                             'storage_revision_id': 'rev-a', 'file_size': chunk.stat().st_size,
+                             'file_sha256': hashlib.sha256(b'confirmed').hexdigest()}],
+            }]}
+            (run / 'project.json').write_text(json.dumps(project), encoding='utf-8')
+            self.assertEqual(continuum.saved_prefix_status(root, 'run-a', 1)['ready'], True)
+            chunk.write_bytes(b'corrupted')
+            status = continuum.saved_prefix_status(root, 'run-a', 1)
+            self.assertFalse(status['ready'])
+            self.assertIn('integrity', status['reason'])
+            project['group_revisions'][0]['generation_reusable'] = False
+            project['group_revisions'][0]['resume_disabled_reasons'] = ['opaque runtime wrapper']
+            (run / 'project.json').write_text(json.dumps(project), encoding='utf-8')
+            status = continuum.saved_prefix_status(root, 'run-a', 1)
+            self.assertFalse(status['ready'])
+            self.assertIn('opaque runtime wrapper', status['reason'])
+
+    def test_saved_prefix_can_recover_a_short_confirmed_prefix_and_rejects_sibling_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = root / 'h3_continuum' / 'runs' / 'run-a'
+            chunk = run / 'revisions' / 'rev-a' / 'chunks' / 'chunk-0001.safetensors'
+            chunk.parent.mkdir(parents=True)
+            chunk.write_bytes(b'confirmed')
+            project = {'canonical_chain': ['rev-a'], 'group_revisions': [{
+                'revision_id': 'rev-a', 'generation_reusable': True,
+                'storage_revision_id': 'storage-a',
+                'records': [{'sequence_index': 0, 'filename': chunk.name,
+                             'storage_revision_id': 'rev-a', 'file_size': chunk.stat().st_size,
+                             'file_sha256': hashlib.sha256(b'confirmed').hexdigest()}],
+            }]}
+            (run / 'project.json').write_text(json.dumps(project), encoding='utf-8')
+            result = continuum.saved_prefix_status(root, 'run-a', 2, allow_short_prefix=True)
+            self.assertEqual((result['ready'], result['saved_chunks']), (True, 1))
+            self.assertTrue(continuum.revision_is_canonical_ancestor(root, 'run-a', 'rev-a'))
+            self.assertTrue(continuum.revision_is_canonical_ancestor(root, 'run-a', 'storage-a'))
+            import server
+            recovery_job = {'mode': 'continuum', 'continuum_extendable': True,
+                            'continuum_resume': True, 'continuum_run': 'run-a',
+                            'continuum_prompts': ['one', 'two'],
+                            'continuum_source_revision_id': 'rev-a', 'continuum_prefix_chunks': 1}
+            with patch('server.COMFY_OUTPUT', root):
+                self.assertTrue(server._continuum_recovery_status(recovery_job)['ready'])
+            project['group_revisions'].append({
+                'revision_id': 'rev-sibling', 'parent_revision_id': None,
+                'storage_revision_id': 'storage-sibling', 'generation_reusable': True, 'records': [],
+            })
+            project['canonical_chain'] = ['rev-sibling']
+            (run / 'project.json').write_text(json.dumps(project), encoding='utf-8')
+            self.assertFalse(continuum.revision_is_canonical_ancestor(root, 'run-a', 'rev-a'))
+            self.assertFalse(continuum.revision_is_canonical_ancestor(root, 'run-a', 'storage-a'))
+            with patch('server.COMFY_OUTPUT', root):
+                self.assertFalse(server._continuum_recovery_status(recovery_job)['ready'])
+
+    def test_saved_run_summary_exposes_verified_reuse_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = root / 'h3_continuum' / 'runs' / 'run-a'
+            revision = run / 'revisions' / 'rev-a'
+            revision.mkdir(parents=True)
+            project = {'canonical_chain': ['rev-a'], 'group_revisions': [{
+                'revision_id': 'rev-a', 'storage_revision_id': 'rev-a',
+                'generation_reusable': True, 'records': [{'sequence_index': 0}],
+            }]}
+            (run / 'project.json').write_text(json.dumps(project), encoding='utf-8')
+            manifest = {'report_summary': 'Run Storage: run-a / revision rev-a; 1 reused, 1 generated, 2 total; resume=2'}
+            (revision / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+            self.assertEqual(continuum.saved_run_summary(root, 'run-a'), {
+                'state': 'verified', 'saved_chunks': 1, 'revision_id': 'rev-a', 'reused_chunks': 1,
+                'generated_chunks': 1, 'total_chunks': 2, 'reason': '',
+            })
+            project['canonical_chain'] = ['rev-a', 'rev-b']
+            project['group_revisions'][0]['generation_reusable'] = False
+            project['group_revisions'][0]['resume_disabled_reasons'] = ['opaque wrapper']
+            project['group_revisions'].append({
+                'revision_id': 'rev-b', 'storage_revision_id': 'rev-a',
+                'generation_reusable': True, 'records': [{'sequence_index': 1}],
+            })
+            (run / 'project.json').write_text(json.dumps(project), encoding='utf-8')
+            status = continuum.saved_run_summary(root, 'run-a')
+            self.assertEqual((status['state'], status['saved_chunks']), ('unverified', 2))
+            self.assertIn('opaque wrapper', status['reason'])
+
     def test_director_references_are_scoped_to_their_own_sections(self):
         refs,assignments=continuum.reference_plan([{'ref_images':['actor.png','place.png']},{'ref_images':['place.png','other.png']}])
         self.assertEqual(refs,['actor.png','place.png','other.png'])
@@ -122,7 +252,7 @@ class DirectorContinuumQueue(unittest.IsolatedAsyncioTestCase):
         queued=[]
         body=SimpleNamespace(seamless_backend='continuum',continuum_max_chunks=16,duration=5,quality='480',aspect='16:9',steps=12,seed=7,sampler='res_multistep',scheduler='simple')
         ns={'asset_references':asset_references,'local_quality':local_quality,'CinemaProduceBody':SimpleNamespace,'Optional':Optional,'HTTPException':HTTPException,'workflow_capabilities':capabilities,
-            'continuum':continuum,'cinema':SimpleNamespace(group_seamless_takes=lambda parsed,prompts,pack:[(parsed,prompts)]),
+            'continuum':continuum,'cinema':SimpleNamespace(clip_seconds=cinema.clip_seconds,group_seamless_takes=lambda parsed,prompts,pack:[(parsed,prompts)]),
             'resolve_size':lambda *a:(864,480),'normalize_quality':lambda q:q,'time':time,'uuid':uuid,
             '_lora_src_for_shot':lambda *a:({},None),'_with_lora_preset':lambda src,steps,sampler,scheduler,graph:(steps,sampler,scheduler),
             '_lora_fields':lambda src:{},'apply_selected_triggers':lambda text,**kw:text,
@@ -131,6 +261,27 @@ class DirectorContinuumQueue(unittest.IsolatedAsyncioTestCase):
             '_lock':asyncio.Lock(),'_jobs':queued,'_save_jobs':lambda:None,'slog':SimpleNamespace(info=lambda *a,**kw:None)}
         exec(compile(ast.Module(body=[fn],type_ignores=[]),'director-queue','exec'),ns)
         return ns, body, queued
+
+    async def test_continuum_reroll_reuses_saved_face_lock_reference(self):
+        import server
+        source = {
+            'id': 'face-run', 'status': 'done', 'mode': 'continuum',
+            'continuum_run': 'saved-run', 'continuum_prompts': ['one', 'two', 'three'],
+            'continuum_face_lock_refs': ['portrait.png'], 'prompt': 'Keep the same person',
+            'continuum_chunk_seconds': 4, 'aspect': '16:9', 'quality': '608',
+            'seed': 7, 'steps': 12, 'sampler': 'res_multistep', 'scheduler': 'simple',
+        }
+        queued = SimpleNamespace(jobs=[{'id': 'reroll-job'}])
+        with patch('server._clip_record', return_value=source), \
+             patch('server.generate', new=AsyncMock(return_value=queued)) as generate:
+            result = await server.continuum_reroll_job('face-run', server.ContinuumRerollBody(chunk=3))
+
+        request = generate.await_args.args[0]
+        self.assertIs(result, queued)
+        self.assertEqual(request.continue_from_job_id, 'face-run')
+        self.assertEqual(request.continuum_reroll_from_chunk, 3)
+        self.assertEqual(request.ref_images, ['portrait.png'])
+        self.assertEqual(request.ref_role, 'face')
 
     async def test_resolved_scene_bindings_reach_director_job_and_reference_model(self):
         ns, body, queued = self.env()

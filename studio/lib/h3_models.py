@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from . import runtime_paths
 from typing import Any, Optional
 
 from lib.comfy import DEFAULT_MODELS, REF2VA_MODELS
 
 STUDIO_ROOT = Path(__file__).resolve().parent.parent
-MODELS_ROOT = STUDIO_ROOT.parent / "app" / "models"
+MODELS_ROOT = runtime_paths.paths()["COMFYUI_DIR"] / "models"
 SETTINGS_PATH = STUDIO_ROOT / "data" / "h3_models.json"
 
 # Empty string = use Studio default for that slot

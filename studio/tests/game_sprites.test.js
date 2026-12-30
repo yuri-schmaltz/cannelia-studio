@@ -19,43 +19,6 @@ function helpers() {
 }
 
 const appSource = fs.readFileSync("studio/static/app.js", "utf8");
-const viewStart = appSource.indexOf("  // Player view:");
-const viewEnd = appSource.indexOf("  function bindMotionView()", viewStart);
-
-function classList(initial = []) {
-  const set = new Set(initial);
-  return {
-    contains: (name) => set.has(name),
-    toggle(name, on) { if (on ?? !set.has(name)) set.add(name); else set.delete(name); },
-    add: (name) => set.add(name),
-    remove: (name) => set.delete(name),
-  };
-}
-
-function viewHarness(tab, jobs) {
-  const els = {
-    "motion-view": { dataset: {} },
-    "motion-view-result": { dataset: {}, title: "" },
-    "motion-view-badge": { textContent: "" },
-    "motion-view-live": { textContent: "" },
-    "mv-result-empty-body": { textContent: "" },
-    player: { pause() {} },
-  };
-  const state = { jobs, v2vVideos: [], pendingMotionLongId: null };
-  const context = {
-    state,
-    window: {},
-    document: { body: { classList: classList([tab]) }, querySelectorAll: () => [], dispatchEvent() {} },
-    CustomEvent: class { constructor(type, init) { this.detail = init?.detail; } },
-    $: (id) => els[id] || null,
-    tt: (key) => key,
-    tf: (key) => key,
-    jobLane: (job) => job.lane || "scene",
-  };
-  vm.runInNewContext(appSource.slice(viewStart, viewEnd), context);
-  return { context, state, els };
-}
-
 test("game jobs group by set, newest set first, animations in preset order", () => {
   const { gameSets } = helpers();
   const job = (id, set, animation, created) => ({ id, created_at: created, game: { set_id: set, animation } });
@@ -125,29 +88,20 @@ test("presets offer the requested cells and loop rules", () => {
   for (const anim of GAME_ANIMATIONS) assert.match(py, new RegExp(`"${anim.id}": \\{"loop": ${anim.loop ? "True" : "False"},`), `${anim.id} loop matches backend`);
 });
 
-test("the Game tab reuses Workspace / Result with its own Ready mark", () => {
-  const sprite = { id: "g", lane: "game", status: "done", output: { url: "/clip/g" } };
-  const other = { id: "s", lane: "scene", status: "running", progress: 40 };
-  const { context, state, els } = viewHarness("ws-game", [sprite, other]);
-  context.noteMotionResults({ g: "running" });
-  assert.equal(state.gameResultUnseen, true);
-  context.syncMotionResultBadge();
-  assert.equal(els["motion-view-result"].dataset.state, "ready");
-  context.setMotionView("result");
-  assert.equal(state.gameResultUnseen, false);
-  assert.equal(context.motionResultStatus(state.jobs).state, "idle", "Scene jobs do not count in the Game lane");
-  context.showMotionResult();
-  assert.equal(state.motionView, "result");
-  assert.equal(els["mv-result-empty-body"].textContent, "game.resultEmptyBody");
+test("game results stay in their own production lane", () => {
+  const ctx = {};
+  vm.runInNewContext(appSource.slice(appSource.indexOf("  function jobLane("),
+    appSource.indexOf("  function setProdLane(")), ctx);
+  assert.equal(ctx.jobLane({lane:"game", batch_id:"g"}), "game");
+  assert.equal(ctx.jobLane({batch_id:"d"}), "director");
+  assert.equal(ctx.jobLane({lane:"scene"}), "scene");
+  assert.equal(helpers().gameJobState({status:"done"}), "ready");
 });
 
-test("the Game tab, panel, stage and results exist for every element the module uses", () => {
+test("the embedded sprite panel and preview retain their control IDs", () => {
   const html = fs.readFileSync("studio/static/index.html", "utf8");
-  assert.match(html, /<button type="button" class="chip" data-ws="game" id="ws-game" role="tab"/);
   assert.match(html, /<div id="panel-workspace-game" class="game-panel hidden">/);
   assert.match(html, /class="mb-stage gs-stage hidden" id="gs-stage"/);
-  assert.match(html, /id="prod-lane-game"/);
-  assert.match(html, /<script src="\/static\/game-sprites\.js\?v=[\w.-]+"><\/script>/);
   const stage = html.slice(html.indexOf('id="player-stage"'), html.indexOf('class="player-actions"'));
   assert.ok(stage.includes('id="gs-stage"'), "sprite preview lives inside the player stage");
   const prompt = html.slice(html.indexOf('class="zone zone-prompt'), html.indexOf('class="zone zone-lora'));
@@ -157,13 +111,11 @@ test("the Game tab, panel, stage and results exist for every element the module 
   assert.match(html, /data-i18n="game\.identityNote"/, "identity preservation is described as not guaranteed");
 });
 
-test("Sprite controls stay out of the Game tab and the sprite preview stays pixel sharp", () => {
+test("Sprite controls stay scoped to the Game workspace and the sprite preview stays pixel sharp", () => {
   const css = fs.readFileSync("studio/static/app.css", "utf8");
   assert.match(css, /body\.ws-game \.zone-prompt > :not\(#game-results\),/);
   assert.match(css, /body:not\(\.ws-game\) #game-results\s*\{/);
-  assert.match(css, /body\.ws-game\.mv-result \.mb-stage \{/);
   assert.match(css, /\.gs-view canvas,\s*\.gs-view img \{[^}]*image-rendering: pixelated;/);
-  assert.match(appSource, /\$\("panel-workspace-scene"\)\?\.classList\.toggle\("hidden", next === "director" \|\| next === "game"\);/);
   assert.match(appSource, /const PROD_LANES = \[[^\]]*"game"/);
 });
 

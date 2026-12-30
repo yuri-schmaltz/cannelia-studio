@@ -33,7 +33,7 @@ _director_progress: contextvars.ContextVar = contextvars.ContextVar(
 )
 
 from lib import h3_enhancements, continuum, video_labels, video_upscale, native_continuation
-from lib import access_token
+from lib import access_token, runtime_paths
 from lib import local_quality
 from lib import h3_acceleration, render_control, diagnostics
 from lib import shot_reproduce
@@ -153,7 +153,7 @@ REFS = DATA / "refs"
 REF_AUDIOS = DATA / "ref_audio"
 MUSIC = DATA / "music"
 CINEMA_FINALS = DATA / "cinema_finals"
-COMFY_ROOT = ROOT.parent / "app"
+COMFY_ROOT = runtime_paths.paths()["COMFYUI_DIR"]
 COMFY_OUTPUT = COMFY_ROOT / "output"
 COMFY_INPUT = COMFY_ROOT / "input"
 ALLOWED_DURATIONS = (2, 3, 4, 5, 6, 8, 10, 15)
@@ -794,6 +794,8 @@ notifier = NotifyService(NOTIFY_SETTINGS_FILE)
 _jobs: list[dict] = []
 from lib.review_api import create_router as create_review_router
 app.include_router(create_review_router(llm, lambda: _jobs))
+from lib.continuation_review_api import create_router as create_continuation_review_router
+app.include_router(create_continuation_review_router(llm, lambda: _jobs))
 from lib.build_planner_api import create_router as create_build_planner_router
 app.include_router(create_build_planner_router(llm, jobs=lambda: _jobs))
 from lib.music_workspace import create_router as create_music_workspace_router
@@ -1191,7 +1193,7 @@ def _archive_job_to_gallery(job: dict) -> None:
         "aspect": job.get("aspect"),
         "quality": job.get("quality"),
         **{key:job.get(key) for key in ("h3_models", "steps", "sampler", "scheduler", "lora_name", "lora_strength", "lora_strengths", "effective_lora_name", "effective_lora_strength", "effective_spectrum", "character_manifest")},
-        **{k:job.get(k) for k in ("continuum_run","continuum_prompts","continuum_chunk_seconds","first_frame_name","ref_images","continuum_base_graph","continuum_model_link","continuum_sigma_link","continuum_context","continuum_continuity","continuum_ref_assignments","continuum_reference_size","continuum_resume","continuity_method","native_context_chunks","reference_selection","selection_reasons","reference_budget")},
+        **{k:job.get(k) for k in ("continuum_run","continuum_prompts","continuum_chunk_seconds","continuum_base_graph","continuum_model_link","continuum_sigma_link","continuum_context","continuum_continuity","continuum_ref_assignments","continuum_reference_size","continuum_resume","continuity_method","continuum_output_revision_id","continuum_source_revision_id","continuum_reroll_from_chunk","native_context_chunks","reference_selection","selection_reasons","reference_budget")},
         **{k:job.get(k) for k in ('continuation_state_key','continuation_state_frames',
                                   'continuation_source_key','continuation_context_frames')},
         "batch_index": job.get("batch_index"),
@@ -1380,10 +1382,13 @@ class GenerateBody(BaseModel):
     music_video: Optional[MusicVideoJobInfo] = None
     continuation_method: str = "standard"
     continuum_chunks: int = Field(1, ge=1, le=16)
+    continuum_reroll_from_chunk: Optional[int] = Field(None, ge=1, le=16)
+    continuum_reroll_nonce: int = Field(0, ge=0, le=4294967295)
     continuum_predecode_unload: bool = False
     continuum_segment_prompts: list[str] | None = None
     continuum_context: str = Field("", max_length=8000)
     continuum_continuity: str = "balanced"
+    continuum_reference_size: Literal['Match Output', 'Max Identity'] = 'Match Output'
     # Spectrum runs cannot save sections, so extendable runs skip Spectrum.
     continuum_extendable: bool = True
     scene_audio_file: Optional[str] = None
@@ -2128,6 +2133,40 @@ _announce_task: asyncio.Task | None = None
 _STARTUP_SESSION_ID = uuid.uuid4().hex
 
 
+def _continuum_recovery_status(job: dict) -> dict:
+    """Verify the resumable raw prefix and, for extensions, its source branch."""
+    if job.get('mode') != 'continuum' or not job.get('continuum_extendable'):
+        return {'ready': True, 'saved_chunks': 0, 'reason': ''}
+    run_id = str(job.get('continuum_run') or '')
+    prompts = job.get('continuum_prompts') or []
+    if not run_id or not isinstance(prompts, list) or not prompts:
+        return {'ready': False, 'saved_chunks': 0, 'reason': 'Continuum recovery metadata is incomplete'}
+    project_file = COMFY_OUTPUT / 'h3_continuum' / 'runs' / run_id / 'project.json'
+    if not project_file.is_file():
+        if job.get('continuum_resume'):
+            return {'ready': False, 'saved_chunks': 0,
+                    'reason': 'The source Continuum run metadata is missing'}
+        return {'ready': True, 'saved_chunks': 0, 'reason': ''}
+    if job.get('continuum_resume'):
+        source_revision = job.get('continuum_source_revision_id')
+        if not source_revision:
+            return {'ready': False, 'saved_chunks': 0,
+                    'reason': 'The source Continuum revision was not recorded'}
+        if not continuum.revision_is_canonical_ancestor(COMFY_OUTPUT, run_id, source_revision):
+            return {'ready': False, 'saved_chunks': 0,
+                    'reason': 'The source revision is no longer on the canonical Continuum branch'}
+    status = continuum.saved_prefix_status(
+        COMFY_OUTPUT, run_id, len(prompts), allow_short_prefix=True)
+    if not status.get('ready'):
+        return status
+    if job.get('continuum_resume'):
+        required = int(job.get('continuum_prefix_chunks') or 0)
+        if int(status.get('saved_chunks') or 0) < required:
+            return {'ready': False, 'saved_chunks': int(status.get('saved_chunks') or 0),
+                    'reason': 'The source run no longer contains its confirmed prefix'}
+    return status
+
+
 @app.on_event("startup")
 async def startup():
     global _announce_task
@@ -2144,6 +2183,19 @@ async def startup():
         comfy=COMFY_URL.replace("https://", "").replace("http://", ""),
         pid=os.getpid(),
     )
+    if os.environ.get("CANNELIA_START_COMFY") == "1":
+        result = await asyncio.to_thread(api_comfy_start)
+        print("ComfyUI", result, flush=True)
+        if result.get("status") == "starting":
+            deadline = time.monotonic() + 90
+            while time.monotonic() < deadline:
+                if await comfy.healthy():
+                    break
+                if not psutil.pid_exists(result["pid"]):
+                    break
+                await asyncio.sleep(1)
+            if not await comfy.healthy():
+                slog.warn("ComfyUI indisponível", log=result["log"])
     _load_jobs()
     _load_gallery()
     _load_sessions()
@@ -2210,6 +2262,17 @@ async def startup():
                     except Exception as e:
                         slog.warn_job(j, "startup saved video recovery skipped", err=e)
         elif j.get("status") in ("queued", "running"):
+            recovery = _continuum_recovery_status(j)
+            if not recovery.get('ready'):
+                j['status'] = 'error'
+                j['progress_label'] = 'recovery blocked'
+                j['error'] = 'Continuum recovery stopped: ' + str(recovery.get('reason') or 'saved prefix could not be verified')
+                slog.warn_job(j, 'startup Continuum recovery blocked', reason=recovery.get('reason'))
+                continue
+            if j.get('mode') == 'continuum' and j.get('continuum_extendable'):
+                j['continuum_prefix_chunks'] = int(recovery.get('saved_chunks') or 0)
+                j['continuum_resume_verified'] = True
+                j['continuum_prefix_verified_chunks'] = int(recovery.get('saved_chunks') or 0)
             j["status"] = "queued"
             j["progress_label"] = "queued (again)"
             j.pop("prompt_id", None)
@@ -2580,12 +2643,37 @@ async def pause_queue(body: QueuePauseBody):
 # Copying them into every list response stalls the click that queues the next clip.
 _JOB_LIST_OMIT = frozenset({
     "reproduction_snapshot", "continuum_base_graph", "reference_manifest", "reference_selection",
-    "script", "selection_reasons", "continuum_ref_assignments",
+    "script", "selection_reasons", "continuum_ref_assignments", "continuum_face_lock_refs",
 })
 
 
 def _job_list_row(job):
-    return {key: value for key, value in job.items() if key not in _JOB_LIST_OMIT and not str(key).startswith("_")}
+    row = {key: value for key, value in job.items() if key not in _JOB_LIST_OMIT and not str(key).startswith("_")}
+    if job.get('mode') == 'continuum':
+        if job.get('continuation_state_key') or job.get('continuation_source_key'):
+            row['continuum_storage'] = {
+                'state': 'native',
+                'saved_chunks': int(job.get('native_context_chunks') or 1),
+                'reason': 'Native tail state; separate from the Continuum run store',
+            }
+        elif job.get('status') in ('done', 'error', 'cancelled'):
+            summary = job.get('_continuum_storage_summary')
+            if summary is None:
+                summary = continuum.saved_run_summary(
+                    COMFY_OUTPUT, job.get('continuum_run') or '',
+                    job.get('continuum_output_revision_id'),
+                )
+                job['_continuum_storage_summary'] = summary
+            row['continuum_storage'] = summary
+        elif job.get('continuum_resume_verified'):
+            row['continuum_storage'] = {
+                'state': 'prefix_verified',
+                'saved_chunks': int(job.get('continuum_prefix_verified_chunks') or 0),
+                'reason': '',
+            }
+        else:
+            row['continuum_storage'] = {'state': 'saving', 'reason': ''}
+    return row
 
 
 @app.get("/api/jobs")
@@ -2659,6 +2747,71 @@ async def get_job(job_id: str):
         if j["id"] == job_id:
             return _job_list_row(j)
     raise HTTPException(404, "no job")
+
+
+@app.get("/api/jobs/{job_id}/continuation-check")
+async def continuation_check(job_id: str, method: Literal['standard', 'continuum'] = Query('continuum')):
+    """Read-only, local preflight for a selected continuation source."""
+    source = _clip_record(job_id)
+    if not source:
+        raise HTTPException(404, 'no job')
+
+    def result(ready: bool, reason: str, **extra):
+        return {'ready': ready, 'method': method, 'job_id': job_id,
+                'source_status': source.get('status'), 'reason': reason, **extra}
+
+    if method == 'standard':
+        if source.get('status') in ('queued', 'running'):
+            return result(True, 'Source job is in progress; standard continuation will wait for its final frame.')
+        if source.get('status') != 'done':
+            return result(False, 'Finish the source job before checking continuation.')
+        media = Path(str(source.get('local_path') or ''))
+        if not media.is_file():
+            return result(False, 'The source video file is unavailable for last-frame continuation.')
+        return result(True, 'Source video is available; standard continuation will anchor on its last frame.')
+
+    if source.get('status') != 'done':
+        return result(False, 'Finish the source job before checking native Continuum continuation.')
+
+    if source.get('scene_audio_file') or source.get('continuum_driving_audio'):
+        return result(False, 'Song-guided Continuum needs a new scene with its next song interval.')
+    if source.get('continuation_state_key'):
+        try:
+            state = native_continuation.state_path(COMFY_ROOT, source['continuation_state_key'])
+        except ValueError as exc:
+            return result(False, str(exc))
+        if not state.is_file():
+            return result(False, 'The saved native continuation state is missing.')
+        return result(True, 'Native continuation state is present.', saved_chunks=int(source.get('native_context_chunks') or 1))
+    if source.get('mode') != 'continuum' or not source.get('continuum_run'):
+        return result(False, 'The source has no saved Continuum state; use standard last-frame continuation.')
+    if source.get('continuum_extendable') is False:
+        return result(False, 'This take was not saved for native Continuum continuation.')
+    if continuum.has_spectrum(source.get('continuum_base_graph') or {}):
+        return result(False, 'This take used Spectrum and has no reusable native Continuum sections.')
+    prompts = source.get('continuum_prompts') or []
+    revision = source.get('continuum_output_revision_id')
+    run_id = str(source.get('continuum_run') or '')
+    if not prompts or not revision:
+        return result(False, 'The source has no complete Continuum revision record.')
+    if not await comfy.healthy():
+        return result(False, 'ComfyUI is unavailable; retry the technical check when it is running.')
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get(f"{COMFY_URL}/api/object_info/{continuum.SAMPLER}")
+        if not response.is_success:
+            return result(False, 'The Continuum sampler is not loaded in ComfyUI.')
+    except Exception:
+        return result(False, 'The Continuum sampler could not be checked in ComfyUI.')
+    if not continuum.revision_is_canonical_ancestor(COMFY_OUTPUT, run_id, revision):
+        return result(False, 'The source revision is no longer on the canonical Continuum branch.')
+    prefix = continuum.saved_prefix_status(COMFY_OUTPUT, run_id, len(prompts))
+    if not prefix.get('ready'):
+        return result(False, str(prefix.get('reason') or 'The saved Continuum prefix could not be verified.'),
+                      saved_chunks=int(prefix.get('saved_chunks') or 0), required_chunks=len(prompts))
+    return result(True, 'Saved Continuum revision and all source chunks are verified.',
+                  saved_chunks=int(prefix.get('saved_chunks') or 0), required_chunks=len(prompts),
+                  revision_id=revision)
 
 
 @app.get('/api/jobs/{job_id}/diagnostics')
@@ -3087,6 +3240,7 @@ async def generate(body: GenerateBody):
         file=lora_applied.get("lora_name") or "",
     )
     continuum_data = {}
+    continuum_prefix_check = None
     if body.continuation_method not in ('standard','continuum'):
         raise HTTPException(400, 'Unknown continuation method')
     if body.continuation_method == 'continuum':
@@ -3113,6 +3267,19 @@ async def generate(body: GenerateBody):
             raise HTTPException(409, 'This Continuum video was rendered with Spectrum on, so its sections were not saved and it cannot be extended with Continuum. '
                                      'Continue it with Continuum off (standard continuation), or turn Spectrum off in Settings before making Continuum videos you want to extend. The original is preserved.')
         previous = list(parent.get('continuum_prompts') or []) if parent and not native_parent else []
+        if parent and previous and not native_parent:
+            parent_revision = parent.get('continuum_output_revision_id')
+            if not parent_revision:
+                raise HTTPException(409, 'The source video has no recorded Continuum revision; choose a newly verified take')
+            if not continuum.revision_is_canonical_ancestor(
+                    COMFY_OUTPUT, parent.get('continuum_run') or '', parent_revision):
+                raise HTTPException(409, 'The source video is on another Continuum branch; choose a take from the current branch')
+            continuum_prefix_check = continuum.saved_prefix_status(
+                COMFY_OUTPUT, parent.get('continuum_run') or '', len(previous))
+            if not continuum_prefix_check.get('ready'):
+                reason = str(continuum_prefix_check.get('reason') or 'saved chunk compatibility could not be verified')
+                raise HTTPException(409, 'This Continuum prefix cannot be resumed safely: ' + reason +
+                                         '. The existing clip is preserved. Start a new Continuum take or use standard continuation.')
         context = parent.get('continuum_context', '') if parent else body.continuum_context
         continuity_mode = parent.get('continuum_continuity', 'balanced') if parent else body.continuum_continuity
         if continuity_mode not in ('balanced', 'strong'):
@@ -3120,16 +3287,58 @@ async def generate(body: GenerateBody):
         new_prompts = body.continuum_segment_prompts
         if new_prompts is None:
             new_prompts = [prompt_txt] * body.continuum_chunks
-        try:
-            prompts = continuum.extend_prompts(previous, new_prompts, context)
-        except ValueError as error:
-            raise HTTPException(400, str(error))
+        reroll_from = body.continuum_reroll_from_chunk
+        if reroll_from is not None:
+            if not parent or native_parent or not previous:
+                raise HTTPException(409, 'Selected-chunk regeneration requires a saved Continuum source run')
+            if reroll_from > len(previous):
+                raise HTTPException(400, 'Regeneration chunk is outside the source Continuum sequence')
+            if not parent.get('continuum_output_revision_id'):
+                raise HTTPException(409, 'The source video has no recorded Continuum revision; choose the latest verified take to avoid using another branch')
+            if not continuum_prefix_check or not continuum_prefix_check.get('ready'):
+                raise HTTPException(409, 'Selected-chunk regeneration requires every source chunk to be verified')
+            current_revision = continuum.saved_run_summary(COMFY_OUTPUT, parent.get('continuum_run') or '').get('revision_id')
+            if current_revision != parent.get('continuum_output_revision_id'):
+                raise HTTPException(409, 'The source video is not the current Continuum branch; choose the latest verified take')
+            if body.continuum_segment_prompts is not None:
+                suffix = [str(value).strip() for value in body.continuum_segment_prompts]
+                if len(suffix) != len(previous) - reroll_from + 1 or any(not value for value in suffix):
+                    raise HTTPException(400, 'Provide one non-empty prompt for each regenerated chunk')
+                prompts = list(previous[:reroll_from - 1]) + suffix
+            else:
+                prompts = list(previous)
+            # Existing per-chunk reference assignments are retained for a reroll.
+            new_prompts = []
+        else:
+            try:
+                prompts = continuum.extend_prompts(previous, new_prompts, context)
+            except ValueError as error:
+                raise HTTPException(400, str(error))
         continuum_data = {'continuum_run':parent['continuum_run'] if parent and not native_parent else 'studio_' + uuid.uuid4().hex,
                           'continuum_prompts':prompts, 'continuum_chunk_seconds':body.duration,
+                          'continuum_reference_size':body.continuum_reference_size,
+                          'continuum_reroll_from_chunk':reroll_from,
+                          'continuum_reroll_nonce':body.continuum_reroll_nonce,
+                          'continuum_source_revision_id':(parent.get('continuum_output_revision_id') if parent and not native_parent else None),
                           'continuum_resume':bool(parent and not native_parent),
                           'continuum_context':context, 'continuum_continuity':continuity_mode,
                           'continuum_extendable':bool(body.continuum_extendable),
-                          'continuum_prefix_chunks':len(previous)}
+                          'continuum_prefix_chunks':(reroll_from - 1 if reroll_from else len(previous)),
+                          'continuum_resume_verified':bool(continuum_prefix_check and continuum_prefix_check.get('ready')),
+                          'continuum_prefix_verified_chunks':int((continuum_prefix_check or {}).get('saved_chunks') or 0)}
+        requested_face_refs = (
+            list(body.ref_images or [])
+            if (body.ref_role or '').strip().lower() == 'face'
+            or str(body.mode or '').strip().lower() in ('face', 'yüz', 'yuz', 'identity')
+            else []
+        )
+        saved_face_refs = requested_face_refs
+        if not saved_face_refs and parent:
+            saved_face_refs = list(parent.get('continuum_face_lock_refs') or [])
+            if not saved_face_refs and (parent.get('ref_role') or '').strip().lower() == 'face':
+                saved_face_refs = list(parent.get('ref_images') or [])
+        if saved_face_refs:
+            continuum_data['continuum_face_lock_refs'] = saved_face_refs
         if body.continuum_predecode_unload:
             if 'VRAM_Debug' not in info:
                 raise HTTPException(409, 'Pre-VAE unload requires the KJNodes VRAM_Debug node')
@@ -3137,6 +3346,10 @@ async def generate(body: GenerateBody):
                 raise HTTPException(409, 'Pre-VAE unload is available for full Continuum runs')
             continuum_data['continuum_predecode_unload'] = True
         if parent:
+            # Only a face reference explicitly supplied for this extension is
+            # broadcast to its new sections. A selected-chunk reroll can also
+            # supply the saved face-lock refs for the regenerated suffix.
+            continuation_face_refs = requested_face_refs
             continuum_data.update({key:parent[key] for key in (
                 'continuum_base_graph','continuum_model_link','continuum_sigma_link') if key in parent})
             body.duration = int(parent.get('continuum_chunk_seconds') or parent['duration'])
@@ -3163,13 +3376,16 @@ async def generate(body: GenerateBody):
             }
             section_bound = []
             for chunk_i in range(1, len(previous) + 1):
+                assigned = [name for name in ref_images if chunk_i in (old_assign.get(name) or [])]
+                if reroll_from and chunk_i >= reroll_from:
+                    assigned = list(dict.fromkeys([*assigned, *continuation_face_refs]))
                 section_bound.append({
-                    "ref_images": [name for name in ref_images if chunk_i in (old_assign.get(name) or [])]
+                    "ref_images": assigned
                 })
             for seg in new_prompts:
                 try:
                     seg_plan = _asset_plan(
-                        seg, _scene_asset_bindings(body), cinema.load(), [],
+                        seg, _scene_asset_bindings(body), cinema.load(), continuation_face_refs,
                         film_id=body.asset_film_id, shot={"text": seg},
                     )
                 except HTTPException:
@@ -3597,6 +3813,38 @@ async def continue_job(job_id: str, body: GenerateBody):
     return await generate(body)
 
 
+class ContinuumRerollBody(BaseModel):
+    chunk: int = Field(..., ge=1, le=16)
+
+
+@app.post("/api/jobs/{job_id}/continuum-reroll")
+async def continuum_reroll_job(job_id: str, body: ContinuumRerollBody):
+    source = _clip_record(job_id)
+    if not source or source.get('status') not in ('done', 'archive'):
+        raise HTTPException(409, 'Choose a completed Continuum video')
+    if source.get('mode') != 'continuum' or not source.get('continuum_run'):
+        raise HTTPException(409, 'Selected-chunk regeneration requires a saved Continuum video')
+    prompts = list(source.get('continuum_prompts') or [])
+    if body.chunk > len(prompts):
+        raise HTTPException(400, 'Regeneration chunk is outside the source sequence')
+    face_lock_refs = list(source.get('continuum_face_lock_refs') or [])
+    if not face_lock_refs and (source.get('ref_role') or '').strip().lower() == 'face':
+        face_lock_refs = list(source.get('ref_images') or [])
+    request = GenerateBody(
+        prompt=source.get('prompt') or prompts[body.chunk - 1],
+        duration=int(source.get('continuum_chunk_seconds') or source.get('duration') or 4),
+        aspect=source.get('aspect') or '16:9', quality=str(source.get('quality') or '608'),
+        seed=int(source.get('seed') or 0), steps=int(source.get('steps') or 20),
+        sampler=source.get('sampler') or 'res_multistep', scheduler=source.get('scheduler') or 'simple',
+        mode='continue', continue_from_job_id=job_id, continuation_method='continuum',
+        continuum_reroll_from_chunk=body.chunk, continuum_reroll_nonce=int(time.time()) % 4294967295,
+        continuum_extendable=True, silent_audio=bool(source.get('silent_audio')),
+        ref_images=face_lock_refs, ref_role='face' if face_lock_refs else None,
+        purpose=source.get('purpose'), project_id=source.get('project_id'), scene_id=source.get('scene_id'),
+    )
+    return await generate(request)
+
+
 @app.post("/api/jobs/{job_id}/retry")
 async def retry_job(job_id: str):
     """Re-queue a failed/cancelled job with the same settings."""
@@ -3608,6 +3856,13 @@ async def retry_job(job_id: str):
             raise HTTPException(404, "no job")
         if job["status"] not in ("error", "cancelled"):
             raise HTTPException(400, "only error / cancelled jobs can be retried")
+        if job.get('mode') == 'continuum' and job.get('continuum_extendable') and not decode_recovery.available(job):
+            recovery = _continuum_recovery_status(job)
+            if not recovery.get('ready'):
+                raise HTTPException(409, 'Continuum retry stopped: ' + str(recovery.get('reason') or 'saved prefix could not be verified'))
+            job['continuum_prefix_chunks'] = int(recovery.get('saved_chunks') or 0)
+            job['continuum_resume_verified'] = True
+            job['continuum_prefix_verified_chunks'] = int(recovery.get('saved_chunks') or 0)
         parent_id = job.get("continue_from") if not decode_recovery.available(job) else None
         if parent_id:
             parent = next((j for j in _jobs if j["id"] == parent_id), None)
@@ -3630,7 +3885,8 @@ def _reset_job_for_retry(job: dict) -> None:
             raise HTTPException(409, 'The saved decode checkpoint is missing; no expensive resampling was started.')
         else:
             job['decode_checkpoint_id'] = job['id']
-            if not job.get('continue_from') and not job.get('continuum_resume'):
+            if (not job.get('continue_from') and not job.get('continuum_resume')
+                    and not job.get('continuum_extendable')):
                 # Queue saves and full retries are fresh runs, never cached-prefix
                 # resumes of Spectrum's mutable model binding.
                 for key in ('continuum_base_graph', 'continuum_model_link', 'continuum_sigma_link'):
@@ -3667,6 +3923,14 @@ async def retry_all_errors():
         # parents (no continue_from) first, then continues
         failed.sort(key=lambda j: (1 if j.get("continue_from") else 0, j.get("created_at") or 0))
         for job in failed:
+            if job.get('mode') == 'continuum' and job.get('continuum_extendable') and not decode_recovery.available(job):
+                recovery = _continuum_recovery_status(job)
+                if not recovery.get('ready'):
+                    job['error'] = 'Continuum retry stopped: ' + str(recovery.get('reason') or 'saved prefix could not be verified')
+                    continue
+                job['continuum_prefix_chunks'] = int(recovery.get('saved_chunks') or 0)
+                job['continuum_resume_verified'] = True
+                job['continuum_prefix_verified_chunks'] = int(recovery.get('saved_chunks') or 0)
             parent_id = job.get("continue_from") if not decode_recovery.available(job) else None
             if parent_id:
                 parent = next((j for j in _jobs if j["id"] == parent_id), None)
@@ -10685,6 +10949,10 @@ async def _run_job_impl(job: dict):
                 job["local_path"] = str(dest)
                 if job.get('mode') == 'continuum':
                     job['duration'] = int(job['continuum_chunk_seconds']) * len(job['continuum_prompts'])
+                    storage = continuum.saved_run_summary(COMFY_OUTPUT, job.get('continuum_run') or '')
+                    if storage.get('state') == 'verified':
+                        job['continuum_output_revision_id'] = storage.get('revision_id')
+                        job['_continuum_storage_summary'] = storage
                 if int(job["duration"]) in (2, 3) and job.get("mode") != "multishot":
                     await asyncio.to_thread(trim_short_clip, dest, int(job["duration"]))
                     job["short_clip_trimmed"] = True
@@ -11122,18 +11390,26 @@ def api_comfy_start():
     except OSError:
         pass
 
-    comfy_dir = COMFY_ROOT / "ComfyUI"
+    if host not in {"127.0.0.1", "localhost", "::1"}:
+        return {"ok": False, "status": "remote", "error": "Start the remote ComfyUI separately"}
+    comfy_dir = COMFY_ROOT
+    if not (comfy_dir / "main.py").exists():
+        comfy_dir = COMFY_ROOT / "ComfyUI"
     main_py = comfy_dir / "main.py"
     venv_py = comfy_dir / ".venv" / "bin" / "python"
     if not main_py.is_file():
         return {"ok": False, "status": "not_installed", "error": f"Missing {main_py}"}
 
     py_bin = str(venv_py if venv_py.is_file() else sys.executable)
+    child_env = os.environ.copy()
+    child_env.pop("PYTHONPATH", None)
+    child_env["COMFYUI_DIR"] = str(comfy_dir)
     log_path = DATA / "comfy_boot.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_file = open(log_path, "ab")
     proc = subprocess.Popen(
-        [py_bin, str(main_py), "--listen", host, "--port", str(port)],
+        [py_bin, str(ROOT.parent / "comfy_boot.py"), "--listen", host, "--port", str(port)],
+        env=child_env,
         cwd=str(comfy_dir),
         stdout=log_file,
         stderr=subprocess.STDOUT,

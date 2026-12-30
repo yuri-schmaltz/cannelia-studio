@@ -1022,6 +1022,26 @@
       if (job.continuity_method === 'native_prefix' || job.continuum_resume) bits.push(en ? 'Continuation: saved native context' : 'Devam: kaydedilmiş native bağlam');
       else if (job.continuity_method === 'native_latent_tail') bits.push(en ? 'Native video/audio tail · 22 frames' : 'Doğal görüntü/ses bağlamı · 22 kare');
       else if (job.continue_from) bits.push(en ? 'Between jobs: previous last frame' : 'İşler arası: önceki son kare');
+      const storage = job.continuum_storage;
+      if (storage?.state === 'verified') {
+        bits.push(en
+          ? `Run storage (current): ${storage.saved_chunks} chunks · ${storage.reused_chunks} reused · ${storage.generated_chunks} generated`
+          : `Güncel run kaydı: ${storage.saved_chunks} bölüm · ${storage.reused_chunks} yeniden kullanıldı · ${storage.generated_chunks} üretildi`);
+      } else if (storage?.state === 'native') {
+        bits.push(en
+          ? `Native tail state: ${storage.saved_chunks} sections`
+          : `Native tail durumu: ${storage.saved_chunks} bölüm`);
+      } else if (storage?.state === 'prefix_verified') {
+        bits.push(en
+          ? `Saved prefix verified: ${storage.saved_chunks} sections`
+          : `Kayıtlı ön ek doğrulandı: ${storage.saved_chunks} bölüm`);
+      } else if (storage && ['missing', 'unverified'].includes(storage.state)) {
+        bits.push(en
+          ? `Storage not verified: ${storage.reason || 'resume compatibility is unknown'}`
+          : `Kayıt doğrulanmadı: ${storage.reason || 'devam uyumluluğu bilinmiyor'}`);
+      } else if (storage?.state === 'saving') {
+        bits.push(en ? 'Storage verification pending' : 'Kayıt doğrulaması bekleniyor');
+      }
       if (job.continuum_reference_size) bits.push(`${en ? 'Reference size' : 'Referans boyutu'}: ${job.continuum_reference_size}`);
       if (job.continuum_grouping === 'chapter') bits.push(en ? 'One sequence per chapter' : 'Bölüm başına tek sekans');
     }
@@ -8980,6 +9000,42 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         right.appendChild(cp);
       }
       if (j.status === "done") {
+        if (j.mode === "continuum" && j.continuum_output_revision_id && Array.isArray(j.continuum_prompts) && j.continuum_prompts.length) {
+          const reroll = document.createElement("button");
+          reroll.textContent = uiLang() === "en" ? "Regenerate from…" : "Bölümden yeniden üret…";
+          reroll.className = "btn-ghost";
+          reroll.title = uiLang() === "en"
+            ? "Keep earlier saved chunks and regenerate this chunk and everything after it"
+            : "Önceki bölümleri korur; seçilen bölümü ve sonrasını yeniden üretir";
+          reroll.onclick = async (e) => {
+            e.stopPropagation();
+            const raw = window.prompt(
+              uiLang() === "en" ? `Regenerate from chunk (1–${j.continuum_prompts.length}):` : `Yeniden üretimin başlayacağı bölüm (1–${j.continuum_prompts.length}):`,
+              String(j.continuum_prompts.length)
+            );
+            if (raw == null) return;
+            const chunk = Number(raw);
+            if (!Number.isInteger(chunk) || chunk < 1 || chunk > j.continuum_prompts.length) {
+              toast(uiLang() === "en" ? "Enter a valid chunk number." : "Geçerli bir bölüm numarası girin.");
+              return;
+            }
+            reroll.disabled = true;
+            try {
+              const response = await fetch(`/api/jobs/${j.id}/continuum-reroll`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chunk }),
+              });
+              const data = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(errDetail(data));
+              toast(uiLang() === "en" ? "Continuum regeneration queued as a new take." : "Continuum yeniden üretimi yeni take olarak kuyruğa alındı.");
+              await refreshJobs();
+            } catch (error) {
+              toast(String(error.message || error));
+              reroll.disabled = false;
+            }
+          };
+          right.appendChild(reroll);
+        }
         if (!stillJob) {
           const b = document.createElement("button");
           b.textContent = tt("job.play");
@@ -10050,6 +10106,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         return false;
       }
       if (vramPatch) Object.assign(body, vramPatch);
+      if (isContinue && body.continue_from_job_id) {
+        const checkResponse = await fetch(`/api/jobs/${encodeURIComponent(body.continue_from_job_id)}/continuation-check?method=${encodeURIComponent(body.continuation_method || "standard")}`);
+        const check = await checkResponse.json().catch(() => ({}));
+        if (!checkResponse.ok || !check.ready) {
+          throw Error(check.reason || errDetail(check) || (window.h3Lang?.() !== "tr" ? "Could not verify continuation source." : "Kaynak devamı doğrulanamadı."));
+        }
+      }
       const r = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

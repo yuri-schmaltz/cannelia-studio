@@ -15,7 +15,10 @@ from lib.ace_step_api import create_router
 
 
 class _FakeLLM:
-    def chat(self, messages, temperature=0.4):  # noqa: ANN001
+    async def resolve_model(self, preferred):
+        return "test"
+
+    async def chat(self, model, messages, temperature=0.4, **kwargs):  # noqa: ANN001
         return json.dumps({
             "prompt": "warm acoustic orchestra, soft flute, piano, instrumental",
             "lyrics": "[instrumental]",
@@ -157,3 +160,42 @@ def test_mix_jobs_into_video_with_ffmpeg(tmp_path: Path) -> None:
     r_dl = client.get(body["download_url"])
     assert r_dl.status_code == 200
     assert len(r_dl.content) > 1000
+
+
+def test_http_backend_uses_local_output_and_generate_contract(tmp_path, monkeypatch):
+    from io import BytesIO
+
+    rec = ace_step.create_job(tmp_path, ace_step.AceStepRequest(prompt="piano", seed=42))
+    folder = tmp_path / "ace_step" / rec["id"]
+
+    def generate(request, timeout):
+        assert request.full_url == "http://localhost:8000/generate"
+        body = json.loads(request.data)
+        assert body["actual_seeds"] == [42]
+        assert body["output_path"] == str(folder / "output.wav")
+        Path(body["output_path"]).write_bytes(b"test")
+        return BytesIO(json.dumps({"status": "success", "output_path": body["output_path"]}).encode())
+
+    monkeypatch.setattr(ace_step.urllib.request, "urlopen", generate)
+    assert ace_step._run_http_backend(folder, rec, "http://localhost:8000/") == folder / "output.wav"
+
+
+def test_ace_worker_uses_configured_environment(tmp_path, monkeypatch):
+
+    repo = tmp_path / "ACE Step"
+    (repo / "acestep").mkdir(parents=True)
+    python = repo / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.touch()
+    monkeypatch.setenv("ACE_STEP_ROOT", str(repo))
+    rec = ace_step.create_job(tmp_path, ace_step.AceStepRequest(prompt="piano"))
+
+    calls = []
+
+    def launch(argv, **kwargs):
+        assert argv[:3] == [str(python), "-m", "lib.ace_step"]
+        calls.append(argv)
+
+    monkeypatch.setattr(subprocess, "Popen", launch)
+    ace_step.launch_worker(tmp_path, rec["id"])
+    assert len(calls) == 1

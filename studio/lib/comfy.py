@@ -8,6 +8,7 @@ import struct
 import subprocess
 import uuid
 from pathlib import Path
+from . import runtime_paths
 from typing import Any, Awaitable, Callable, Optional
 
 import httpx
@@ -607,7 +608,7 @@ MULTISHOT_SAMPLER = "H3MultishotSampler"
 
 def detect_multishot_pack(comfy_root: Optional[Path] = None) -> bool:
     """True when jlucasmcrell's Seamless Chain pack is on disk (Comfy must restart to load it)."""
-    root = Path(comfy_root) if comfy_root else Path(__file__).resolve().parents[2] / "app"
+    root = Path(comfy_root) if comfy_root else runtime_paths.paths()["COMFYUI_DIR"]
     return (root / "custom_nodes" / MULTISHOT_PACK / "__init__.py").is_file()
 
 
@@ -622,7 +623,7 @@ def _add_tae_decode(g: dict[str, Any], tae_name: str) -> None:
 
 def detect_h3_tae(comfy_root: Optional[Path] = None) -> Optional[str]:
     """Name of an installed H3 tiny decoder; never substitute it for final renders."""
-    root = Path(comfy_root) if comfy_root else Path(__file__).resolve().parents[2] / "app"
+    root = Path(comfy_root) if comfy_root else runtime_paths.paths()["COMFYUI_DIR"]
     folder = root / "models" / "vae_approx"
     if not folder.is_dir():
         return None
@@ -928,7 +929,7 @@ def add_h3_first_frame_guide(graph: dict[str, Any], first_frame_name: str) -> di
 
 def detect_vfi_model(comfy_root: Optional[Path] = None) -> Optional[str]:
     """First FILM/RIFE file in models/frame_interpolation, if any."""
-    root = Path(comfy_root) if comfy_root else Path(__file__).resolve().parents[2] / "app"
+    root = Path(comfy_root) if comfy_root else runtime_paths.paths()["COMFYUI_DIR"]
     folder = root / "models" / "frame_interpolation"
     if not folder.is_dir():
         return None
@@ -1049,7 +1050,7 @@ def apply_lora(
 
 def detect_sage_mode(comfy_root: Optional[Path] = None) -> Optional[str]:
     """Pick a KJNodes sage mode if Comfy env actually has the package."""
-    root = Path(comfy_root) if comfy_root else Path(__file__).resolve().parents[2] / "app"
+    root = Path(comfy_root) if comfy_root else runtime_paths.paths()["COMFYUI_DIR"]
     if not (root / "custom_nodes" / "ComfyUI-KJNodes").exists():
         return None
     env = root / "env"

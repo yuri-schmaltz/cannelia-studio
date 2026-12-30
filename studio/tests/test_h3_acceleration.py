@@ -73,10 +73,15 @@ class AccelerationSettingsTests(unittest.TestCase):
         self.assertTrue(settings['sparse_enabled'])
         self.assertFalse(h3_acceleration.clean_settings({'spectrum_enabled': False})['spectrum_enabled'])
 
-    def test_fresh_install_without_saved_settings_enables_every_accelerator(self):
-        with tempfile.TemporaryDirectory() as temp:
-            settings = h3_acceleration.load_settings(Path(temp) / 'missing.json')
-        self.assertTrue(settings['spectrum_enabled'])
+    def test_fresh_install_only_enables_spectrum_when_installed(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict("os.environ", {"COMFYUI_DIR": temp}):
+            path = Path(temp) / 'missing.json'
+            settings = h3_acceleration.load_settings(path)
+            self.assertFalse(settings['spectrum_enabled'])
+            node = Path(temp) / "custom_nodes" / "ComfyUI-Spectrum-MiniMax-H3" / "__init__.py"
+            node.parent.mkdir(parents=True)
+            node.touch()
+            self.assertTrue(h3_acceleration.load_settings(path)['spectrum_enabled'])
         self.assertTrue(settings['sparse_enabled'])
         self.assertEqual(settings['spectrum_blend_weight'], 0.5)
         self.assertFalse(settings['low_vram_enabled'])

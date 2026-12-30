@@ -3,9 +3,10 @@ const assert = require('node:assert/strict'), test = require('node:test');
 const app = fs.readFileSync('studio/static/app.js', 'utf8');
 
 test('scene header orders disable, duplicate, reproduce, delete', () => {
-  const start = app.indexOf('  function cinemaShotHtml(');
+  const start = app.indexOf('  function cinemaClipSeconds(');
   const end = app.indexOf('  function cinemaChapterDisplayName(', start);
   const context = {
+    directorTools: {controls: () => ''},
     cinemaStudioMode: () => 'seamless', ensureCinema: () => ({shots: [], duration: 5}),
     cinemaShotCalls: () => [], cinemaShotJobMeta: () => ({cls: '', label: ''}),
     cinemaJobForShot: () => ({id: 'old', status: 'done'}),

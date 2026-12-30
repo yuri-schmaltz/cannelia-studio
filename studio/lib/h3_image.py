@@ -6,9 +6,10 @@ from pathlib import Path
 
 from lib.qwen_still import closest_aspect, reference_view_plan
 
-UNET = "minimax_h3_image_pruned_int8_convrot.safetensors"
+UNET = "minimax_h3_image_pruned_nvfp4.safetensors"
 VAE = "minimax_h3_image_vae_fp16.safetensors"
-# The video text encoder; either published build conditions H3-Image.
+# H3-Image conditioning requires the shared H3 Qwen3-VL 32B encoder (5120 hidden
+# size). Qwen3.5 9B is a prompt-enhancement model and has an incompatible width.
 TEXT_ENCODERS = ("qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
                  "qwen3vl_32b_minimax_h3_int8_convrot.safetensors")
 MODELS = {"diffusion_models": UNET, "text_encoders": TEXT_ENCODERS[0], "vae": VAE}
@@ -26,6 +27,7 @@ SIZES = {"16:9": (2560, 1440), "9:16": (1440, 2560), "1:1": (2048, 2048),
 
 def text_encoder(comfy_root: Path) -> str:
     folder = comfy_root / "models" / "text_encoders"
+    # H3-Image shares the video model's Qwen3-VL encoder.
     return next((name for name in TEXT_ENCODERS if (folder / name).is_file()), TEXT_ENCODERS[0])
 
 

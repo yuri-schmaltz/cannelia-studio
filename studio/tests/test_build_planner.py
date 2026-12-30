@@ -414,9 +414,9 @@ class BuildPlannerApiTests(unittest.TestCase):
 
 
 class BuildPlannerUiPresenceTests(unittest.TestCase):
-    def test_index_has_separate_prepare_and_panels(self):
+    def test_director_has_separate_prepare_and_produce(self):
         html = (Path(__file__).resolve().parents[1] / "static" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("build-planner-panel-scene", html)
+        self.assertIn('id="btn-cinema-produce"', html)
         self.assertIn("build-planner-panel-director", html)
         self.assertIn("data-bp-prepare", html)
         self.assertIn("build-planner.js", html)

@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"studio"))
 from lib.comfy import build_ref2va_prompt
-APP=ROOT/"app"
+from lib.runtime_paths import paths
+APP = paths()["COMFYUI_DIR"]
 DEST=APP/"user"/"default"/"workflows"
 REPLACEMENTS={
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors":"diffusion_models",

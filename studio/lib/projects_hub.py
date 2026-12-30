@@ -15,6 +15,9 @@ CONFIG_PATH = STUDIO_DIR / "data" / "projects_config.json"
 
 def default_projects_dir() -> Path:
     """Resolve current user's Videos directory (XDG-aware) + H3StudioProjects."""
+    from . import runtime_paths
+    if runtime_paths.CONFIG.exists():
+        return runtime_paths.paths()["STUDIO_PROJECTS_DIR"]
     base: Path | None = None
     try:
         out = subprocess.check_output(["xdg-user-dir", "VIDEOS"], text=True, stderr=subprocess.DEVNULL).strip()

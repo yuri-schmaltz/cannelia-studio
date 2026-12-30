@@ -13,13 +13,24 @@
 # ==============================================================================
 
 set -euo pipefail
+studio_set=0; comfy_set=0; ace_set=0
+[[ -z ${CANNELIA_DIR:-} ]] || studio_set=1
+[[ -z ${COMFYUI_DIR:-} ]] || comfy_set=1
+[[ -z ${ACESTEP_DIR:-} ]] || ace_set=1
+unset PYTHONHOME PYTHONPATH VIRTUAL_ENV
+export PYTHONNOUSERSITE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# --- Configurações padrão ---
-CANNELIA_DIR="${CANNELIA_DIR:-$HOME/Documentos/cannelia_studio}"
-CANNELIA_REPO="${CANNELIA_REPO:-https://github.com/yuri-schmaltz/cannelia_studio.git}"
-COMFYUI_DIR="${COMFYUI_DIR:-$HOME/ComfyUI}"
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+if [[ -f $here/studio/server.py && $studio_set == 0 ]]; then
+  CANNELIA_DIR=$here
+  studio_set=1
+fi
+projects_set=${STUDIO_PROJECTS_DIR:-}
+CANNELIA_DIR="${CANNELIA_DIR:-$HOME/Documentos/cannelia-studio}"
+CANNELIA_REPO="${CANNELIA_REPO:-https://github.com/yuri-schmaltz/cannelia-studio.git}"
+COMFYUI_DIR="${COMFYUI_DIR:-$HOME/Aplicativos/ComfyUI}"
 COMFYUI_REPO="https://github.com/comfyanonymous/ComfyUI.git"
-ACESTEP_DIR="${ACESTEP_DIR:-$HOME/ACE-Step}"
+ACESTEP_DIR="${ACESTEP_DIR:-$HOME/Aplicativos/ACE-Step}"
 ACESTEP_REPO="https://github.com/ace-step/ACE-Step.git"
 STUDIO_PROJECTS_DIR="${STUDIO_PROJECTS_DIR:-$HOME/Videos/Studio}"
 
@@ -27,8 +38,8 @@ DRY_RUN=0
 SKIP_COMFYUI=0
 SKIP_ACESTEP=0
 ASSUME_YES=0
-COMFYUI_DIR_SET=0
-ACESTEP_DIR_SET=0
+COMFYUI_DIR_SET=$comfy_set
+ACESTEP_DIR_SET=$ace_set
 
 # --- Cores ---
 if [ -t 1 ]; then
@@ -50,7 +61,7 @@ run_cmd() {
   if [ "$DRY_RUN" -eq 1 ]; then
     printf "${YELLOW}[DRY-RUN]${NC} %s\n" "$*"
   else
-    eval "$@"
+    "$@"
   fi
 }
 
@@ -59,10 +70,11 @@ usage() {
 Uso: $(basename "$0") [opções]
 
 Opções:
+  --projects-dir DIR Pasta de projetos e exportações
   --repo URL        URL do repositório Git do Cannelia Studio
-  --dir CAMINHO     Pasta de instalação do Cannelia Studio (padrão: $HOME/Documentos/cannelia_studio)
-  --comfy-dir DIR   Pasta do ComfyUI (padrão: $HOME/ComfyUI)
-  --acestep-dir DIR Pasta do ACE-Step (padrão: $HOME/ACE-Step)
+  --dir CAMINHO     Pasta de instalação do Cannelia Studio (padrão: $HOME/Documentos/cannelia-studio)
+  --comfy-dir DIR   Pasta do ComfyUI (padrão: $HOME/Aplicativos/ComfyUI)
+  --acestep-dir DIR Pasta do ACE-Step (padrão: $HOME/Aplicativos/ACE-Step)
   --skip-comfyui    Não verifica/instala o ComfyUI
   --skip-acestep    Não verifica/instala o ACE-Step
   -y, --yes         Aceita os caminhos padrão sem perguntar
@@ -72,9 +84,11 @@ EOF
 }
 
 while [ $# -gt 0 ]; do
+  case "$1" in --projects-dir|--repo|--dir|--comfy-dir|--acestep-dir) [[ -n ${2:-} && $2 != --* ]] || { log_err "Falta valor para $1"; exit 2; } ;; esac
   case "$1" in
+    --projects-dir) STUDIO_PROJECTS_DIR=$2; projects_set=$2; shift 2 ;;
     --repo)         CANNELIA_REPO="$2"; shift 2 ;;
-    --dir)          CANNELIA_DIR="$2"; shift 2 ;;
+    --dir)          studio_set=1; CANNELIA_DIR="$2"; shift 2 ;;
     --comfy-dir)    COMFYUI_DIR="$2"; COMFYUI_DIR_SET=1; shift 2 ;;
     --acestep-dir)  ACESTEP_DIR="$2"; ACESTEP_DIR_SET=1; shift 2 ;;
     --skip-comfyui) SKIP_COMFYUI=1; shift ;;
@@ -104,19 +118,19 @@ install_system_pkg() {
   case "$PKG_MGR" in
     apt)
       if [ "${APT_UPDATED:-0}" -eq 0 ]; then
-        run_cmd "sudo apt-get update -y"
+        run_cmd sudo apt-get update -y
         APT_UPDATED=1
       fi
-      run_cmd "sudo apt-get install -y $pkg"
+      run_cmd sudo apt-get install -y "$pkg"
       ;;
     dnf)
-      run_cmd "sudo dnf install -y $pkg"
+      run_cmd sudo dnf install -y "$pkg"
       ;;
     pacman)
-      run_cmd "sudo pacman -S --noconfirm --needed $pkg"
+      run_cmd sudo pacman -S --noconfirm --needed "$pkg"
       ;;
     *)
-      log_warn "Gerenciador de pacotes não suportado automaticamente. Instale manualmente: $pkg"
+      log_err "Instale manualmente: $pkg"; exit 1
       ;;
   esac
 }
@@ -160,200 +174,193 @@ ask_dir() {
 }
 
 # ==============================================================================
-# 1. Sistema e ferramentas base
-# ==============================================================================
-log_info "=== 1/6 Verificando sistema e ferramentas base ==="
-detect_pkg_manager
-log_info "Gerenciador de pacotes detectado: $PKG_MGR"
-
-ensure_cmd git git
-ensure_cmd curl curl
-ensure_cmd wget wget
-ensure_cmd jq jq
-ensure_cmd unzip unzip
-ensure_cmd ffmpeg ffmpeg
-ensure_cmd ffprobe ffmpeg
-
-if [ "$PKG_MGR" = "apt" ]; then
-  ensure_cmd gcc build-essential
-  ensure_cmd python3 python3
-  if ! python3 -m venv --help >/dev/null 2>&1; then
-    log_info "Módulo python3-venv não encontrado. Instalando..."
-    install_system_pkg "python3-venv"
-  else
-    log_ok "python3-venv disponível"
+stage="Preparação"
+trap 'rc=$?; if (( BASH_SUBSHELL == 0 )); then log_err "$stage interrompido na linha $LINENO (código $rc). Corrija o erro acima e repita o comando."; fi; exit "$rc"' ERR
+set -E
+fail() { log_err "$*"; exit 1; }
+select_path() {
+  local var=$1 explicit=$2 label=$3 candidate
+  shift 3
+  if (( ! explicit )); then
+    for candidate in "$@" "${!var}"; do
+      if [[ -d "$candidate" ]]; then
+        printf -v "$var" '%s' "$candidate"
+        return
+      fi
+    done
+    if [[ $label != Cannelia ]] && (( ! DRY_RUN )); then
+      printf -v "$var" '%s' "$(ask_dir "$label" "${!var}")"
+    fi
   fi
-  if ! python3 -m pip --version >/dev/null 2>&1; then
-    log_info "pip não encontrado. Instalando python3-pip..."
-    install_system_pkg "python3-pip"
-  else
-    log_ok "pip disponível ($(python3 -m pip --version | awk '{print $2}'))"
-  fi
-else
-  ensure_cmd gcc gcc
-  ensure_cmd python3 python3
+}
+helper="$CANNELIA_DIR/studio/lib/runtime_paths.py"
+if [[ -f "$CANNELIA_DIR/config/paths.json" && -f $helper ]]; then
+  if (( ! COMFYUI_DIR_SET )); then COMFYUI_DIR=$(python3 "$helper" COMFYUI_DIR); COMFYUI_DIR_SET=1; fi
+  if (( ! ACESTEP_DIR_SET )); then ACESTEP_DIR=$(python3 "$helper" ACE_STEP_ROOT); ACESTEP_DIR_SET=1; fi
+  if [[ -z $projects_set ]]; then STUDIO_PROJECTS_DIR=$(python3 "$helper" STUDIO_PROJECTS_DIR); fi
 fi
-
-ensure_cmd node nodejs
-ensure_cmd npm npm
-
-# ==============================================================================
-# 2. Verificação de GPU / NVIDIA CUDA
-# ==============================================================================
-log_info "=== 2/6 Verificando GPU ==="
-if command -v nvidia-smi >/dev/null 2>&1; then
-  GPU_INFO=$(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | head -n 1 || true)
-  log_ok "GPU NVIDIA detectada: $GPU_INFO"
-else
-  log_warn "nvidia-smi não encontrado. Se tiver GPU NVIDIA, instale os drivers proprietários/CUDA."
+if (( ! SKIP_COMFYUI )); then
+  select_path COMFYUI_DIR "$COMFYUI_DIR_SET" ComfyUI "$COMFYUI_DIR" "$HOME/ComfyUI" "$HOME/Aplicativos/confyui" "$HOME/Aplicativos/ComfyUI" "$HOME/Aplicativos/comfyui"
 fi
-
-# ==============================================================================
-# 3. Pasta padrão de projetos do Studio
-# ==============================================================================
-log_info "=== 3/6 Verificando pasta de projetos ==="
-if [ -d "$STUDIO_PROJECTS_DIR" ]; then
-  log_ok "Pasta de projetos já existe: $STUDIO_PROJECTS_DIR"
-else
-  log_info "Criando pasta de projetos: $STUDIO_PROJECTS_DIR"
-  run_cmd "mkdir -p \"$STUDIO_PROJECTS_DIR\""
+if (( ! SKIP_ACESTEP )); then
+  select_path ACESTEP_DIR "$ACESTEP_DIR_SET" ACE-Step "$ACESTEP_DIR" "$HOME/Aplicativos/ace_step" "$HOME/ACE-Step" "$HOME/ace-step"
 fi
-
-# ==============================================================================
-# 4. Cannelia Studio
-# ==============================================================================
-log_info "=== 4/6 Verificando Cannelia Studio ==="
-if check_port 8787; then
-  log_ok "Cannelia Studio já está em execução na porta 8787 (http://127.0.0.1:8787)"
-fi
-
-FOUND_CANNELIA=""
-for candidate in "$CANNELIA_DIR" "$HOME/CanneliaStudio" "$HOME/cannelia" "$HOME/Studio/cannelia-studio"; do
-  if [ -d "$candidate" ]; then
-    FOUND_CANNELIA="$candidate"
-    break
-  fi
+for var in CANNELIA_DIR COMFYUI_DIR ACESTEP_DIR STUDIO_PROJECTS_DIR; do
+  path=${!var}
+  path=${path/#\~\//$HOME/}
+  [[ -n $path ]] || fail "Caminho vazio para $var"
+  printf -v "$var" '%s' "$(realpath -m -- "$path")"
 done
-
-if [ -n "$FOUND_CANNELIA" ]; then
-  log_ok "Cannelia Studio encontrado em: $FOUND_CANNELIA"
-  CANNELIA_DIR="$FOUND_CANNELIA"
-elif [ -n "$CANNELIA_REPO" ]; then
-  log_info "Clonando Cannelia Studio de $CANNELIA_REPO para $CANNELIA_DIR..."
-  run_cmd "git clone \"$CANNELIA_REPO\" \"$CANNELIA_DIR\""
+if (( ! SKIP_ACESTEP )); then
+  [[ $ACESTEP_DIR != "$CANNELIA_DIR" ]] || fail "Separe o ACE-Step do Studio."
+  if (( ! SKIP_COMFYUI )); then
+    [[ $ACESTEP_DIR != "$COMFYUI_DIR" ]] || fail "Separe o ACE-Step do ComfyUI."
+  fi
+fi
+if (( ! SKIP_COMFYUI )); then
+  [[ $COMFYUI_DIR != "$CANNELIA_DIR" ]] || fail "Separe o Studio do ComfyUI."
+fi
+stage="1/7 Ferramentas"
+log_info "$stage"
+detect_pkg_manager
+for tool in git curl wget jq unzip ffmpeg; do ensure_cmd "$tool"; done
+ensure_cmd ffprobe ffmpeg
+ensure_cmd python3
+ensure_cmd node nodejs
+ensure_cmd npm
+if [[ $PKG_MGR == apt ]]; then
+  ensure_cmd gcc build-essential
+  if ! python3 -c 'import venv, ensurepip' 2>/dev/null; then install_system_pkg python3-venv; fi
 else
-  log_warn "Cannelia Studio não encontrado no disco e nenhuma URL --repo foi informada."
-  log_warn "Para instalar automaticamente, rode: ./instalar_cannelia.sh --repo <URL_DO_REPOSITORIO>"
+  ensure_cmd gcc
 fi
-
-if [ -d "$CANNELIA_DIR" ] && [ -f "$CANNELIA_DIR/requirements.txt" ]; then
-  if [ ! -d "$CANNELIA_DIR/.venv" ]; then
-    log_info "Criando ambiente virtual Python em $CANNELIA_DIR/.venv..."
-    run_cmd "python3 -m venv \"$CANNELIA_DIR/.venv\""
-  else
-    log_ok "Ambiente virtual já existe em $CANNELIA_DIR/.venv"
-  fi
-  log_info "Instalando dependências Python do Cannelia Studio..."
-  run_cmd "\"$CANNELIA_DIR/.venv/bin/pip\" install --upgrade pip -q"
-  run_cmd "\"$CANNELIA_DIR/.venv/bin/pip\" install -r \"$CANNELIA_DIR/requirements.txt\""
-fi
-
-# ==============================================================================
-# 5. ComfyUI (opcional / acessório)
-# ==============================================================================
-log_info "=== 5/7 Verificando ComfyUI ==="
-if [ "$SKIP_COMFYUI" -eq 1 ]; then
-  log_info "Verificação do ComfyUI pulada (--skip-comfyui)."
+stage="2/7 GPU"
+log_info "$stage"
+nvidia=0
+if gpu=$(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null) && [[ -n $gpu ]]; then
+  nvidia=1
+  log_ok "$gpu"
 else
-  if check_port 8188; then
-    log_ok "ComfyUI já está em execução na porta 8188"
-  fi
-
-  if [ "$COMFYUI_DIR_SET" -eq 0 ] && [ ! -d "$COMFYUI_DIR" ]; then
-    COMFYUI_DIR="$(ask_dir "ComfyUI" "$COMFYUI_DIR")"
-  fi
-
-  if [ -d "$COMFYUI_DIR" ]; then
-    log_ok "ComfyUI encontrado em: $COMFYUI_DIR"
-  else
-    log_info "ComfyUI não encontrado em $COMFYUI_DIR. Clonando..."
-    run_cmd "git clone \"$COMFYUI_REPO\" \"$COMFYUI_DIR\""
-  fi
-
-  if [ -d "$COMFYUI_DIR" ] && [ -f "$COMFYUI_DIR/requirements.txt" ]; then
-    if [ ! -d "$COMFYUI_DIR/.venv" ]; then
-      log_info "Criando ambiente virtual Python para o ComfyUI..."
-      run_cmd "python3 -m venv \"$COMFYUI_DIR/.venv\""
-    else
-      log_ok "Ambiente virtual do ComfyUI já existe em $COMFYUI_DIR/.venv"
-    fi
-    if [ "$DRY_RUN" -eq 0 ] && "$COMFYUI_DIR/.venv/bin/python" -c "import torch" >/dev/null 2>&1; then
-      log_ok "PyTorch já instalado no ambiente do ComfyUI"
-    else
-      log_info "Instalando dependências do ComfyUI (pode levar alguns minutos)..."
-      run_cmd "\"$COMFYUI_DIR/.venv/bin/pip\" install --upgrade pip -q"
-      run_cmd "\"$COMFYUI_DIR/.venv/bin/pip\" install -r \"$COMFYUI_DIR/requirements.txt\""
-    fi
-  fi
+  log_warn "Sem GPU acessível pelo nvidia-smi. Verifique o driver se usar NVIDIA."
 fi
+stage="3/7 Projetos"
+log_info "$stage"
+run_cmd mkdir -p -- "$STUDIO_PROJECTS_DIR"
 
-# ==============================================================================
-# 6. ACE-Step (música / trilha sonora, opcional)
-# ==============================================================================
-log_info "=== 6/7 Verificando ACE-Step ==="
-if [ "$SKIP_ACESTEP" -eq 1 ]; then
-  log_info "Verificação do ACE-Step pulada (--skip-acestep)."
-else
-  FOUND_ACESTEP=""
-  for candidate in "$ACESTEP_DIR" "$HOME/ace-step" "$HOME/ACE-Step-1.5" "$HOME/pinokio/api/ace-step.git"; do
-    if [ -d "$candidate" ]; then
-      FOUND_ACESTEP="$candidate"
-      break
-    fi
-  done
-
-  if [ -n "$FOUND_ACESTEP" ]; then
-    log_ok "ACE-Step encontrado em: $FOUND_ACESTEP"
-    ACESTEP_DIR="$FOUND_ACESTEP"
-  else
-    if [ "$ACESTEP_DIR_SET" -eq 0 ]; then
-      ACESTEP_DIR="$(ask_dir "ACE-Step" "$ACESTEP_DIR")"
-    fi
-    if [ -d "$ACESTEP_DIR" ]; then
-      log_ok "ACE-Step encontrado em: $ACESTEP_DIR"
-    else
-      log_info "ACE-Step não encontrado. Clonando em $ACESTEP_DIR..."
-      run_cmd "git clone \"$ACESTEP_REPO\" \"$ACESTEP_DIR\""
+is310() { "$1" -I -c 'import sys; sys.exit(sys.version_info[:2] != (3,10))' 2>/dev/null; }
+ace_python() {
+  local helper="$HOME/.local/share/cannelia-uv" uvbin
+  if is310 python3.10 && python3.10 -I -c 'import ensurepip, venv' 2>/dev/null; then
+    interpreter=$(command -v python3.10)
+    return
+  fi
+  uvbin=$(command -v uv || true)
+  if [[ -z $uvbin ]]; then
+    uvbin="$helper/bin/uv"
+    if [[ ! -x $uvbin ]]; then
+      python3 -m venv "$helper"
+      "$helper/bin/python" -m pip install uv
     fi
   fi
-
-  if [ -d "$ACESTEP_DIR" ] && [ -f "$ACESTEP_DIR/requirements.txt" ]; then
-    if [ ! -d "$ACESTEP_DIR/.venv" ]; then
-      log_info "Criando ambiente virtual Python para o ACE-Step..."
-      run_cmd "python3 -m venv \"$ACESTEP_DIR/.venv\""
-    else
-      log_ok "Ambiente virtual do ACE-Step já existe em $ACESTEP_DIR/.venv"
+  "$uvbin" python install 3.10 --no-bin
+  interpreter=$("$uvbin" python find --system --managed-python 3.10)
+  is310 "$interpreter" || fail "Python 3.10 indisponível."
+}
+cuda_pending=0
+component() {
+  local name=$1 dir=$2 repo=$3 envdir="$2/.venv" py="$2/.venv/bin/python"
+  local interpreter=python3 backup
+  local -a extra=()
+  log_info "$stage — $dir"
+  if [[ ! -d $dir ]] || [[ -z $(ls -A -- "$dir") ]]; then
+    run_cmd git clone -- "$repo" "$dir"
+  fi
+  if (( DRY_RUN )); then
+    if [[ $name == ACE-Step ]]; then
+      log_info "Verificaria o Python 3.10 isolado e preservaria o ambiente incompatível."
     fi
-    if [ "$DRY_RUN" -eq 0 ] && "$ACESTEP_DIR/.venv/bin/python" -c "import torch" >/dev/null 2>&1; then
-      log_ok "PyTorch já instalado no ambiente do ACE-Step"
-    else
-      log_info "Instalando dependências do ACE-Step..."
-      run_cmd "\"$ACESTEP_DIR/.venv/bin/pip\" install --upgrade pip -q"
-      run_cmd "\"$ACESTEP_DIR/.venv/bin/pip\" install -r \"$ACESTEP_DIR/requirements.txt\""
+    log_info "Verificaria dependências e ambiente em $dir."
+    return
+  fi
+  local requirements=requirements.txt
+  if [[ $name == Cannelia ]]; then
+    requirements=studio/requirements.txt
+    [[ -f $dir/studio/server.py ]] || fail "Studio ausente em $dir"
+  elif [[ $name == ComfyUI ]]; then
+    [[ -f $dir/main.py ]] || fail "ComfyUI ausente em $dir"
+  fi
+  [[ -f $dir/$requirements ]] || fail "$name sem $requirements em $dir"
+  if command -v python3.12 >/dev/null; then interpreter=python3.12; fi
+  if [[ $name == ACE-Step ]]; then
+    [[ -d $dir/acestep ]] || fail "Pacote acestep ausente em $dir."
+    if ! is310 "$py"; then
+      ace_python
+      if [[ -e $envdir || -L $envdir ]]; then
+        [[ -f $envdir/pyvenv.cfg && ! -L $envdir ]] || fail "Confira manualmente $envdir antes de prosseguir."
+        backup="$envdir.backup-$(date +%Y%m%d-%H%M%S)-$$"
+        mv -T -- "$envdir" "$backup"
+        log_ok "Ambiente anterior preservado em $backup"
+      fi
+    fi
+    extra=(torchcodec)
+    if [[ -f $dir/setup.py || -f $dir/pyproject.toml ]]; then extra+=(-e .); fi
+  fi
+  if [[ ! -x $py ]]; then
+    [[ ! -L $envdir && ( ! -e $envdir || -f $envdir/pyvenv.cfg ) ]] || fail "Confira $envdir."
+    "$interpreter" -m venv "$envdir"
+  fi
+  "$py" -I -c 'import sys; print(sys.version); assert sys.prefix != sys.base_prefix'
+  if [[ $name == ACE-Step ]]; then is310 "$py" || fail "Versão incorreta no ACE-Step."; fi
+  if ! "$py" -m pip --version; then "$py" -m ensurepip; fi
+  if [[ $name == Cannelia ]] && ! "$py" -c 'import torch, torchaudio' 2>/dev/null; then
+    "$py" -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+  fi
+  (cd "$dir" && "$py" -m pip install -r "$requirements" "${extra[@]}")
+  "$py" -m pip check
+  if [[ $name == ACE-Step ]]; then
+    (cd "$dir" && "$py" - <<'PYTHON'
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import torch
+import torchaudio
+from acestep.pipeline_ace_step import ACEStepPipeline
+
+with TemporaryDirectory() as folder:
+    wav = Path(folder) / "check.wav"
+    torchaudio.save(str(wav), torch.zeros(2, 4800), 48000)
+    if wav.stat().st_size <= 44:
+        raise RuntimeError("Falha ao exportar WAV com o ACE-Step")
+PYTHON
+    )
+  fi
+  if [[ $name != Cannelia ]]; then
+    "$py" -c 'import torch; print("PyTorch", torch.__version__, "CUDA do pacote", torch.version.cuda)'
+    if ! "$py" -c 'import torch,sys
+if not torch.cuda.is_available(): sys.exit(1)
+print(torch.cuda.get_device_name(0), torch.ones(1, device="cuda").item())'; then
+      log_warn "$name sem teste CUDA bem-sucedido. Verifique driver e distribuição do PyTorch."
+      if (( nvidia )); then cuda_pending=1; fi
     fi
   fi
+  log_ok "$name — dependências verificadas."
+}
+stage="4/7 Cannelia"
+if check_port 8787; then log_warn "Porta 8787 em uso."; fi
+component Cannelia "$CANNELIA_DIR" "$CANNELIA_REPO"
+stage="5/7 ComfyUI"
+if (( ! SKIP_COMFYUI )); then
+  if check_port 8188; then log_warn "Porta 8188 em uso."; fi
+  component ComfyUI "$COMFYUI_DIR" "$COMFYUI_REPO"
 fi
-
-# ==============================================================================
-# 7. Resumo
-# ==============================================================================
-log_info "=== 7/7 Resumo ==="
-echo "  Python:    $(python3 --version 2>/dev/null || echo 'não encontrado')"
-echo "  FFmpeg:    $(ffmpeg -version 2>/dev/null | head -n 1 || echo 'não encontrado')"
-echo "  Node.js:   $(node --version 2>/dev/null || echo 'não encontrado')"
-echo "  Projetos:  $STUDIO_PROJECTS_DIR"
-echo "  Cannelia:  $([ -d "$CANNELIA_DIR" ] && echo "$CANNELIA_DIR" || echo 'pendente (--repo URL)')"
-echo "  ComfyUI:   $([ "$SKIP_COMFYUI" -eq 1 ] && echo 'pulado' || ([ -d "$COMFYUI_DIR" ] && echo "$COMFYUI_DIR" || echo 'pendente'))"
-echo "  ACE-Step:  $([ "$SKIP_ACESTEP" -eq 1 ] && echo 'pulado' || ([ -d "$ACESTEP_DIR" ] && echo "$ACESTEP_DIR" || echo 'pendente'))"
-echo ""
-log_ok "Concluído!"
+stage="6/7 ACE-Step"
+if (( ! SKIP_ACESTEP )); then component ACE-Step "$ACESTEP_DIR" "$ACESTEP_REPO"; fi
+log_info "7/7 Projetos em $STUDIO_PROJECTS_DIR"
+if (( DRY_RUN )); then log_ok "Simulação encerrada sem instalar."; exit 0; fi
+COMFYUI_DIR="$COMFYUI_DIR" ACE_STEP_ROOT="$ACESTEP_DIR" STUDIO_PROJECTS_DIR="$STUDIO_PROJECTS_DIR" \
+  "$CANNELIA_DIR/.venv/bin/python" "$CANNELIA_DIR/studio/lib/runtime_paths.py" save
+if (( ! SKIP_COMFYUI )); then
+  "$CANNELIA_DIR/.venv/bin/python" "$CANNELIA_DIR/install_h3_continuum.py"
+fi
+log_ok "Configuração salva em $CANNELIA_DIR/config/paths.json"
+if (( cuda_pending )); then log_err "CUDA pendente em pelo menos um ambiente."; exit 3; fi
+log_ok "Verificações concluídas. Modelos e inicialização dos serviços ficam separados."

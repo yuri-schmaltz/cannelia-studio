@@ -10,7 +10,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APP = ROOT / 'app'
+sys.path.insert(0, str(ROOT / 'studio'))
+from lib.runtime_paths import paths
+APP = paths()['COMFYUI_DIR']
 REVISION = '137541ff66fbe22d35beb73e09bca5d663b70cc5'
 WEIGHTS = {
     'minimax_h3_lightvae_lite_vae_int8_convrot.safetensors':

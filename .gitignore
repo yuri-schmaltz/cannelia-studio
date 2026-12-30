@@ -33,3 +33,4 @@ venv
 /studio/static/benchmarks/
 /backups/
 /output-*.log
+/config/paths.json

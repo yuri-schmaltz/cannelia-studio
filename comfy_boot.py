@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import runpy
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -30,9 +31,10 @@ def _disable_tqdm() -> None:
 
 
 def main() -> None:
-    app_dir = Path(__file__).resolve().parent / "app"
+    root = Path(__file__).resolve().parent
+    app_dir = Path(os.environ.get("COMFYUI_DIR") or root / "app")
     # Ship our own small control node with Studio; no external node/core patch.
-    source = app_dir.parent / 'studio' / 'comfy_nodes' / 'h3_studio_render_control'
+    source = root / 'studio' / 'comfy_nodes' / 'h3_studio_render_control'
     destination = app_dir / 'custom_nodes' / 'h3_studio_render_control'
     destination.mkdir(parents=True, exist_ok=True)
     for module in source.glob('*.py'):
@@ -41,14 +43,15 @@ def main() -> None:
     # top-level server.py that would otherwise shadow ComfyUI's server module
     # and keep ComfyUI from starting. studio/ stays on the path one slot later,
     # so `lib.accelerator_setup` still resolves (ComfyUI has no top-level lib).
-    sys.path.insert(0, str(app_dir.parent / "studio"))
+    sys.path.insert(0, str(root / "studio"))
     sys.path.insert(0, str(app_dir))
     sys.argv[0] = str(app_dir / "main.py")
     # Sage and Spectrum default on. Download them before ComfyUI scans custom nodes
     # and before the Sage flag is decided. A failed download still starts ComfyUI.
     try:
         from lib.accelerator_setup import ensure_default_accelerators
-        ensure_default_accelerators(app_dir)
+        if os.environ.get("CANNELIA_INSTALL_ACCELERATORS") == "1":
+            ensure_default_accelerators(app_dir)
     except Exception as exc:
         print(f"[H3] accelerator setup skipped: {exc}", file=sys.stderr, flush=True)
     # The install adds SageAttention 2 only where it has kernels (RTX 20 and newer);
