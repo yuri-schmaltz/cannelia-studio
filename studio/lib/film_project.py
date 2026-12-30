@@ -37,6 +37,42 @@ def signature(shot):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+def approved_chapter_job_ids(shots, jobs, chapter, film_id):
+    """Resolve a chapter only from current, explicitly approved selected takes."""
+    selected_shots = [
+        shot for shot in (shots or [])
+        if isinstance(shot, dict)
+        and str(shot.get("chapter") or "Bölüm 1") == str(chapter)
+        and shot.get("enabled") is not False
+        and str(shot.get("text") or "").strip()
+    ]
+    if not selected_shots:
+        raise ValueError("No active scenes in this chapter")
+
+    by_id = {str(job.get("id") or ""): job for job in jobs or [] if isinstance(job, dict)}
+    ids = []
+    for index, shot in enumerate(selected_shots, 1):
+        scene_id = str(shot.get("id") or "")
+        if shot.get("review") != "approved":
+            raise ValueError(f"Scene {index} does not have an approved take")
+        selected_id = str(shot.get("selected_job") or "").strip()
+        if not selected_id:
+            raise ValueError(f"Scene {index} has no selected take")
+        if str(shot.get("approved_signature") or "") != signature(shot):
+            raise ValueError(f"Scene {index} changed after its take was approved; review it again")
+        job = by_id.get(selected_id)
+        if not job or str(job.get("status") or "").lower() != "done":
+            raise ValueError(f"The approved take for scene {index} is missing or unfinished")
+        if job.get("film_id") and str(job["film_id"]) != str(film_id):
+            raise ValueError(f"The approved take for scene {index} belongs to another film")
+        belongs = job.get("shot_id") == scene_id or scene_id in (job.get("continuum_scene_ids") or [])
+        if not belongs:
+            raise ValueError(f"The selected take for scene {index} does not belong to that scene")
+        if not ids or ids[-1] != selected_id:
+            ids.append(selected_id)
+    return ids
+
+
 _TAKE_STATUSES = ("queued", "running", "done")
 
 

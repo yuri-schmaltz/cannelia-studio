@@ -3069,7 +3069,7 @@
       htmlEsc(tt("film.ws.produceChapter")) +
       "</button>" +
       directorTools.chapterControls(chapterName) +
-      (active >= 2 ? '<button type="button" class="btn-ghost" data-tool="concat">Merge shots</button>' : '') +
+      (active >= 1 ? '<button type="button" class="btn-ghost" data-tool="concat">Build approved chapter</button>' : '') +
       '<button type="button" class="btn-ghost cinema-chapter-json">' +
       htmlEsc(tt("cinema.json")) +
       "</button></div>";
@@ -3618,6 +3618,16 @@
     saveLibrary: async () => {
       if (confirm("Copiar as referências deste filme para a biblioteca local?")) await saveAllCinemaAssetsToLibrary();
     },
+    approveTake: async (shotId, jobId) => {
+      const r = await fetch("/api/cinema/takes/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ film_id: ensureCinema().film_id, shot_id: shotId, job_id: jobId }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(errDetail(data));
+      return data;
+    },
     save: async () => {
       cinemaForceLocalShots = true;
       renderCinemaShots();
@@ -3650,34 +3660,15 @@
     },
     concatChapter: async (chapter) => {
       const cine = ensureCinema();
-
-      const shots = (cine.shots || []).filter((s) => cinemaChapterOf(s) === chapter && s.enabled !== false && String(s.text || "").trim());
-      if (shots.length < 2) throw new Error(tt("film.ws.concatNeed"));
-      const gallery = await directorGallery();
-      if (cine.film_id !== ensureCinema().film_id) throw Error("O filme ativo mudou.");
-      const ids = [];
-      for (let i = 0; i < shots.length; i++) {
-        const shot = shots[i];
-        const seen = new Set();
-        const done = [];
-        for (const job of gallery) {
-          if (!job || (job.film_id && job.film_id !== cine.film_id) || !job.id || seen.has(job.id) || (job.shot_id !== shot.id && !job.continuum_scene_ids?.includes(shot.id))) continue;
-          if (job.status && job.status !== "done") continue;
-          seen.add(job.id);
-          done.push(job);
-        }
-        const chosen = shot.selected_job ? done.find((job) => job.id === shot.selected_job) : done[0];
-        if (!chosen) throw new Error(tf("film.ws.concatMissing", { n: String(i + 1) }));
-        if (ids.at(-1) !== chosen.id) ids.push(chosen.id);
-      }
-      if (ids.length < 2) throw Error("These shots already belong to the same video.");
-      const r = await fetch("/api/cinema/concat", {
+      const filmId = cine.film_id;
+      const r = await fetch("/api/cinema/chapter/approved-concat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ job_ids: ids, color_match: true, level_audio: true }),
+        body: JSON.stringify({ film_id: filmId, chapter }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errDetail(data));
+      if (filmId !== ensureCinema().film_id) throw Error("O filme ativo mudou.");
       toast(tt("film.ws.concatOk"));
       if (data.final_url) window.open(data.final_url, "_blank");
     },

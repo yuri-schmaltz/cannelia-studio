@@ -202,8 +202,12 @@ window.createDirectorTools = function createDirectorTools(api) {
           const job=jobs.find(j=>j.id===btn.parentElement.querySelector('select').value);
           const target=get().shots.find(x=>x.id===s.id);
           if(!target||target.text!==s.text)throw Error('A cena mudou. Reabra a revisão.');
-          await commit(()=>Object.assign(target,{selected_job:job.id,review:btn.dataset.choice,
-            approved_signature:btn.dataset.choice==='approved'?job.shot_signature||'':''}));
+          if(btn.dataset.choice==='approved'){
+            const result=await api.approveTake(s.id,job.id);
+            await commit(()=>Object.assign(target,result.shot));
+          } else {
+            await commit(()=>Object.assign(target,{selected_job:job.id,review:'review',approved_signature:''}));
+          }
           d.close();api.toast(btn.dataset.choice==='approved'?'Tomada aprovada':'Tomada selecionada');
         }catch(err){alert(err.message);}
       });
@@ -224,7 +228,7 @@ window.createDirectorTools = function createDirectorTools(api) {
       return commit(()=>Object.assign(get(),previous),true);
     }
     if(action==='concat'){
-      if(confirm('Merge selected takes of the active shots in this chapter? Where there is no selection, the first available take will be used.')) await api.concatChapter(chapter);
+      if(confirm('Build this chapter from the selected takes approved for every active scene?')) await api.concatChapter(chapter);
       return;
     }
     if(action==='takes'&&s){

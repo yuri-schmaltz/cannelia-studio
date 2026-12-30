@@ -137,6 +137,7 @@ from lib import slog
 from lib import cinema
 from lib import cinema_planner
 from lib import asset_references
+from lib import film_project
 from lib import director_identity
 from lib import donors as donor_roll
 from lib import studio_update
@@ -4724,6 +4725,17 @@ class ClipsConcatBody(BaseModel):
         return []
 
 
+class ApproveCinemaTakeBody(BaseModel):
+    film_id: str
+    shot_id: str
+    job_id: str
+
+
+class ApprovedChapterBody(BaseModel):
+    film_id: str
+    chapter: str
+
+
 def _job_record(job_id: str) -> Optional[dict]:
     jid = (job_id or "").strip()
     if not jid:
@@ -7356,6 +7368,49 @@ async def cinema_concat(body: CinemaMuxBody):
         "final_url": f"/api/cinema/final/{batch_id}",
         "polish": report,
     }
+
+
+@app.post("/api/cinema/takes/approve")
+async def cinema_approve_take(body: ApproveCinemaTakeBody):
+    """Approve one completed take against the current saved scene signature."""
+    lib = cinema.load()
+    if str(lib.get("film_id") or "") != body.film_id:
+        raise HTTPException(409, "The active film changed; reopen take review")
+    shot = next((row for row in (lib.get("shots") or [])
+                 if str(row.get("id") or "") == body.shot_id), None)
+    if not shot:
+        raise HTTPException(404, "Scene not found")
+    job = _job_record(body.job_id)
+    if not job or str(job.get("status") or "").lower() != "done":
+        raise HTTPException(409, "Only a completed take can be approved")
+    if job.get("film_id") and str(job["film_id"]) != body.film_id:
+        raise HTTPException(409, "The take belongs to another film")
+    belongs = job.get("shot_id") == body.shot_id or body.shot_id in (job.get("continuum_scene_ids") or [])
+    if not belongs:
+        raise HTTPException(409, "The take does not belong to this scene")
+    shot["selected_job"] = body.job_id
+    shot["review"] = "approved"
+    shot["approved_signature"] = film_project.signature(shot)
+    return {"ok": True, "shot": shot}
+
+
+@app.post("/api/cinema/chapter/approved-concat")
+async def cinema_approved_chapter_concat(body: ApprovedChapterBody):
+    """Build a chapter from every active scene's current approved selected take."""
+    lib = cinema.load()
+    if str(lib.get("film_id") or "") != body.film_id:
+        raise HTTPException(409, "The active film changed; reopen the chapter")
+    try:
+        ids = film_project.approved_chapter_job_ids(lib.get("shots") or [], [*_jobs, *_gallery],
+                                                    body.chapter, body.film_id)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if len(ids) == 1:
+        return {"ok": True, "clips": 1, "job_ids": ids,
+                "final_url": f"/api/gallery/{ids[0]}/video"}
+    batch_id = str(uuid.uuid4())[:8]
+    return await clips_concat(ClipsConcatBody(job_ids=ids, batch_id=batch_id,
+        title=body.chapter, level_audio=True, color_match=True))
 
 
 @app.post("/api/clips/concat")
