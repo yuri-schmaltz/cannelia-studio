@@ -2,7 +2,7 @@
 <html lang="tr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cannelia Studio · Dört zamanlı motor kesiti</title>
+<title>Cannelia Studio · Four-stroke engine cutaway</title>
 <style>
   body{margin:0;background:#0e1420;color:#eef4fa;font:16px system-ui,sans-serif}
   main{max-width:760px;margin:auto;padding:24px}
@@ -17,18 +17,18 @@
 </style>
 <main>
   <a href="/">Cannelia Studio</a>
-  <h1>Dört zamanlı benzinli motor</h1>
-  <p>Tek silindir · Yandan kesit · 30 saniyeye yavaşlatılmış çevrim</p>
+  <h1>Four-stroke gasoline engine</h1>
+  <p>Single cylinder · Side cutaway · Cycle slowed to 30 seconds</p>
   <canvas id="cutaway" width="720" height="560" aria-label="Piston, supaplar, buji, biyel ve krank mili kesiti"></canvas>
   <div class="controls">
     <button id="play">Oynat</button>
-    <input id="time" type="range" min="0" max="30" step=".01" value="0" aria-label="Çevrim zamanı">
+    <input id="time" type="range" min="0" max="30" step=".01" value="0" aria-label="Cycle time">
     <output id="clock">0,0 sn</output>
   </div>
-  <nav id="stages" aria-label="Motor zamanları"></nav>
+  <nav id="stages" aria-label="Engine strokes"></nav>
   <p><button id="export">30 saniyelik videoyu indir</button> <span id="export-status" role="status"></span></p>
   <p id="detail"></p>
-  <p>Şemada supap geçişleri ve gaz akışı sadeleştirilmiştir. <a href="https://stage.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics">Dört zamanlı çevrim referansı</a></p>
+  <p>Valve transitions and gas flow are simplified in this diagram. <a href="https://stage.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics">Four-stroke cycle reference</a></p>
 </main>
 <script>
 "use strict";
@@ -37,10 +37,10 @@ const strokeTime = duration / 4;
 const crankRadius = 57;
 const rodLength = 133;
 const stages = [
-  ["Emme", "Emme supabı açık. Piston iner ve hava-yakıt karışımı sol kanaldan silindire girer."],
-  ["Sıkıştırma", "İki supap kapalı. Piston yükselir ve karışımın hacmi küçülür."],
-  ["Güç", "Buji karışımı ateşler. Genleşen gaz pistonu aşağı iter ve biyel krankı döndürür."],
-  ["Egzoz", "Egzoz supabı açık. Yükselen piston yanmış gazı sağ kanaldan dışarı iter."]
+  ["Intake", "The intake valve is open. The piston moves down, drawing the air-fuel mixture into the cylinder through the left passage."],
+  ["Compression", "Both valves are closed. The piston moves up and compresses the mixture."],
+  ["Power", "The spark plug ignites the mixture. Expanding gas pushes the piston down and turns the crankshaft through the connecting rod."],
+  ["Exhaust", "The exhaust valve is open. The rising piston pushes burned gases out through the right passage."]
 ];
 
 function engineAt(time) {
@@ -148,8 +148,8 @@ function draw(t) {
   disk(360, s.wristY, 8, "#46627a");
   ctx.fillStyle = "#d2dfee";
   ctx.font = "16px system-ui";
-  ctx.fillText("Emme kanalı", 81, 40);
-  ctx.fillText("Egzoz kanalı", 522, 40);
+  ctx.fillText("Intake passage", 81, 40);
+  ctx.fillText("Exhaust passage", 522, 40);
   ctx.fillText("Krank mili", 322, 546);
 
   slider.value = t;
@@ -197,7 +197,7 @@ const exportStatus = document.querySelector("#export-status");
 exportButton.onclick = async () => {
   const canvas = ctx.canvas;
   if (!canvas.captureStream || !window.MediaRecorder) {
-    exportStatus.textContent = "Bu tarayıcı video kaydını desteklemiyor.";
+    exportStatus.textContent = "This browser does not support video recording.";
     return;
   }
   seek(0);
@@ -217,7 +217,7 @@ exportButton.onclick = async () => {
       recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
       recorder.onerror = event => reject(event.error);
     });
-    exportStatus.textContent = "Studio videoyu kaydediyor. Bu sekmeyi açık tut.";
+    exportStatus.textContent = "Studio is recording the video. Keep this tab open.";
     recorder.start();
     const started = performance.now();
     timer = setInterval(() => {
@@ -229,14 +229,14 @@ exportButton.onclick = async () => {
       }
     }, 1000 / 30);
     const video = await recorded;
-    if (!video.size) throw new Error("Video kaydı boş.");
+    if (!video.size) throw new Error("The video recording is empty.");
     const url = URL.createObjectURL(video);
     const link = document.createElement("a");
     link.href = url;
     link.download = "dort-zamanli-motor." + (mp4 ? "mp4" : "webm");
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    exportStatus.textContent = "Video hazır.";
+    exportStatus.textContent = "Video ready.";
   } catch (error) {
     exportStatus.textContent = "Video kaydedilemedi. " + error.message;
   } finally {

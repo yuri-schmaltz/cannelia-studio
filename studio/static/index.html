@@ -30,15 +30,15 @@
 </head>
 <body>
   <header class="topbar">
-    <nav class="workspace-switch" id="workspace-switch" aria-label="Çalışma alanı" data-i18n-aria-label="ui.workspace-switch.aria-label">
+    <nav class="workspace-switch" id="workspace-switch" aria-label="Workspace" data-i18n-aria-label="ui.workspace-switch.aria-label">
       <div class="workspace-tabs" role="tablist">
-      <button type="button" class="chip chip-director on" data-ws="director" id="ws-director" role="tab" aria-selected="true">Direktör</button>
-      <button type="button" class="chip" data-ws="music" id="ws-music" role="tab" aria-selected="false" aria-controls="view-music-video">Müzik Klibi</button>
+      <button type="button" class="chip chip-director on" data-ws="director" id="ws-director" role="tab" aria-selected="true">Director</button>
+      <button type="button" class="chip" data-ws="music" id="ws-music" role="tab" aria-selected="false" aria-controls="view-music-video">Music Video</button>
       </div>
       <button type="button" class="chip project-switcher" aria-controls="project-menu" id="btn-projects" aria-haspopup="true" aria-expanded="false">
         <span id="active-project-name">Project</span>
       </button>
-      <button type="button" id="btn-gallery" class="chip" aria-controls="view-gallery" title="Üretilen videolar">Galeri</button>
+      <button type="button" id="btn-gallery" class="chip" aria-controls="view-gallery" title="Generated videos">Gallery</button>
     </nav>
     <nav class="menu">
       <button type="button" id="btn-project-setup-toggle" class="menu-btn" onclick="var d=document.querySelector('#view-cinema .project-setup-card'); if(d){d.open=!d.open; this.setAttribute('aria-expanded', String(d.open));}" aria-expanded="false">Project settings</button>
@@ -68,15 +68,15 @@
     <section class="zone zone-scene panel scene">
 
         <div id="panel-workspace-director" class="panel-workspace-director hidden">
-          <p class="director-landing-kicker" id="director-landing-kicker">Film çalışma alanı</p>
-          <h3 id="director-landing-title">Direktör · Sinema stüdyosu</h3>
-          <p class="muted mode-hint" id="director-landing-hint">İki yol: Kesintisiz (~1 dk tek take) veya Karakter/mekan kartlarıyla yüz kilidi.</p>
+          <p class="director-landing-kicker" id="director-landing-kicker">Film workspace</p>
+          <h3 id="director-landing-title">Director · Cinema Studio</h3>
+          <p class="muted mode-hint" id="director-landing-hint">Two paths: Continuum (about one minute per take) or face lock with character and location cards.</p>
           <ol class="director-landing-steps" id="director-landing-steps">
-            <li id="director-landing-step1">Kesintisiz veya Karakter/mekan modunu seç</li>
-            <li id="director-landing-step2">Hikâyeni AI Yönetmen ile sahnelere dönüştür</li>
-            <li id="director-landing-step3">Filmi kuyruğa al</li>
+            <li id="director-landing-step1">Choose Continuum or Character/location mode</li>
+            <li id="director-landing-step2">Turn your story into scenes with the AI Director</li>
+            <li id="director-landing-step3">Queue the film</li>
           </ol>
-          <button type="button" class="cta" id="btn-open-cinema-landing">Sinema stüdyosunu aç</button>
+          <button type="button" class="cta" id="btn-open-cinema-landing">Open Cinema Studio</button>
         </div>
 
         <button type="button" class="adv-toggle" id="btn-adv-open" aria-controls="adv-drawer" aria-expanded="false">
@@ -87,20 +87,20 @@
 
     <section class="zone zone-player panel player">
       <div class="player-stage" id="player-stage">
-        <button type="button" class="player-nav player-nav-next hidden" id="btn-player-next" title="Sonraki video" aria-label="Sonraki video" data-i18n-title="ui.btn-player-next.title" data-i18n-aria-label="ui.btn-player-next.aria-label">‹</button>
-        <button type="button" class="player-close hidden" id="btn-player-close" title="Aktif üretimi kapat">×</button>
+        <button type="button" class="player-nav player-nav-next hidden" id="btn-player-next" title="Next video" aria-label="Next video" data-i18n-title="ui.btn-player-next.title" data-i18n-aria-label="ui.btn-player-next.aria-label">‹</button>
+        <button type="button" class="player-close hidden" id="btn-player-close" title="Close active render">×</button>
         <video id="player" controls playsinline></video>
-        <button type="button" class="player-nav player-nav-prev hidden" id="btn-player-prev" title="Önceki video" aria-label="Önceki video" data-i18n-title="ui.btn-player-prev.title" data-i18n-aria-label="ui.btn-player-prev.aria-label">›</button>
-        <div class="player-empty muted" id="player-empty">Henüz video yok</div>
+        <button type="button" class="player-nav player-nav-prev hidden" id="btn-player-prev" title="Previous video" aria-label="Previous video" data-i18n-title="ui.btn-player-prev.title" data-i18n-aria-label="ui.btn-player-prev.aria-label">›</button>
+        <div class="player-empty muted" id="player-empty">No video yet</div>
         <div class="player-empty-hint muted" id="player-empty-hint" data-i18n="player.emptyHint">Write a prompt and press Generate — the video shows up here.</div>
       </div>
       <div class="player-actions">
         <button type="button" class="btn-secondary" data-tool="review">Review shots</button>
-        <button type="button" class="btn-secondary" id="btn-use-in-continue">Bu videodan devam</button>
-        <a class="btn-secondary" id="btn-download" href="#" download>İndir</a>
-        <button type="button" class="btn-secondary hidden" id="btn-reproduce" data-i18n="clip.reproduce" data-i18n-title="clip.reproduceHelp">Tekrar üret</button>
-        <button type="button" class="btn-secondary hidden" id="btn-player-delete" data-i18n="job.del">Sil</button>
-        <button type="button" class="cta hidden" id="btn-open-prompt" title="Bu videonun üretim prompt’u" data-i18n-title="ui.btn-open-prompt.title">Prompt</button>
+        <button type="button" class="btn-secondary" id="btn-use-in-continue">Continue from this video</button>
+        <a class="btn-secondary" id="btn-download" href="#" download>Download</a>
+        <button type="button" class="btn-secondary hidden" id="btn-reproduce" data-i18n="clip.reproduce" data-i18n-title="clip.reproduceHelp">Generate again</button>
+        <button type="button" class="btn-secondary hidden" id="btn-player-delete" data-i18n="job.del">Delete</button>
+        <button type="button" class="cta hidden" id="btn-open-prompt" title="Generation prompt for this video" data-i18n-title="ui.btn-open-prompt.title">Prompt</button>
         <button type="button" class="btn-secondary" id="btn-video-labels" data-i18n="labels.open" disabled>Labels</button>
         <button type="button" class="btn-secondary" id="btn-video-upscale" data-i18n="upscale.open" disabled>Upscale</button>
       </div>
@@ -109,12 +109,12 @@
     <section class="zone zone-prompt panel prompt">
       <h2>Prompt</h2>
       <div class="h3-workflow-card" id="video-workflow-controls"></div>
-      <textarea id="prompt" rows="3" placeholder="Sahneyi, kamerayı, diyalogu ve sesi anlat… (Ctrl+Enter = sıraya ekle)"></textarea>
+      <textarea id="prompt" rows="3" placeholder="Describe the scene, camera, dialogue, and sound… (Ctrl+Enter to queue)"></textarea>
       <div class="gen-actions">
-        <button type="button" class="btn-ghost" id="btn-prompt-rewrite" title="LLM ile prompt düzenle (üretmeden)" data-i18n-title="ui.btn-prompt-rewrite.title">Rewrite</button>
-        <button type="button" class="cta" id="btn-generate">Üret</button>
+        <button type="button" class="btn-ghost" id="btn-prompt-rewrite" title="Rewrite the prompt with the LLM without generating" data-i18n-title="ui.btn-prompt-rewrite.title">Rewrite</button>
+        <button type="button" class="cta" id="btn-generate">Generate</button>
       </div>
-      <p class="muted gen-hint" id="gen-hint">Mod: Yeni video · Sıraya ekle = kuyruğa ekle</p>
+      <p class="muted gen-hint" id="gen-hint">Mode: New video · Add to queue</p>
       </section>
 
     <nav class="zone zone-rail" id="adv-rail" aria-label="Tools" data-i18n-aria-label="rail.aria">
@@ -148,39 +148,39 @@
         <div class="lora-prod-pick" id="lora-prod-pick">
           <label><span id="lora-prod-label">LoRA</span>
             <select id="lora-select" class="hidden" multiple>
-              <option value="" data-i18n="ayar.loraNoneOpt">Yok (varsayılan)</option>
+              <option value="" data-i18n="ayar.loraNoneOpt">None (default)</option>
             </select>
           </label>
           <div class="lora-tools">
-            <input type="text" class="lora-search" data-lora-search="lora-check-list" placeholder="LoRA ara…" data-i18n-placeholder="lora.search" aria-label="LoRA ara" data-i18n-aria-label="lora.search" autocomplete="off" />
-            <button type="button" class="btn-ghost" data-lora-clear="lora-check-list" data-i18n="lora.clearAll">Tümünü temizle</button>
+            <input type="text" class="lora-search" data-lora-search="lora-check-list" placeholder="Search LoRAs…" data-i18n-placeholder="lora.search" aria-label="Search LoRAs…" data-i18n-aria-label="lora.search" autocomplete="off" />
+            <button type="button" class="btn-ghost" data-lora-clear="lora-check-list" data-i18n="lora.clearAll">Clear all</button>
           </div>
-          <div class="lora-check-list" id="lora-check-list" aria-label="LoRA seçimi" data-i18n-aria-label="ui.lora-check-list.aria-label"></div>
+          <div class="lora-check-list" id="lora-check-list" aria-label="LoRA selection" data-i18n-aria-label="ui.lora-check-list.aria-label"></div>
           <div class="row-btns">
             <button type="button" class="btn-secondary" id="btn-lora-apply">Uygula</button>
-            <button type="button" class="btn-ghost" id="btn-lora-refresh" data-i18n="ayar.loraRefresh">Yenile</button>
+            <button type="button" class="btn-ghost" id="btn-lora-refresh" data-i18n="ayar.loraRefresh">Refresh</button>
             <button type="button" class="btn-ghost" data-lora-guide="lora-select">LoRA rehberi</button>
           </div>
-          <p class="muted mode-hint" id="lora-hint">LoRA dosyası sağ üst Ayarlar’dan iner. Buradan seçip Uygula.</p>
+          <p class="muted mode-hint" id="lora-hint">Download LoRA files from Settings in the upper-right corner. Select one here and click Apply.</p>
         </div>
       </div>
     </section>
 
     <section class="zone zone-ayar panel drawer-ayar-panel">
-      <h2>Ayarlar</h2>
+      <h2>Settings</h2>
       <div class="drawer-body">
         <section id="scene-engine-settings"></section>
         <section id="scene-appearance-settings"></section>
 
-        <p class="muted mode-hint" id="speed-hint">Süre ve çözünürlük süreyi en çok keser. Hız LoRA’sı seçildiğinde adım ve sampler ayarları otomatik uygulanır.</p>
+        <p class="muted mode-hint" id="speed-hint">Duration and resolution have the biggest impact on render time. Steps and sampler are set automatically when a speed LoRA is selected.</p>
         <div class="scene-generation-settings">
           <label><span id="ayar-seed-label">Seed</span> <input type="number" id="seed" value="-1" /> <small id="ayar-seed-rand">(-1 = random)</small></label>
-          <label><span id="ayar-steps-label">Adım</span> <input type="number" id="steps" value="20" min="1" max="50" /></label>
-          <label id="ayar-speed-label">Hız</label>
-          <div class="chips wrap" id="speed-chips" role="group" aria-label="Hız" data-i18n-aria-label="ui.speed-chips.aria-label">
-            <button type="button" class="chip" id="btn-fast-preset" data-speed="draft" title="5sn · 480p · 6 adım · Pika Flex · tüm hızlandırmalar" data-i18n-title="ui.btn-fast-preset.title">Taslak</button>
-            <button type="button" class="chip" id="btn-speed-quick" data-speed="quick" title="5sn · 736p · 6 adım · Pika Flex · tüm hızlandırmalar" data-i18n-title="ui.btn-speed-quick.title">Orta</button>
-            <button type="button" class="chip" id="btn-speed-quality" data-speed="quality" data-i18n="ayar.qualityPreset" title="1088p · 18 adım · LoRA yok · tüm hızlandırmalar" data-i18n-title="ui.btn-speed-quality.title">Kalite</button>
+          <label><span id="ayar-steps-label">Steps</span> <input type="number" id="steps" value="20" min="1" max="50" /></label>
+          <label id="ayar-speed-label">Speed</label>
+          <div class="chips wrap" id="speed-chips" role="group" aria-label="Speed" data-i18n-aria-label="ui.speed-chips.aria-label">
+            <button type="button" class="chip" id="btn-fast-preset" data-speed="draft" title="5 s · 480p · 6 steps · Pika Flex · all accelerations" data-i18n-title="ui.btn-fast-preset.title">Taslak</button>
+            <button type="button" class="chip" id="btn-speed-quick" data-speed="quick" title="5 s · 736p · 6 steps · Pika Flex · all accelerations" data-i18n-title="ui.btn-speed-quick.title">Orta</button>
+            <button type="button" class="chip" id="btn-speed-quality" data-speed="quality" data-i18n="ayar.qualityPreset" title="1088p · 18 steps · no LoRA · all accelerations" data-i18n-title="ui.btn-speed-quality.title">Quality</button>
           </div>
         </div>
         <label><span id="ayar-sampler-label">Sampler</span>
@@ -196,18 +196,18 @@
         </label>
 
         <div class="adv-post">
-          <label id="scene-post-label">Kare hızı</label>
-          <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE ile ara kareler eklenir, süre değişmez" data-i18n-title="fps.title">
+          <label id="scene-post-label">Frame rate</label>
+          <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE adds in-between frames; duration stays the same" data-i18n-title="fps.title">
             <span class="fps-24">24 fps</span>
             <input type="checkbox" class="fps-toggle" />
             <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
             <span class="fps-48">48 fps</span>
           </label>
-          <label title="Yeşil veya mavi perde: mekân yerine düz, ayrılabilir arka plan" data-i18n="backdrop.label" data-i18n-title="backdrop.title">Arka plan</label>
-          <div class="chips backdrop-chips" role="group" aria-label="Arka plan" data-i18n-aria-label="backdrop.label">
-            <button type="button" class="chip on" data-backdrop="" data-i18n="backdrop.off">Kapalı</button>
-            <button type="button" class="chip" data-backdrop="green" data-i18n="backdrop.green">Yeşil perde</button>
-            <button type="button" class="chip" data-backdrop="blue" data-i18n="backdrop.blue">Mavi perde</button>
+          <label title="Green or blue screen: a plain keyable background instead of a set" data-i18n="backdrop.label" data-i18n-title="backdrop.title">Background</label>
+          <div class="chips backdrop-chips" role="group" aria-label="Background" data-i18n-aria-label="backdrop.label">
+            <button type="button" class="chip on" data-backdrop="" data-i18n="backdrop.off">Off</button>
+            <button type="button" class="chip" data-backdrop="green" data-i18n="backdrop.green">Green screen</button>
+            <button type="button" class="chip" data-backdrop="blue" data-i18n="backdrop.blue">Blue screen</button>
           </div>
         </div>
 
@@ -218,7 +218,7 @@
 
     <section class="zone zone-prod panel drawer-production">
       <div class="production-heading">
-        <h2 data-i18n="prod.list">Üretim listesi</h2>
+        <h2 data-i18n="prod.list">Production list</h2>
       </div>
       <div class="prod-strip" id="prod-strip">
         <strong class="prod-strip-title" data-i18n="prod.stripTitle">Queue</strong>
@@ -226,32 +226,32 @@
         <span class="progress prod-strip-progress" id="prod-strip-progress" hidden><i id="prod-strip-fill"></i></span>
         <span class="prod-strip-state muted" id="prod-strip-state"></span>
         <span class="grow"></span>
-        <button type="button" class="btn-ghost" id="btn-queue-save" data-i18n="queue.save" data-i18n-title="queue.save.title" title="Bekleyen işleri sırasıyla kaydet ve kuyruğu boşalt">Kuyruğu kaydet</button>
+        <button type="button" class="btn-ghost" id="btn-queue-save" data-i18n="queue.save" data-i18n-title="queue.save.title" title="Save queued jobs in order and clear the queue">Save queue</button>
         <button type="button" class="btn-ghost prod-strip-toggle" id="btn-prod-toggle" aria-expanded="false" aria-controls="prod-body" data-i18n="prod.expand">Expand</button>
       </div>
       <div class="drawer-body drawer-body-production" id="prod-body">
-        <div class="chips prod-lane-tabs" id="prod-lane-tabs" role="tablist" aria-label="Üretim sekmesi" data-i18n-aria-label="ui.prod-lane-tabs.aria-label">
-          <button type="button" class="chip" data-lane="director" id="prod-lane-director">Direktör</button>
+        <div class="chips prod-lane-tabs" id="prod-lane-tabs" role="tablist" aria-label="Production lane" data-i18n-aria-label="ui.prod-lane-tabs.aria-label">
+          <button type="button" class="chip" data-lane="director" id="prod-lane-director">Director</button>
         </div>
         <div class="job-queue">
           <div class="job-queue-head">Kuyruk</div>
           <ul id="job-list" class="job-list"></ul>
         </div>
         <div class="batch-add-row queue-toolbar">
-          <button type="button" class="btn-ghost" id="btn-clear-errors">Hatalıları temizle</button>
-          <button type="button" class="btn-ghost" id="btn-cancel-queue" title="Çalışan işi ve bekleyen kuyruğu iptal et" data-i18n="ui.btn-cancel-queue" data-i18n-title="ui.btn-cancel-queue.title">Kuyruğu iptal et</button>
-          <button type="button" class="btn-ghost" id="btn-clear-finished">Geçmişi temizle</button>
-          <button type="button" class="btn-ghost" id="btn-cinema-redo-failed" data-i18n="cinema.redoFailed" data-i18n-title="cinema.redoFailedTitle" title="Bu filmde hata veren veya iptal edilen shot'ları aynı ayarlarla tekrar kuyruğa alır">Hatalıları yeniden üret</button>
+          <button type="button" class="btn-ghost" id="btn-clear-errors">Clear failed</button>
+          <button type="button" class="btn-ghost" id="btn-cancel-queue" title="Cancel the running job and queued jobs" data-i18n="ui.btn-cancel-queue" data-i18n-title="ui.btn-cancel-queue.title">Cancel queue</button>
+          <button type="button" class="btn-ghost" id="btn-clear-finished">Clear history</button>
+          <button type="button" class="btn-ghost" id="btn-cinema-redo-failed" data-i18n="cinema.redoFailed" data-i18n-title="cinema.redoFailedTitle" title="Queue failed or cancelled shots from this film again with the same settings">Redo failed shots</button>
           <button type="button" class="btn-secondary" id="btn-produce-selected" title="Render only the selected shots or chapters">Produce selected</button>
-          <button type="button" class="cta" id="btn-cinema-produce" data-i18n="cinema.produceAll" disabled>Tümünü üret</button>
+          <button type="button" class="cta" id="btn-cinema-produce" data-i18n="cinema.produceAll" disabled>Produce all</button>
         </div>
         <div class="prod-info" id="prod-info">
           <div class="prod-main">
             <div class="prod-top">
               <div id="prod-text">Ready</div>
-              <button type="button" class="btn-ghost hidden" id="btn-render-pause" data-i18n="render.pause">Duraklat</button>
+              <button type="button" class="btn-ghost hidden" id="btn-render-pause" data-i18n="render.pause">Pause render</button>
               <button type="button" class="btn-ghost hidden" id="btn-stop">Durdur</button>
-              <button type="button" class="btn-ghost hidden" id="btn-queue-pause" data-i18n="queue.pauseAfter">Bu üretimden sonra beklet</button>
+              <button type="button" class="btn-ghost hidden" id="btn-queue-pause" data-i18n="queue.pauseAfter">Pause after current render</button>
             </div>
             <div class="progress-box hidden" id="progress-wrap">
               <div class="progress-wrap">
@@ -263,7 +263,7 @@
           </div>
         </div>
         <details class="queue-saves hidden" id="queue-saves">
-          <summary id="queue-saves-title">Kayıtlı kuyruklar</summary>
+          <summary id="queue-saves-title">Saved queues</summary>
           <ul id="queue-save-list" class="job-list queue-save-list"></ul>
         </details>
       </div>
@@ -287,7 +287,7 @@
       </button>
       <div class="director-llm-body" id="director-llm-body" inert><div class="director-llm-inner">
     <div class="llm-prod-pick" id="llm-prod-pick">
-      <label id="llm-prod-provider-label"><span data-i18n="ayar.llm">Director (LLM provider)</span>
+      <label id="llm-prod-provider-label"><span data-i18n="ayar.llm">Director (which LLM)</span>
         <select id="llm-provider">
           <option value="ollama">Ollama (local)</option>
           <option value="lmstudio">LM Studio (local)</option>
@@ -303,7 +303,7 @@
         <select id="director-model"><option value="">—</option></select>
       </label>
       <button type="button" class="btn-secondary" id="btn-llm-provider-save">Apply Director</button>
-      <p class="muted mode-hint" id="llm-prod-hint" data-i18n="ayar.llmHint">API keys are in Settings (top right). Video generation (Comfy/H3) is not affected.</p>
+      <p class="muted mode-hint" id="llm-prod-hint" data-i18n="ayar.llmHint">1) Settings → save API key. 2) Pick provider/model here → Apply Director.</p>
     </div>
       </div></div>
     </div>
@@ -346,7 +346,7 @@
       </div>
       <div class="director-post-pass">
         <span class="muted" id="director-post-label">Frame rate</span>
-        <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE adds intermediate frames without changing duration" data-i18n-title="fps.title">
+        <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE adds in-between frames; duration stays the same" data-i18n-title="fps.title">
           <span class="fps-24">24 fps</span>
           <input type="checkbox" class="fps-toggle" />
           <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
@@ -422,7 +422,7 @@
         <button type="button" class="cta" id="btn-bible-generate">Generate brief</button>
       </div>
       <div id="director-music-home"><div class="director-music" id="director-music">
-        <p class="music-workflow-hint" data-i18n="ui.label2">Upload a song, describe the visual world, and time the lyrics. The plan links each line to the right scene.</p>
+        <p class="music-workflow-hint" data-i18n="ui.label2">Upload the song, describe the visual concept and time the lyrics. The plan links each line to the appropriate scene.</p>
         <div class="music-upload-row">
           <label class="file-pick file-pick-inline music-file">
             <input type="file" id="music-file" class="file-pick-input" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" />
@@ -435,15 +435,15 @@
         <label class="music-field music-concept-field"><span data-i18n="ui.label3">2 · Visual concept / main prompt</span>
           <textarea id="music-concept" rows="3" placeholder="e.g., lone vocalist in a neon city; emotional performance rising from night to dawn" autocomplete="off"></textarea>
         </label>
-        <label class="music-field music-lyrics-field"><span data-i18n="ui.label4">3 · Lyrics</span>
+        <label class="music-field music-lyrics-field"><span data-i18n="ui.label4">3 · Song lyrics</span>
           <textarea id="music-lyrics" rows="8" placeholder="Write one lyric line or section per line. The visual story is planned around these lines." autocomplete="off"></textarea>
         </label>
         <div class="music-workflow-actions">
-          <button type="button" class="btn-ghost" id="btn-music-timeline" disabled title="Spread lyrics across song duration; adjust timings manually afterward" data-i18n="ui.btn-music-timeline" data-i18n-title="ui.btn-music-timeline.title">4 · Generate lyric timings</button>
+          <button type="button" class="btn-ghost" id="btn-music-timeline" disabled title="Spread lyrics across the song; then adjust timings manually" data-i18n="ui.btn-music-timeline" data-i18n-title="ui.btn-music-timeline.title">4 · Create lyric timings</button>
           <button type="button" class="cta" id="btn-music-analyze" disabled title="Song duration + lyrics + prompt → scene plan" data-i18n-title="ui.btn-music-analyze.title">5 · Create scene plan</button>
         </div>
         <div class="music-finish-actions">
-          <button type="button" class="btn-ghost hidden" id="btn-music-mux" disabled title="Finished clips + song → final" data-i18n-title="ui.btn-music-mux.title">Final with song</button>
+          <button type="button" class="btn-ghost hidden" id="btn-music-mux" disabled title="Finished clips + song → final video" data-i18n-title="ui.btn-music-mux.title">Final with song</button>
           <a class="muted hidden" id="music-final-link" href="#" target="_blank" rel="noopener">Open final</a>
         </div>
         <div class="music-lyric-timeline hidden" id="music-lyric-timeline"></div>
@@ -463,14 +463,14 @@
           <input type="checkbox" id="link-continue" checked />
           <span id="link-continue-label" style="font-size:12px">Devam zincirine ekle</span>
         </label>
-        <button type="button" class="btn-secondary hidden" id="btn-rewrite-brief" title="Shot prompt’larını Rewriter ile düzenle (üretmeden)">Rewriter ile düzenle</button>
-        <button type="button" class="cta hidden" id="btn-queue-brief" title="Hazır shot’ları Comfy kuyruğuna bas ve üretimi başlat">Üretime al</button>
-        <button type="button" class="btn-ghost" id="btn-director-new-session" title="Yeni sohbet başlat" data-i18n-title="ui.btn-director-new-session.title">Yeni sohbet</button>
-        <button type="button" class="btn-ghost" id="btn-director-reset" title="Sohbeti sıfırla (yeni session)" data-i18n-title="ui.btn-director-reset.title">Sıfırla</button>
+        <button type="button" class="btn-secondary hidden" id="btn-rewrite-brief" title="Edit shot prompts with Rewriter (without generating)">Edit with Rewriter</button>
+        <button type="button" class="cta hidden" id="btn-queue-brief" title="Send ready shots to the Comfy queue and start generation">Queue for production</button>
+        <button type="button" class="btn-ghost" id="btn-director-new-session" title="Start a new chat" data-i18n-title="ui.btn-director-new-session.title">Yeni sohbet</button>
+        <button type="button" class="btn-ghost" id="btn-director-reset" title="Reset chat and start a new session" data-i18n-title="ui.btn-director-reset.title">Reset</button>
       </div>
       <div class="director-input" id="director-input">
-        <textarea id="director-msg" rows="2" placeholder="Örn: 2:45 müzik klibi…  (Enter = gönder · Shift+Enter = yeni satır)" autocomplete="off"></textarea>
-        <button type="button" class="btn-secondary" id="btn-director-send">Gönder</button>
+        <textarea id="director-msg" rows="2" placeholder="Example: a 2:45 music video… (Enter to send · Shift+Enter for a new line)" autocomplete="off"></textarea>
+        <button type="button" class="btn-secondary" id="btn-director-send">Send</button>
       </div>
     </div>
   </section>
@@ -481,9 +481,9 @@
         <h2>Videonun prompt’u</h2>
         <span class="muted gallery-order-hint" id="clip-prompt-meta"></span>
         <button type="button" class="btn-secondary" id="btn-copy-prompt">Kopyala</button>
-        <button type="button" class="btn-secondary" id="btn-save-library-prompt" data-pl="save">Kütüphaneye kaydet</button>
+        <button type="button" class="btn-secondary" id="btn-save-library-prompt" data-pl="save">Save to library</button>
         <button type="button" class="btn-secondary" id="btn-use-prompt">Prompt’a al</button>
-          <a class="btn-secondary hidden" id="clip-diagnostics-link" download data-i18n="clip.diagnostics">Tanılama raporu</a>
+          <a class="btn-secondary hidden" id="clip-diagnostics-link" download data-i18n="clip.diagnostics">Diagnostic report</a>
         <button type="button" class="menu-btn" id="btn-clip-prompt-close">Close</button>
       </header>
       <pre id="clip-prompt-text" class="clip-prompt-full"></pre>
@@ -494,9 +494,9 @@
   <div class="overlay hidden" id="view-error-logs" aria-hidden="true">
     <div class="gallery-panel error-logs-panel" role="dialog" aria-modal="true" aria-labelledby="error-logs-title">
       <header>
-        <h2 id="error-logs-title" data-i18n="ui.error-logs-title">Hata logları</h2>
+        <h2 id="error-logs-title" data-i18n="ui.error-logs-title">Error logs</h2>
         <span class="muted gallery-order-hint" id="error-logs-meta"></span>
-        <button type="button" class="btn-secondary" id="btn-copy-error-logs" data-i18n="ui.btn-copy-error-logs">Tek tıkla kopyala</button>
+        <button type="button" class="btn-secondary" id="btn-copy-error-logs" data-i18n="ui.btn-copy-error-logs">Copy logs</button>
         <button type="button" class="menu-btn" id="btn-error-logs-close" data-i18n="cinema.jsonClose">Close</button>
       </header>
       <pre id="error-logs-text" class="error-logs-text"></pre>
@@ -505,35 +505,35 @@
 
   <dialog id="view-roadmap" class="panel roadmap-dialog" aria-labelledby="roadmap-title">
     <header class="roadmap-header">
-      <h2 id="roadmap-title" data-i18n="roadmap.title">Yol Haritası</h2>
+      <h2 id="roadmap-title" data-i18n="roadmap.title">Roadmap</h2>
       <form method="dialog">
         <button type="submit" class="menu-btn" data-i18n="roadmap.close" autofocus>Close</button>
       </form>
     </header>
     <section class="roadmap-group" aria-labelledby="roadmap-high">
-      <h3 id="roadmap-high" data-i18n="roadmap.high">Yüksek öncelik</h3>
+      <h3 id="roadmap-high" data-i18n="roadmap.high">High priority</h3>
       <canvas class="roadmap-map" width="320" height="112" aria-hidden="true"></canvas>
-      <p class="roadmap-carnival" data-i18n="roadmap.carnival" hidden>Patikadaki tüm işler tamamlandı</p>
+      <p class="roadmap-carnival" data-i18n="roadmap.carnival" hidden>All milestones on this path are complete</p>
       <ul>
-        <li data-completed="true"><strong data-i18n="roadmap.prompts">Prompt Kütüphanesi</strong><p data-i18n="roadmap.promptsDetail">İlk sürüm tamamlandı. Kategoriler, önizleme kartları ve yerel kayıt.</p></li>
-        <li><strong data-i18n="roadmap.continuum">Continuum güvenilirliği</strong><p data-i18n="roadmap.continuumDetail">Son doğrulanan parçadan devam etme ve uzun üretimlerde görüntü ile ses tutarlılığı.</p></li>
-        <li><strong data-i18n="roadmap.director">Direktör ve storyboard</strong><p data-i18n="roadmap.directorDetail">Onaylı çekimler, take seçimi ve poz, hareket, kostüm referans kartları.</p></li>
+        <li data-completed="true"><strong data-i18n="roadmap.prompts">Prompt Library</strong><p data-i18n="roadmap.promptsDetail">First version complete. Categories, preview cards, and local saves.</p></li>
+        <li><strong data-i18n="roadmap.continuum">Continuum reliability</strong><p data-i18n="roadmap.continuumDetail">Resume from the last verified segment and check picture and audio continuity on long renders.</p></li>
+        <li><strong data-i18n="roadmap.director">Director and storyboard</strong><p data-i18n="roadmap.directorDetail">Approved shots, take selection, and pose, motion and costume reference cards.</p></li>
       </ul>
     </section>
     <section class="roadmap-group" aria-labelledby="roadmap-medium">
-      <h3 id="roadmap-medium" data-i18n="roadmap.medium">Orta öncelik</h3>
+      <h3 id="roadmap-medium" data-i18n="roadmap.medium">Medium priority</h3>
       <canvas class="roadmap-map" width="320" height="112" aria-hidden="true"></canvas>
-      <p class="roadmap-carnival" data-i18n="roadmap.carnival" hidden>Patikadaki tüm işler tamamlandı</p>
+      <p class="roadmap-carnival" data-i18n="roadmap.carnival" hidden>All milestones on this path are complete</p>
       <ul>
-        <li><strong data-i18n="roadmap.music">Müzik Klibi</strong><p data-i18n="roadmap.musicDetail">Tek performans klibinden düzenlenebilir çok sahneli kliplere geçiş.</p></li>
+        <li><strong data-i18n="roadmap.music">Music Video</strong><p data-i18n="roadmap.musicDetail">Expand single performance clips into editable multi-scene music videos.</p></li>
       </ul>
     </section>
     <section class="roadmap-group" aria-labelledby="roadmap-low">
-      <h3 id="roadmap-low" data-i18n="roadmap.low">Düşük öncelik</h3>
+      <h3 id="roadmap-low" data-i18n="roadmap.low">Low priority</h3>
       <canvas class="roadmap-map" width="320" height="112" aria-hidden="true"></canvas>
-      <p class="roadmap-carnival" data-i18n="roadmap.carnival" hidden>Patikadaki tüm işler tamamlandı</p>
+      <p class="roadmap-carnival" data-i18n="roadmap.carnival" hidden>All milestones on this path are complete</p>
       <ul>
-        <li><strong data-i18n="roadmap.editing">Kurgu</strong><p data-i18n="roadmap.editingDetail">Galeri kliplerini kırpma, sıralama, müzik ekleme ve dışa aktarma.</p></li>
+        <li><strong data-i18n="roadmap.editing">Editing</strong><p data-i18n="roadmap.editingDetail">Trim and arrange Gallery clips, add music, and export.</p></li>
       </ul>
     </section>
   </dialog>
@@ -550,25 +550,25 @@
 
   <dialog id="view-prompt-library" class="panel prompt-library" aria-labelledby="pl-title">
       <header class="prompt-library-header">
-        <h2 id="pl-title" data-pl="title">Prompt Kütüphanesi</h2>
+        <h2 id="pl-title" data-pl="title">Prompt Library</h2>
         <div class="prompt-library-actions">
-          <button type="button" class="btn-secondary" id="pl-new" data-pl="add">Yeni prompt</button>
+          <button type="button" class="btn-secondary" id="pl-new" data-pl="add">New prompt</button>
           <button type="button" class="menu-btn" id="pl-close" data-pl="close" autofocus>Close</button>
         </div>
       </header>
       <div id="pl-folders" class="prompt-library-grid"></div>
       <div id="pl-folder" hidden>
         <header class="prompt-library-folder-header">
-          <button type="button" class="btn-secondary" id="pl-back" data-pl="back">← Kategoriler</button>
+          <button type="button" class="btn-secondary" id="pl-back" data-pl="back">← Categories</button>
           <h2 id="pl-folder-title" tabindex="-1"></h2>
         </header>
         <div class="prompt-library-filters">
-          <label><span data-pl="collection">Koleksiyon</span><select id="pl-collection">
-            <option value="all" data-pl="all">Tümü</option>
-            <option value="catalog" data-pl="catalog">Hazır prompt’lar</option>
-            <option value="mine" data-pl="mine">Kaydettiklerim</option>
+          <label><span data-pl="collection">Collection</span><select id="pl-collection">
+            <option value="all" data-pl="all">All</option>
+            <option value="catalog" data-pl="catalog">Starter prompts</option>
+            <option value="mine" data-pl="mine">My prompts</option>
           </select></label>
-          <label><span data-pl="search">Ara</span><input type="search" id="pl-search" /></label>
+          <label><span data-pl="search">Search</span><input type="search" id="pl-search" /></label>
         </div>
         <p id="pl-status" role="status"></p>
         <div id="pl-cards" class="prompt-library-grid"></div>
@@ -587,14 +587,14 @@
 
   <dialog id="pl-dialog" class="prompt-library-dialog panel" aria-labelledby="pl-dialog-title">
     <form id="pl-form">
-      <h2 id="pl-dialog-title" data-pl="save">Kütüphaneye kaydet</h2>
-      <label><span data-pl="name">Başlık</span><input id="pl-name" required maxlength="100" /></label>
-      <label><span data-pl="category">Kategori</span><select id="pl-edit-category" required></select></label>
+      <h2 id="pl-dialog-title" data-pl="save">Save to library</h2>
+      <label><span data-pl="name">Title</span><input id="pl-name" required maxlength="100" /></label>
+      <label><span data-pl="category">Category</span><select id="pl-edit-category" required></select></label>
       <label><span>Prompt</span><textarea id="pl-text" rows="7" maxlength="20000" required></textarea></label>
       <p id="pl-form-status" role="status"></p>
       <div class="prompt-library-actions">
-        <button type="submit" class="cta" data-pl="save">Kütüphaneye kaydet</button>
-        <button type="button" class="btn-secondary" id="pl-cancel" data-pl="cancel">Vazgeç</button>
+        <button type="submit" class="cta" data-pl="save">Save to library</button>
+        <button type="button" class="btn-secondary" id="pl-cancel" data-pl="cancel">Cancel</button>
       </div>
     </form>
   </dialog>
@@ -611,40 +611,40 @@
   <main id="view-music-video" class="workspace music-video hidden" role="tabpanel" aria-labelledby="ws-music">
     <form id="music-video-form">
       <section class="zone zone-scene panel scene">
-        <h2 data-music-text="title">Müzik Klibi</h2>
+        <h2 data-music-text="title">Music Video</h2>
         <div class="music-video-preset-panel">
-        <label data-music-text="preset">Kalite ön ayarı</label>
+        <label data-music-text="preset">Quality preset</label>
         <div class="chips wrap" id="music-video-presets">
-          <button type="button" class="chip" data-preset="draft" data-music-text="draft">Taslak</button>
-          <button type="button" class="chip on" data-preset="medium" data-music-text="medium">Orta</button>
-          <button type="button" class="chip" data-preset="high" data-music-text="high">Kaliteli</button>
+          <button type="button" class="chip" data-preset="draft" data-music-text="draft">Draft</button>
+          <button type="button" class="chip on" data-preset="medium" data-music-text="medium">Medium</button>
+          <button type="button" class="chip" data-preset="high" data-music-text="high">Quality</button>
         </div>
         <p class="muted" id="music-video-preset-summary"></p>
         </div>
         <div class="music-video-project-toolbar">
-          <select id="music-video-project-select" aria-label="Saved projects"><option value="" data-music-text="newRecord">New recording</option></select>
-          <button type="button" class="btn-secondary" id="music-video-project-save" data-music-text="saveProject">Çalışmayı kaydet</button>
-          <button type="button" class="btn-secondary music-video-project-delete" id="music-video-project-delete" data-music-text="deleteProject" disabled>Sil</button>
+          <select id="music-video-project-select" aria-label="Saved projects"><option value="" data-music-text="newRecord">New save</option></select>
+          <button type="button" class="btn-secondary" id="music-video-project-save" data-music-text="saveProject">Save workspace</button>
+          <button type="button" class="btn-secondary music-video-project-delete" id="music-video-project-delete" data-music-text="deleteProject" disabled>Delete</button>
         </div>
         <input id="music-video-project-name" type="text" maxlength="160" aria-label="Project name" placeholder="Project name" />
         <p id="music-video-project-status" class="muted" role="status"></p>
         <div class="studio-upload-card studio-upload-field"><label class="file-pick">
           <input id="music-video-song" class="file-pick-input" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a,.aac" required />
-          <span class="file-pick-btn" data-music-text="song">Şarkı seç</span>
-          <span class="file-pick-name" id="music-video-song-name" data-music-text="none">Seçilmedi</span>
+          <span class="file-pick-btn" data-music-text="song">Choose song</span>
+          <span class="file-pick-name" id="music-video-song-name" data-music-text="none">No file selected</span>
         </label></div>
         <div class="studio-upload-card studio-upload-field"><label class="file-pick">
           <input id="music-video-character" class="file-pick-input" type="file" multiple accept="image/png,image/jpeg,image/webp" />
-          <span class="file-pick-btn" data-music-text="character">Karakter görseli (isteğe bağlı)</span>
-          <span class="file-pick-name" id="music-video-character-name" data-music-text="none">Seçilmedi</span>
+          <span class="file-pick-btn" data-music-text="character">Character image (optional)</span>
+          <span class="file-pick-name" id="music-video-character-name" data-music-text="none">No file selected</span>
         </label></div>
         <button type="button" class="btn-secondary" id="music-video-remove-character" data-music-text="removeCharacter">Remove image</button>
         <div id="music-video-controls" class="scene-project">
-          <label data-music-text="style">Görsel tarz</label>
+          <label data-music-text="style">Visual style</label>
           <div class="chips wrap" id="music-video-styles"></div>
-          <label for="music-video-duration" data-music-text="duration">Bölüm süresi</label>
+          <label for="music-video-duration" data-music-text="duration">Section duration</label>
           <select id="music-video-duration"><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option><option>15</option></select>
-          <label data-music-text="aspect">Görüntü oranı</label>
+          <label data-music-text="aspect">Aspect ratio</label>
           <div class="chips wrap" id="music-video-aspects">
             <button type="button" class="chip on" data-aspect="16:9">16:9</button>
             <button type="button" class="chip" data-aspect="9:16">9:16</button>
@@ -652,27 +652,27 @@
             <button type="button" class="chip" data-aspect="21:9">21:9</button>
             <button type="button" class="chip" data-aspect="4:3">4:3</button>
           </div>
-          <label for="music-video-quality" data-music-text="quality">Çözünürlük</label>
+          <label for="music-video-quality" data-music-text="quality">Resolution</label>
           <select id="music-video-quality"><option value="352">352p</option><option value="480">480p</option><option value="608">608p</option><option value="736" selected>736p</option><option value="768">768p</option><option value="1088">1088p</option></select>
         </div>
         <div class="music-video-knobs">
           <label for="music-video-seed">Seed<input id="music-video-seed" type="number" min="-1" max="4294967295" value="-1" required /></label>
-          <label for="music-video-steps"><span data-music-text="steps">Adım</span><input id="music-video-steps" type="number" min="1" max="100" value="8" required /></label>
+          <label for="music-video-steps"><span data-music-text="steps">Steps</span><input id="music-video-steps" type="number" min="1" max="100" value="8" required /></label>
         </div>
         <p id="music-video-status" role="status" aria-live="polite"></p>
       </section>
       <section class="zone zone-player panel player">
-        <div class="view-switch" id="music-video-view" role="tablist" data-view="workspace" aria-label="Performans önizlemesi">
-          <button type="button" role="tab" class="on" data-music-view="workspace" aria-selected="true" aria-controls="music-video-stage" tabindex="0"><span data-music-text="workspace">Çalışma alanı</span></button>
-          <button type="button" role="tab" data-music-view="result" aria-selected="false" aria-controls="music-video-stage" tabindex="-1"><span data-music-text="result">Sonuç</span></button>
+        <div class="view-switch" id="music-video-view" role="tablist" data-view="workspace" aria-label="Performance preview">
+          <button type="button" role="tab" class="on" data-music-view="workspace" aria-selected="true" aria-controls="music-video-stage" tabindex="0"><span data-music-text="workspace">Workspace</span></button>
+          <button type="button" role="tab" data-music-view="result" aria-selected="false" aria-controls="music-video-stage" tabindex="-1"><span data-music-text="result">Result</span></button>
         </div>
         <div class="player-stage" id="music-video-stage">
-          <span class="player-empty muted" id="music-video-stage-empty">Karakter görselini seçerek başla.</span>
+          <span class="player-empty muted" id="music-video-stage-empty">Start by choosing a character image.</span>
           <img id="music-video-character-preview" hidden alt="" />
           <video id="music-video-result" controls playsinline preload="metadata" hidden></video>
           <div id="music-video-edit-stage" class="music-edit-stage">
             <video id="music-video-edit-preview" muted playsinline preload="metadata" hidden></video>
-            <span id="music-video-edit-empty" class="muted">Bir sahne seç veya yeni klip üret.</span>
+            <span id="music-video-edit-empty" class="muted">Select a scene or create a new clip.</span>
           </div>
           <div id="music-video-lyric-overlay" class="music-video-lyric-overlay" hidden></div>
         </div>
@@ -684,25 +684,25 @@
           <div class="muted" id="music-video-progress-label" aria-live="polite"></div>
         </div>
         <audio id="music-video-original" preload="auto"></audio>
-        <label id="music-video-original-toggle" hidden><input id="music-video-use-original" type="checkbox" checked /> <span data-music-text="original">Orijinal şarkıyla dinle</span></label>
+        <label id="music-video-original-toggle" hidden><input id="music-video-use-original" type="checkbox" checked /> <span data-music-text="original">Play with original song</span></label>
       </section>
       <section class="zone zone-prompt panel prompt">
         <h2>Prompt</h2>
         <div class="h3-workflow-card">
-          <div class="continuum-heading"><strong>Continuum <small data-music-text="experimental">Deneysel</small></strong>
+          <div class="continuum-heading"><strong>Continuum <small data-music-text="experimental">Experimental</small></strong>
             <label class="continuum-toggle"><input id="music-video-continuum" type="checkbox" aria-label="Continuum" /><span id="music-video-continuum-state">OFF</span></label>
           </div>
           <div id="music-video-continuum-settings" hidden>
             <div class="continuum-layout" id="music-video-layout">
-              <button type="button" class="chip on" data-layout="single" data-music-text="singlePrompt">Tek prompt</button>
-              <button type="button" class="chip" data-layout="sections" data-music-text="perSection">Bölüm bölüm</button>
+              <button type="button" class="chip on" data-layout="single" data-music-text="singlePrompt">Single prompt</button>
+              <button type="button" class="chip" data-layout="sections" data-music-text="perSection">Per section</button>
             </div>
-            <label id="music-video-count-label"><span data-music-text="sectionCount">Bölüm sayısı</span><input id="music-video-count" type="number" min="1" max="16" value="2" /></label>
+            <label id="music-video-count-label"><span data-music-text="sectionCount">Sections</span><input id="music-video-count" type="number" min="1" max="16" value="2" /></label>
             <details class="continuum-advanced">
-              <summary data-music-text="continuitySettings">Tutarlılık ayarları</summary>
-              <label><span data-music-text="sharedContext">Ortak karakter ve ortam</span><textarea id="music-video-context" rows="3" maxlength="8000"></textarea></label>
-              <label><span data-music-text="transitionContext">Geçiş bağlamı</span><select id="music-video-continuity"><option value="balanced" data-music-text="balancedContext">Dengeli · 22 kare</option><option value="strong" data-music-text="strongContext">Güçlü · 39 kare (deneysel)</option></select></label>
-              <label class="continuum-extendable"><input id="music-video-extendable" type="checkbox" checked /><span data-music-text="extendable">Sonradan uzatılabilir kaydet</span><small class="muted" data-music-text="extendableHint">Açıkken bu iş Spectrum olmadan üretilir. Kapalıyken mevcut Spectrum ayarı kullanılır.</small></label>
+              <summary data-music-text="continuitySettings">Continuity settings</summary>
+              <label><span data-music-text="sharedContext">Shared characters and setting</span><textarea id="music-video-context" rows="3" maxlength="8000"></textarea></label>
+              <label><span data-music-text="transitionContext">Transition context</span><select id="music-video-continuity"><option value="balanced" data-music-text="balancedContext">Balanced · 22 frames</option><option value="strong" data-music-text="strongContext">Strong · 39 frames (experimental)</option></select></label>
+              <label class="continuum-extendable"><input id="music-video-extendable" type="checkbox" checked /><span data-music-text="extendable">Save so it can be extended later</span><small class="muted" data-music-text="extendableHint">When on, this run skips Spectrum. When off, your existing Spectrum setting is used.</small></label>
             </details>
             <p id="music-video-total" class="muted"></p>
           </div>
@@ -710,20 +710,20 @@
         <label id="music-video-first-section" for="music-video-direction" hidden></label>
         <textarea id="music-video-direction" rows="3" maxlength="8000"></textarea>
         <div id="music-video-sections" hidden></div>
-        <button type="button" class="btn-secondary" id="music-video-add-section" data-music-text="addSection" hidden>+ Devam bölümü</button>
+        <button type="button" class="btn-secondary" id="music-video-add-section" data-music-text="addSection" hidden>+ Continuation section</button>
         <div class="gen-actions">
           <button type="button" class="btn-ghost" id="music-video-rewrite">Rewrite</button>
-          <button type="submit" class="cta" id="music-video-generate" data-music-text="generate" disabled>Üret</button>
+          <button type="submit" class="cta" id="music-video-generate" data-music-text="generate" disabled>Generate</button>
         </div>
-        <label><input id="music-video-sing" type="checkbox" /> <span id="music-video-sing-label">Şarkıyı söyle · Deneysel</span></label>
+        <label><input id="music-video-sing" type="checkbox" /> <span id="music-video-sing-label">Sing the song · Experimental</span></label>
         <p class="muted gen-hint" id="music-video-mode-hint"></p>
       </section>
       <section class="zone zone-prod panel music-video-timeline">
-        <h2 id="music-video-timeline-label" data-music-text="timeline">Şarkı zaman çizelgesi</h2>
+        <h2 id="music-video-timeline-label" data-music-text="timeline">Workspace and production</h2>
         <div class="chips music-video-timeline-tabs" role="tablist" aria-label="Song and renders">
-          <button type="button" class="chip on" id="music-video-song-tab" role="tab" aria-selected="true" aria-controls="music-video-song-panel" data-music-text="songTab">Şarkı</button>
-          <button type="button" class="chip" id="music-video-edit-tab" role="tab" aria-selected="false" aria-controls="music-video-edit-panel" data-music-text="editTab">Çalışma</button>
-          <button type="button" class="chip" id="music-video-queue-tab" role="tab" aria-selected="false" aria-controls="music-video-queue" data-music-text="productionQueue">Üretim kuyruğu</button>
+          <button type="button" class="chip on" id="music-video-song-tab" role="tab" aria-selected="true" aria-controls="music-video-song-panel" data-music-text="songTab">Song</button>
+          <button type="button" class="chip" id="music-video-edit-tab" role="tab" aria-selected="false" aria-controls="music-video-edit-panel" data-music-text="editTab">Sequence</button>
+          <button type="button" class="chip" id="music-video-queue-tab" role="tab" aria-selected="false" aria-controls="music-video-queue" data-music-text="productionQueue">Production queue</button>
         </div>
         <div id="music-video-edit-panel" role="tabpanel" aria-labelledby="music-video-edit-tab" hidden>
           <section id="music-video-edit-timeline" class="music-edit-timeline" aria-label="Music video scene timeline"></section>
@@ -735,12 +735,12 @@
         <div id="music-video-song-panel" role="tabpanel" aria-labelledby="music-video-song-tab">
         <div class="music-video-stem-toolbar">
           <div class="music-video-stem-options">
-            <label for="music-video-stem-channels"><span data-music-text="stemChannels">Kanallar</span><select id="music-video-stem-channels"><option value="4" data-music-text="stemFour">4 kanal</option><option value="6" data-music-text="stemSix">6 kanal</option></select></label>
-            <label for="music-video-stem-device"><span data-music-text="stemDevice">İşlemci</span><select id="music-video-stem-device"><option value="cpu">CPU</option><option value="gpu">GPU · CUDA</option></select></label>
-            <label for="music-video-stem-preset"><span data-music-text="stemQuality">Ayrıştırma kalitesi</span><select id="music-video-stem-preset"><option value="fast" data-music-text="stemFast">Hızlı</option><option value="quality" data-music-text="stemHigh">Kaliteli</option></select></label>
+            <label for="music-video-stem-channels"><span data-music-text="stemChannels">Channels</span><select id="music-video-stem-channels"><option value="4" data-music-text="stemFour">4 channels</option><option value="6" data-music-text="stemSix">6 channels</option></select></label>
+            <label for="music-video-stem-device"><span data-music-text="stemDevice">Processor</span><select id="music-video-stem-device"><option value="cpu">CPU</option><option value="gpu">GPU · CUDA</option></select></label>
+            <label for="music-video-stem-preset"><span data-music-text="stemQuality">Separation quality</span><select id="music-video-stem-preset"><option value="fast" data-music-text="stemFast">Fast</option><option value="quality" data-music-text="stemHigh">Quality</option></select></label>
           </div>
-          <button type="button" class="btn-secondary" id="music-video-separate" data-music-text="separate" disabled>Stemleri ayır</button>
-          <span class="muted" data-music-text="stemHint">Yerel HDemucs · ilk kullanımda model indirilir · en fazla 10 dk</span>
+          <button type="button" class="btn-secondary" id="music-video-separate" data-music-text="separate" disabled>Separate stems</button>
+          <span class="muted" data-music-text="stemHint">Model downloads on first use · up to 10 min</span>
         </div>
         <p id="music-video-stem-profile" class="muted"></p>
         <p id="music-video-stem-status" class="muted" role="status"></p>
@@ -750,10 +750,10 @@
         <div id="music-video-stems"></div>
         <div class="music-video-playback-row">
           <output id="music-video-clock">0:00.00 / 0:00.00</output>
-          <div class="music-video-transport" role="group" aria-label="Şarkı oynatıcısı">
+          <div class="music-video-transport" role="group" aria-label="Song player">
             <button type="button" id="music-video-play" class="btn-secondary" aria-label="Oynat" title="Oynat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></button>
             <button type="button" id="music-video-stop" class="btn-secondary" aria-label="Durdur" title="Durdur" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" /></svg></button>
-            <button type="button" id="music-video-restart" class="btn-secondary" aria-label="En baştan başlat" title="En baştan başlat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6M4 3v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <button type="button" id="music-video-restart" class="btn-secondary" aria-label="Restart from the beginning" title="Restart from the beginning" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6M4 3v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
         <audio id="music-video-source" preload="metadata"></audio>
@@ -761,17 +761,17 @@
         </div>
       </section>
       <section class="zone zone-ayar panel">
-        <h2 data-music-text="lyrics">Şarkı sözleri</h2>
+        <h2 data-music-text="lyrics">Lyrics</h2>
         <div class="music-video-lyrics-actions">
-          <button type="button" class="btn-secondary" id="music-video-lyrics-extract" data-music-text="extractLyrics" disabled>Otomatik çıkar</button>
-          <button type="button" class="btn-secondary" id="music-video-lyrics-edit" data-music-text="editLyrics">Düzenle</button>
-          <label class="file-pick"><input class="file-pick-input" id="music-video-lyrics-file" type="file" accept=".lrc,.txt" /><span class="file-pick-btn" data-music-text="importLyrics">LRC / TXT aç</span></label>
+          <button type="button" class="btn-secondary" id="music-video-lyrics-extract" data-music-text="extractLyrics" disabled>Extract lyrics</button>
+          <button type="button" class="btn-secondary" id="music-video-lyrics-edit" data-music-text="editLyrics">Edit</button>
+          <label class="file-pick"><input class="file-pick-input" id="music-video-lyrics-file" type="file" accept=".lrc,.txt" /><span class="file-pick-btn" data-music-text="importLyrics">Open LRC / TXT</span></label>
         </div>
-        <label class="music-video-lyrics-toggle"><input id="music-video-lyrics-overlay-toggle" type="checkbox" checked /> <span id="music-video-lyrics-overlay-label">Sözleri videoda göster</span></label>
+        <label class="music-video-lyrics-toggle"><input id="music-video-lyrics-overlay-toggle" type="checkbox" checked /> <span id="music-video-lyrics-overlay-label">Show lyrics in video</span></label>
         <p id="music-video-lyrics-status" class="muted" role="status" aria-live="polite"></p>
-        <p class="muted" data-music-text="lyricsHint">Zamanlı sözlere tıklayarak şarkıda o ana geç. Düzenlerken satır başına [00:12.50] ekleyebilir veya Dinlenen anı ekle düğmesini kullanabilirsin.</p>
+        <p class="muted" data-music-text="lyricsHint">Click timed lyrics to seek. Add [00:12.50] at the start of a line, or insert the current playback time.</p>
         <textarea id="music-video-lyrics-input" rows="12" placeholder="[00:12.50] …" aria-label="Edit lyrics" hidden></textarea>
-        <button type="button" class="btn-secondary" id="music-video-stamp-lyric" data-music-text="stampLyric" hidden>Dinlenen anı ekle</button>
+        <button type="button" class="btn-secondary" id="music-video-stamp-lyric" data-music-text="stampLyric" hidden>Insert playback time</button>
         <div id="music-video-lyrics" aria-live="off"></div>
       </section>
     </form>
@@ -780,7 +780,7 @@
   <div class="overlay cinema-dock hidden" id="view-cinema">
     <div class="gallery-panel cinema-panel is-mode-seamless">
       <details class="project-setup-card">
-      <summary><strong>Configurações do projeto</strong>
+      <summary><strong>Project settings</strong>
       </summary>
       <header>
         <div class="cinema-header-left">
@@ -788,16 +788,16 @@
           <select id="cinema-film-select" title="Film"></select>
           <button type="button" class="btn-ghost" id="btn-cinema-film-new">New film</button>
           <button type="button" class="btn-ghost" id="btn-cinema-film-delete" data-i18n="cinema.deleteFilmButton">Delete film</button>
-          <button type="button" class="btn-ghost" id="cinema-import-btn" title="JSON, ZIP ou roteiro Markdown (.md)">Importar</button>
+          <button type="button" class="btn-ghost" id="cinema-import-btn" title="JSON, ZIP, or Markdown script (.md)">Import</button>
         </div>
         <input type="file" id="cinema-import-file" class="hidden" accept=".md,.markdown,.zip,.json,application/zip,application/json" tabindex="-1" aria-hidden="true" />
       </header>
       <div class="cinema-setup-bar">
         <div class="setup-caption">Visual direction</div>
         <div class="film-pills" id="cinema-pills"></div>
-        <div class="setup-caption">Parâmetros de geração</div>
+        <div class="setup-caption">Generation parameters</div>
         <div class="cinema-knobs">
-          <label><span id="cinema-dur-label">Süre</span>
+          <label><span id="cinema-dur-label">Duration</span>
             <select id="cinema-duration">
               <option value="4">4 sn</option>
               <option value="5" selected>5 sn</option>
@@ -809,7 +809,7 @@
           </label>
           <label class="cinema-seamless-label" title="Use each shot's duration from the script. Shots without a defined duration use the default.">
             <input type="checkbox" id="cinema-variable-duration">
-            <span>Variável</span>
+            <span>Variable</span>
           </label>
           <div class="chips cinema-quality-chips" id="cinema-speed-chips">
             <button type="button" class="chip" data-speed="draft" id="cinema-speed-draft">Taslak</button>
@@ -835,7 +835,7 @@
               <input type="checkbox" id="cinema-seamless-toggle" checked />
               <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
             </label>
-            <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE ile ara kareler eklenir, süre değişmez" data-i18n-title="fps.title">
+            <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE adds in-between frames; duration stays the same" data-i18n-title="fps.title">
               <span class="fps-24">24 fps</span>
               <input type="checkbox" class="fps-toggle" />
               <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
@@ -843,13 +843,13 @@
             </label>
             <span id="cinema-refmod-slot"></span>
           </div>
-          <label><span id="cinema-steps-label">Adım</span>
+          <label><span id="cinema-steps-label">Steps</span>
             <input type="number" id="cinema-steps" min="1" max="50" value="20" />
           </label>
           <label><span id="cinema-seed-label">Seed</span>
             <input type="number" id="cinema-seed" value="-1" />
           </label>
-          <label class="cinema-seamless-label" title="Aynı seed ile look kıyasla" data-i18n-title="ui.hint76">
+          <label class="cinema-seamless-label" title="Compare looks using the same seed" data-i18n-title="ui.hint76">
             <input type="checkbox" id="cinema-seed-lock" />
             <span id="cinema-seed-lock-label">Seed kilidi</span>
           </label>
@@ -862,11 +862,11 @@
               <dialog class="cinema-lora-modal" id="cinema-lora-panel" aria-labelledby="cinema-lora-modal-title">
                 <header class="cinema-lora-modal-header"><h2 id="cinema-lora-modal-title">LoRA</h2><button type="button" id="cinema-lora-close" aria-label="Close">×</button></header>
                 <select id="cinema-lora-select" class="hidden" multiple>
-                  <option value="" data-i18n="ayar.loraNoneOpt">Yok (varsayılan)</option>
+                  <option value="" data-i18n="ayar.loraNoneOpt">None (default)</option>
                 </select>
                 <div class="lora-tools">
-                  <input type="text" class="lora-search" data-lora-search="cinema-lora-check-list" placeholder="LoRA ara…" data-i18n-placeholder="lora.search" aria-label="LoRA ara" data-i18n-aria-label="lora.search" autocomplete="off" />
-                  <button type="button" class="btn-ghost" data-lora-clear="cinema-lora-check-list" data-i18n="lora.clearAll">Tümünü temizle</button>
+                  <input type="text" class="lora-search" data-lora-search="cinema-lora-check-list" placeholder="Search LoRAs…" data-i18n-placeholder="lora.search" aria-label="Search LoRAs…" data-i18n-aria-label="lora.search" autocomplete="off" />
+                  <button type="button" class="btn-ghost" data-lora-clear="cinema-lora-check-list" data-i18n="lora.clearAll">Clear all</button>
                 </div>
                 <div class="lora-check-list" id="cinema-lora-check-list" aria-label="Director LoRA selection"></div>
                 <footer class="cinema-lora-modal-footer">
@@ -887,7 +887,7 @@
             </div>
           </div>
           <span class="cinema-image-provider" role="group" aria-labelledby="cinema-image-provider-label">
-            <span id="cinema-image-provider-label" data-i18n="cinema.imageProvider">Görsel üretim yöntemi</span>
+            <span id="cinema-image-provider-label" data-i18n="cinema.imageProvider">Image generation method</span>
             <span class="ios-segment" id="cinema-image-provider">
               <button type="button" data-image-provider="minimax" aria-pressed="false">Cannelia Studio</button>
               <button type="button" class="on" data-image-provider="image_studio" aria-pressed="true">H3-Image</button>
@@ -901,10 +901,10 @@
       </div>
       </details>
       <div class="cinema-grid">
-        <div class="cinema-col cinema-col-stack" id="cinema-asset-stack" aria-label="Kütüphane" data-i18n-aria-label="ui.cinema-asset-stack.aria-label">
+        <div class="cinema-col cinema-col-stack" id="cinema-asset-stack" aria-label="Library" data-i18n-aria-label="ui.cinema-asset-stack.aria-label">
           <div class="cinema-workspace-toolbar">
             <div class="cinema-workspace-tools">
-            <button type="button" class="cinema-library-heading" id="btn-cinema-library-toggle" aria-pressed="false" aria-controls="cinema-asset-stack"><span id="cinema-library-toggle-label" data-i18n="ui.cinema-library-toggle-label">Kütüphane</span><span class="cinema-library-chevron" aria-hidden="true">▾</span></button>
+            <button type="button" class="cinema-library-heading" id="btn-cinema-library-toggle" aria-pressed="false" aria-controls="cinema-asset-stack"><span id="cinema-library-toggle-label" data-i18n="ui.cinema-library-toggle-label">Library</span><span class="cinema-library-chevron" aria-hidden="true">▾</span></button>
             <button type="button" class="btn-ghost" data-tool="library">Save film references to library</button>
             </div>
           </div>
@@ -917,13 +917,13 @@
             <div class="cinema-fold-body">
               <div class="chips cinema-asset-tabs" data-asset-kind="character" role="tablist">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-char-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-char-tab-library">Kütüphane</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-char-tab-create">Oluştur</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-char-tab-library">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-char-tab-create">Create</button>
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="character" data-asset-panel="list">
-                <p class="muted mode-hint" id="cinema-char-hint">Bu filmdeki karakterler. Shot metninde adını yazınca yüz kilitlenir. İstersen Kaydet ile kütüphaneye al.</p>
-                <label class="cinema-character-rebuild-toggle" title="Açıkken sonraki Üret işlemi mevcut karakter sheet'lerini de yeniden oluşturur" data-i18n-title="ui.hint77">
-                  <span id="cinema-force-sheets-label">Karakterleri tekrar üret</span>
+                <p class="muted mode-hint" id="cinema-char-hint">Characters in this film. Mention a character by name in a shot to lock their face. Save a character to add it to the library.</p>
+                <label class="cinema-character-rebuild-toggle" title="When enabled, the next production also regenerates existing character sheets" data-i18n-title="ui.hint77">
+                  <span id="cinema-force-sheets-label">Regenerate characters</span>
                   <input type="checkbox" id="cinema-force-sheets" />
                   <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
                 </label>
@@ -934,29 +934,29 @@
                 </div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="character" data-asset-panel="library">
-                <p class="muted mode-hint" id="cinema-char-lib-hint" data-i18n="ui.cinema-char-lib-hint">Kalıcı karakterler — Filme ekle ile buraya çek.</p>
+                <p class="muted mode-hint" id="cinema-char-lib-hint" data-i18n="ui.cinema-char-lib-hint">Saved characters — use Add to film to include them.</p>
                 <div id="cinema-char-library" class="cinema-library-list"></div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="character" data-asset-panel="create">
-                <p class="muted mode-hint" id="cinema-char-create-hint" data-i18n="ui.cinema-char-create-hint">Seçilen yöntemle üretilir (H3 Studio veya H3-Image) · isteğe bağlı yüz fotoğrafı · bitince otomatik kütüphaneye kaydolur.</p>
-                <label class="cinema-field-label" id="cinema-char-create-name-label" data-i18n="ui.cinema-char-create-name-label">Karakter adı</label>
+                <p class="muted mode-hint" id="cinema-char-create-hint" data-i18n="ui.cinema-char-create-hint">Made with the selected method (Cannelia Studio or H3-Image) · optional face photo · saved to the library when done.</p>
+                <label class="cinema-field-label" id="cinema-char-create-name-label" data-i18n="ui.cinema-char-create-name-label">Character name</label>
                 <input type="text" id="cinema-char-create-name" placeholder="Ada" />
-                <label class="cinema-field-label" id="cinema-char-create-notes-label" data-i18n="ui.cinema-char-create-notes-label">Görünüm</label>
+                <label class="cinema-field-label" id="cinema-char-create-notes-label" data-i18n="ui.cinema-char-create-notes-label">Appearance</label>
                 <textarea id="cinema-char-create-notes" rows="4" placeholder="Age, face, hair, clothing, posture…"></textarea>
-                <label class="cinema-field-label" id="cinema-char-create-face-label" data-i18n="ui.cinema-char-create-face-label">Yüz referansı (opsiyonel)</label>
-                <p class="muted mode-hint" id="cinema-char-create-face-hint" data-i18n="ui.cinema-char-create-face-hint">Varsa sheet bu yüze benzeyecek.</p>
+                <label class="cinema-field-label" id="cinema-char-create-face-label" data-i18n="ui.cinema-char-create-face-label">Face reference (optional)</label>
+                <p class="muted mode-hint" id="cinema-char-create-face-hint" data-i18n="ui.cinema-char-create-face-hint">If supplied, the sheet uses this face as a reference.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
                     <input type="file" id="cinema-char-face-file" class="file-pick-input" accept="image/*" />
-                    <span class="file-pick-btn" id="cinema-char-face-pick" data-i18n="ui.cinema-char-face-pick">Yüz seç</span>
-                    <span class="file-pick-name" id="cinema-char-face-name" data-i18n-empty="pick.none">Seçilmedi</span>
+                    <span class="file-pick-btn" id="cinema-char-face-pick" data-i18n="ui.cinema-char-face-pick">Choose face</span>
+                    <span class="file-pick-name" id="cinema-char-face-name" data-i18n-empty="pick.none">None selected</span>
                   </label>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-char-face-clear" data-i18n="ui.btn-cinema-char-face-clear">Kaldır</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-char-face-clear" data-i18n="ui.btn-cinema-char-face-clear">Remove</button>
                 </div>
                 <div id="cinema-char-face-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
-                  <button type="button" class="cta" id="btn-cinema-create-char">Görsel oluştur</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-char-lib" data-i18n="ui.btn-cinema-save-char-lib">Kütüphaneye kaydet</button>
+                  <button type="button" class="cta" id="btn-cinema-create-char">Generate image</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-char-lib" data-i18n="ui.btn-cinema-save-char-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-char-create-status"></p>
               </div>
@@ -964,48 +964,48 @@
           </section>
           <section class="cinema-stack" data-fold="creatures">
             <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="creatures" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-creature-title">Varlıklar</span>
+              <span class="cinema-fold-title" id="cinema-creature-title">Creatures</span>
               <span class="cinema-fold-meta"><span id="cinema-creature-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
             </button>
             <div class="cinema-fold-summary" id="cinema-creature-summary"></div>
             <div class="cinema-fold-body">
               <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-creature-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library">Kütüphane</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create">Oluştur</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create">Create</button>
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="creature" data-asset-panel="list">
-                <p class="muted mode-hint" id="cinema-creature-hint">Canavar, hayalet, zombi, gölge veya hayvan… Görünümü tanıma göre oluşur; shot’ta adıyla çağır.</p>
+                <p class="muted mode-hint" id="cinema-creature-hint">Monster, ghost, zombie, shadow, or animal… Its appearance follows the description; refer to it by name in a shot.</p>
                 <div id="cinema-creatures" class="cinema-cards"></div>
                 <div class="cinema-add-row">
-                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-creature">Varlık ekle+</button>
+                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-creature">Add creature+</button>
                   <button type="button" class="btn-ghost cinema-import-btn" onclick="document.getElementById('cinema-creature-tab-library')?.click()">Import entity</button>
                 </div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="library">
-                <p class="muted mode-hint" id="cinema-creature-lib-hint">Kalıcı varlıklar — Filme ekle ile buraya çek.</p>
+                <p class="muted mode-hint" id="cinema-creature-lib-hint">Saved creatures — use Add to film to bring one here.</p>
                 <div id="cinema-creature-library" class="cinema-library-list"></div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="create">
-                <p class="muted mode-hint" id="cinema-creature-create-hint">Her varlık adı + notuna göre benzersiz görünür; stok canavar varsayılmaz. Görünüşlerde tanımdaki form korunur.</p>
-                <label class="cinema-field-label" id="cinema-creature-create-name-label">Varlık adı</label>
+                <p class="muted mode-hint" id="cinema-creature-create-hint">Each creature is unique to its name and notes; no stock monster is assumed. Its described form is preserved across views.</p>
+                <label class="cinema-field-label" id="cinema-creature-create-name-label">Creature name</label>
                 <input type="text" id="cinema-creature-create-name" placeholder="The Shape" />
-                <label class="cinema-field-label" id="cinema-creature-create-notes-label">Görünüm / davranış</label>
-                <textarea id="cinema-creature-create-notes" rows="4" placeholder="Uzun, insanı andıran bir gölge; yüzü ve gövdesi asla tam görünmez…"></textarea>
-                <label class="cinema-field-label" id="cinema-creature-create-ref-label" data-i18n="ui.cinema-creature-create-ref-label">Referans görsel (opsiyonel)</label>
-                <p class="muted mode-hint" id="cinema-creature-create-ref-hint">Varsa sheet bu varlığa benzeyecek.</p>
+                <label class="cinema-field-label" id="cinema-creature-create-notes-label">Appearance / behavior</label>
+                <textarea id="cinema-creature-create-notes" rows="4" placeholder="A tall, humanlike shadow; its face and body are never fully visible…"></textarea>
+                <label class="cinema-field-label" id="cinema-creature-create-ref-label" data-i18n="ui.cinema-creature-create-ref-label">Reference image (optional)</label>
+                <p class="muted mode-hint" id="cinema-creature-create-ref-hint">If provided, the sheet will guide this creature’s appearance.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
                     <input type="file" id="cinema-creature-ref-file" class="file-pick-input" accept="image/*" />
-                    <span class="file-pick-btn" id="cinema-creature-ref-pick" data-i18n="ui.cinema-creature-ref-pick">Görsel seç</span>
-                    <span class="file-pick-name" id="cinema-creature-ref-name" data-i18n-empty="pick.none">Seçilmedi</span>
+                    <span class="file-pick-btn" id="cinema-creature-ref-pick" data-i18n="ui.cinema-creature-ref-pick">Choose image</span>
+                    <span class="file-pick-name" id="cinema-creature-ref-name" data-i18n-empty="pick.none">None selected</span>
                   </label>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-creature-ref-clear" data-i18n="ui.btn-cinema-creature-ref-clear">Kaldır</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-creature-ref-clear" data-i18n="ui.btn-cinema-creature-ref-clear">Remove</button>
                 </div>
                 <div id="cinema-creature-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
-                  <button type="button" class="cta" id="btn-cinema-create-creature">Görsel oluştur</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-creature-lib" data-i18n="ui.btn-cinema-save-creature-lib">Kütüphaneye kaydet</button>
+                  <button type="button" class="cta" id="btn-cinema-create-creature">Generate image</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-creature-lib" data-i18n="ui.btn-cinema-save-creature-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-creature-create-status"></p>
               </div>
@@ -1013,48 +1013,48 @@
           </section>
           <section class="cinema-stack" data-fold="vehicles">
             <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="vehicles" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-vehicle-title">Araçlar</span>
+              <span class="cinema-fold-title" id="cinema-vehicle-title">Vehicles</span>
               <span class="cinema-fold-meta"><span id="cinema-vehicle-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
             </button>
             <div class="cinema-fold-summary" id="cinema-vehicle-summary"></div>
             <div class="cinema-fold-body">
               <div class="chips cinema-asset-tabs" data-asset-kind="vehicle" role="tablist">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-vehicle-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-vehicle-tab-library">Kütüphane</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-vehicle-tab-create">Oluştur</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-vehicle-tab-library">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-vehicle-tab-create">Create</button>
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="vehicle" data-asset-panel="list">
-                <p class="muted mode-hint" id="cinema-vehicle-hint">Uzay gemisi, araba, mecha… Görünümü tanıma göre kilitlenir; shot’ta adıyla çağır. Continue’da son karede olmasa da aynı araç kalır.</p>
+                <p class="muted mode-hint" id="cinema-vehicle-hint">Spaceship, car, mecha… Its appearance follows the description; refer to it by name in a shot. Continue keeps the same vehicle even if it is absent from the last frame.</p>
                 <div id="cinema-vehicles" class="cinema-cards"></div>
                 <div class="cinema-add-row">
-                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-vehicle">Araç ekle+</button>
+                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-vehicle">Add vehicle+</button>
                   <button type="button" class="btn-ghost cinema-import-btn" onclick="document.getElementById('cinema-vehicle-tab-library')?.click()">Import vehicle</button>
                 </div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="vehicle" data-asset-panel="library">
-                <p class="muted mode-hint" id="cinema-vehicle-lib-hint">Kalıcı araçlar — Filme ekle ile buraya çek.</p>
+                <p class="muted mode-hint" id="cinema-vehicle-lib-hint">Saved vehicles — use Add to film to bring one here.</p>
                 <div id="cinema-vehicle-library" class="cinema-library-list"></div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="vehicle" data-asset-panel="create">
-                <p class="muted mode-hint" id="cinema-vehicle-create-hint">Her araç adı + notuna göre benzersiz görünür; stok gemi/araba varsayılmaz. Görünüşlerde siluet ve malzeme korunur.</p>
-                <label class="cinema-field-label" id="cinema-vehicle-create-name-label">Araç adı</label>
+                <p class="muted mode-hint" id="cinema-vehicle-create-hint">Each vehicle is unique to its name and notes; no stock spaceship or car is assumed. Its silhouette and materials are preserved across views.</p>
+                <label class="cinema-field-label" id="cinema-vehicle-create-name-label">Vehicle name</label>
                 <input type="text" id="cinema-vehicle-create-name" placeholder="Aurora Drift" />
-                <label class="cinema-field-label" id="cinema-vehicle-create-notes-label">Görünüm / siluet</label>
-                <textarea id="cinema-vehicle-create-notes" rows="4" placeholder="Uzun gövdeli mat siyah uzay gemisi; asimetrik kanat, turuncu motor ışıması…"></textarea>
-                <label class="cinema-field-label" id="cinema-vehicle-create-ref-label" data-i18n="ui.cinema-vehicle-create-ref-label">Referans görsel (opsiyonel)</label>
+                <label class="cinema-field-label" id="cinema-vehicle-create-notes-label">Appearance / silhouette</label>
+                <textarea id="cinema-vehicle-create-notes" rows="4" placeholder="A long, matte-black spaceship with an asymmetrical wing and orange engine glow…"></textarea>
+                <label class="cinema-field-label" id="cinema-vehicle-create-ref-label" data-i18n="ui.cinema-vehicle-create-ref-label">Reference image (optional)</label>
                 <p class="muted mode-hint" id="cinema-vehicle-create-ref-hint">Varsa sheet bu araca benzeyecek.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
                     <input type="file" id="cinema-vehicle-ref-file" class="file-pick-input" accept="image/*" />
-                    <span class="file-pick-btn" id="cinema-vehicle-ref-pick" data-i18n="ui.cinema-vehicle-ref-pick">Görsel seç</span>
-                    <span class="file-pick-name" id="cinema-vehicle-ref-name" data-i18n-empty="pick.none">Seçilmedi</span>
+                    <span class="file-pick-btn" id="cinema-vehicle-ref-pick" data-i18n="ui.cinema-vehicle-ref-pick">Choose image</span>
+                    <span class="file-pick-name" id="cinema-vehicle-ref-name" data-i18n-empty="pick.none">None selected</span>
                   </label>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-vehicle-ref-clear" data-i18n="ui.btn-cinema-vehicle-ref-clear">Kaldır</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-vehicle-ref-clear" data-i18n="ui.btn-cinema-vehicle-ref-clear">Remove</button>
                 </div>
                 <div id="cinema-vehicle-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
-                  <button type="button" class="cta" id="btn-cinema-create-vehicle">Görsel oluştur</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-vehicle-lib" data-i18n="ui.btn-cinema-save-vehicle-lib">Kütüphaneye kaydet</button>
+                  <button type="button" class="cta" id="btn-cinema-create-vehicle">Generate image</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-vehicle-lib" data-i18n="ui.btn-cinema-save-vehicle-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-vehicle-create-status"></p>
               </div>
@@ -1069,11 +1069,11 @@
             <div class="cinema-fold-body">
               <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-loc-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library">Kütüphane</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create">Oluştur</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create">Create</button>
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="location" data-asset-panel="list">
-                <p class="muted mode-hint" id="cinema-loc-hint">Bu filmdeki mekânlar. Shot’ta adı yazınca kilitlenir.</p>
+                <p class="muted mode-hint" id="cinema-loc-hint">Locations in this film. Mention a location by name in a shot to lock it.</p>
                 <div id="cinema-locs" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-loc">Mekan ekle+</button>
@@ -1081,29 +1081,29 @@
                 </div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="library">
-                <p class="muted mode-hint" id="cinema-loc-lib-hint" data-i18n="ui.cinema-loc-lib-hint">Kalıcı mekânlar — Filme ekle ile buraya çek.</p>
+                <p class="muted mode-hint" id="cinema-loc-lib-hint" data-i18n="ui.cinema-loc-lib-hint">Saved locations — use Add to film to include them.</p>
                 <div id="cinema-loc-library" class="cinema-library-list"></div>
               </div>
               <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="create">
-                <p class="muted mode-hint" id="cinema-loc-create-hint" data-i18n="ui.cinema-loc-create-hint">Seçilen yöntemle üretilir (H3 Studio veya H3-Image) · isteğe bağlı mekan fotoğrafı · otomatik kütüphaneye kaydolur.</p>
-                <label class="cinema-field-label" id="cinema-loc-create-name-label" data-i18n="ui.cinema-loc-create-name-label">Mekan adı</label>
+                <p class="muted mode-hint" id="cinema-loc-create-hint" data-i18n="ui.cinema-loc-create-hint">Made with the selected method (Cannelia Studio or H3-Image) · optional location photo · saved to the library.</p>
+                <label class="cinema-field-label" id="cinema-loc-create-name-label" data-i18n="ui.cinema-loc-create-name-label">Location name</label>
                 <input type="text" id="cinema-loc-create-name" placeholder="Rooftop" />
-                <label class="cinema-field-label" id="cinema-loc-create-notes-label" data-i18n="ui.cinema-loc-create-notes-label">Tanım</label>
+                <label class="cinema-field-label" id="cinema-loc-create-notes-label" data-i18n="ui.cinema-loc-create-notes-label">Description</label>
                 <textarea id="cinema-loc-create-notes" rows="4" placeholder="Architecture, light, materials, atmosphere…"></textarea>
-                <label class="cinema-field-label" id="cinema-loc-create-ref-label" data-i18n="ui.cinema-loc-create-ref-label">Mekan referansı (opsiyonel)</label>
+                <label class="cinema-field-label" id="cinema-loc-create-ref-label" data-i18n="ui.cinema-loc-create-ref-label">Location reference (optional)</label>
                 <p class="muted mode-hint" id="cinema-loc-create-ref-hint">Varsa sheet bu mekâna benzeyecek.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
                     <input type="file" id="cinema-loc-ref-file" class="file-pick-input" accept="image/*" />
-                    <span class="file-pick-btn" id="cinema-loc-ref-pick" data-i18n="ui.cinema-loc-ref-pick">Görsel seç</span>
-                    <span class="file-pick-name" id="cinema-loc-ref-name" data-i18n-empty="pick.none">Seçilmedi</span>
+                    <span class="file-pick-btn" id="cinema-loc-ref-pick" data-i18n="ui.cinema-loc-ref-pick">Choose image</span>
+                    <span class="file-pick-name" id="cinema-loc-ref-name" data-i18n-empty="pick.none">None selected</span>
                   </label>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-loc-ref-clear" data-i18n="ui.btn-cinema-loc-ref-clear">Kaldır</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-loc-ref-clear" data-i18n="ui.btn-cinema-loc-ref-clear">Remove</button>
                 </div>
                 <div id="cinema-loc-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
-                  <button type="button" class="cta" id="btn-cinema-create-loc">Görsel oluştur</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-loc-lib" data-i18n="ui.btn-cinema-save-loc-lib">Kütüphaneye kaydet</button>
+                  <button type="button" class="cta" id="btn-cinema-create-loc">Generate image</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-loc-lib" data-i18n="ui.btn-cinema-save-loc-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-loc-create-status"></p>
               </div>
@@ -1112,44 +1112,44 @@
         </div>
         <section class="cinema-col cinema-script-col">
           <div class="cinema-col-head">
-            <button type="button" class="btn-secondary" id="btn-cinema-add-scene" data-i18n="cinema.addScene">+ Sahne ekle</button>
-            <button type="button" class="btn-ghost" id="btn-cinema-add-t2v" data-i18n="cinema.addT2v">+ Bölüm ekle</button>
-            <button type="button" class="btn-ghost" id="btn-cinema-save">Kaydet</button>
-            <span id="cinema-save-status" class="muted" role="status" aria-live="polite" data-i18n="cinema.saveHint">Değişiklikler otomatik kaydedilir</span>
-            <button type="button" id="ws-prompts" class="btn-ghost" aria-haspopup="dialog" aria-controls="view-prompt-library" data-pl="title">Prompt Kütüphanesi</button>
-            <button type="button" class="cta" id="btn-cinema-plan">AI Yönetmen</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-add-scene" data-i18n="cinema.addScene">+ Add scene</button>
+            <button type="button" class="btn-ghost" id="btn-cinema-add-t2v" data-i18n="cinema.addT2v">+ Add chapter</button>
+            <button type="button" class="btn-ghost" id="btn-cinema-save">Save</button>
+            <span id="cinema-save-status" class="muted" role="status" aria-live="polite" data-i18n="cinema.saveHint">Changes save automatically when you leave a field</span>
+            <button type="button" id="ws-prompts" class="btn-ghost" aria-haspopup="dialog" aria-controls="view-prompt-library" data-pl="title">Prompt Library</button>
+            <button type="button" class="cta" id="btn-cinema-plan">AI Director</button>
           </div>
         <section class="cinema-music-col hidden" id="cinema-music-slot">
           <div class="cinema-col-head">
-            <h3 data-i18n="ui.label9">Şarkı</h3>
+            <h3 data-i18n="ui.label9">Song</h3>
           </div>
         </section>
           <details class="build-planner-panel" id="build-planner-panel-director" hidden>
-            <summary data-i18n="buildPlan.title">Adım Adım Yapım Planlayıcı</summary>
-            <p class="muted" data-i18n="buildPlan.hint">Ham malzemeden bitmiş ürüne aşamalar. Plan hazırlamak üretim başlatmaz.</p>
-            <label><span data-i18n="buildPlan.idea">Zanaat fikri</span>
-              <textarea data-bp-idea rows="2" maxlength="4000" placeholder="Örn. Ham camdan sürahi, iki dakika" data-i18n-placeholder="buildPlan.ideaPh"></textarea>
+            <summary data-i18n="buildPlan.title">Step-by-step Build Planner</summary>
+            <p class="muted" data-i18n="buildPlan.hint">Stages from raw material to finished product. Preparing a plan does not start a render.</p>
+            <label><span data-i18n="buildPlan.idea">Craft idea</span>
+              <textarea data-bp-idea rows="2" maxlength="4000" placeholder="e.g. Amber glass pitcher from raw glass, two minutes" data-i18n-placeholder="buildPlan.ideaPh"></textarea>
             </label>
-            <label><span data-i18n="buildPlan.total">Hedef süre (sn)</span>
+            <label><span data-i18n="buildPlan.total">Target duration (s)</span>
               <input data-bp-total type="number" min="30" max="600" value="120" />
             </label>
             <div class="row-btns">
-              <button type="button" class="btn-secondary" data-bp-prepare data-i18n="buildPlan.prepare">Planı hazırla</button>
-              <button type="button" class="btn-ghost" data-bp-audit data-i18n="buildPlan.audit">Denetle</button>
-              <button type="button" class="btn-ghost" data-bp-save data-i18n="buildPlan.save">Kaydet</button>
-              <button type="button" class="btn-ghost" data-bp-add data-i18n="buildPlan.add">Aşama ekle</button>
+              <button type="button" class="btn-secondary" data-bp-prepare data-i18n="buildPlan.prepare">Prepare plan</button>
+              <button type="button" class="btn-ghost" data-bp-audit data-i18n="buildPlan.audit">Audit</button>
+              <button type="button" class="btn-ghost" data-bp-save data-i18n="buildPlan.save">Save</button>
+              <button type="button" class="btn-ghost" data-bp-add data-i18n="buildPlan.add">Add stage</button>
             </div>
             <div data-bp-meta class="build-planner-meta"></div>
             <div data-bp-stages class="build-planner-stages"></div>
             <div class="row-btns">
-              <button type="button" class="btn-secondary" data-bp-director data-i18n="buildPlan.applyDirector">Filme aktar</button>
+              <button type="button" class="btn-secondary" data-bp-director data-i18n="buildPlan.applyDirector">Apply to film</button>
             </div>
             <p class="muted" data-bp-status role="status" aria-live="polite"></p>
           </details>
           <div id="cinema-shots" class="cinema-shots"></div>
-          <p class="muted" id="cinema-hint">JSON’da kaç take varsa o kadar iş. 8 shot = 1 take (5sn → 40sn).</p>
+          <p class="muted" id="cinema-hint">The JSON determines the number of takes. 8 shots = 1 take (5s → 40s).</p>
           <details class="cinema-preview-fold" id="cinema-preview-fold">
-            <summary id="cinema-preview-sum">Kuyruğa gidecek prompt</summary>
+            <summary id="cinema-preview-sum">Prompt to queue</summary>
             <pre id="cinema-preview-text" class="cinema-preview-text"></pre>
           </details>
         </section>
@@ -1157,20 +1157,20 @@
       <div class="cinema-character-modal hidden" id="cinema-ai-modal" aria-hidden="true">
         <div class="cinema-character-dialog cinema-ai-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-ai-title">
           <header>
-            <h3 id="cinema-ai-title" data-i18n="aiDirector.title">AI Yönetmen</h3>
+            <h3 id="cinema-ai-title" data-i18n="aiDirector.title">AI Director</h3>
             <button type="button" class="menu-btn" id="btn-cinema-ai-close" data-i18n="cinema.jsonClose">Close</button>
           </header>
-          <p class="muted" data-i18n="aiDirector.hint">Hikâyeni anlat. Yönetmen karakterleri, mekânları ve ayrıntılı sahneleri hazırlayıp filme ekler.</p>
-          <label><span data-i18n="aiDirector.story">Hikâye / yönetmen talimatı</span>
-            <textarea id="cinema-ai-story" rows="7" data-i18n-placeholder="aiDirector.storyPh" placeholder="Örn. NEA gece metroda kendisine benzeyen birini görür. Gerilimli, tek mekânda geçen kısa bir film."></textarea>
+          <p class="muted" data-i18n="aiDirector.hint">Describe your story. The director creates characters, locations and detailed scenes, then adds them to the film.</p>
+          <label><span data-i18n="aiDirector.story">Story / director instructions</span>
+            <textarea id="cinema-ai-story" rows="7" data-i18n-placeholder="aiDirector.storyPh" placeholder="Example: At night in a subway, NEA sees someone who looks like her. A tense short film set in one location."></textarea>
           </label>
-          <label><span data-i18n="aiDirector.total">Hedef süre (saniye)</span>
+          <label><span data-i18n="aiDirector.total">Target duration (seconds)</span>
             <input id="cinema-ai-total" type="number" min="4" max="600" step="1" value="60" />
           </label>
           <p class="muted" id="cinema-ai-count"></p>
-          <p class="muted" data-i18n="aiDirector.policy">Mevcut karakterler ve LoRA seçimleri korunur. Yeni plan ayrı bölüme eklenir. Video üretimini Üret ile başlatırsın.</p>
+          <p class="muted" data-i18n="aiDirector.policy">Existing characters and LoRA selections are preserved. The new plan is added as a separate chapter. Use Produce to start video generation.</p>
           <p id="cinema-ai-status" class="muted" role="status" aria-live="polite"></p>
-          <div class="row-btns"><button type="button" class="cta" id="btn-cinema-ai-generate" data-i18n="aiDirector.generate">Senaryoyu oluştur ve filme ekle</button></div>
+          <div class="row-btns"><button type="button" class="cta" id="btn-cinema-ai-generate" data-i18n="aiDirector.generate">Create screenplay and add to film</button></div>
           <hr style="margin:14px 0 10px;border:0;border-top:1px solid var(--border)" />
           <div style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Review &amp; repair existing film</div>
           <div id="cinema-plan-review" aria-live="polite"></div>
@@ -1179,20 +1179,20 @@
       <div class="cinema-character-modal hidden" id="cinema-character-modal" aria-hidden="true">
         <div class="cinema-character-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-character-dialog-title">
           <header>
-            <h3 id="cinema-character-dialog-title" data-i18n="ui.cinema-character-dialog-title">Karakter detayı</h3>
+            <h3 id="cinema-character-dialog-title" data-i18n="ui.cinema-character-dialog-title">Character details</h3>
             <button type="button" class="menu-btn" id="btn-cinema-character-close" data-i18n="cinema.jsonClose">Close</button>
           </header>
-          <label><span data-i18n="ui.label10">Karakter adı</span><input id="cinema-character-name" type="text" /></label>
-          <label><span data-i18n="ui.label11">Görünüm / tanım</span><textarea id="cinema-character-notes" rows="4"></textarea></label>
-          <label><span id="cinema-character-voice-label" data-i18n="ui.voiceLabel">Ses</span><textarea id="cinema-character-voice" rows="2"></textarea></label>
+          <label><span data-i18n="ui.label10">Character name</span><input id="cinema-character-name" type="text" /></label>
+          <label><span data-i18n="ui.label11">Appearance / description</span><textarea id="cinema-character-notes" rows="4"></textarea></label>
+          <label><span id="cinema-character-voice-label" data-i18n="ui.voiceLabel">Voice</span><textarea id="cinema-character-voice" rows="2"></textarea></label>
           <label class="file-pick">
             <input type="file" id="cinema-character-voice-file" class="file-pick-input" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac" />
             <span class="file-pick-btn" id="cinema-character-voice-file-btn">Ses klibi (v2.7)</span>
-            <span class="file-pick-name" id="cinema-character-voice-file-name" data-i18n-empty="pick.none">Seçilmedi</span>
+            <span class="file-pick-name" id="cinema-character-voice-file-name" data-i18n-empty="pick.none">None selected</span>
           </label>
           <div class="row-btns">
-            <button type="button" class="btn-secondary" id="btn-cinema-character-cancel" data-i18n="ui.btn-cinema-character-cancel">İptal</button>
-            <button type="button" class="cta" id="btn-cinema-character-save" data-i18n="cinema.save">Kaydet</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-character-cancel" data-i18n="ui.btn-cinema-character-cancel">Cancel</button>
+            <button type="button" class="cta" id="btn-cinema-character-save" data-i18n="cinema.save">Save</button>
           </div>
         </div>
       </div>
@@ -1202,89 +1202,89 @@
             <h3 id="cinema-json-dialog-title">Film JSON</h3>
             <button type="button" class="menu-btn" id="btn-cinema-json-close">Close</button>
           </header>
-          <p class="muted cinema-scene-hint" id="cinema-json-hint">JSON hikâye, karakter, mekân, varlık, araç ve sahneleri bu bölüme ekler. Stil / süre / kalite ekranda kalır. Aynı adlı karakter/mekan/varlık/araç yeniden üretilmez.</p>
+          <p class="muted cinema-scene-hint" id="cinema-json-hint">JSON adds the story, characters, locations, creatures, vehicles, and scenes here. Style, duration, and quality remain unchanged. Assets with matching names are not recreated.</p>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <label class="cinema-json-file-label file-pick" style="margin:0">
               <input type="file" id="cinema-json-file" class="file-pick-input" accept=".json,application/json" />
-              <span class="file-pick-btn" id="cinema-json-file-btn">JSON dosyası seç</span>
+              <span class="file-pick-btn" id="cinema-json-file-btn">Choose JSON file</span>
             </label>
             <button type="button" class="btn-secondary" id="btn-cinema-json-zip" onclick="document.getElementById('cinema-json-modal')?.classList.add('hidden'); document.getElementById('cinema-import-file')?.click();">Import full film (.zip)</button>
           </div>
           <label class="cinema-json-paste-label">
-            <span id="cinema-json-lbl-paste">JSON yapıştır</span>
+            <span id="cinema-json-lbl-paste">Paste JSON</span>
             <textarea id="cinema-json-text" rows="14" spellcheck="false" placeholder='{ "schema": "h3-cinema/v1", "title": "...", "characters": [], "locations": [], "sections": [] }'></textarea>
           </label>
           <div class="row-btns">
-            <button type="button" class="btn-secondary" id="btn-cinema-json-template-seamless">Continuum örneği</button>
-            <button type="button" class="btn-secondary" id="btn-cinema-json-template">Karakter / mekan örneği</button>
-            <button type="button" class="btn-secondary" id="btn-cinema-json-cancel">İptal</button>
-            <button type="button" class="cta" id="btn-cinema-json-import">İçe aktar</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-json-template-seamless">Continuum example</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-json-template">Character / location example</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-json-cancel">Cancel</button>
+            <button type="button" class="cta" id="btn-cinema-json-import">Import</button>
           </div>
         </div>
       </div>
       <div class="cinema-scene-modal hidden" id="cinema-scene-modal" aria-hidden="true">
         <div class="cinema-scene-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-scene-dialog-title">
           <header>
-            <h3 id="cinema-scene-dialog-title">Sahne düzenle</h3>
+            <h3 id="cinema-scene-dialog-title">Edit scene</h3>
             <button type="button" class="menu-btn" id="btn-cinema-scene-close">Close</button>
           </header>
-          <p class="muted cinema-scene-hint" id="cinema-scene-hint" data-i18n="ui.cinema-scene-hint">JSON'daki temel sahne bilgisini düzenle: karakterler, mekan ve prompt.</p>
-          <p class="muted" data-i18n="scene.saveHint">Bu penceredeki değişiklikleri uygulamak için Kaydet’e bas. Ek ayrıntılar isteğe bağlıdır.</p>
+          <p class="muted cinema-scene-hint" id="cinema-scene-hint" data-i18n="ui.cinema-scene-hint">Edit the scene information from JSON: characters, location and prompt.</p>
+          <p class="muted" data-i18n="scene.saveHint">Press Save to apply changes in this editor. Additional details are optional.</p>
           <div class="cinema-scene-fields">
             <section class="cinema-scene-group">
               <div class="cinema-scene-row">
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.0">Sahne başlığı</span><input id="cinema-scene-title" type="text" data-scene-field="title" autocomplete="off" /></label>
-                <label class="cinema-scene-lang"><span data-i18n="scene.editor.1">Video türü</span>
-                  <select id="cinema-scene-type"><option value="t2v" data-i18n="scene.editor.2">Yeni video</option><option value="continue" data-i18n="scene.editor.3">Devam videosu</option></select>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.0">Scene title</span><input id="cinema-scene-title" type="text" data-scene-field="title" autocomplete="off" /></label>
+                <label class="cinema-scene-lang"><span data-i18n="scene.editor.1">Video type</span>
+                  <select id="cinema-scene-type"><option value="t2v" data-i18n="scene.editor.2">New video</option><option value="continue" data-i18n="scene.editor.3">Continue video</option></select>
                 </label>
-                <label class="cinema-scene-lang"><span data-i18n="scene.editor.4">Süre (sn)</span><input id="cinema-scene-duration" type="number" min="2" max="15" step="1" value="5" /></label>
-                <label class="cinema-scene-lang" title="Yeşil veya mavi perde: mekân yerine düz, ayrılabilir arka plan" data-i18n-title="backdrop.title"><span data-i18n="backdrop.label">Arka plan</span>
-                  <select id="cinema-scene-backdrop" data-scene-field="backdrop"><option value="" data-i18n="backdrop.set">Mekân</option><option value="green" data-i18n="backdrop.green">Yeşil perde</option><option value="blue" data-i18n="backdrop.blue">Mavi perde</option></select>
+                <label class="cinema-scene-lang"><span data-i18n="scene.editor.4">Duration (s)</span><input id="cinema-scene-duration" type="number" min="2" max="15" step="1" value="5" /></label>
+                <label class="cinema-scene-lang" title="Green or blue screen: a plain keyable background instead of a set" data-i18n-title="backdrop.title"><span data-i18n="backdrop.label">Background</span>
+                  <select id="cinema-scene-backdrop" data-scene-field="backdrop"><option value="" data-i18n="backdrop.set">Set</option><option value="green" data-i18n="backdrop.green">Green screen</option><option value="blue" data-i18n="backdrop.blue">Blue screen</option></select>
                 </label>
               </div>
-              <label><span data-i18n="scene.editor.5">Karakter çağırmaları</span><textarea id="cinema-scene-character" rows="2" data-scene-field="character" placeholder="Master Kyros, Seraph Vane"></textarea></label>
-              <label><span data-i18n="scene.editor.6">Mekan / durum</span><textarea id="cinema-scene-location" rows="3" data-scene-field="location" data-i18n-placeholder="scene.editor.50" placeholder="Bu sahnede ne oluyor?"></textarea></label>
-              <label><span data-i18n="scene.editor.7">Prompt</span><textarea id="cinema-scene-action" rows="7" data-scene-field="action" data-i18n-placeholder="scene.editor.51" placeholder="Videoda üretilecek görsel ve aksiyon açıklaması"></textarea></label>
+              <label><span data-i18n="scene.editor.5">Character names</span><textarea id="cinema-scene-character" rows="2" data-scene-field="character" placeholder="Master Kyros, Seraph Vane"></textarea></label>
+              <label><span data-i18n="scene.editor.6">Location / situation</span><textarea id="cinema-scene-location" rows="3" data-scene-field="location" data-i18n-placeholder="scene.editor.50" placeholder="Bu sahnede ne oluyor?"></textarea></label>
+              <label><span data-i18n="scene.editor.7">Prompt</span><textarea id="cinema-scene-action" rows="7" data-scene-field="action" data-i18n-placeholder="scene.editor.51" placeholder="Describe the visuals and action to generate in the video"></textarea></label>
             </section>
-            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.editor.8">Referanslar ve süreklilik</summary>
-              <p class="muted cinema-scene-hint" data-i18n="ui.label12">Adları kayıtlı karakter ve mekân kartlarıyla aynı yaz. Her referansın bu çekimdeki görevini belirt.</p>
-              <label><span data-i18n="scene.editor.10">Karakter / yaratık / araç referansları</span><input data-scene-field="reference_subjects" type="text" data-i18n-placeholder="scene.editor.52" placeholder="Prenses: yüz ve kostüm; Şövalye: yüz ve zırh" /></label>
-              <label><span data-i18n="scene.editor.11">Mekân referansı</span><input data-scene-field="reference_environment" type="text" data-i18n-placeholder="scene.editor.53" placeholder="Şapel: yerleşim ve ışık" /></label>
-              <label><span data-i18n="scene.editor.12">Açılış kadrajı</span><textarea data-scene-field="opening_frame" rows="2" data-i18n-placeholder="scene.editor.54" placeholder="İlk anda ekranda ne, nerede görünüyor?"></textarea></label>
-              <label><span data-i18n="scene.editor.13">Son kadraj</span><textarea data-scene-field="ending_frame" rows="2" data-i18n-placeholder="scene.editor.55" placeholder="5. saniyede hangi kadraja varılmalı?"></textarea></label>
+            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.editor.8">References and continuity</summary>
+              <p class="muted cinema-scene-hint" data-i18n="ui.label12">Use the names from the saved character and location cards. Describe each reference’s role in this shot.</p>
+              <label><span data-i18n="scene.editor.10">Character / creature / vehicle references</span><input data-scene-field="reference_subjects" type="text" data-i18n-placeholder="scene.editor.52" placeholder="Princess: face and costume; Knight: face and armor" /></label>
+              <label><span data-i18n="scene.editor.11">Location reference</span><input data-scene-field="reference_environment" type="text" data-i18n-placeholder="scene.editor.53" placeholder="Chapel: layout and lighting" /></label>
+              <label><span data-i18n="scene.editor.12">Opening frame</span><textarea data-scene-field="opening_frame" rows="2" data-i18n-placeholder="scene.editor.54" placeholder="What is visible, and where, in the opening frame?"></textarea></label>
+              <label><span data-i18n="scene.editor.13">Ending frame</span><textarea data-scene-field="ending_frame" rows="2" data-i18n-placeholder="scene.editor.55" placeholder="What should the frame show at the 5-second mark?"></textarea></label>
             </details>
-            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.editor.14">Kamera ve kurgu</summary>
+            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.editor.14">Camera and editing</summary>
               <div class="cinema-scene-row">
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.15">Plan ölçeği / kadraj</span><input data-scene-field="camera_framing" type="text" data-i18n-placeholder="scene.editor.56" placeholder="Yakın plan → göz detayı" /></label>
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.16">Açı ve bakış yönü</span><input data-scene-field="camera_angle" type="text" data-i18n-placeholder="scene.editor.57" placeholder="Göz hizası, ya da Cinematic" /></label>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.15">Shot size / framing</span><input data-scene-field="camera_framing" type="text" data-i18n-placeholder="scene.editor.56" placeholder="Close-up → eye detail" /></label>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.16">Angle and viewpoint</span><input data-scene-field="camera_angle" type="text" data-i18n-placeholder="scene.editor.57" placeholder="Eye level or cinematic" /></label>
               </div>
               <div class="cinema-scene-row">
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.17">Kamera hareketi</span><select data-scene-field="camera_movement"><option value="" data-i18n="scene.editor.18">Seç</option><option value="static" data-i18n="scene.editor.19">Sabit</option><option value="push in">Push in</option><option value="pull out">Pull out</option><option value="zoom in">Zoom in</option><option value="zoom out">Zoom out</option><option value="pan left" data-i18n="scene.editor.20">Pan sol</option><option value="pan right" data-i18n="scene.editor.21">Pan sağ</option><option value="tilt up" data-i18n="scene.editor.22">Tilt yukarı</option><option value="tilt down" data-i18n="scene.editor.23">Tilt aşağı</option><option value="truck left" data-i18n="scene.editor.24">Truck sol</option><option value="truck right" data-i18n="scene.editor.25">Truck sağ</option><option value="pedestal up" data-i18n="scene.editor.26">Yüksel</option><option value="pedestal down" data-i18n="scene.editor.27">Alçal</option><option value="arc" data-i18n="scene.editor.28">Yay çiz</option><option value="tracking" data-i18n="scene.editor.29">Takip</option><option value="handheld" data-i18n="scene.editor.handheld">El kamerası</option></select></label>
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.30">Hedef</span><input data-scene-field="camera_target" type="text" data-i18n-placeholder="scene.editor.58" placeholder="Miğferin göz aralığı" /></label>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.17">Camera movement</span><select data-scene-field="camera_movement"><option value="" data-i18n="scene.editor.18">Choose</option><option value="static" data-i18n="scene.editor.19">Static</option><option value="push in">Push in</option><option value="pull out">Pull out</option><option value="zoom in">Zoom in</option><option value="zoom out">Zoom out</option><option value="pan left" data-i18n="scene.editor.20">Pan left</option><option value="pan right" data-i18n="scene.editor.21">Pan right</option><option value="tilt up" data-i18n="scene.editor.22">Tilt up</option><option value="tilt down" data-i18n="scene.editor.23">Tilt down</option><option value="truck left" data-i18n="scene.editor.24">Truck left</option><option value="truck right" data-i18n="scene.editor.25">Truck right</option><option value="pedestal up" data-i18n="scene.editor.26">Pedestal up</option><option value="pedestal down" data-i18n="scene.editor.27">Pedestal down</option><option value="arc" data-i18n="scene.editor.28">Arc</option><option value="tracking" data-i18n="scene.editor.29">Tracking</option><option value="handheld" data-i18n="scene.editor.handheld">Handheld</option></select></label>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.30">Target</span><input data-scene-field="camera_target" type="text" data-i18n-placeholder="scene.editor.58" placeholder="The gap between the helmet’s eyes" /></label>
               </div>
               <div class="cinema-scene-row">
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.31">Mesafe</span><select data-scene-field="camera_amplitude"><option value="" data-i18n="scene.editor.32">Normal</option><option value="small" data-i18n="scene.editor.33">Kısa</option><option value="large" data-i18n="scene.editor.34">Geniş</option></select></label>
-                <label class="cinema-scene-grow"><span data-i18n="scene.editor.35">Hız</span><select data-scene-field="camera_speed"><option value="" data-i18n="scene.editor.32">Normal</option><option value="slow" data-i18n="scene.editor.36">Yavaş</option><option value="fast" data-i18n="scene.editor.37">Hızlı</option></select></label>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.31">Amplitude</span><select data-scene-field="camera_amplitude"><option value="" data-i18n="scene.editor.32">Normal</option><option value="small" data-i18n="scene.editor.33">Small</option><option value="large" data-i18n="scene.editor.34">Large</option></select></label>
+                <label class="cinema-scene-grow"><span data-i18n="scene.editor.35">Speed</span><select data-scene-field="camera_speed"><option value="" data-i18n="scene.editor.32">Normal</option><option value="slow" data-i18n="scene.editor.36">Slow</option><option value="fast" data-i18n="scene.editor.37">Fast</option></select></label>
               </div>
-              <label><span data-i18n="scene.editor.38">Önceki çekimle bağlantı</span><select data-scene-field="transition"><option value="" data-i18n="scene.editor.39">Belirtilmedi</option><option value="hard cut" data-i18n="scene.editor.40">Sert kesme</option><option value="reverse angle" data-i18n="scene.editor.41">Karşı açı</option><option value="continuous" data-i18n="scene.editor.42">Aynı kadrajdan devam</option></select></label>
-              <label><span data-i18n="scene.editor.43">Ek kamera tarifi</span><textarea data-scene-field="camera" rows="2" data-i18n-placeholder="scene.editor.59" placeholder="Gerekirse serbest kamera yönlendirmesi"></textarea></label>
+              <label><span data-i18n="scene.editor.38">Link to previous shot</span><select data-scene-field="transition"><option value="" data-i18n="scene.editor.39">Unspecified</option><option value="hard cut" data-i18n="scene.editor.40">Hard cut</option><option value="reverse angle" data-i18n="scene.editor.41">Reverse angle</option><option value="continuous" data-i18n="scene.editor.42">Continuous</option></select></label>
+              <label><span data-i18n="scene.editor.43">Additional camera direction</span><textarea data-scene-field="camera" rows="2" data-i18n-placeholder="scene.editor.59" placeholder="Optional camera direction"></textarea></label>
             </details>
-            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.editor.44">Çekim içi akış ve ses</summary>
-              <label><span data-i18n="scene.editor.45">Zamanlı aksiyonlar</span><textarea data-scene-field="beats" rows="3" data-i18n-placeholder="scene.editor.60" placeholder="0: Şövalye bakar&#10;2: Gözünde yaş birikir&#10;4: Yaş düşer"></textarea></label>
-              <label><span data-i18n="scene.editor.46">Diyalog</span><textarea data-scene-field="dialogue" rows="2"></textarea></label>
-              <label><span data-i18n="scene.editor.47">Ortam ve fiziksel sesler</span><textarea data-scene-field="audio" rows="2"></textarea></label>
-              <label><span data-i18n="scene.editor.48">İzleyicinin duyduğu müzik</span><textarea data-scene-field="music" rows="2" data-i18n-placeholder="scene.editor.61" placeholder="N/A = müzik yok"></textarea></label>
+            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.editor.44">Shot timing and sound</summary>
+              <label><span data-i18n="scene.editor.45">Timed actions</span><textarea data-scene-field="beats" rows="3" data-i18n-placeholder="scene.editor.60" placeholder="0: The knight looks up&#10;2: A tear wells in the eye&#10;4: The tear falls"></textarea></label>
+              <label><span data-i18n="scene.editor.46">Dialogue</span><textarea data-scene-field="dialogue" rows="2"></textarea></label>
+              <label><span data-i18n="scene.editor.47">Ambience and physical sounds</span><textarea data-scene-field="audio" rows="2"></textarea></label>
+              <label><span data-i18n="scene.editor.48">Music heard by the audience</span><textarea data-scene-field="music" rows="2" data-i18n-placeholder="scene.editor.61" placeholder="N/A = no music"></textarea></label>
             </details>
-            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.advanced">Stil ve diğer ayrıntılar</summary>
-              <label><span data-i18n="scene.editor.style">Görsel stil</span><textarea data-scene-field="visual_style" rows="2"></textarea></label>
-              <label><span data-i18n="scene.editor.constraints">Sabit tutulacak ayrıntılar</span><textarea data-scene-field="important" rows="2"></textarea></label>
-              <label><span data-i18n="scene.editor.language">Diyalog dili</span><input data-scene-field="dialogue_lang" type="text" placeholder="auto / tr / en" /></label>
+            <details class="cinema-scene-group cinema-scene-optional"><summary data-i18n="scene.advanced">Style and other details</summary>
+              <label><span data-i18n="scene.editor.style">Visual style</span><textarea data-scene-field="visual_style" rows="2"></textarea></label>
+              <label><span data-i18n="scene.editor.constraints">Details to preserve</span><textarea data-scene-field="important" rows="2"></textarea></label>
+              <label><span data-i18n="scene.editor.language">Dialogue language</span><input data-scene-field="dialogue_lang" type="text" placeholder="auto / tr / en" /></label>
             </details>
           </div>
-          <details class="cinema-scene-preview-fold"><summary data-i18n="scene.editor.49">MiniMax H3 prompt önizlemesi</summary><pre class="cinema-scene-preview" id="cinema-scene-preview"></pre></details>
+          <details class="cinema-scene-preview-fold"><summary data-i18n="scene.editor.49">MiniMax H3 prompt preview</summary><pre class="cinema-scene-preview" id="cinema-scene-preview"></pre></details>
           <div class="row-btns">
-            <button type="button" class="btn-secondary" id="btn-cinema-scene-cancel">İptal</button>
-            <button type="button" class="cta" id="btn-cinema-scene-save">Kaydet</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-scene-cancel">Cancel</button>
+            <button type="button" class="cta" id="btn-cinema-scene-save">Save</button>
           </div>
         </div>
       </div>
@@ -1294,23 +1294,23 @@
   <div class="overlay hidden" id="view-gallery">
     <div class="gallery-panel" id="gallery-panel">
       <header>
-        <h2>Galeri</h2>
-        <div class="ios-segment gallery-kind-switch" id="gallery-kind-switch" role="group" aria-label="Galeri türü" data-i18n-aria-label="ui.gallery-kind-switch.aria-label">
+        <h2>Gallery</h2>
+        <div class="ios-segment gallery-kind-switch" id="gallery-kind-switch" role="group" aria-label="Gallery type" data-i18n-aria-label="ui.gallery-kind-switch.aria-label">
           <button type="button" class="on" data-gallery-kind="video" id="gallery-kind-video">Video</button>
-          <button type="button" data-gallery-kind="photo" id="gallery-kind-photo">Fotoğraf</button>
+          <button type="button" data-gallery-kind="photo" id="gallery-kind-photo">Photo</button>
         </div>
-        <span class="muted gallery-order-hint" id="gallery-order-hint">Tüm üretilenler · yeni → üst sol</span>
+        <span class="muted gallery-order-hint" id="gallery-order-hint">All generated clips · newest first</span>
         <span class="muted gallery-merge-hint hidden" id="gallery-merge-hint"></span>
         <span class="muted gallery-merge-count hidden" id="gallery-merge-count"></span>
-        <button type="button" class="btn-secondary" id="btn-gallery-video-select">Video seç</button>
-        <button type="button" class="btn-secondary hidden" id="btn-gallery-select-all" aria-pressed="false">Tümünü seç</button>
-        <button type="button" class="btn-secondary" id="btn-gallery-download-zip" data-i18n="gallery.downloadZip">Tümünü / seçilenleri ZIP indir</button>
-        <button type="button" class="btn-secondary hidden" id="btn-gallery-video-delete">Seçilenleri sil</button>
-        <button type="button" class="btn-secondary hidden" id="btn-gallery-photo-select">Fotoğraf seç</button>
-        <button type="button" class="btn-secondary hidden" id="btn-gallery-photo-delete">Seçilenleri sil</button>
-        <button type="button" class="btn-secondary hidden" id="btn-gallery-merge-cancel">İptal</button>
-        <button type="button" class="btn-secondary" id="btn-gallery-concat">Klipleri birleştir</button>
-        <a id="gallery-edit-video" class="btn-secondary" href="/editor" target="_blank" rel="noopener">Editar vídeos ↗</a>
+        <button type="button" class="btn-secondary" id="btn-gallery-video-select">Select videos</button>
+        <button type="button" class="btn-secondary hidden" id="btn-gallery-select-all" aria-pressed="false">Select all</button>
+        <button type="button" class="btn-secondary" id="btn-gallery-download-zip" data-i18n="gallery.downloadZip">Download all / selected as ZIP</button>
+        <button type="button" class="btn-secondary hidden" id="btn-gallery-video-delete">Delete selected</button>
+        <button type="button" class="btn-secondary hidden" id="btn-gallery-photo-select">Select photos</button>
+        <button type="button" class="btn-secondary hidden" id="btn-gallery-photo-delete">Delete selected</button>
+        <button type="button" class="btn-secondary hidden" id="btn-gallery-merge-cancel">Cancel</button>
+        <button type="button" class="btn-secondary" id="btn-gallery-concat">Combine clips</button>
+        <a id="gallery-edit-video" class="btn-secondary" href="/editor" target="_blank" rel="noopener">Edit videos ↗</a>
         <button type="button" class="menu-btn" id="btn-gallery-close">← Studio</button>
       </header>
       <div class="gallery-grid" id="gallery-grid"></div>
@@ -1325,36 +1325,32 @@
         <button type="button" class="menu-btn" id="btn-support-close">← Studio</button>
       </header>
       <section class="support-sponsor">
-        <h3 data-i18n="support.sponsorTitle">Bu stüdyoyu destekle</h3>
-        <p class="mode-hint" id="support-sponsor-body" data-i18n="support.sponsorBody">
-          Destekleriniz benim için çok önemli. Bu iş vaktimin büyük bir kısmını alıyor — her destek beni gerçekten mutlu eder ve daha fazla projenin gelmesine de katkı olur.
-        </p>
+        <h3 data-i18n="support.sponsorTitle">Support this studio</h3>
+        <p class="mode-hint" id="support-sponsor-body" data-i18n="support.sponsorBody">Your support helps me dedicate more time to Cannelia Studio, M3 Studio, and my other projects.</p>
         <section class="support-donors" id="support-donors">
-          <h3 data-i18n="support.donorsTitle">Destekleyenler</h3>
-          <p class="muted mode-hint" id="support-donors-empty" data-i18n="support.donorsEmpty">İlk bağış senin adını buraya yazar.</p>
+          <h3 data-i18n="support.donorsTitle">Sponsors</h3>
+          <p class="muted mode-hint" id="support-donors-empty" data-i18n="support.donorsEmpty">The first donation puts your name here.</p>
           <p class="support-donors-list hidden" id="support-donors-list" hidden></p>
         </section>
-        <p class="muted mode-hint" data-i18n="support.sponsorThanks">Teşekkürler — bir yıldız bile projenin bulunmasına yardım eder.</p>
+        <p class="muted mode-hint" data-i18n="support.sponsorThanks">Thank you — even a star helps others find the project.</p>
         <p class="muted mode-hint">
-          <a class="btn-secondary" href="https://github.com/erdinoral/minimax-h3-studio" target="_blank" rel="noopener noreferrer" id="support-star-link" data-i18n="support.starRepo">Depoyu yıldızla</a>
+          <a class="btn-secondary" href="https://github.com/erdinoral/minimax-h3-studio" target="_blank" rel="noopener noreferrer" id="support-star-link" data-i18n="support.starRepo">Star the repository</a>
         </p>
       </section>
-      <p class="muted mode-hint" id="support-intro" data-i18n="support.intro">
-        Bug veya fikir için GitHub’da issue aç; takip edilebilir ve kaybolmaz.
-      </p>
+      <p class="muted mode-hint" id="support-intro" data-i18n="support.intro">For bugs or ideas, open a GitHub issue so it stays trackable.</p>
       <div class="support-grid">
         <article class="support-card">
-          <h3 data-i18n="support.bugTitle">Sorun bildir</h3>
-          <p data-i18n="support.bugText">Kurulum, Start, VRAM, kuyruk, yönetmen, ses/mux… ne kırıldıysa yaz. GPU + ne yaptığın faydalı.</p>
-          <button type="button" class="btn-secondary" id="btn-support-bug">GitHub’da bug aç</button>
+          <h3 data-i18n="support.bugTitle">Report a problem</h3>
+          <p data-i18n="support.bugText">Install, Start, VRAM, queue, director, audio/mux… what broke. GPU + what you did helps.</p>
+          <button type="button" class="btn-secondary" id="btn-support-bug">Report a bug on GitHub</button>
         </article>
         <article class="support-card">
-          <h3 data-i18n="support.ideaTitle">İyileştirme / fikir</h3>
-          <p data-i18n="support.ideaText">UI, yönetmen, Plan, sinema stüdyosu, dil, workflow… neyi daha iyi yapmak istersen.</p>
-          <button type="button" class="btn-secondary" id="btn-support-idea">GitHub’da fikir aç</button>
+          <h3 data-i18n="support.ideaTitle">Improvement / idea</h3>
+          <p data-i18n="support.ideaText">UI, director, Plan, cinema studio, language, workflows… what you’d like better.</p>
+          <button type="button" class="btn-secondary" id="btn-support-idea">Suggest an idea on GitHub</button>
         </article>
       </div>
-      <p class="muted mode-hint" id="support-open-label">Açık issues:</p>
+      <p class="muted mode-hint" id="support-open-label">Open issues:</p>
       <p class="muted mode-hint">
         <a href="https://github.com/erdinoral/minimax-h3-studio/issues" target="_blank" rel="noopener" id="support-issues-link">github.com/erdinoral/minimax-h3-studio/issues</a>
       </p>
@@ -1364,17 +1360,17 @@
   <div class="overlay hidden" id="view-settings">
     <div class="gallery-panel settings-panel">
       <header>
-        <h2>Ayarlar</h2>
+        <h2>Settings</h2>
         <button type="button" class="menu-btn" id="btn-settings-close">← Studio</button>
       </header>
       <div class="settings-tabs" role="tablist" aria-label="Settings">
-        <button type="button" class="chip" role="tab" id="settings-tab-appearance" aria-controls="settings-appearance" aria-selected="true" tabindex="0" data-i18n="settings.tab.appearance">Görünüm</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-profiles" aria-controls="settings-profiles" aria-selected="false" tabindex="-1" data-i18n="settings.tab.profiles">Hazır Ayarlar</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-engine" aria-controls="settings-engine" aria-selected="false" tabindex="-1" data-i18n="settings.tab.engine">Motor</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-weights" aria-controls="settings-weights" aria-selected="false" tabindex="-1" data-i18n="settings.tab.weights">Ağırlıklar</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-loras" aria-controls="settings-loras" aria-selected="false" tabindex="-1" data-i18n="settings.tab.loras">LoRA’lar</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-director" aria-controls="settings-director" aria-selected="false" tabindex="-1" data-i18n="settings.tab.director">Yönetmen / API</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-notifications" aria-controls="settings-notifications" aria-selected="false" tabindex="-1" data-i18n="settings.tab.notifications">Bildirimler</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-appearance" aria-controls="settings-appearance" aria-selected="true" tabindex="0" data-i18n="settings.tab.appearance">Appearance</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-profiles" aria-controls="settings-profiles" aria-selected="false" tabindex="-1" data-i18n="settings.tab.profiles">Presets</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-engine" aria-controls="settings-engine" aria-selected="false" tabindex="-1" data-i18n="settings.tab.engine">Engine</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-weights" aria-controls="settings-weights" aria-selected="false" tabindex="-1" data-i18n="settings.tab.weights">Model weights</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-loras" aria-controls="settings-loras" aria-selected="false" tabindex="-1" data-i18n="settings.tab.loras">LoRAs</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-director" aria-controls="settings-director" aria-selected="false" tabindex="-1" data-i18n="settings.tab.director">Director / API</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-notifications" aria-controls="settings-notifications" aria-selected="false" tabindex="-1" data-i18n="settings.tab.notifications">Notifications</button>
       </div>
       <div class="llm-settings" id="llm-settings">
         <section role="tabpanel" id="settings-appearance" aria-labelledby="settings-tab-appearance">
@@ -1383,19 +1379,19 @@
 <h3 style="margin:0 0 .75rem">Presets</h3>
 <form id="hardware-profile">
   <div class="hardware-fields">
-    <label><span data-i18n="settings.hardwareGpu">Ekran kartı</span><select id="hardware-gpu" required><option value="" data-i18n="settings.hardwareChoose">Seçin</option><optgroup label="GeForce RTX 20"><option>RTX 2060</option><option>RTX 2060 SUPER</option><option>RTX 2070</option><option>RTX 2070 SUPER</option><option>RTX 2080</option><option>RTX 2080 SUPER</option><option>RTX 2080 Ti</option></optgroup><optgroup label="GeForce RTX 30"><option>RTX 3050</option><option>RTX 3050 Ti</option><option>RTX 3060</option><option>RTX 3060 Ti</option><option>RTX 3070</option><option>RTX 3070 Ti</option><option>RTX 3080</option><option>RTX 3080 Ti</option><option>RTX 3090</option><option>RTX 3090 Ti</option></optgroup><optgroup label="GeForce RTX 40"><option>RTX 4050</option><option>RTX 4060</option><option>RTX 4060 Ti</option><option>RTX 4070</option><option>RTX 4070 SUPER</option><option>RTX 4070 Ti</option><option>RTX 4070 Ti SUPER</option><option>RTX 4080</option><option>RTX 4080 SUPER</option><option>RTX 4090</option></optgroup><optgroup label="GeForce RTX 50"><option>RTX 5050</option><option>RTX 5060</option><option>RTX 5060 Ti</option><option>RTX 5070</option><option>RTX 5070 Ti</option><option>RTX 5080</option><option>RTX 5090</option></optgroup><optgroup label="RTX PRO"><option>RTX PRO 6000 Blackwell</option></optgroup><option value="other" data-i18n="settings.hardwareOther">Diğer</option></select></label>
-    <label><span>RAM (GB)</span><select id="hardware-ram" required><option value="" data-i18n="settings.hardwareChoose">Seçin</option><option value="4">4 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option><option value="20">20 GB</option><option value="24">24 GB</option><option value="32">32 GB</option><option value="40">40 GB</option><option value="48">48 GB</option><option value="64">64 GB</option><option value="80">80 GB</option><option value="96">96 GB</option><option value="112">112 GB</option><option value="128">128 GB</option></select></label>
-    <label><span>VRAM (GB)</span><select id="hardware-vram" required><option value="" data-i18n="settings.hardwareChoose">Seçin</option><option value="1">1 GB</option><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="5">5 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="11">11 GB</option><option value="12">12 GB</option><option value="16">16 GB</option><option value="20">20 GB</option><option value="24">24 GB</option><option value="32">32 GB</option><option value="48">48 GB</option><option value="64">64 GB</option><option value="72">72 GB</option><option value="80">80 GB</option><option value="96">96 GB</option></select></label>
+    <label><span data-i18n="settings.hardwareGpu">Graphics card</span><select id="hardware-gpu" required><option value="" data-i18n="settings.hardwareChoose">Select</option><optgroup label="GeForce RTX 20"><option>RTX 2060</option><option>RTX 2060 SUPER</option><option>RTX 2070</option><option>RTX 2070 SUPER</option><option>RTX 2080</option><option>RTX 2080 SUPER</option><option>RTX 2080 Ti</option></optgroup><optgroup label="GeForce RTX 30"><option>RTX 3050</option><option>RTX 3050 Ti</option><option>RTX 3060</option><option>RTX 3060 Ti</option><option>RTX 3070</option><option>RTX 3070 Ti</option><option>RTX 3080</option><option>RTX 3080 Ti</option><option>RTX 3090</option><option>RTX 3090 Ti</option></optgroup><optgroup label="GeForce RTX 40"><option>RTX 4050</option><option>RTX 4060</option><option>RTX 4060 Ti</option><option>RTX 4070</option><option>RTX 4070 SUPER</option><option>RTX 4070 Ti</option><option>RTX 4070 Ti SUPER</option><option>RTX 4080</option><option>RTX 4080 SUPER</option><option>RTX 4090</option></optgroup><optgroup label="GeForce RTX 50"><option>RTX 5050</option><option>RTX 5060</option><option>RTX 5060 Ti</option><option>RTX 5070</option><option>RTX 5070 Ti</option><option>RTX 5080</option><option>RTX 5090</option></optgroup><optgroup label="RTX PRO"><option>RTX PRO 6000 Blackwell</option></optgroup><option value="other" data-i18n="settings.hardwareOther">Other</option></select></label>
+    <label><span>RAM (GB)</span><select id="hardware-ram" required><option value="" data-i18n="settings.hardwareChoose">Select</option><option value="4">4 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option><option value="20">20 GB</option><option value="24">24 GB</option><option value="32">32 GB</option><option value="40">40 GB</option><option value="48">48 GB</option><option value="64">64 GB</option><option value="80">80 GB</option><option value="96">96 GB</option><option value="112">112 GB</option><option value="128">128 GB</option></select></label>
+    <label><span>VRAM (GB)</span><select id="hardware-vram" required><option value="" data-i18n="settings.hardwareChoose">Select</option><option value="1">1 GB</option><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="5">5 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="11">11 GB</option><option value="12">12 GB</option><option value="16">16 GB</option><option value="20">20 GB</option><option value="24">24 GB</option><option value="32">32 GB</option><option value="48">48 GB</option><option value="64">64 GB</option><option value="72">72 GB</option><option value="80">80 GB</option><option value="96">96 GB</option></select></label>
   </div>
   <div class="chips wrap">
-    <button type="button" class="btn-secondary" id="hardware-detect" data-i18n="settings.hardwareDetect">Donanımı algıla</button>
-    <button type="submit" class="btn-secondary" data-i18n="settings.hardwareApply">Önerilen ayarları uygula</button>
+    <button type="button" class="btn-secondary" id="hardware-detect" data-i18n="settings.hardwareDetect">Detect hardware</button>
+    <button type="submit" class="btn-secondary" data-i18n="settings.hardwareApply">Apply recommended settings</button>
   </div>
   <p class="muted mode-hint" id="hardware-summary" aria-live="polite"></p>
 </form>
 <label class="check" style="margin-top:1rem">
           <input type="checkbox" id="settings-chrome-fit" checked />
-          <span id="settings-chrome-fit-label">Pro chrome (Sahne/Direktör · chip · kare kartları)</span>
+          <span id="settings-chrome-fit-label">Professional chrome (Scene/Director · chips · square cards)</span>
         </label>
         </section>
         <section role="tabpanel" id="settings-profiles" aria-labelledby="settings-tab-profiles" hidden>
@@ -1406,7 +1402,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <div>
               <strong>ComfyUI (standalone)</strong>
-              <div class="muted" style="font-size:12px">Instala e vincula o ComfyUI direto em <code>app/ComfyUI</code> sem depender do Pinokio.</div>
+              <div class="muted" style="font-size:12px">Install and link ComfyUI directly in <code>app/ComfyUI</code> without relying on Pinokio.</div>
             </div>
             <button type="button" class="btn-secondary" onclick="navigator.clipboard?.writeText('./install_comfy.sh'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy install cmd',1600)">Copy install cmd</button>
           </div>
@@ -1474,12 +1470,12 @@
 <section id="model-downloads"></section>
 <section id="model-storage"></section>
 <details class="h3-models-advanced" id="h3-models-advanced" style="margin-top:1.25rem">
-          <summary id="h3-models-summary">Gelişmiş · H3 modelleri</summary>
-          <p class="muted mode-hint" id="h3-models-hint">Comfy’deki Load Diffusion / CLIP / VAE seçimleri. Yanlış dosya üretimi bozar. Boş = Studio varsayılanı.</p>
+          <summary id="h3-models-summary">Advanced · H3 models</summary>
+          <p class="muted mode-hint" id="h3-models-hint">Load Diffusion / CLIP / VAE selections in Comfy. The wrong file can break generation. Blank = Studio default.</p>
           <label><span id="h3-unet-label">Diffusion · FL2VA (Yeni video / Continue)</span>
             <select id="h3-unet"></select>
           </label>
-          <label><span id="h3-unet-ref-label">Diffusion · Ref2VA (Referans / Yüz)</span>
+          <label><span id="h3-unet-ref-label">Diffusion · Ref2VA (Reference / Face)</span>
             <select id="h3-unet-ref2va"></select>
           </label>
           <label><span id="h3-clip-label">CLIP / Text encoder</span>
@@ -1491,13 +1487,13 @@
           <label><span id="h3-audio-vae-label">Audio VAE</span>
             <select id="h3-audio-vae"></select>
           </label>
-          <label><span id="h3-video-decoder-label">Video çözücü · deneysel LightVAE</span>
+          <label><span id="h3-video-decoder-label">Video decoder · experimental LightVAE</span>
             <select id="h3-video-decoder"></select>
-            <small class="muted" id="h3-video-decoder-hint">Boş = mevcut VAE. Yalnızca çıkış videosunu çözer; referans kodlaması değişmez.</small>
+            <small class="muted" id="h3-video-decoder-hint">Blank = current VAE. This only decodes the output video; reference encoding is unchanged.</small>
           </label>
           <div class="chips wrap" style="margin-top:8px;gap:8px">
-            <button type="button" class="btn-secondary" id="btn-h3-models-save">Model seçimini kaydet</button>
-            <button type="button" class="btn-ghost" id="btn-h3-models-reset">Varsayılana dön</button>
+            <button type="button" class="btn-secondary" id="btn-h3-models-save">Save model selection</button>
+            <button type="button" class="btn-ghost" id="btn-h3-models-reset">Reset to default</button>
           </div>
           <p class="muted mode-hint" id="h3-models-status"></p>
 
@@ -1510,7 +1506,7 @@
         <p class="muted mode-hint" id="lora-access-status" aria-live="polite"></p>
         <p class="muted mode-hint" data-i18n="lora.filmTools">Outfit sheets and video/audio latent continuation tools are available as ComfyUI workflows.</p>
         <a class="btn-ghost" id="film-tools-link" target="_blank" rel="noopener" hidden data-i18n="lora.openFilmTools">Open film tools in ComfyUI</a>
-        <p class="muted mode-hint lora-shop-title" id="lora-shop-title">Hazır LoRA’lar — yoksa isme tıkla, Hugging Face’ten iner</p>
+        <p class="muted mode-hint lora-shop-title" id="lora-shop-title">Available LoRAs — click a name to download it from Hugging Face</p>
         <div class="lora-shop" id="lora-shop"></div>
         <section id="lora-downloads"></section>
 
@@ -1524,12 +1520,12 @@
           <input type="url" id="lora-url" placeholder="https://huggingface.co/.../foo.safetensors" />
           <button type="button" class="btn-ghost" id="btn-lora-url">URL’den al</button>
         </label>
-        <p class="muted mode-hint" id="settings-lora-hint">PC’de yoksa tek tık indirir (Hugging Face). Hazır olanlar yeşil. Üretim Ayarlar’dan seçip Uygula. SDXL/Pony/Wan/Flux listede yok.</p>
+        <p class="muted mode-hint" id="settings-lora-hint">If a LoRA is not installed, click once to download it from Hugging Face. Installed LoRAs are green. Select one and click Apply in Production Settings. SDXL, Pony, Wan, and Flux are not listed.</p>
         </section>
         <section role="tabpanel" id="settings-director" aria-labelledby="settings-tab-director" hidden>
 <h3 class="llm-settings-title">Director LLM / API keys</h3>
-        <p class="muted mode-hint" id="llm-settings-intro">1) Aktif sağlayıcıyı seç (Gemini) · 2) Key yapıştır · 3) <strong>API ayarlarını kaydet</strong>. Sadece key kaydetmek yetmez — sağlayıcı da Gemini olmalı. Video üretimi (Comfy/H3) değişmez.</p>
-        <label><span id="llm-active-label">Aktif sağlayıcı</span>
+        <p class="muted mode-hint" id="llm-settings-intro">1) Choose a provider (Gemini) · 2) Paste the key · 3) <strong>Save API settings</strong>. Saving the key alone is not enough; Gemini must also be selected. Video generation (Comfy/H3) is unchanged.</p>
+        <label><span id="llm-active-label">Active provider</span>
           <select id="llm-provider-settings">
             <option value="ollama">Ollama (yerel)</option>
             <option value="lmstudio">LM Studio (yerel)</option>
@@ -1546,17 +1542,17 @@
             <h4 class="llm-col-title">Local LLMs</h4>
             <label id="llm-ollama-url-wrap"><span id="settings-ollama-url-label">Ollama URL</span>
               <input type="text" id="llm-ollama-url" placeholder="http://127.0.0.1:11434" autocomplete="off" />
-              <small class="muted" id="settings-ollama-url-hint">Boş = varsayılan localhost · API key gerekmez</small>
+              <small class="muted" id="settings-ollama-url-hint">Blank = default localhost · no API key required</small>
             </label>
             <label id="llm-lmstudio-url-wrap" class="hidden"><span id="settings-lmstudio-url-label">LM Studio URL</span>
               <input type="text" id="llm-lmstudio-url" placeholder="http://127.0.0.1:1234/v1" autocomplete="off" />
-              <small class="muted" id="settings-lmstudio-url-hint">Local Server açık olsun · API key gerekmez</small>
+              <small class="muted" id="settings-lmstudio-url-hint">Make sure Local Server is running · no API key required</small>
             </label>
             <label id="llm-llamacpp-url-wrap" class="hidden"><span id="settings-llamacpp-url-label">llama.cpp URL</span>
               <input type="text" id="llm-llamacpp-url" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
               <small class="muted" id="settings-llamacpp-url-hint">llama-server --port 8080 · API key gerekmez</small>
             </label>
-            <label><span id="llm-default-model-label">Varsayılan model</span>
+            <label><span id="llm-default-model-label">Default model</span>
               <select id="director-model-settings"><option value="">—</option></select>
             </label>
           </div>
@@ -1567,11 +1563,11 @@
             </label>
             <label><span id="settings-nvidia-key-label">NVIDIA API key</span>
               <input type="password" id="llm-nvidia-key" placeholder="nvapi-… (build.nvidia.com)" autocomplete="off" />
-              <small class="muted" id="settings-nvidia-hint">NVIDIA NIM — OpenAI uyumlu, sk- değil</small>
+              <small class="muted" id="settings-nvidia-hint">NVIDIA NIM — OpenAI compatible, not an sk- key</small>
             </label>
             <label><span id="settings-gemini-key-label">Gemini API key</span>
               <input type="password" id="llm-gemini-key" placeholder="AIza… (aistudio.google.com/apikey)" autocomplete="off" />
-              <small class="muted" id="settings-gemini-hint">AI Studio key — Gemini Ultra üyeliği otomatik vermez</small>
+              <small class="muted" id="settings-gemini-hint">AI Studio key — does not include a Gemini Ultra subscription</small>
             </label>
             <label><span id="settings-grok-key-label">Grok (xAI) API key</span>
               <input type="password" id="llm-grok-key" placeholder="xai-… (console.x.ai)" autocomplete="off" />
@@ -1581,16 +1577,16 @@
             </label>
           </div>
         </div>
-        <button type="button" class="btn-secondary" id="btn-llm-save">API ayarlarını kaydet</button>
-        <p class="muted mode-hint" id="llm-settings-hint">Sağlayıcı + key → Kaydet. Bulut LLM VRAM kullanmaz.</p>
+        <button type="button" class="btn-secondary" id="btn-llm-save">Save API settings</button>
+        <p class="muted mode-hint" id="llm-settings-hint">Provider + key → Save. Cloud LLMs do not use VRAM.</p>
         </section>
         <section role="tabpanel" id="settings-notifications" aria-labelledby="settings-tab-notifications" hidden>
 <h3 class="llm-settings-title" id="notify-enable-title" style="margin-top:1.25rem">Telefon bildirimi (Telegram)</h3>
         <p class="muted mode-hint" id="notify-intro">
-          AkiFactory’deki bot ile aynı kanal. Üretim / seri bitince veya hata olunca Telegram’a mesaj düşer.
-          Bot’a bir kez <code>/start</code> yazmış olman gerekir.
+          Uses the same channel as the AkiFactory bot. Telegram sends a message when a render or sequence finishes or fails.
+          You must send <code>/start</code> to the bot once.
         </p>
-        <label class="check"><input type="checkbox" id="notify-enabled" /> <span id="notify-enable-label">Bildirimleri aç</span></label>
+        <label class="check"><input type="checkbox" id="notify-enabled" /> <span id="notify-enable-label">Enable notifications</span></label>
         <label><span id="notify-channel-label">Kanal</span>
           <select id="notify-provider">
             <option value="telegram">Telegram (AkiFactory bot)</option>
@@ -1599,8 +1595,8 @@
         </label>
         <div id="notify-telegram-wrap">
           <label><span id="notify-bot-token-label">Bot token</span>
-            <input type="password" id="notify-tg-token" placeholder="AkiFactory’den aktar veya yapıştır" autocomplete="off" / data-i18n-placeholder="ui.notify-tg-token.placeholder">
-            <small class="muted" id="notify-tg-token-hint">Boş bırakırsan kayıtlı token korunur</small>
+            <input type="password" id="notify-tg-token" placeholder="Import from AkiFactory or paste here" autocomplete="off" / data-i18n-placeholder="ui.notify-tg-token.placeholder">
+            <small class="muted" id="notify-tg-token-hint">Leave blank to keep the saved token</small>
           </label>
           <label><span id="notify-chat-label">Chat ID</span>
             <input type="text" id="notify-tg-chat" placeholder="8196…" autocomplete="off" />
@@ -1613,15 +1609,15 @@
           </label>
           <label><span id="notify-topic-label">Konu (topic)</span>
             <input type="text" id="notify-topic" placeholder="h3-xxxxx" autocomplete="off" />
-            <small class="muted" id="notify-subscribe-hint" data-i18n="ui.notify-subscribe-hint">Abone URL kayıttan sonra</small>
+            <small class="muted" id="notify-subscribe-hint" data-i18n="ui.notify-subscribe-hint">Subscription URL appears after saving</small>
           </label>
         </div>
         <label class="check"><input type="checkbox" id="notify-batch-done" checked /> <span id="notify-on-batch-label">Seri / kuyruk bitince bildir</span></label>
         <label class="check"><input type="checkbox" id="notify-each-clip" /> <span id="notify-on-each-label">Her klip bitince bildir (30 shot = 30 bildirim)</span></label>
         <label class="check"><input type="checkbox" id="notify-error" checked /> <span id="notify-on-error-label">Hata olunca bildir</span></label>
         <div class="batch-add-row">
-          <button type="button" class="btn-secondary" id="btn-notify-save">Bildirim ayarlarını kaydet</button>
-          <button type="button" class="btn-ghost" id="btn-notify-test">Test mesajı gönder</button>
+          <button type="button" class="btn-secondary" id="btn-notify-save">Save notification settings</button>
+          <button type="button" class="btn-ghost" id="btn-notify-test">Send test message</button>
         </div>
         <p class="muted mode-hint" id="notify-settings-hint">Tik’ler otomatik kaydolur · AkiFactory aktar → Test → Telegram’a bak.</p>
         </section>
@@ -1630,10 +1626,10 @@
   </div>
 
   <dialog id="hardware-onboarding" aria-labelledby="hardware-onboarding-title">
-    <h2 id="hardware-onboarding-title" data-i18n="settings.hardwareWelcome">Donanım kurulumu</h2>
-    <p class="muted" data-i18n="settings.hardwareSetupHint">Donanımını algıla veya listelerden seç. Uygula düğmesi eksik model dosyalarını indirme sırasına ekler.</p>
+    <h2 id="hardware-onboarding-title" data-i18n="settings.hardwareWelcome">Hardware setup</h2>
+    <p class="muted" data-i18n="settings.hardwareSetupHint">Detect your hardware or choose from the lists. Apply queues any missing model files.</p>
     <div id="hardware-onboarding-fields"></div>
-    <button type="button" class="btn-ghost" id="hardware-later" data-i18n="settings.hardwareLater">Daha sonra</button>
+    <button type="button" class="btn-ghost" id="hardware-later" data-i18n="settings.hardwareLater">Later</button>
   </dialog>
   <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
     <div class="h3-dialog-form">
@@ -1650,7 +1646,7 @@
     <div class="cinema-still-dialog" role="dialog" aria-modal="true">
       <img id="cinema-still-modal-img" alt="" />
       <div class="row-btns">
-        <a class="btn-secondary" id="cinema-still-modal-dl" href="#" download>İndir</a>
+        <a class="btn-secondary" id="cinema-still-modal-dl" href="#" download>Download</a>
         <button type="button" class="btn-secondary" id="cinema-still-modal-close">Close</button>
       </div>
     </div>
@@ -1845,12 +1841,12 @@
     <span class="sb-meta">Cannelia Studio · Local</span>
     <span class="sb-spacer"></span>
     <button type="button" class="menu-btn sys-toggle" id="sys-toggle" aria-expanded="false" aria-controls="sys-drawer-panel" aria-label="System performance" data-i18n-aria-label="sys.title">
-      <span data-i18n="sys.title">Sistem performansı</span>
+      <span data-i18n="sys.title">System performance</span>
       <span class="sys-inline" id="sys-inline" aria-hidden="true"></span>
     </button>
     <div class="sys-drawer-panel" id="sys-drawer-panel" inert>
       <div class="sys-drawer-content">
-        <div class="sysbar" id="sysbar" title="Sistem performansı">
+        <div class="sysbar" id="sysbar" title="System performance">
           <div class="sys-item"><span>CPU</span><b id="sys-cpu">—</b><meter id="sys-cpu-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
           <div class="sys-item"><span>RAM</span><b id="sys-ram">—</b><meter id="sys-ram-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
           <div class="sys-item"><span>GPU</span><b id="sys-gpu">—</b><meter id="sys-gpu-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>

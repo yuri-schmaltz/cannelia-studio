@@ -21,7 +21,7 @@
     '</div>',
     '<div id="ace-msg" class="ace-step-msg"></div>',
     '<div class="ace-step-field">',
-    '  <label for="ace-desc">Descrição da cena / clima (para o LLM)</label>',
+    '  <label for="ace-desc">Scene / mood description (for the LLM)</label>',
     '  <textarea id="ace-desc" rows="2" placeholder="Ex.: cena emocional de reencontro ao pôr do sol"></textarea>',
     '</div>',
     '<div class="ace-step-actions">',
@@ -33,25 +33,25 @@
     '  <textarea id="ace-prompt" rows="2" placeholder="cinematic warm orchestra, gentle piano, instrumental"></textarea>',
     '</div>',
     '<div class="ace-step-row">',
-    '  <div class="ace-step-field"><label for="ace-dur">Duração (s)</label><input id="ace-dur" type="number" min="5" max="360" value="60"></div>',
+    '  <div class="ace-step-field"><label for="ace-dur">Duration (s)</label><input id="ace-dur" type="number" min="5" max="360" value="60"></div>',
     '  <div class="ace-step-field"><label for="ace-bpm">BPM</label><input id="ace-bpm" type="number" min="30" max="260" value="90"></div>',
     '  <div class="ace-step-field"><label for="ace-key">Tom</label><input id="ace-key" type="text" value="F major"></div>',
     '</div>',
     '<div class="ace-step-row">',
-    '  <div class="ace-step-field"><label for="ace-title">Título</label><input id="ace-title" type="text" placeholder="Faixa 01"></div>',
+    '  <div class="ace-step-field"><label for="ace-title">Title</label><input id="ace-title" type="text" placeholder="Track 01"></div>',
     '  <div class="ace-step-field"><label for="ace-format">Formato</label><select id="ace-format"><option value="wav">wav</option><option value="mp3">mp3</option><option value="flac">flac</option></select></div>',
     '  <div class="ace-step-field"><label for="ace-lyrics">Letra</label><input id="ace-lyrics" type="text" value="[instrumental]"></div>',
     '</div>',
     '<div class="ace-step-actions">',
-    '  <button id="ace-btn-gen" type="button" class="ace-step-btn primary">Gerar música</button>',
+    '  <button id="ace-btn-gen" type="button" class="ace-step-btn primary">Generate music</button>',
     '</div>',
     '<hr class="ace-step-divider">',
     '<div class="ace-step-field">',
-    '  <label for="ace-video-path">Mixar trilha no vídeo (caminho local do MP4)</label>',
+    '  <label for="ace-video-path">Mix soundtrack into video (local MP4 path)</label>',
     '  <input id="ace-video-path" type="text" placeholder="/caminho/para/video.mp4">',
     '</div>',
     '<div class="ace-step-actions">',
-    '  <button id="ace-btn-mix" type="button" class="ace-step-btn">Mixar faixas prontas no vídeo (ducking)</button>',
+    '  <button id="ace-btn-mix" type="button" class="ace-step-btn">Mix finished tracks into video (ducking)</button>',
     '</div>',
     '<div id="ace-jobs" class="ace-step-jobs"></div>',
   ].join("\n");
@@ -79,7 +79,7 @@
       var st = await api("/api/ace-step/status");
       elBadge.textContent = st.available ? ("ativo: " + st.active_backend) : "offline";
       elBadge.className = "ace-step-badge" + (st.available ? " ok" : "");
-      setMsg(st.detail + (st.llm_available ? " LLM conectado." : " LLM indisponível (usará heurística)."));
+      setMsg(st.detail + (st.llm_available ? " LLM connected." : " LLM unavailable (using heuristic)."));
     } catch (err) {
       elBadge.textContent = "erro";
       setMsg(err.message);
@@ -190,7 +190,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ video_path: videoPath, job_ids: ready.reverse(), ducking: true }),
       });
-      setMsg("Mixagem concluída: " + res.output_file + " (" + res.download_url + ")");
+      setMsg("Mix complete: " + res.output_file + " (" + res.download_url + ")");
     } catch (err) {
       setMsg(err.message);
     }

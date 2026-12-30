@@ -118,10 +118,10 @@
     pendingDraftLoraApply = (async () => {
       if (!state.loraCatalog.length) await loadLoras();
       const spec = state.loraCatalog.find(item => item.id === DRAFT_LORA_ID || item.file === DRAFT_LORA_FILE);
-      const en = typeof window === "undefined" || window.h3Lang?.() !== "tr";
+      const en = true;
       if (!spec) throw Error(en
         ? "Draft LoRA not found. Update Studio and try again."
-        : "Taslak LoRA bulunamadı. Studio'yu güncelleyip yeniden deneyin.");
+        : "Draft LoRA not found. Update Studio and try again.");
       const companion = state.loraCatalog.find(item => item.id === DRAFT_LORA_COMPANION_ID);
       const [ready] = await Promise.all([
         downloadCatalogLora(spec, false),
@@ -139,7 +139,7 @@
       // Keep character/style adapters; replace other acceleration adapters.
       if (ids.length >= 5) throw Error(en
         ? "Free one LoRA slot for the Draft LoRA."
-        : "Taslak LoRA için bir LoRA seçim yerini boşaltın.");
+        : "Free a LoRA selection slot for the Draft LoRA.");
       syncLoraSelection([...ids, ready.id], false);
       for (const key of ["sampler", "scheduler"]) {
         const select = $(key);
@@ -159,10 +159,10 @@
 
   async function waitForDraftLora() {
     if (!await pendingDraftLoraApply) {
-      const en = typeof window === "undefined" || window.h3Lang?.() !== "tr";
+      const en = true;
       throw Error(en
         ? "Draft LoRA is not ready; try selecting Draft again."
-        : "Taslak LoRA hazır değil; Taslak seçimini tekrar deneyin.");
+        : "The Draft LoRA is not ready. Try selecting Draft again.");
     }
   }
 
@@ -492,7 +492,7 @@
     });
   }
   function uiLang() {
-    return typeof h3Lang === "function" ? h3Lang() : "tr";
+    return "en";
   }
   function uiLocale(english) {
     return { tr: "tr-TR", fr: "fr-FR", es: "es-ES", de: "de-DE" }[uiLang()] || english;
@@ -1013,20 +1013,20 @@
     const en = window.h3Lang?.() !== "tr";
     const bits = [`${jobVideoSeconds(job) || "?"}${tt("sec")} · ${job.width || "?"}×${job.height || "?"} · ${job.mode || "t2v"}`];
     if (job.h3_models?.unet) bits.push(`Model: ${job.h3_models.unet}`);
-    if (job.steps != null) bits.push(`${en ? "Steps" : "Adım"}: ${job.steps} · ${job.sampler || ""}`);
+    if (job.steps != null) bits.push(`Steps: ${job.steps} · ${job.sampler || ""}`);
     const spectrum = job.effective_spectrum;
-    if (spectrum) bits.push(spectrum.enabled ? `Spectrum: ${spectrum.video_blend_weight != null && Number.isFinite(Number(spectrum.video_blend_weight)) ? Math.round(Number(spectrum.video_blend_weight)*100)+'%' : (en?'on':'açık')}` : `Spectrum: ${en?'off':'kapalı'}`);
+    if (spectrum) bits.push(spectrum.enabled ? `Spectrum: ${spectrum.video_blend_weight != null && Number.isFinite(Number(spectrum.video_blend_weight)) ? Math.round(Number(spectrum.video_blend_weight)*100)+'%' : 'on'}` : `Spectrum: off`);
     if (job.mode === 'continuum') {
       const chunks = job.native_context_chunks || job.continuum_prompts?.length || 1;
       bits.push(`${en ? 'Native sequence' : 'Native sekans'}: ${chunks} × ${job.continuum_chunk_seconds || job.duration || '?'}${tt('sec')}`);
-      if (job.continuity_method === 'native_prefix' || job.continuum_resume) bits.push(en ? 'Continuation: saved native context' : 'Devam: kaydedilmiş native bağlam');
-      else if (job.continuity_method === 'native_latent_tail') bits.push(en ? 'Native video/audio tail · 22 frames' : 'Doğal görüntü/ses bağlamı · 22 kare');
-      else if (job.continue_from) bits.push(en ? 'Between jobs: previous last frame' : 'İşler arası: önceki son kare');
+      if (job.continuity_method === 'native_prefix' || job.continuum_resume) bits.push('Continuation: saved native context');
+      else if (job.continuity_method === 'native_latent_tail') bits.push('Native video/audio tail · 22 frames');
+      else if (job.continue_from) bits.push('Between jobs: previous last frame');
       const storage = job.continuum_storage;
       if (storage?.state === 'verified') {
         bits.push(en
           ? `Run storage (current): ${storage.saved_chunks} chunks · ${storage.reused_chunks} reused · ${storage.generated_chunks} generated`
-          : `Güncel run kaydı: ${storage.saved_chunks} bölüm · ${storage.reused_chunks} yeniden kullanıldı · ${storage.generated_chunks} üretildi`);
+          : `Current run record: ${storage.saved_chunks} sections · ${storage.reused_chunks} reused · ${storage.generated_chunks} generated`);
       } else if (storage?.state === 'native') {
         bits.push(en
           ? `Native tail state: ${storage.saved_chunks} sections`
@@ -1034,16 +1034,16 @@
       } else if (storage?.state === 'prefix_verified') {
         bits.push(en
           ? `Saved prefix verified: ${storage.saved_chunks} sections`
-          : `Kayıtlı ön ek doğrulandı: ${storage.saved_chunks} bölüm`);
+          : `Saved prefix verified: ${storage.saved_chunks} sections`);
       } else if (storage && ['missing', 'unverified'].includes(storage.state)) {
         bits.push(en
           ? `Storage not verified: ${storage.reason || 'resume compatibility is unknown'}`
-          : `Kayıt doğrulanmadı: ${storage.reason || 'devam uyumluluğu bilinmiyor'}`);
+          : `Record not verified: ${storage.reason || 'continuation compatibility is unknown'}`);
       } else if (storage?.state === 'saving') {
-        bits.push(en ? 'Storage verification pending' : 'Kayıt doğrulaması bekleniyor');
+        bits.push('Storage verification pending');
       }
       if (job.continuum_reference_size) bits.push(`${en ? 'Reference size' : 'Referans boyutu'}: ${job.continuum_reference_size}`);
-      if (job.continuum_grouping === 'chapter') bits.push(en ? 'One sequence per chapter' : 'Bölüm başına tek sekans');
+      if (job.continuum_grouping === 'chapter') bits.push('One sequence per chapter');
     }
     const names = String(job.effective_lora_name ?? job.lora_name ?? "").split("|").filter(Boolean);
     const strengths = job.effective_lora_strength;
@@ -1256,10 +1256,10 @@
       ? { scene: "Sahne", director: "Direktör", music: "Müzik Klibi" }
       : { scene: "Scene", director: "Director", music: "Music Video" };
     $("director-dock").dataset.workspace = workspace;
-    $("director-target").textContent = (tr ? "Çalışılan bölüm · " : "Working in · ") + names[workspace];
+    $("director-target").textContent = "Working in · " + names[workspace];
     const label = document.querySelector('[data-director-text="llmSettings"]');
-    if (label) label.textContent = tr ? "Yönetmen LLM" : "Director LLM";
-    $("director-msg").placeholder = tr ? names[workspace] + " için ne yapmak istiyorsun?" : "What would you like to create in " + names[workspace] + "?";
+    if (label) label.textContent = "Director LLM";
+    $("director-msg").placeholder = "What would you like to create in " + names[workspace] + "?";
     syncProjectChips();
   }
 
@@ -2089,7 +2089,7 @@
             const file = htmlEsc(im.file || "");
             const vehicleAngle = kind === "vehicle" && /_(front|rear|right|left)\.png$/i.exec(im.file || "");
             const angleLabels = document.documentElement.lang === "tr"
-              ? {front: "Ön", rear: "Arka", right: "Sağ yan", left: "Sol yan"}
+              ? {front: "Front", rear: "Back", right: "Right side", left: "Left side"}
               : {front: "Front", rear: "Rear", right: "Right side", left: "Left side"};
             return (
               '<figure class="cinema-asset">' +
@@ -3069,13 +3069,13 @@
         ? (cinemaStudioMode() === 'seamless' && globalThis.H3DirectorChains?.sequenceGroups
             ? globalThis.H3DirectorChains.sequenceGroups(shots).map((group, chainIndex) =>
                 '<section class="director-sequence"><div class="director-sequence-head"><div class="director-sequence-title"><h3>' + htmlEsc('Scene ' + (chainIndex + 1)) +
-                '</h3>' + (group.shots[0] ? '<span class="idx">' + htmlEsc(String(cinemaClipSeconds(group.shots[0])) + ' s') + '</span><span class="cinema-shot-link muted">' + (group.shots[0].mode === 'continue' ? tt('filmMode.linkCont') : tt('filmMode.linkNew')) + '</span>' : '') + '</div><span class="muted">' + htmlEsc(uiLang() !== 'tr' ? 'New video' : 'Yeni video → sırayla işlenen devam bölümleri') + '</span></div>' +
+                '</h3>' + (group.shots[0] ? '<span class="idx">' + htmlEsc(String(cinemaClipSeconds(group.shots[0])) + ' s') + '</span><span class="cinema-shot-link muted">' + (group.shots[0].mode === 'continue' ? tt('filmMode.linkCont') : tt('filmMode.linkNew')) + '</span>' : '') + '</div><span class="muted">' + htmlEsc('New video') + '</span></div>' +
                 group.shots.map((s, i) => {
-                  const promptHtml = '<details class="director-section-prompt"><summary>' + htmlEsc((uiLang() !== 'tr' ? 'Section prompt ' : 'Bölüm promptu ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>';
+                  const promptHtml = '<details class="director-section-prompt"><summary>' + htmlEsc(('Section prompt ') + (i + 1)) + '</summary><textarea data-director-prompt="' + htmlEsc(s.id) + '" aria-label="Continuum prompt">' + htmlEsc(s.text || '') + '</textarea></details>';
                   const cardHtml = cinemaShotHtml(s, globalIndexStart + shots.indexOf(s), shots.indexOf(s), n);
                   return cardHtml.endsWith('</article>') ? cardHtml.slice(0, -10) + promptHtml + '</article>' : cardHtml + promptHtml;
                 }).join('') +
-                '<button type="button" class="btn-secondary" data-add-continuum-section="' + htmlEsc(group.shots[group.shots.length - 1].id) + '">' + htmlEsc(uiLang() !== 'tr' ? '+ Continuation section' : '+ Devam bölümü') + '</button></section>').join('')
+                '<button type="button" class="btn-secondary" data-add-continuum-section="' + htmlEsc(group.shots[group.shots.length - 1].id) + '">' + htmlEsc('+ Continuation section') + '</button></section>').join('')
             : shots.map((s, i) => cinemaShotHtml(s, globalIndexStart + i, i, n)).join(''))
         : '<p class="muted cinema-chapter-empty">' + htmlEsc(tt("cinema.chapterEmpty")) + "</p>";
     const tools =
@@ -3625,7 +3625,7 @@
 
   async function directorGallery() {
     const response = await fetch("/api/gallery");
-    if (!response.ok) throw Error("Falha ao consultar as tomadas.");
+    if (!response.ok) throw Error("Could not load takes.");
     const data = await response.json();
     return [...(state.jobs || []), ...(data.items || [])];
   }
@@ -4661,7 +4661,7 @@ async function saveAllCinemaAssetsToLibrary() {
       const meta = cinemaKindMeta(kind);
       for (const asset of c[meta.key] || []) {
         if (!asset?.id) continue;
-        if (ensureCinema().film_id !== c.film_id) throw Error("Cópia interrompida após troca de filme.");
+        if (ensureCinema().film_id !== c.film_id) throw Error("Copy interrupted after the active film changed.");
         try {
           await saveCinemaAssetToLibrary(meta.kind, asset.id, { quiet: true });
           n += 1;
@@ -4671,7 +4671,7 @@ async function saveAllCinemaAssetsToLibrary() {
       }
     }
     await loadCinemaLibrary();
-    toast(failed.length ? `${n} referências salvas. Falhas: ${failed.join(", ")}` : tf("cinema.savedAllLib", { n: String(n) }));
+    toast(failed.length ? `${n} referências salvas. Failures: ${failed.join(", ")}` : tf("cinema.savedAllLib", { n: String(n) }));
     return n;
   }
 
@@ -6298,9 +6298,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   function updateDirectorActivity(token, stage, detail = "") {
     if (token !== directorActivityToken) return;
-    const labels = document.documentElement.lang === "tr"
-      ? { thinking: "Düşünüyor", writing: "Yanıtı hazırlıyor", applying: "Uyguluyor", queueing: "Üretime aktarıyor", rewriting: "Planı düzenliyor", connecting: "Yönetmene bağlanıyor" }
-      : { thinking: "Thinking", writing: "Preparing response", applying: "Applying", queueing: "Sending to production", rewriting: "Revising the plan", connecting: "Connecting to the director" };
+    const labels = { thinking: "Thinking", writing: "Preparing response", applying: "Applying", queueing: "Sending to production", rewriting: "Revising the plan", connecting: "Connecting to the director" };
     $("director-activity").hidden = false;
     $("director-activity").dataset.stage = stage;
     $("director-activity-label").textContent = labels[stage] || labels.thinking;
@@ -7432,9 +7430,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
             : nvidiaWarn || `${provider} · ${activeModel}`;
         setDirectorUi(true, label);
         if (!$("director-log").children.length && s.opening && !state.directorSessions.length) {
-          appendDirectorMsg("assistant", document.documentElement.lang === "tr"
-            ? "Ne yapmak istediğini anlat. Açık bölümün ayarları ve referanslarıyla bir plan hazırlayıp aynı bölümde üretime aktarabilirim."
-            : "Tell me what you want to create. I can prepare a plan using the active workspace's settings and references, then send it to production there.");
+          appendDirectorMsg("assistant", "Tell me what you want to create. I can prepare a plan using the active workspace's settings and references, then send it to production there.");
         }
       } else {
         const why = s.detail || "";
@@ -8463,7 +8459,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         if (target === "music") {
           applied = await window.H3MusicProduction?.applyDirector?.(texts, { queue });
         } else {
-          toast(document.documentElement.lang === "tr" ? "Bu bölüm geliştirme aşamasında." : "This workspace is in development.");
+          toast("This workspace is in development.");
         }
         if (applied) {
           if (queue) setDirectorOpen(false);
@@ -8846,7 +8842,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   function renderJobs() {
     if (state.queueDragging) return;
     const ul = $("job-list");
-    // Active = eski üretim sırası (FIFO). Finished = yeniler üstte (40 cap), durumdan bağımsız.
+    // Active jobs are FIFO. Finished jobs show newest first (up to 40), regardless of status.
     const byRecent = (a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0);
     const filmId = String(ensureCinema().film_id || "");
     const laneJobs = state.jobs.filter((j) => {
@@ -8995,17 +8991,17 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           reroll.className = "btn-ghost";
           reroll.title = uiLang() === "en"
             ? "Keep earlier saved chunks and regenerate this chunk and everything after it"
-            : "Önceki bölümleri korur; seçilen bölümü ve sonrasını yeniden üretir";
+            : "Keeps earlier sections and regenerates the selected section and everything after it";
           reroll.onclick = async (e) => {
             e.stopPropagation();
             const raw = window.prompt(
-              uiLang() === "en" ? `Regenerate from chunk (1–${j.continuum_prompts.length}):` : `Yeniden üretimin başlayacağı bölüm (1–${j.continuum_prompts.length}):`,
+              `Regenerate from chunk (1–${j.continuum_prompts.length}):`,
               String(j.continuum_prompts.length)
             );
             if (raw == null) return;
             const chunk = Number(raw);
             if (!Number.isInteger(chunk) || chunk < 1 || chunk > j.continuum_prompts.length) {
-              toast(uiLang() === "en" ? "Enter a valid chunk number." : "Geçerli bir bölüm numarası girin.");
+              toast("Enter a valid chunk number.");
               return;
             }
             reroll.disabled = true;
@@ -9016,7 +9012,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
               });
               const data = await response.json().catch(() => ({}));
               if (!response.ok) throw new Error(errDetail(data));
-              toast(uiLang() === "en" ? "Continuum regeneration queued as a new take." : "Continuum yeniden üretimi yeni take olarak kuyruğa alındı.");
+              toast("Continuum regeneration queued as a new take.");
               await refreshJobs();
             } catch (error) {
               toast(String(error.message || error));
@@ -9220,7 +9216,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           setProgress(0, "hata", true);
           scheduleHideProgress(2200);
         } else {
-          // Job removed from list (geçmiş temiz / reset)
+          // Job removed from list (history cleared / reset)
           hideProgressNow();
           tToast("prod.ready");
         }
@@ -10032,7 +10028,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       await waitForDraftLora();
       if (!speedSettingsApplied) throw Error(window.h3Lang?.() !== "tr"
         ? "Acceleration settings could not be saved; retry before generating."
-        : "Hızlandırma ayarı kaydedilemedi; üretmeden önce tekrar deneyin.");
+        : "Could not save acceleration settings. Try again before generating.");
       await h3AccelerationLatestSave;
       const faceLockOn = !!$("face-lock-chain")?.checked && state.faceImages.length > 0;
       const body = {
@@ -10099,7 +10095,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         const checkResponse = await fetch(`/api/jobs/${encodeURIComponent(body.continue_from_job_id)}/continuation-check?method=${encodeURIComponent(body.continuation_method || "standard")}`);
         const check = await checkResponse.json().catch(() => ({}));
         if (!checkResponse.ok || !check.ready) {
-          throw Error(check.reason || errDetail(check) || (window.h3Lang?.() !== "tr" ? "Could not verify continuation source." : "Kaynak devamı doğrulanamadı."));
+          throw Error(check.reason || errDetail(check) || ("Could not verify continuation source."));
         }
       }
       const r = await fetch("/api/generate", {
@@ -10282,7 +10278,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (!state.loraCatalog.length) await loadLoras();
       const spec = readyLora(DRAFT_LORA_ID);
       if (!spec) throw Error(document.documentElement.lang === "tr"
-        ? "Taslak ve Orta için Ayarlar’dan Pika H3 Flex LoRA’yı indirin."
+        ? "Download the Pika H3 Flex LoRA from Settings for the Draft and Medium presets."
         : "Download the Pika H3 Flex LoRA in Settings for Draft and Medium.");
       return { lora_id: spec.id, lora_name: spec.file, lora_strength: 1,
         lora_strengths: { [spec.file]: 1 }, steps: DRAFT_LORA_STEPS,
@@ -10344,7 +10340,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         const items = catalog.filter(spec => spec.id && spec.file && spec.ready && loraCategory(spec) === category);
         if (!items.length) return "";
         return `<details class="lora-category" data-category="${htmlEsc(category)}" ${expanded.has(category) && !checks.querySelector(`details[data-category="${CSS.escape(category)}"][data-search-opened]`) ? "open" : ""}><summary>${htmlEsc(loraCategoryLabel(category))}</summary><div class="lora-category-items">` +
-          items.map(spec => `<div class="lora-pick-row"><label><input type="checkbox" aria-label="${htmlEsc(spec.label)}" value="${htmlEsc(spec.id)}" ${selected.has(spec.id) ? "checked" : ""} /> ${htmlEsc(spec.label)}</label><input type="number" data-lora-weight="${htmlEsc(spec.file)}" aria-label="${htmlEsc(spec.label)} ${window.h3Lang?.() !== "tr" ? "weight" : "ağırlık"}" min="-6" max="6" step="0.05" value="${loraWeight(spec)}" style="width:75px" /></div>`).join("") + "</div></details>";
+          items.map(spec => `<div class="lora-pick-row"><label><input type="checkbox" aria-label="${htmlEsc(spec.label)}" value="${htmlEsc(spec.id)}" ${selected.has(spec.id) ? "checked" : ""} /> ${htmlEsc(spec.label)}</label><input type="number" data-lora-weight="${htmlEsc(spec.file)}" aria-label="${htmlEsc(spec.label)} ${"weight"}" min="-6" max="6" step="0.05" value="${loraWeight(spec)}" style="width:75px" /></div>`).join("") + "</div></details>";
       }).join("");
       applyLoraSearch(hostId);
       const syncLoraChecks = () => {
@@ -10552,7 +10548,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const host = $("h3-engine-control");
     if (!host) return;
     const en = window.h3Lang?.() !== "tr";
-    host.innerHTML = `<h3>${en ? "Video engine" : "Video motoru"}</h3><div class="h3-engine-switch" role="group" aria-label="Video engine">${[["minimax", "MiniMax H3"], ["singularity", "H3 Singularity"]].map(([id, label]) => `<button type="button" data-engine="${id}" aria-pressed="${engine.active === id}" ${id === "singularity" && !engine.singularity_ready ? "disabled" : ""}>${label}</button>`).join("")}</div><p class="muted">${en ? "Active" : "Aktif"}: <strong>${engine.active === "singularity" ? "H3 Singularity" : engine.active === "minimax" ? "MiniMax H3" : (en ? "Custom models" : "Özel modeller")}</strong> · ${en ? "Applies to new Scene and Director jobs." : "Yeni Sahne ve Direktör üretimlerinde geçerli."}</p><p class="muted">${engine.singularity_ready ? (en ? "Singularity installed; no download needed." : "Singularity yüklü; yeniden indirme gerekmiyor.") : (en ? "Download Singularity below to enable it." : "Singularity için aşağıdan modeli indir.")}</p>`;
+    host.innerHTML = `<h3>${en ? "Video engine" : "Video motoru"}</h3><div class="h3-engine-switch" role="group" aria-label="Video engine">${[["minimax", "MiniMax H3"], ["singularity", "H3 Singularity"]].map(([id, label]) => `<button type="button" data-engine="${id}" aria-pressed="${engine.active === id}" ${id === "singularity" && !engine.singularity_ready ? "disabled" : ""}>${label}</button>`).join("")}</div><p class="muted">"Active": <strong>${engine.active === "singularity" ? "H3 Singularity" : engine.active === "minimax" ? "MiniMax H3" : "Custom models"}</strong> · "Applies to new Scene and Director jobs."</p><p class="muted">${engine.singularity_ready ? "Singularity installed; no download needed." : "Download Singularity below to enable it."}</p>`;
     host.onclick = async event => {
       const button = event.target.closest("button[data-engine]");
       if (!button || button.disabled) return;
@@ -10588,15 +10584,15 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         sparse: "Speeds up attention. The first steps look at the whole frame. Later steps look only at the parts that matter and skip the rest. The picture does the same job with less work.",
         sage: "Runs the attention math by a shorter path. Same job, less time and memory. Turn it off if this GPU does not support it or the picture comes out wrong.",
       } : {
-        spectrum: "Üretimi hızlandırır. Her adımı baştan hesaplamak yerine bir kısmını bir önceki adımdan tahmin eder. Pay yükseldikçe hız artar, hareket ve ağız biraz değişebilir. Uzatılabilir Continuum işinde kullanılmaz.",
-        blend: "Her adımın ne kadarının tahmin edileceği. 0 adımı tam hesaplar. 1 neredeyse tüm adımı tahmin eder. Ses payı 0 kalır. Yeni işlerde geçerli.",
-        sparse: "Dikkati hızlandırır. İlk adımlar bütün kareye bakar. Sonrakiler yalnızca önemli bölgelere bakar, gerisini atlar. Görüntü aynı işi daha kısa hesapla görür.",
-        sage: "Dikkat hesabını daha kısa bir yoldan yapar. Aynı işi daha az süre ve bellekle görür. Kart desteklemezse ya da görüntü bozulursa kapat.",
+        spectrum: "Speeds up generation by predicting part of each step from the previous one. Higher values are faster but may slightly change motion and mouths. Not used for extendable Continuum jobs.",
+        blend: "How much of each step to predict. 0 computes the full step; 1 predicts almost all of it. Audio blend stays at 0. Applies to new jobs.",
+        sparse: "Speeds up attention. Early steps look at the full frame; later steps focus on important regions and skip the rest.",
+        sage: "Uses a faster attention calculation with less time and memory. Turn it off if the GPU does not support it or image quality suffers.",
       };
       const paint = () => {
         const weight = Number(current.spectrum_blend_weight ?? 0.5);
         const presets = current.spectrum_presets || [{id:"light",blend_weight:0.25},{id:"balanced",blend_weight:0.5},{id:"strong",blend_weight:0.75}];
-        panel.innerHTML = `<label class="h3-spectrum-row"><span class="h3-spectrum-name">Spectrum</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Spectrum" id="h3-spectrum-enabled" data-acceleration="spectrum" ${current.spectrum_enabled ? "checked" : ""} ${current.spectrum_installed ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.spectrum)}</label><fieldset class="h3-spectrum-blend" ${current.spectrum_installed ? "" : "disabled"}><legend>${en ? "Video prediction blend" : "Video tahmin payı"}</legend>${infoTipHtml(tips.blend)}<div class="h3-spectrum-presets">${[...presets,{id:"custom"}].map(p => `<button type="button" data-spectrum-preset="${p.id}" aria-pressed="${(current.spectrum_preset || "balanced") === p.id}">${labels[p.id]}${p.blend_weight == null ? "" : `<span>${Number(p.blend_weight).toFixed(2)}</span>`}</button>`).join("")}</div><div class="h3-spectrum-value"><input type="range" min="0" max="1" step="0.01" value="${weight}" data-spectrum-range aria-label="${en ? "Video prediction blend" : "Video tahmin payı"}"><input type="number" min="0" max="1" step="0.01" value="${weight}" data-spectrum-weight aria-label="${en ? "Custom prediction blend" : "Özel tahmin payı"}"></div></fieldset><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sol Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sol Attention" id="h3-sparse-enabled" data-acceleration="sparse" ${current.sparse_enabled ? "checked" : ""}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sparse)}</label><p class="muted">${en ? "After the first steps it looks only at the parts that matter." : "İlk adımlardan sonra yalnızca önemli bölgelere bakar."}</p><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sage Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sage Attention" id="h3-sage-enabled" data-acceleration="sage" ${current.sage_enabled && current.sage_available ? "checked" : ""} ${current.sage_available ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sage)}</label><p class="muted">${current.sage_available ? (en ? "Shortens the attention math on this GPU." : "Bu kartta dikkat hesabını kısaltır.") : (en ? "Not installed or not supported by this GPU." : "Kurulu değil ya da bu kart desteklemiyor.")}</p>`;
+        panel.innerHTML = `<label class="h3-spectrum-row"><span class="h3-spectrum-name">Spectrum</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Spectrum" id="h3-spectrum-enabled" data-acceleration="spectrum" ${current.spectrum_enabled ? "checked" : ""} ${current.spectrum_installed ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.spectrum)}</label><fieldset class="h3-spectrum-blend" ${current.spectrum_installed ? "" : "disabled"}><legend>"Video prediction blend"</legend>${infoTipHtml(tips.blend)}<div class="h3-spectrum-presets">${[...presets,{id:"custom"}].map(p => `<button type="button" data-spectrum-preset="${p.id}" aria-pressed="${(current.spectrum_preset || "balanced") === p.id}">${labels[p.id]}${p.blend_weight == null ? "" : `<span>${Number(p.blend_weight).toFixed(2)}</span>`}</button>`).join("")}</div><div class="h3-spectrum-value"><input type="range" min="0" max="1" step="0.01" value="${weight}" data-spectrum-range aria-label=""Video prediction blend""><input type="number" min="0" max="1" step="0.01" value="${weight}" data-spectrum-weight aria-label=""Custom prediction blend""></div></fieldset><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sol Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sol Attention" id="h3-sparse-enabled" data-acceleration="sparse" ${current.sparse_enabled ? "checked" : ""}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sparse)}</label><p class="muted">${en ? "After the first steps it looks only at the parts that matter." : "After the first steps it looks only at the parts that matter."}</p><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sage Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sage Attention" id="h3-sage-enabled" data-acceleration="sage" ${current.sage_enabled && current.sage_available ? "checked" : ""} ${current.sage_available ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sage)}</label><p class="muted">${current.sage_available ? "Shortens the attention math on this GPU." : "Not installed or not supported by this GPU."}</p>`;
       };
       const save = async changes => {
         panel.querySelectorAll("button, input").forEach(control => control.disabled = true);
@@ -10621,7 +10617,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         if (!target.matches("[data-spectrum-range], [data-spectrum-weight]")) return;
         const value = Number(target.value);
         if (!target.value.trim() || !target.validity.valid || !Number.isFinite(value) || value < 0 || value > 1) {
-          toast(en ? "Enter a value between 0 and 1." : "0 ile 1 arasında bir değer gir.");
+          toast("Enter a value between 0 and 1.");
           paint(); return;
         }
         await save({spectrum_preset:"custom", spectrum_blend_weight:value});
@@ -10640,8 +10636,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const response = await fetch("/api/h3-models/optional");
       if (!response.ok) return;
       const data = await response.json();
-      host.innerHTML = `<h4>${english ? "Optional base models" : "İsteğe bağlı ana modeller"}</h4>` + data.models.map(model =>
-        `<div class="film-asset"><strong>${htmlEsc(model.label)}</strong><p>${model.ready ? (english ? "Installed. Select H3 Singularity using the engine switch above. Experimental." : "Yüklü. Üstteki motor seçicisinden H3 Singularity’yi seç. Deneysel.") : (english ? "21 GB download. Experimental. Installing does not change the active engine." : "21 GB indirme. Deneysel. İndirme aktif motoru değiştirmez.")}</p><a href="${htmlEsc(model.source)}" target="_blank" rel="noopener">${english ? "Model page" : "Model sayfası"}</a><p>${model.ready ? (english ? "Installed" : "Yüklü") : model.phase === "verifying" ? (english ? "Checking SHA256…" : "SHA256 doğrulanıyor…") : `${model.progress}%`}</p>${model.error ? `<p>${htmlEsc(model.error)}</p>` : ""}<button type="button" class="btn-secondary" data-optional-download="${htmlEsc(model.id)}" ${model.ready || model.busy ? "disabled" : ""}>${model.ready ? (english ? "Installed" : "Yüklü") : model.busy ? (english ? "Downloading…" : "İndiriliyor…") : (english ? "Download optional model" : "İsteğe bağlı modeli indir")}</button></div>`).join("");
+      host.innerHTML = `<h4>${"Optional base models"}</h4>` + data.models.map(model =>
+        `<div class="film-asset"><strong>${htmlEsc(model.label)}</strong><p>${model.ready ? "Installed. Select H3 Singularity using the engine switch above. Experimental." : "21 GB download. Experimental. Installing does not change the active engine."}</p><a href="${htmlEsc(model.source)}" target="_blank" rel="noopener">${"Model page"}</a><p>${model.ready ? "Installed" : model.phase === "verifying" ? "Checking SHA256…" : `${model.progress}%`}</p>${model.error ? `<p>${htmlEsc(model.error)}</p>` : ""}<button type="button" class="btn-secondary" data-optional-download="${htmlEsc(model.id)}" ${model.ready || model.busy ? "disabled" : ""}>${model.ready ? "Installed" : model.busy ? "Downloading…" : "Download optional model"}</button></div>`).join("");
       host.onclick = async event => {
         const download = event.target.dataset.optionalDownload;
         if (download) {
@@ -13389,7 +13385,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   document.addEventListener("h3-lang", () => {
     const engineHeading = $("h3-engine-control")?.querySelector('h3');
-    if (engineHeading) engineHeading.textContent = window.h3Lang?.() !== 'tr' ? 'Video engine' : 'Video motoru';
+    if (engineHeading) engineHeading.textContent = 'Video engine';
     if ($("h3-engine-control")) void renderH3Acceleration($("h3-engine-control"));
     syncGalleryPhotoToolbar();
     syncGalleryVideoToolbar();
@@ -13452,7 +13448,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   setPostPass(state.postPass);
   setProduceMode("t2v");
   syncChromeFitFromStorage();
-  // Açılış / yenileme: player hattı sıfır; Comfy kuyruğuna dokunulmaz
+  // Startup / refresh resets the player state without touching the Comfy queue
   clearPlayer({ quiet: true });
   setDirectorOpen(false);
   syncDirectorDockHeight();
@@ -13486,14 +13482,14 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   const projectRequest = async (url, options) => {
     const response = await fetch(url, options);
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Falha ao acessar projetos");
+    if (!response.ok) throw new Error(data.detail || "Could not access projects");
     return data;
   };
   const renderProjectList = (projects) => {
     const active = localStorage.getItem(PROJECT_KEY) || "";
     projectList.innerHTML = "";
     if (!projects.length) {
-      projectList.innerHTML = '<span class="muted">Nenhum projeto ainda.</span>';
+      projectList.innerHTML = '<span class="muted">No projects yet.</span>';
       return;
     }
     projects.forEach((project) => {
@@ -13501,7 +13497,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       button.type = "button";
       button.className = `project-item${project.id === active ? " active" : ""}`;
       button.setAttribute("role", "menuitem");
-      button.innerHTML = `<span>${escapeHtml(project.name)}</span><small>${project.status === "active" ? "Ativo" : "Arquivado"}</small>`;
+      button.innerHTML = `<span>${escapeHtml(project.name)}</span><small>${project.status === "active" ? "Active" : "Archived"}</small>`;
       button.addEventListener("click", () => {
         localStorage.setItem(PROJECT_KEY, project.id);
         projectName.textContent = project.name;
@@ -13549,7 +13545,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     $("focus-video").hidden = true;
     $("focus-video").removeAttribute("src");
     $("focus-empty").hidden = false;
-    $("focus-empty").innerHTML = "Preview da cena<br><small>Gere um take para visualizar o resultado aqui.</small>";
+    $("focus-empty").innerHTML = "Scene preview<br><small>Create a take to see the result here.</small>";
     $("creative-focus").classList.remove("hidden");
     $("project-menu").classList.add("hidden");
     try {
@@ -13559,7 +13555,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   const renderFocusTakes = (takes) => {
     const list = $("focus-takes");
     list.innerHTML = "";
-    if (!takes.length) { list.textContent = "Nenhum take criado."; return; }
+    if (!takes.length) { list.textContent = "No takes created."; return; }
     takes.forEach((take) => {
       const item = document.createElement("div");
       item.className = "focus-take-item";
@@ -13581,7 +13577,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           video.hidden = false; $("focus-empty").hidden = true; video.load();
         } else {
           video.removeAttribute("src"); video.hidden = true; $("focus-empty").hidden = false;
-          $("focus-empty").innerHTML = `Take v${take.version}: ${escapeHtml(take.status)}<br><small>O preview ficará disponível quando a geração terminar.</small>`;
+          $("focus-empty").innerHTML = `Take v${take.version}: ${escapeHtml(take.status)}<br><small>The preview will be available when generation finishes.</small>`;
         }
       });
       list.appendChild(item);
@@ -13595,7 +13591,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: $("focus-prompt").value })
       });
-      focusScene.prompt = $("focus-prompt").value; toast("Cena salva");
+      focusScene.prompt = $("focus-prompt").value; toast("Scene saved");
     } catch (error) { toast(error.message); }
   });
   $("btn-focus-generate")?.addEventListener("click", async () => {
@@ -13639,7 +13635,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-focus-compare")?.addEventListener("click", () => {
     if (focusCompareTakes.length !== 2) return;
     const [a, b] = focusCompareTakes;
-    if (a.status !== "done" || b.status !== "done" || !a.job_id || !b.job_id) return toast("Os dois takes precisam estar concluídos");
+    if (a.status !== "done" || b.status !== "done" || !a.job_id || !b.job_id) return toast("Both takes must be complete.");
     $("focus-video").hidden = true; $("focus-empty").hidden = true;
     $("focus-compare").classList.remove("hidden");
     $("focus-video-a").src = `/api/clips/${encodeURIComponent(a.job_id)}/video`;
@@ -13667,7 +13663,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (projectMenuOpen) void refreshProjects();
   });
   $("btn-project-new")?.addEventListener("click", async () => {
-    const name = window.prompt("Nome do projeto:");
+    const name = window.prompt("Project name:");
     if (!name?.trim()) return;
     try {
       const project = await projectRequest("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim() }) });
