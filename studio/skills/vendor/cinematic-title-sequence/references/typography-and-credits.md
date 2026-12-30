@@ -1,212 +1,212 @@
-# 电影片头与预告字体系统
+# Movie Title Sequence and Trailer Typography System
 
-生成最终 Prompt 时读取。目标是让片名、角色卡、卖点短句和署名成为画面设计，而不是同一种粗黑字反复淡入。H3 不调用本机字体文件；用字形类别、骨架、粗细、字宽、字距、端点、材质、尺度、空间和运动描述可见结果。
+Read when generating the final Prompt. The goal is to make the title, character cards, selling-point short phrases, and credits part of the visual design, rather than repeatedly fading in with the same bold black font. H3 does not call local font files; it uses glyph categories, skeletons, weight, width, spacing, endpoints, material, scale, space, and motion to describe visible results.
 
-## 1. 先按用户确认的文字模式分配文字
+## 1. First, assign text according to the user-confirmed text pattern
 
-文字数量不由成片模式设固定下限，必须服从 Gate 2 的 `TEXT_CONTENT_MODE`：
+The number of characters is not set with a fixed lower limit by the final film mode; it must comply with Gate 2's `TEXT_CONTENT_MODE`:
 
-- `basic_cast`：片名、导演卡、2–3 位主要角色姓名卡。
-- `basic_cast_plus_hook`：基础卡司之外增加一句已确认、且与可见事件直接对应的剧情钩子。
-- `user_exact`：只排用户确认的准确文字；缺项时回到方案确认，不补写。
+- `basic_cast`: Title card, director card, and name cards for 2–3 main characters.
+- `basic_cast_plus_hook`: In addition to the basic cast, include one confirmed plot hook that directly corresponds to a visible event.
+- `user_exact`: Only arrange the exact text confirmed by the user; if items are missing, return to scheme confirmation without adding content.
 
-每张姓名卡是一个完整主副标题组：姓名为主层；英文名、角色身份或 `STARRING` 为副层。导演卡以导演姓名为主层，以 `导演 / DIRECTED BY` 为副层。同一时刻最多两组准确文字，最终片名段不再新增姓名。每组完整可读约 0.65–1.35 秒；最终片名按成片模式稳定约 1.4–2.4 秒。电影叙事可保留无文字段；实拍 AE、架空特效和拼贴可更早让准确文字参与构图。
+Each name card is a complete main and subtitle group: the name is the main layer; English name, character identity, or `STARRING` is the subtitle layer. The director card uses the director's name as the main layer and `Director / DIRECTED BY` as the subtitle layer. At most two groups of accurate text can appear at the same time; no new names are added in the final title segment. Each complete readable group lasts about 0.65–1.35 seconds; the final title segment remains stable for about 1.4–2.4 seconds according to the final film mode. Film narrative can retain text-free segments; live-action AE, fictional effects, and collages can involve accurate text in composition earlier.
 
-## 2. 默认双语与纯英语
+## 2. Default Bilingual and English-Only
 
-新任务必须通过 Gate 2 在 `bilingual_cn_en` 与 `english_only` 中确认一个；固定选项只有中英双语和纯英语。Gate 失败或未返回结果时停止，不代选默认值。
+New tasks must confirm one option between `bilingual_cn_en` and `english_only` via Gate 2; the fixed options are only bilingual Chinese-English and English-only. Stop if Gate fails or does not return results; do not select a default value automatically.
 
-### 中英双语
+### Bilingual Chinese-English
 
-- 中文承担主信息，英文承担副信息；两者属于同一语义组和同一阅读时刻。
-- 中文与英文分别指定骨架、字重、字宽、字距、行高和材质，不能把同一种几何粗黑字机械缩小两次。
-- 中文主层通常占该卡视觉权重的 60%–75%，英文副层占 25%–40%；角色英文名可比中文姓名更宽，但层级仍清楚。
-- 片名、角色身份和卖点短句必须有准确英文对应；姓名按项目采用准确英文名或一致的罗马字写法，不临时改拼写。
-- 中英文可共享基线、左边线、圆弧、纸片或空间平面，但保留各自字腔和阅读顺序。
+- Chinese carries the main information; English carries the subtitle information; both belong to the same semantic group and reading moment.
+- Specify skeleton, weight, width, spacing, line height, and material separately for Chinese and English; do not mechanically shrink the same geometric bold black font twice.
+- The Chinese main layer usually occupies 60%–75% of the visual weight of that card, while the English subtitle layer occupies 25%–40%; character English names can be wider than Chinese names, but the hierarchy must remain clear.
+- Title, character identity, and selling-point short phrases must have accurate English equivalents; character names follow the project's adopted accurate English name or consistent romanization, without temporary spelling changes.
+- Chinese and English can share baseline, left edge, arcs, paper sheets, or spatial planes, but retain their respective glyph cavities and reading order.
 
-### 纯英语
+### English-Only
 
-所有片名、角色卡、卖点和署名只用英文；不自动加入中文、法语或第三种语言。
+All titles, character cards, selling points, and credits use only English; do not automatically add Chinese, French, or a third language.
 
-## 3. 准确文字账本
+## 3. Accurate Text Ledger
 
-内部建立，不原样复制进 H3 Prompt：
+Established internally; do not copy verbatim into the H3 Prompt:
 
 ```text
 TEXT LEDGER:
 - id | exact_cn | exact_en | source=user_exact|confirmed_original_proposal | role | main_or_sub | first_full_read | hold | occurrences=1
 ```
 
-- 白名单、逐镜和最终落版必须逐字一致；大小写、标点、换行和罗马字固定。
-- Agent 提出的文字必须先出现在普通文本方案中并被用户确认，再回指影片命题、人物身份、冲突或卖点；确认后不得临时增加文字。
-- 每条原创提案文案在提交用户确认前执行“静态海报阅读测试”：脱离动画后仍像一个人在介绍具体人物、事件、世界法则、代价或选择；`命运开启 / 未来已来 / 进入未知 / 传奇归来 / REALITY RECONSTRUCTED / ENTER THE UNKNOWN` 等可套在任何片上的库存句必须重写。
-- 换风格时硬锁 `user_exact`；原创提案中的卡司、短句、语言组合、字体和时间点按新风格重建后，必须重新提交文本方案确认。
-- 描边、反射、低对比重复和裁切属于同一文字，不产生新词。
-- 派单前把所有中文同音字、英文拼写和多处重复逐项对照一次，消除同一片名的异写。
+- The whitelist, per-shot list, and final release must be character-for-character consistent; capitalization, punctuation, line breaks, and romanization are fixed.
+- Text proposed by the Agent must first appear in a plain text scheme and be confirmed by the user before being referenced to the film's theme, character identity, conflict, or selling point; once confirmed, no text can be added temporarily.
+- Before submitting original proposal copy for user confirmation, perform a "static poster reading test" on each piece: after removing animation, it should still sound like one person introducing specific characters, events, world rules, costs, or choices; stock phrases such as `Fate Unveiled / Future Arrived / Enter the Unknown / Legend Returns / REALITY RECONSTRUCTED / ENTER THE UNKNOWN` that can be applied to any film must be rewritten.
+- When changing style, hard-lock `user_exact`; after rebuilding cast, short phrases, language combinations, fonts, and timing points in original proposals according to the new style, the text scheme must be resubmitted for confirmation.
+- Outlines, reflections, low-contrast repetitions, and cropping belong to the same text and do not create new words.
+- Before assigning tasks, compare all Chinese homophones, English spellings, and repeated instances item by item to eliminate variant spellings of the same title.
 
-## 4. 三层字体角色
+## 4. Three-Layer Font Roles
 
-每支片至少使用两个、通常使用三个明显不同但同属一个视觉系统的字体角色：
+Each film must use at least two, typically three distinctly different but visually system-aligned font roles:
 
 ```text
 TYPE SYSTEM:
-- Display A / Hero: [片名；骨架、字宽、字重、字距、端点/笔画、字腔、材质、颜色、尺度、空间位置、主运动]
-- Display B / Character: [角色姓名/第二标题；完整同类参数；与 A 至少形成两项明显对比]
-- Utility / Identity: [英文名、角色身份、STARRING、导演/DIRECTED BY；稳定小字骨架、字重、字距、对齐边、载体和短运动]
-- Marks: [无新语义的边框、线、点、网点、纸边、箭头、胶片孔或白名单字的低对比重复；颜色、来源和回收方式]
+- Display A / Hero: [Title; skeleton, width, weight, spacing, endpoints/strokes, glyph cavity, material, color, scale, spatial position, primary motion]
+- Display B / Character: [Character name/second title; complete same-category parameters; must form at least two obvious contrasts with A]
+- Utility / Identity: [English name, character identity, STARRING, director/DIRECTED BY; stable small-font skeleton, weight, spacing, alignment edge, carrier, and short motion]
+- Marks: [Borders, lines, dots, halftones, paper edges, arrows, film perforations, or low-contrast repetitions of whitelist words without new semantics; color, source, and recycling method]
 ```
 
-`Display A` 与 `Display B` 至少在以下六项中的两项形成强对比：衬线/无衬线、宽/窄、粗/细、高对比/等粗、实心/线框、静态/构建。Utility 不能只是 Display A 的等比缩小。
+`Display A` and `Display B` must form strong contrasts in at least two of the following six items: serif/sans-serif, wide/narrow, bold/thin, high-contrast/equal-weight, solid/wireframe, static/constructed. Utility cannot simply be a proportional shrink of Display A.
 
-最终 Prompt 必须列出“准确文字卡 → Display/Utility 角色”的逐卡映射。缺映射，或只写“高级、清爽、现代、电影感、粗黑、优雅”而未展开骨架、字宽、字重、字距、端点/笔画、字腔、材质、颜色、尺度、空间和动态时，`type_program_complete=false`。
+The final Prompt must list the per-card mapping from "accurate text card → Display/Utility role." If mapping is missing, or only terms like "premium, clean, modern, cinematic, bold black, elegant" are written without expanding skeleton, width, weight, spacing, endpoints/strokes, glyph cavity, material, color, scale, space, and dynamics, then `type_program_complete=false`.
 
-尺度阶梯：Hero 50%–95% 画宽；Character 18%–55%；Utility 5%–16%。同一画面只设一个最大文字焦点。
+Scale ladder: Hero 50%–95% of screen width; Character 18%–55%; Utility 5%–16%. Only one maximum text focus is set per frame.
 
-再建立一份不进入最终 Prompt 的 `TYPE DESIGN SCORE`，最终用自然语言展开：
+Also create a `TYPE DESIGN SCORE` that does not enter the final Prompt, then expand it in natural language:
 
 ```text
-scale_ladder=[全屏/近全屏 Hero + 中尺度角色/卖点 + 小尺度身份]
-color_script=[基础色关系 → 中段一次反白/专色接管 → 最终回收]
-graphic_kit=[2–4 个持续复用的框、线、面板、纸片、圆环、网点或字形部件]
-space_binding=[至少三种空间关系]
-motion_cue=[每组文字的触发、完整、响应、继承]
+scale_ladder=[Full-screen/near-full-screen Hero + mid-scale character/selling point + small-scale identity]
+color_script=[Basic color relationships → mid-segment once inverted/spot-color takeover → final recycling]
+graphic_kit=[2–4 reusable frames, lines, panels, paper sheets, rings, halftones, or glyph components that persist across shots]
+space_binding=[At least three spatial relationships]
+motion_cue=[Trigger, completion, response, and inheritance for each group of text]
 ```
 
-颜色变化必须由光线、色块、纸面翻转、投影、窗口扩张或世界法则触发，不随机换滤镜。图形组件持续复用并进入转场，不能每镜换一套装饰。
+Color changes must be triggered by light, color blocks, paper flips, projections, window expansions, or world rules, not random filter swaps. Graphic components are reused continuously and enter transitions; do not change the entire decoration set per shot.
 
-## 5. 字体骨架库
+## 5. Font Skeleton Library
 
-最终 Prompt 不写编号，展开选中的可见特征：
+The final Prompt does not write numbers; instead, expand the selected visible features:
 
-- **E1 极窄重型无衬线**：字宽 55%–72%、字重 850–950、直端点、清楚字腔；适合动作、奇幻、校园 Hero。
-- **E2 扩展几何无衬线**：宽字面、开放端口、字重 650–850、舒展字距；适合现代都市、道路、建筑和科技主标题。
-- **E3 人文无衬线**：正常字宽、开放字腔、清楚标点、中等字重；适合角色姓名和身份。
-- **E4 高对比编辑衬线**：细横粗竖、尖锐或针状衬线、高字面、宽字距；适合史诗、年代、时尚和艺术片 Hero。
-- **E5 粗衬线 / Slab**：矩形脚、厚重块面、中紧字距；适合工业、复古印刷和建筑式角色卡。
-- **E6 等宽工程无衬线**：中等字重、略宽字距；适合身份、任务、主创和准确技术小层。
-- **E7 模块线框无衬线**：安全断口、字腔完整；适合第二标题、空间线框与主字响应，不承担长句。
-- **E8 克制手写/记号笔**：起收笔清楚、轻倾斜、不连成难读草写；只用于日记、青春和编辑批注。
-- **E9 圆润怪趣块面**：超粗不等宽、圆角与少量短尖角并存、字腔清楚、单词内高宽差约 8%–16%；适合青春、轻喜剧、校园与活泼人物姓名主层，可两行错位或首尾字放大，但完整词只回弹一次。
-- **E10 情绪记号笔/短笔刷**：不等粗、明确起收笔、轻微倾斜，只承担语义不同的 Display B 或批注；可由一笔写出后延成长下划线/框，不承担长句、导演名或小号 Utility。
-- **C1 超粗方黑**：方形重心、偏旁完整、等粗笔画；适合中文高冲击 Hero。
-- **C2 现代宋体**：横细竖粗、楔形收笔、疏朗字面；适合中文院线、史诗、编辑片名。
-- **C3 窄体黑**：横向压缩不超过 12%–15%、字重 700–850、偏旁比例稳定；适合动作、科技和纵向空间。
-- **C4 粗宋/方黑对比系统**：只选一个作 Hero，另一个承担 1–3 字强调；适合复古海报和剪纸拼贴。
-- **C5 几何线框黑体**：单/双线描边、内部留白清楚；适合史诗空心字、空间科技和第二标题。
-- **C6 现代手写细字**：自然笔压、疏字距、轻倾斜；只作青春、日记和关系批注。
-- **C7 几何圆黑**：方字面、圆角等粗、开放字腔和完整偏旁；适合温暖青春、轻喜剧和校园的姓名/片名主层，使用错位双行或圆角框，整组在 0.4 秒内完整并只回弹一次。
-- **C8 怪趣粗黑**：粗细略不均、圆角与短尖角并存，局部偏旁可夸张但重心完整；适合轻松人物卡或 Hero，配稳定人文小字，不能每个汉字随机变形。
-- **C9 情绪笔刷**：粗笔刷、不等粗、局部飞白但偏旁完整，倾斜受控；只作 2–5 字 Display B、关系批注或已确认剧情钩子，必须与稳定实心主标题形成对比。
-- **C10 人文黑体/稳定小字**：自然笔画、开放字腔、中等字重、小尺寸清楚；专用于角色身份、英文名对应层、`STARRING`、`导演 / DIRECTED BY` 等 Utility，并固定对齐边与字距。
+- **E1 Ultra-Narrow Heavy Sans-Serif**: Width 55%–72%, weight 850–950, straight endpoints, clear glyph cavity; suitable for action, fantasy, and campus Hero.
+- **E2 Extended Geometric Sans-Serif**: Wide face, open ports, weight 650–850, relaxed spacing; suitable for modern urban, road, architectural, and tech main titles.
+- **E3 Humanist Sans-Serif**: Normal width, open glyph cavity, clear punctuation, medium weight; suitable for character names and identities.
+- **E4 High-Contrast Editorial Serif**: Thin horizontal, thick vertical strokes, sharp or needle-like serifs, high face, wide spacing; suitable for epic, period, fashion, and art film Hero.
+- **E5 Bold Serif / Slab**: Rectangular feet, heavy blocks, medium-tight spacing; suitable for industrial, vintage print, and architectural character cards.
+- **E6 Monospace Engineering Sans-Serif**: Medium weight, slightly wider spacing; suitable for identity, mission, crew, and accurate technical subtitle layers.
+- **E7 Modular Sans-Serif**: Clean breaks and intact counters; suitable for secondary titles, spatial framing, and main character responses; not intended for long sentences.
+- **E8 Restrained Handwritten/Marker**: Clear start and end strokes, slight tilt, no illegible cursive connections; used only for diaries, youth-themed content, and editorial annotations.
+- **E9 Playful Blocky**: Extra-bold with uneven stroke widths, combining rounded corners with a few short sharp angles; clear counters and character width-to-height ratios of approximately 8%–16% within words; suitable for youth, light comedy, campus settings, and lively character name layers; can use staggered two-line layouts or enlarged first/last characters, but complete words should bounce back only once.
+- **E10 Emotional Marker/Short Brush**: Uneven stroke width, clear start and end points, slight tilt; used only for Display B or annotations with distinct semantic meaning; can extend from a single stroke into long underlines or frames; not intended for long sentences, director names, or small Utility text.
+- **C1 Extra-Bold Square Black**: Square center of gravity, intact radicals, uniform stroke weight; suitable for high-impact Chinese Hero titles.
+- **C2 Modern Songti**: Thin horizontal and thick vertical strokes, wedge-shaped terminators, open character faces; suitable for Chinese theatrical releases, epics, and editorial film titles.
+- **C3 Narrow Black**: Horizontally compressed by no more than 12%–15%, font weight 700–850, stable radical proportions; suitable for action, tech, and vertical space.
+- **C4 Bold Song/Square Black Contrast System**: Choose only one as the Hero; the other handles 1–3 character emphasis; suitable for retro posters and paper-cut collages.
+- **C5 Geometric Outline Sans**: Single or double outlines with clear internal white space; suitable for epic hollowed-out text, spatial tech, and secondary titles.
+- **C6 Modern Handwritten Thin**: Natural stroke pressure, loose letter spacing, slight tilt; used only for youth-themed content, diaries, and relational annotations.
+- **C7 Geometric Round Black**: Square character face, rounded corners with uniform stroke weight, open counters, and complete radicals; suitable for warm youth, light comedy, and campus name/title layers; use staggered two-line layouts or rounded frames; the entire group should resolve completely within 0.4 seconds and bounce back only once.
+- **C8 Playful Bold Black**: Slightly uneven stroke weight, combining rounded corners with short sharp angles; radicals can be exaggerated locally but must maintain a complete center of gravity; suitable for relaxed character cards or Hero elements, paired with stable humanistic small text; not every Chinese character should deform randomly.
+- **C9 Emotional Brush**: Thick brush, uneven stroke width, local flywhites but complete radicals, controlled tilt; used only for 2–5 character Display B, relational annotations, or confirmed plot hooks; must contrast with stable solid main titles.
+- **C10 Humanistic Sans/Stable Small Text**: Natural strokes, open counters, medium weight, clear at small sizes; exclusively for character identity, English name layers, `STARRING`, `DIRECTED BY`, and other Utility elements; fixed alignment with edges and letter spacing.
 
-## 6. 校准字体配方
+## 6. Calibrating Font Recipes
 
-每个主校准选择一套 `TYPE PROGRAM`，保持系统一致，但不要求所有文字属于同一家族。
+Each main calibration choice uses a set of `TYPE PROGRAM`, maintaining system consistency without requiring all text to belong to the same family.
 
 | calibration | Display A | Display B | Utility |
 | --- | --- | --- | --- |
-| `N1_bright_road_cast` | E2 扩展几何无衬线或中文 C2 清爽院线主标题 | E3 人文无衬线角色名；轻松青春可改 E9/C7 | 小号斜体衬线或 C10 人文小字身份层 |
-| `N2_period_profession_cast` | E4 高对比经典电影衬线 / 中文 C2 | E3 人文无衬线或 E5 粗衬线角色名 | E6 稳定工程/年代小层 |
-| `V1_photoreal_impossible_world` | E4/C2 史诗高对比空实心 Hero | E2/C3 宽窄对比角色/卖点卡 | E6 工程小层 |
-| `V2_miniature_fantasy_world` | E1 极窄重字或金属浮雕终片名 | E4 古典衬线角色/短句 | E6/C6 克制铭文小层 |
-| `V3_retro_space_archive` | E2 宽体工程主标题 | E5 粗衬线或 E7 线框卖点/角色卡 | E6 等宽档案小层 |
-| `C1_romcom_editorial_map` | E4 复古时尚衬线 | E8/C6 手写关系或 E3 人物卡 | E6 打字机/等宽署名 |
-| `C2_anime_punk_zine` | C1 超粗方黑 / E1 粗窄拉丁 Hero | C3/E3 角色卡 | E8/C6 批注与 Marks |
-| `C3_youth_diary_album` | E5 旧书粗衬线 / 中文 C2 或 C7 | E9/E10/C8/C9 中选择一种姓名或情绪层 | C10/铅笔细字 Utility |
-| `C4_european_art_editorial` | E4 超高对比时尚衬线 | E2 或 E3 几何无衬线人物卡 | E6 极细等宽署名 |
-| `G2_campus_ensemble_ae` | E2/C1/C7 校园海报 Hero | E3/E9/C8 人物卡 | E10/C9 批注 + C10 稳定身份层 |
+| `N1_bright_road_cast` | E2 Extended Geometric Sans or Chinese C2 Fresh Theatrical Main Title | E3 Humanistic Sans Character Names; Light Youth Can Switch to E9/C7 | Small Italic Serif or C10 Humanistic Small Text Identity Layer |
+| `N2_period_profession_cast` | E4 High-Contrast Classic Film Serif / Chinese C2 | E3 Humanistic Sans or E5 Bold Serif Character Names | E6 Stable Engineering/Period Small Layer |
+| `V1_photoreal_impossible_world` | E4/C2 Epic High-Contrast Hollow-Solid Hero | E2/C3 Wide-Narrow Contrast Character/Selling Point Cards | E6 Engineering Small Layer |
+| `V2_miniature_fantasy_world` | E1 Ultra-Narrow Heavy Text or Metal Relief Final Title | E4 Classical Serif Character/Short Sentence | E6/C6 Restrained Inscription Small Layer |
+| `V3_retro_space_archive` | E2 Wide Engineering Main Title | E5 Bold Serif or E7 Framed Selling Point/Character Card | E6 Monospace Archive Small Layer |
+| `C1_romcom_editorial_map` | E4 Retro Fashion Serif | E8/C6 Handwritten Relational or E3 Character Card | E6 Typewriter/Monospace Signature |
+| `C2_anime_punk_zine` | C1 Extra-Bold Square Black / E1 Bold Narrow Latin Hero | C3/E3 Character Cards | E8/C6 Annotations and Marks |
+| `C3_youth_diary_album` | E5 Old Book Bold Serif / Chinese C2 or C7 | Choose One from E9/E10/C8/C9 for Name or Emotional Layer | C10/Pencil Thin Text Utility |
+| `C4_european_art_editorial` | E4 Ultra-High-Contrast Fashion Serif | E2 or E3 Geometric Sans Character Cards | E6 Ultra-Thin Monospace Signature |
+| `G2_campus_ensemble_ae` | E2/C1/C7 Campus Poster Hero | E3/E9/C8 Character Cards | E10/C9 Annotations + C10 Stable Identity Layer |
 
-### G1 实拍 AE 的三套可选字体方案
+### G1 Three Optional Font Solutions for Live-Action AE
 
-根据题材只选一套，不能把三套混在一支片中：
+Choose only one set based on the subject matter; do not mix all three sets within a single film:
 
-1. **都市/爱情/时尚 AE**：E4 高对比编辑衬线 Hero + E2 扩展几何姓名 + E6 极细 Utility；材质为黑白/暖金/玻璃/银色编辑层。
-2. **科幻/科技 AE**：E2 扩展几何 Hero + E1 窄重姓名 + E6 等宽 Utility + E7 线框响应；材质为冷银玻璃、扫描线和受控粒子。
-3. **动作/高能 AE**：E1 窄重 Hero + E2 宽体角色卡 + E6 工程 Utility；字块切片、速度压缩和笔画转场服务动作方向。
+1. **Urban/Romance/Fashion AE**: E4 High-Contrast Editorial Serif Hero + E2 Extended Geometric Character Names + E6 Ultra-Thin Utility; materials include black/white, warm gold, glass, and silver editorial layers.
+2. **Sci-Fi/Tech AE**: E2 Extended Geometric Hero + E1 Narrow Heavy Character Names + E6 Monospace Utility + E7 Framed Responses; materials include cold silver glass, scan lines, and controlled particles.
+3. **Action/High-Energy AE**: E1 Narrow Heavy Hero + E2 Wide Character Cards + E6 Engineering Utility; text blocks sliced, speed compressed, and stroke transitions serve action direction.
 
-这三套都属于 `G1_urban_live_action_ae`，但必须在最终 Prompt 中写明所选方案的三层差异。不得因为是 AE 就默认同一套超宽粗黑字。
+All three sets belong to `G1_urban_live_action_ae`, but the three-layer differences of the chosen solution must be explicitly stated in the final Prompt. Do not assume a single ultra-wide bold black font set simply because it is AE.
 
-## 7. 文字进入空间
+## 7. Text Entering Space
 
-每组文字选择一个主要空间关系，整片至少使用三种：
+Choose one primary spatial relationship per text group; the entire film must use at least three:
 
-- `negative_space`：天空、墙面、道路、海面、黑场或纸面留白。
-- `perspective_lock`：沿道路、建筑、地板、玻璃或版面消失方向贴合，完整时恢复准确比例。
-- `foreground_occlusion`：人物、车辆、柱体、道具、巨物、纸页或照片从字前经过，离开后恢复完整。
-- `reflection_reveal`：玻璃、水面、金属或投影中的真实反射揭示。
-- `carrier_bound`：准确文字预先存在于纸条、卡片、档案、屏幕或面板，载体运动。
-- `independent_depth_plane`：文字位于可解释的三维深度层，具有相机跟踪、视差、投影/反射和正确景深。
+- `negative_space`: Sky, walls, roads, sea surfaces, black fields, or paper white space.
+- `perspective_lock`: Align along roads, buildings, floors, glass, or layout vanishing directions; restore accurate proportions when complete.
+- `foreground_occlusion`: Characters, vehicles, columns, props, giant objects, paper pages, or photos pass in front of the text and restore completeness after leaving.
+- `reflection_reveal`: True reflections revealed in glass, water surfaces, metal, or projections.
+- `carrier_bound`: Accurate text pre-exists on paper strips, cards, files, screens, or panels; the carrier moves.
+- `independent_depth_plane`: Text resides in an interpretable three-dimensional depth layer with camera tracking, parallax, projection/reflection, and correct depth of field.
 
-人物不读取、触碰或操控卡司文字，除非项目明确把实体字设为世界道具。
+Characters do not read, touch, or manipulate cast text unless the project explicitly sets physical text as world props.
 
-## 8. 字体运动语法
+## 8. Font Motion Grammar
 
-每组遵循：
+Each group follows:
 
 ```text
 TRIGGER → BUILD/REVEAL → FULL WORD → READABLE HOLD → ONE RESPONSE → SETTLE/EXIT
 ```
 
-可用机制：
+Available mechanisms:
 
-1. **光学显影**：光线、焦点或阴影经过完整字形，0.25–0.6 秒显露。
-2. **遮挡揭示**：前景物离开后整组已存在。
-3. **空间锁定**：文字随相机共享透视和视差，停点恢复清楚比例。
-4. **轮廓构建**：线、光点、几何块或受控碎片沿准确轮廓聚合，0.35–0.75 秒填成实心字。
-5. **主体/字体景深交换**：主体清楚→文字深度层清楚→两者共同稳定。
-6. **字块重组**：完整词组作为 2–3 个语义块滑移、旋转或换位，再恢复准确排版。
-7. **字形变图形**：完整文字的一个真实笔画/字腔放大成分栏、框、道路、圆环或转场遮挡，下一状态恢复文字。
-8. **材质经过**：水、光、粒子、纸边、投影或玻璃折射只改变经过区域，完成后稳定。
-9. **载体装配**：印有准确文字的纸页、卡片、胶片或面板滑入、翻页、吸附。
-10. **重复字阵**：同一白名单词用低对比轮廓重复，保留一个实心阅读焦点，随后回收到一个词。
-11. **全屏 Hero 接管**：一组准确短句从约 30% 扩到 75%–110% 画宽，完整稳定后被人物/物件真实遮挡，随后退到后景或变成下一状态的结构面；不能只在片尾使用大字。
-12. **三档尺度跳切**：同一白名单文字不同时重复，按中尺度→Hero→局部裁切 Hero 三档依次出现；前一档退出后再进入下一档，每档先完整可读，避免残影堆字。
-13. **字体空间通道**：准确主字跨地面、后墙、玻璃或独立前景板共享一个消失点；相机沿笔画/字腔前进，在新平面恢复完整词，Display B 留在侧面深度层。
-14. **多分栏动态海报**：2–4 个窗口分别承担人物、Display A、Display B/Utility 和色彩/材质；0.25–0.45 秒内吸附到一个网格，完整成立后由一个窗口扩张成下一场景。
-15. **边框生态**：一个主框、一个局部角框和 2–5 个短 Marks 从人物动作、建筑边、纸缝或文字基线生长；Utility 锁定角部，框的一条边成为下一镜遮挡/切割边。
+1. **Optical Revelation**: Light, focus, or shadows pass over complete character forms, revealing them in 0.25–0.6 seconds.
+2. **Occlusion Reveal**: The entire group already exists after foreground objects leave.
+3. **Spatial Locking**: Text shares perspective and parallax with the camera; accurate proportions restore at stop points.
+4. **Outline Construction**: Lines, light dots, geometric blocks, or controlled fragments aggregate along accurate contours, filling solid characters in 0.35–0.75 seconds.
+5. **Subject/Font Depth Exchange**: Subject clear → Text depth layer clear → Both stabilize together.
+6. **Text Block Reassembly**: Complete phrases slide, rotate, or swap as 2–3 semantic blocks before restoring accurate typesetting.
+7. **Glyph Morphing**: A real stroke or cavity of a complete character is enlarged to fill columns, frames, roads, roundabouts, or transition occlusions, with the text restored in the next state.
+8. **Material Pass**: Water, light, particles, paper edges, projections, or glass refraction only alter the area they pass through and stabilize upon completion.
+9. **Carrier Assembly**: Pages, cards, film strips, or panels printed with accurate text slide in, flip, or magnetically adhere.
+10. **Repeated Word Array**: The same whitelisted word is repeated using low-contrast outlines while retaining one solid reading focal point, then receding to a single word.
+11. **Full-Screen Hero Takeover**: A set of accurate short phrases expands from about 30% to 75%–110% of screen width; after becoming fully stable, they are realistically occluded by characters or objects, then recede into the background or become structural planes for the next state. Large text cannot be used only at the end of the film.
+12. **Three-Tier Scale Jump Cuts**: The same whitelisted text does not repeat simultaneously; it appears sequentially in three tiers: medium scale → Hero → cropped Hero. Each tier exits before the next enters; each tier must be fully readable first to avoid ghosting or stacked characters.
+13. **Font Space Channel**: Accurate main text crosses the ground plane, rear wall, glass, or an independent foreground panel sharing a single vanishing point; the camera moves along strokes or character cavities, restoring complete words on new planes while Display B remains in a side depth layer.
+14. **Multi-Column Dynamic Poster**: 2–4 windows respectively handle characters, Display A, Display B/Utility, and color/material; they magnetically adhere to a grid within 0.25–0.45 seconds. Once fully established, one window expands into the next scene.
+15. **Border Ecology**: A main frame, a partial corner frame, and 2–5 short marks grow from character actions, building edges, paper seams, or text baselines; Utility locks the corner, and one edge of the frame becomes an occlusion/cutting edge for the next shot.
 
-预告/AE 路线至少使用三种不同机制并形成递进：前 20%–40% 至少一次角色/命题 Hero 建立规则 → 中段人物/卖点卡升级尺度、深度或网格 → 最终片名回收已有结构。不能把唯一大字留到片尾，也不能所有文字只用淡入、贴墙或同一种扫描。
+The teaser/AE route must use at least three different mechanisms forming a progression: establish rules with character/proposition Hero in the first 20%–40%, upgrade scale, depth, or grid with characters/selling points in the middle section, and recycle existing structure for the final title. Do not reserve the only large text for the end, nor use only fade-ins, wall stickers, or the same scan for all text.
 
-## 9. 四条路线的字体纪律
+## 9. Font Discipline for Four Routes
 
-### 电影叙事
+### Film Narrative
 
-字体平整、优雅、与环境留白和真实透视结合；角色名 18%–35%，片名 32%–60%。动态来自人物/车辆/门窗/光线遮挡，不做持续字母飞舞。
+Fonts should be flat and elegant, combined with environmental negative space and real perspective; character names at 18%–35%, titles at 32%–60%. Dynamics come from occlusion by characters/vehicles/doors/windows/light, not continuous letter flying.
 
-人物卡与导演卡使用“克制型院线卡司双层结构”，不能把职位、身份或 `STARRING / DIRECTED BY` 做成姓名的同字体等比缩小版：
+Character cards and director cards use a "restrained theatrical cast double-layer structure." Do not make positions, identities, or `STARRING / DIRECTED BY` into scaled-down versions of names using the same font:
 
-- 姓名是 Display B 主层，承担整组约 70%–80% 的视觉权重；职位、身份、英文对应层或 `STARRING / DIRECTED BY` 是 Utility，承担约 20%–30%。Utility 字高通常为姓名字高的 22%–38%，但必须保持清楚可读。
-- 主副层至少在字号、字形类别、字重、字宽、字距六项中的两项形成区别。推荐“高对比衬线姓名 + 小号宽字距人文无衬线/斜体衬线身份”，或“中等字重宽体无衬线姓名 + 小号窄体/等宽身份”；不能只靠颜色深浅区分。
-- 每支片只选一种主排法贯穿所有人物与导演卡：`上小下大`（小号身份在上、大号姓名在下）、`同边线错阶`（共享左边线，身份向内缩进半个字宽）、`侧签式`（短竖线或短横线连接小号身份与大号姓名）。主排法不变，只随场景留白切换左/右放置。
-- 中文姓名为主时，可用完整、清楚的中文院线字形承重，英文名或身份以更窄、更轻、更疏的拉丁字形成副层；纯英语时，姓名可用大小写或宽窄对比，但不把职位和姓名排成相同全大写粗体。
-- 主副层共享一条明确构图轴或光学边线；行间距紧而不挤，姓名可分两行形成轻微尺度差，但单卡只保留一个最大词。允许一条无语义细线、一个小圆点或环境阴影作为对齐标记，不增加新文字，不堆装饰框。
-- 姓名先随遮挡、焦点或自然光完整揭示，Utility 可提前 0.08–0.18 秒建立排版锚点，或与姓名同步出现；完整后只允许一次轻微字距舒展、焦点交换或光影经过，随后稳定阅读。禁止逐字弹跳、连续旋转、故障拆字、巨大立体挤出和多层重复字阵。
+- Names are the Display B main layer, carrying about 70%–80% of visual weight; positions, identities, English corresponding layers, or `STARRING / DIRECTED BY` are Utility, carrying about 20%–30%. Utility font height is typically 22%–38% of name height but must remain clearly readable.
+- Main and sub layers must differ in at least two of six attributes: font size, font category, weight, width, spacing. Recommended: "high-contrast serif names + small wide-spaced humanist sans-serif/italic serif identities" or "medium-weight wide sans-serif names + small narrow/equal-width identities." Do not rely solely on color shade differences.
+- Choose only one main layout method for all character and director cards in a film: `small-top-large-bottom` (small identity on top, large name below), `same-left-line-offset` (sharing the left edge, identity indented half a character width inward), or `side-signature` (short vertical or horizontal line connecting small identity with large name). Keep the layout method constant; switch left/right placement only based on scene negative space.
+- When Chinese names are primary, use complete, clear Chinese theatrical font forms for weight, while English names or identities form the sub-layer with narrower, lighter, sparser Latin characters. For pure English, use uppercase/lowercase or wide/narrow contrast for names, but do not arrange positions and names in identical all-caps bold.
+- Main and sub layers share a clear compositional axis or optical edge line; leading is tight but not cramped. Names can span two lines for slight scale difference, but each card retains only one maximum word. Allow a single semantic-free thin line, small dot, or environmental shadow as alignment markers without adding new text or stacking decorative frames.
+- Names are fully revealed first via occlusion, focus, or natural light; Utility can establish layout anchors 0.08–0.18 seconds early or appear synchronously with names. After full reveal, only allow one slight spacing relaxation, focus exchange, or light pass, then stabilize for reading. Prohibit character-by-character bouncing, continuous rotation, glitched character splitting, massive 3D extrusion, and multi-layer repeated word arrays.
 
-最终 Prompt 必须明确写出所选主排法、姓名与 Utility 的字形组合、视觉权重、字号关系、对齐边和唯一一次动态响应；只写“姓名大、职位小”视为未完成电影叙事卡司设计。
+The final prompt must explicitly state the chosen layout method, name and Utility font combination, visual weight, size relationship, alignment edge, and the single dynamic response. Writing only "name large, position small" is considered incomplete film narrative cast design.
 
-### 实拍动态图形合成
+### Live-Action Motion Graphics Compositing
 
-字体是主要视觉事件。角色卡、卖点卡和片名至少使用三种动态机制、三种空间关系和三层字体角色；每次都写相机跟踪、透视、遮挡、反射/接触影、景深和运动模糊。空间字不能退化成墙牌、铭牌、地板贴纸或普通字幕。
+Fonts are primary visual events. Character cards, selling point cards, and titles must use at least three dynamic mechanisms, three spatial relationships, and three font roles each time; always specify camera tracking, perspective, occlusion, reflection/contact shadows, depth of field, and motion blur. Spatial text cannot degenerate into wall signs, plaques, floor stickers, or standard subtitles.
 
-### 架空世界特效
+### Fictional World VFX
 
-Hero 可占 45%–80%，使用空/实心、宽/窄或衬线/工程字对比。奇观、建筑、模型、星体、粒子或介质必须从字前后经过；巨型字承担世界尺度，但角色卡仍使用独立 Display B，不能全片只有一个巨字模板。
+Hero can occupy 45%–80%, using empty/solid, wide/narrow, or serif/engineering font contrast. Wonders, buildings, models, stars, particles, or media must pass before or after text; giant fonts carry world scale, but character cards still use independent Display B, not a single giant font template for the entire film.
 
-### 编辑拼贴
+### Editorial Collage
 
-准确标题保持统一字形，周围允许大字、竖排、手写批注、打字机署名、几何字块和不可读剪报纹理形成混排。每个版面至少出现两种字号和两种字形角色；套印偏移、跨纸缝、裁切和纸边遮挡只短暂作用，随后恢复准确阅读。
+Accurate titles maintain unified fonts; surrounding areas allow large text, vertical layout, handwritten annotations, typewriter signatures, geometric blocks, and unreadable clipping textures for mixed typography. Each layout must feature at least two font sizes and two font roles; offset printing, cross-paper-seam, cropping, and paper-edge occlusion act briefly before restoring accurate reading.
 
-## 10. 最终片名与检查
+## 10. Final Title and Review
 
-- 预告最终片名稳定 1.4–2.0 秒；Opening Title 稳定 1.8–2.4 秒。片名与世界/人物/媒介共同存在，不默认切纯黑 Logo 页。
-- 最终片名继承前文已经出现的轴线、材质、纸边、粒子轨道、反射或字体笔画，不突然换第三套字体。
-- 双语两层是否各自清楚、准确、层级明确？
-- 是否严格执行用户选择的 `TEXT_CONTENT_MODE`，没有为凑节拍临时增加短句？
-- 每张角色/导演卡是否具有清楚的主标题和副标题，并映射到固定字体角色？
-- Display A、Display B、Utility 是否至少有两项明显差异？
-- 是否逐角色展开骨架、字宽、字重、字距、端点/笔画、字腔、材质、颜色、尺度、空间和动态，而非只写抽象风格词？
-- 是否同时具有全屏/近全屏、中尺度和小尺度三档文字；Hero 是否在中前段出现过一次而非只留片尾？
-- COLOR SCRIPT、GRAPHIC KIT 和空间关系是否跨镜持续复用并进入转场，而非每镜换模板？
-- AE 是否存在三种动态过程，而非静态牌子和淡入？
-- 拼贴是否保留混排、印刷材质和准确主标题？
-- 所有姓名、角色身份、片名、翻译、大小写和换行是否在白名单与逐镜中完全一致？
+- The teaser final title stabilizes for 1.4–2.0 seconds; Opening Title stabilizes for 1.8–2.4 seconds. Titles coexist with the world/characters/media, not defaulting to a pure black logo page.
+- The final title inherits axes, materials, paper edges, particle tracks, reflections, or font strokes already appearing earlier, without suddenly switching to a third font set.
+- Are the two bilingual layers each clear, accurate, and hierarchically distinct?
+- Is the user-selected `TEXT_CONTENT_MODE` strictly enforced without temporarily adding short phrases to fit timing?
+- Does each character/director card have a clear main title and subtitle mapped to fixed font roles?
+- Do Display A, Display B, and Utility show at least two obvious differences?
+- Is the skeleton expanded per character with font width, weight, spacing, endpoints/strokes, cavities, materials, color, scale, space, and dynamics, rather than just abstract style terms?
+- Are there three tiers of text: full/near-full screen, medium scale, and small scale? Does Hero appear once in the middle-front section instead of only at the end?
+- Do COLOR SCRIPT, GRAPHIC KIT, and spatial relationships persist across shots and enter transitions without changing templates per shot?
+- Does AE feature three dynamic processes instead of static signs and fade-ins?
+- Does the collage retain mixed typography, printing materials, and accurate main titles?
+- Are all names, character identities, titles, translations, capitalization, and line breaks completely consistent across the whitelist and per-shot?

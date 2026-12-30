@@ -57,11 +57,11 @@ Do not convert the shot table into narrative paragraphs, bullet-only notes, or m
 
 Preferred row serialization example (use this exact table-style row structure):
 - `Shot ID & Duration`: `1 / 0-8s`
-- `Continuity Handoff`: `金球不在手中；公主从花园入口走向池边并停下；青蛙声线稳定不变；C1 right-side fountain remains the space anchor; C2 no exits; C3 afternoon slanted light from upper right; C4 same afternoon; C5 warm green and rose pink; C6 princess visually stronger than the frog; C7 weak-frame alignment`
-- `Reference Anchors (Spatial + Identity)`: `公主角色卡 + 王宫花园场景卡`
-- `Hook Type`: `设定钩子`
+- `Continuity Handoff`: `The golden ball is not in hand; the princess walks from the garden entrance to the edge of the pool and stops; the frog's voice remains steady and unchanged; C1 right-side fountain remains the space anchor; C2 no exits; C3 afternoon slanted light from upper right; C4 same afternoon; C5 warm green and rose pink; C6 princess visually stronger than the frog; C7 weak-frame alignment`
+- `Reference Anchors (Spatial + Identity)`: `Princess character card + Palace garden scene card`
+- `Hook Type`: `Setup hook`
 - `Shot Description (Per-Second Directives)`: `0-3s: ... 3-5s: ... 5-8s: ...`
-- `Audio & Dialogue Track`: `公主：... / 青蛙王子：... / Bridge beat: ... / Mouth state: ...`
+- `Audio & Dialogue Track`: `Princess: ... / Frog Prince: ... / Bridge beat: ... / Mouth state: ...`
 - `Audio Mode`: `dialogue`
 
 
@@ -151,7 +151,7 @@ Keep the prompt aligned to the locked storyboard and reuse the approved dialogue
 
 Assemble the approved shots in order.
 
-Preserve the full approved duration of each shot. During final assembly, do not trim or compress shots just to shorten the film; keep every shot完整 and intact. Add BGM, check smoothness, and confirm that the final cut still matches the locked story, speaker identities, mouth states, props, and continuity chain.
+Preserve the full approved duration of each shot. During final assembly, do not trim or compress shots just to shorten the film; keep every shot complete and intact. Add BGM, check smoothness, and confirm that the final cut still matches the locked story, speaker identities, mouth states, props, and continuity chain.
 
 ## STEP 9: Final Review
 

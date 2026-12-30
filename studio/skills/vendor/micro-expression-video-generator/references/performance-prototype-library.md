@@ -2,152 +2,152 @@
 
 Use these as inspiration, not mandatory output. Select only prototypes that match the user source, image, script, or emotion phrase. Count: 130.
 
-## 克制内伤
-P001. 忍住眼泪 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P002. 吞回告白 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P003. 听见坏消息 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P004. 被误解不辩解 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P005. 强装没事 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P006. 离别前停顿 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P007. 欲言又止 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P008. 平静道歉 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P009. 压住怒意 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P010. 笑意碎掉 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P011. 看见旧物 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P012. 被关心时破防 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P013. 最后一次回头 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Restraint Against Internal Injury
+P001. Hold back tears — define objective, mask, leakage cue, interruption point, and recovery beat.
+P002. Swallow the confession — define objective, mask, leakage cue, interruption point, and recovery beat.
+P003. Hearing bad news — define objective, mask, leakage cue, interruption point, and recovery beat.
+P004. Not defending against misunderstanding — define objective, mask, leakage cue, interruption point, and recovery beat.
+P005. Pretending everything is fine — define objective, mask, leakage cue, interruption point, and recovery beat.
+P006. Pause before parting — define objective, mask, leakage cue, interruption point, and recovery beat.
+P007. Wanting to speak but stopping short — define objective, mask, leakage cue, interruption point, and recovery beat.
+P008. Calmly apologizing — define objective, mask, leakage cue, interruption point, and recovery beat.
+P009. Suppressing anger — define objective, mask, leakage cue, interruption point, and recovery beat.
+P010. A smile shattering — define objective, mask, leakage cue, interruption point, and recovery beat.
+P011. Seeing an old object — define objective, mask, leakage cue, interruption point, and recovery beat.
+P012. Breaking down when cared for — define objective, mask, leakage cue, interruption point, and recovery beat.
+P013. The last look back — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 亲密拉扯
-P014. 靠近又退开 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P015. 想触碰却收手 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P016. 对视后逃开 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P017. 半句告白 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P018. 替对方整理衣角 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P019. 听到名字失神 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P020. 假装祝福 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P021. 笑着放手 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P022. 短暂依赖 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P023. 拥抱前停住 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P024. 手指错过 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P025. 借道具掩饰 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P026. 送别后僵住 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Intimate Tug-of-War
+P014. Moving closer then pulling away — define objective, mask, leakage cue, interruption point, and recovery beat.
+P015. Wanting to touch but stopping short — define objective, mask, leakage cue, interruption point, and recovery beat.
+P016. Fleeing after eye contact — define objective, mask, leakage cue, interruption point, and recovery beat.
+P017. A half-confession — define objective, mask, leakage cue, interruption point, and recovery beat.
+P018. Adjusting the other person's hem of clothing — define objective, mask, leakage cue, interruption point, and recovery beat.
+P019. Losing focus upon hearing a name — define objective, mask, leakage cue, interruption point, and recovery beat.
+P020. Pretending to offer blessings — define objective, mask, leakage cue, interruption point, and recovery beat.
+P021. Letting go with a smile — define objective, mask, leakage cue, interruption point, and recovery beat.
+P022. Brief dependence — define objective, mask, leakage cue, interruption point, and recovery beat.
+P023. Pausing before embracing — define objective, mask, leakage cue, interruption point, and recovery beat.
+P024. Fingers missing each other — define objective, mask, leakage cue, interruption point, and recovery beat.
+P025. Using props to conceal — define objective, mask, leakage cue, interruption point, and recovery beat.
+P026. Freezing after seeing someone off — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 社交面具
-P027. 礼貌微笑过久 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P028. 被刺痛仍点头 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P029. 表面祝贺 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P030. 压住尴尬 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P031. 会议中忍怒 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P032. 被揭穿后微笑 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P033. 强行转移话题 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P034. 公开场合忍哭 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P035. 人群中失焦 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P036. 被夸奖不信 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P037. 客套寒暄 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P038. 假装轻松 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P039. 收回真实反应 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Social Mask
+P027. Polite smile lasting too long — define objective, mask, leakage cue, interruption point, and recovery beat.
+P028. Nodding despite being hurt — define objective, mask, leakage cue, interruption point, and recovery beat.
+P029. Superficial congratulations — define objective, mask, leakage cue, interruption point, and recovery beat.
+P030. Suppressing awkwardness — define objective, mask, leakage cue, interruption point, and recovery beat.
+P031. Holding back anger during a meeting — define objective, mask, leakage cue, interruption point, and recovery beat.
+P032. Smiling after being exposed — define objective, mask, leakage cue, interruption point, and recovery beat.
+P033. Forcibly changing the subject — define objective, mask, leakage cue, interruption point, and recovery beat.
+P034. Holding back tears in public — define objective, mask, leakage cue, interruption point, and recovery beat.
+P035. Losing focus in a crowd — define objective, mask, leakage cue, interruption point, and recovery beat.
+P036. Disbelieving praise — define objective, mask, leakage cue, interruption point, and recovery beat.
+P037. Polite small talk — define objective, mask, leakage cue, interruption point, and recovery beat.
+P038. Pretending to be relaxed — define objective, mask, leakage cue, interruption point, and recovery beat.
+P039. Withdrawing genuine reactions — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 惊惧警觉
-P040. 听见异响 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P041. 发现谎言 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P042. 看见危险 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P043. 不敢回头 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P044. 呼吸变浅 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P045. 身体先僵住 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P046. 眼睛寻找出口 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P047. 声音卡住 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P048. 手护住自己 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P049. 强作镇定逃离 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P050. 被突然靠近 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P051. 迟疑求救 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P052. 惊讶后掩饰 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Shock and Alertness
+P040. Hearing strange noises — define objective, mask, leakage cue, interruption point, and recovery beat.
+P041. Discovering a lie — define objective, mask, leakage cue, interruption point, and recovery beat.
+P042. Seeing danger — define objective, mask, leakage cue, interruption point, and recovery beat.
+P043. Daring not to look back — define objective, mask, leakage cue, interruption point, and recovery beat.
+P044. Breathing becomes shallow — define objective, mask, leakage cue, interruption point, and recovery beat.
+P045. Body stiffens first — define objective, mask, leakage cue, interruption point, and recovery beat.
+P046. Eyes searching for an exit — define objective, mask, leakage cue, interruption point, and recovery beat.
+P047. Voice stuck — define objective, mask, leakage cue, interruption point, and recovery beat.
+P048. Hand protects self — define objective, mask, leakage cue, interruption point, and recovery beat.
+P049. Pretends to be calm while fleeing — define objective, mask, leakage cue, interruption point, and recovery beat.
+P050. Suddenly approached — define objective, mask, leakage cue, interruption point, and recovery beat.
+P051. Hesitates before asking for help — define objective, mask, leakage cue, interruption point, and recovery beat.
+P052. Covers up after surprise — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 愧疚悔意
-P053. 不敢直视 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P054. 迟到的道歉 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P055. 看见伤口 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P056. 承认错误前 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P057. 被原谅时崩掉 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P058. 想解释又停 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P059. 手上动作变慢 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P060. 低头听责备 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P061. 回避称呼 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P062. 主动承担 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P063. 擦掉痕迹 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P064. 放下辩解 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P065. 离开前道歉 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Guilt and Regret
+P053. Dares not make eye contact — define objective, mask, leakage cue, interruption point, and recovery beat.
+P054. Late apology — define objective, mask, leakage cue, interruption point, and recovery beat.
+P055. Sees the wound — define objective, mask, leakage cue, interruption point, and recovery beat.
+P056. Before admitting fault — define objective, mask, leakage cue, interruption point, and recovery beat.
+P057. Breaks down when forgiven — define objective, mask, leakage cue, interruption point, and recovery beat.
+P058. Wants to explain but stops — define objective, mask, leakage cue, interruption point, and recovery beat.
+P059. Hand movements slow down — define objective, mask, leakage cue, interruption point, and recovery beat.
+P060. Lowers head to listen to blame — define objective, mask, leakage cue, interruption point, and recovery beat.
+P061. Avoids being addressed by name — define objective, mask, leakage cue, interruption point, and recovery beat.
+P062. Takes initiative to take responsibility — define objective, mask, leakage cue, interruption point, and recovery beat.
+P063. Wipes away traces — define objective, mask, leakage cue, interruption point, and recovery beat.
+P064. Drops the defense — define objective, mask, leakage cue, interruption point, and recovery beat.
+P065. Apologizes before leaving — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 怒意控制
-P066. 下颌锁住 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P067. 一句话变短 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P068. 鼻翼短促扩张 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P069. 手指压桌面 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P070. 笑里带冷 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P071. 沉默反击 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P072. 听到挑衅 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P073. 怒意被打断 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P074. 不愿失控 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P075. 转身前停住 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P076. 眼神变硬 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P077. 礼貌威胁 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P078. 收起攻击 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Anger Control
+P066. Jaw locks — define objective, mask, leakage cue, interruption point, and recovery beat.
+P067. Sentence shortens — define objective, mask, leakage cue, interruption point, and recovery beat.
+P068. Nostrils expand briefly — define objective, mask, leakage cue, interruption point, and recovery beat.
+P069. Finger presses on desk — define objective, mask, leakage cue, interruption point, and recovery beat.
+P070. Coldness in the smile — define objective, mask, leakage cue, interruption point, and recovery beat.
+P071. Silent counterattack — define objective, mask, leakage cue, interruption point, and recovery beat.
+P072. Hears provocation — define objective, mask, leakage cue, interruption point, and recovery beat.
+P073. Anger is interrupted — define objective, mask, leakage cue, interruption point, and recovery beat.
+P074. Unwilling to lose control — define objective, mask, leakage cue, interruption point, and recovery beat.
+P075. Stops before turning around — define objective, mask, leakage cue, interruption point, and recovery beat.
+P076. Eyes harden — define objective, mask, leakage cue, interruption point, and recovery beat.
+P077. Polite threat — define objective, mask, leakage cue, interruption point, and recovery beat.
+P078. Withdraws aggression — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 嫉妒占有
-P079. 看见亲密动作 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P080. 装作不在意 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P081. 比较自己 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P082. 酸意上涌 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P083. 抢先开口 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P084. 视线过度跟随 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P085. 碰杯时用力 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P086. 笑容延迟 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P087. 听见旧称呼 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P088. 问得太轻 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P089. 保护欲泄露 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P090. 嫉妒后自责 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P091. 退到旁边 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Jealousy and Possessiveness
+P079. Sees intimate gesture — define objective, mask, leakage cue, interruption point, and recovery beat.
+P080. Pretends not to care — define objective, mask, leakage cue, interruption point, and recovery beat.
+P081. Compares self — define objective, mask, leakage cue, interruption point, and recovery beat.
+P082. Sour feeling rises — define objective, mask, leakage cue, interruption point, and recovery beat.
+P083. Speaks first — define objective, mask, leakage cue, interruption point, and recovery beat.
+P084. Eyes follow excessively — define objective, mask, leakage cue, interruption point, and recovery beat.
+P085. Clinks glasses forcefully — define objective, mask, leakage cue, interruption point, and recovery beat.
+P086. Smile is delayed — define objective, mask, leakage cue, interruption point, and recovery beat.
+P087. Hears old nickname — define objective, mask, leakage cue, interruption point, and recovery beat.
+P088. Asks too lightly — define objective, mask, leakage cue, interruption point, and recovery beat.
+P089. Protective urge leaks out — define objective, mask, leakage cue, interruption point, and recovery beat.
+P090. Self-blame after jealousy — define objective, mask, leakage cue, interruption point, and recovery beat.
+P091. Steps back to the side — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 崩溃边缘
-P092. 微笑维持失败 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P093. 呼吸断裂 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P094. 话说一半停 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P095. 手找不到位置 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P096. 肩膀突然松 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P097. 眼泪延迟 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P098. 笑声变空 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P099. 重复小动作 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P100. 试图收拾自己 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P101. 人前崩一点 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P102. 背过身恢复 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P103. 道具掉落前抓住 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P104. 沉默太久 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Edge of Collapse
+P092. Failed to maintain smile — define objective, mask, leakage cue, interruption point, and recovery beat.
+P093. Breath cut off — define objective, mask, leakage cue, interruption point, and recovery beat.
+P094. Cut mid-sentence — define objective, mask, leakage cue, interruption point, and recovery beat.
+P095. Hand can't find its place — define objective, mask, leakage cue, interruption point, and recovery beat.
+P096. Shoulder suddenly drops — define objective, mask, leakage cue, interruption point, and recovery beat.
+P097. Delayed tears — define objective, mask, leakage cue, interruption point, and recovery beat.
+P098. Laughter turns hollow — define objective, mask, leakage cue, interruption point, and recovery beat.
+P099. Repetitive small movements — define objective, mask, leakage cue, interruption point, and recovery beat.
+P100. Trying to compose oneself — define objective, mask, leakage cue, interruption point, and recovery beat.
+P101. Cracks in front of others — define objective, mask, leakage cue, interruption point, and recovery beat.
+P102. Turns away to recover — define objective, mask, leakage cue, interruption point, and recovery beat.
+P103. Grasps before prop drops — define objective, mask, leakage cue, interruption point, and recovery beat.
+P104. Silence lasts too long — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 释然回温
-P105. 长呼气 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P106. 肩膀晚放松 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P107. 终于抬眼 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P108. 笑意慢慢回来 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P109. 放下紧握 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P110. 听见好消息 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P111. 拥抱后安静 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P112. 原谅自己 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P113. 说出真话后 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P114. 雨停般缓和 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P115. 疲惫微笑 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P116. 眼神重新聚焦 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P117. 轻轻点头 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Relief Returns
+P105. Long exhale — define objective, mask, leakage cue, interruption point, and recovery beat.
+P106. Shoulder relaxes late — define objective, mask, leakage cue, interruption point, and recovery beat.
+P107. Finally lifts eyes — define objective, mask, leakage cue, interruption point, and recovery beat.
+P108. Smile slowly returns — define objective, mask, leakage cue, interruption point, and recovery beat.
+P109. Releases tight grip — define objective, mask, leakage cue, interruption point, and recovery beat.
+P110. Hears good news — define objective, mask, leakage cue, interruption point, and recovery beat.
+P111. Quiet after embrace — define objective, mask, leakage cue, interruption point, and recovery beat.
+P112. Forgive oneself — define objective, mask, leakage cue, interruption point, and recovery beat.
+P113. After speaking the truth — define objective, mask, leakage cue, interruption point, and recovery beat.
+P114. Eases like rain stopping — define objective, mask, leakage cue, interruption point, and recovery beat.
+P115. Tired smile — define objective, mask, leakage cue, interruption point, and recovery beat.
+P116. Eyes refocus — define objective, mask, leakage cue, interruption point, and recovery beat.
+P117. Gently nods — define objective, mask, leakage cue, interruption point, and recovery beat.
 
-## 麻木抽离
-P118. 眨眼变慢 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P119. 反应延迟 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P120. 机械点头 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P121. 声音与表情脱节 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P122. 看着却没看见 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P123. 动作按流程继续 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P124. 情绪迟到 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P125. 手停在半空 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P126. 微笑没有温度 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P127. 听见重话无反应 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P128. 呼吸很轻 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P129. 眼神空但不瞪 — define objective, mask, leakage cue, interruption point, and recovery beat.
-P130. 结束后才塌下 — define objective, mask, leakage cue, interruption point, and recovery beat.
+## Numb Detachment
+P118. Blinking slows — define objective, mask, leakage cue, interruption point, and recovery beat.
+P119. Delayed reaction — define objective, mask, leakage cue, interruption point, and recovery beat.
+P120. Mechanical nodding — define objective, mask, leakage cue, interruption point, and recovery beat.
+P121. Voice and expression out of sync — define objective, mask, leakage cue, interruption point, and recovery beat.
+P122. Looks but doesn't see — define objective, mask, leakage cue, interruption point, and recovery beat.
+P123. Actions continue by routine — define objective, mask, leakage cue, interruption point, and recovery beat.
+P124. Emotion arrives late — define objective, mask, leakage cue, interruption point, and recovery beat.
+P125. Hand hangs mid-air — define objective, mask, leakage cue, interruption point, and recovery beat.
+P126. Smile lacks warmth — define objective, mask, leakage cue, interruption point, and recovery beat.
+P127. No reaction to harsh words — define objective, mask, leakage cue, interruption point, and recovery beat.
+P128. Breathing is very light — define objective, mask, leakage cue, interruption point, and recovery beat.
+P129. Eyes empty but not glaring — define objective, mask, leakage cue, interruption point, and recovery beat.
+P130. Collapses only after it ends — define objective, mask, leakage cue, interruption point, and recovery beat.

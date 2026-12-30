@@ -7,7 +7,7 @@ Use when editing an existing video or when a video is the base footage.
 Start the prompt with a strong source-preservation statement:
 
 ```text
-@视频1 是待编辑源视频。严格保持 @视频1 的镜头运动、构图、主体动作时序、空间关系、遮挡关系、景深、光照方向、帧率和整体节奏不变。只修改以下内容：...
+@Video1 is the source video to be edited. Strictly maintain @Video1's camera motion, composition, subject action timing, spatial relationships, occlusion relationships, depth of field, lighting direction, frame rate, and overall rhythm unchanged. Only modify the following content: ...
 ```
 
 ## Replacement Rules

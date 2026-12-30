@@ -15,7 +15,7 @@ Use when voice, dialogue, lyrics, lip sync, music rhythm, audio reuse, or beat-s
 
 - `overall_soundscape`: diegetic ambience, Foley, physical action sounds, UI sounds, non-verbal human sounds.
 - `non_diegetic_music`: audience-only score/background music.
-- If no BGM is desired, write `non_diegetic_music: N/A` or `非叙事性音乐：N/A，不要额外添加背景音乐。`
+- If no BGM is desired, write `non_diegetic_music: N/A` or `Non-diegetic music: N/A, do not add additional background music.`
 
 ## Beat-Sync / MV Rules
 

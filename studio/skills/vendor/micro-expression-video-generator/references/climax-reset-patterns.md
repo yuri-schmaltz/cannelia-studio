@@ -28,18 +28,18 @@ For 6–7s clips, compress the same logic into 5–6 beats:
 
 ## Useful acting cues
 
-- 眼神一颤 / gaze tremor
-- 焦点飘移后被强行拉回 / focus drifts then is forced back
-- 眉心浅蹙后展开 / shallow brow pinch then release
-- 唇角短促抽动 / brief lip-corner twitch
-- 嘴唇微张欲言又止 / lips part as if to speak, then stop
-- 喉咙轻滚 / throat swallow
-- 下眼睑绷紧 / lower eyelids tense
-- 眼眶发湿但不立刻流泪 / eyes moisten without immediate tears
-- 猛然闭眼不到半秒 / eyes close sharply for less than half a second
-- 眼皮轻颤 / eyelids tremble
-- 睁眼后情绪状态改变 / reopening reveals changed emotional state
-- 唇线压住 / lips press to suppress emotion
+- gaze tremors
+- focus drifts then is forced back
+- shallow brow pinch then release
+- brief lip-corner twitch
+- lips part as if to speak, then stop
+- throat swallow
+- lower eyelids tense
+- eyes moisten without immediate tears
+- eyes close sharply for less than half a second
+- eyelids tremble
+- reopening reveals changed emotional state
+- lips press to suppress emotion
 
 ## Prompt discipline
 

@@ -1,94 +1,94 @@
-# 动态字体系统库｜H3 可执行规则
+# Dynamic Font System Library｜H3 Executable Rules
 
-生成最终 Prompt 时读取本文件。它不是字体名称清单，而是视频模型可以看懂的“字体角色组 + 尺度层级 + 配色脚本 + 图形组件 + 空间关系 + 动作语法”。15 秒常规包装使用 2–4 个协调角色：字体之间必须有可见对比，但在不同构图状态中持续复用，不能每镜随机换字。
+Read this file when generating the final Prompt. It is not a list of font names, but rather a 'font character group + scale hierarchy + color script + graphic components + spatial relationships + motion syntax' that the video model can understand. Standard 15-second packaging uses 2–4 coordinated characters: there must be visible contrast between fonts, but they are continuously reused across different composition states; random font changes per shot are not allowed.
 
-这套系统与主体类型无关：产品、人物、Logo、房地产、商业空间、电商实景、自然环境和口播都使用同一组字体层级。`preserve_source_space` 时，把墙/地/玻璃/货架/门窗/阴影/人物轮廓当作字体锚点；`rebuild_editorial_space` 时，把同一套字体角色延伸成新舞台与镜头通道；`hybrid_local_set` 时只在一个局部表面建立空间字体。画面处理只改变环境与相机权限，不删除 TYPE CAST、COLOR SCRIPT、GRAPHIC KIT、SPACE BINDING、构图状态或音乐 cue。
+This system is independent of subject type: products, people, logos, real estate, commercial spaces, e-commerce live scenes, natural environments, and spoken-word content all use the same set of font hierarchies. When `preserve_source_space` is active, treat walls/floors/glass/shelves/doors/windows/shadows/person silhouettes as font anchors; when `rebuild_editorial_space` is active, extend the same set of font characters into new stages and camera channels; when `hybrid_local_set` is active, establish spatial fonts on only one local surface. Image processing changes only the environment and camera permissions; it does not delete TYPE CAST, COLOR SCRIPT, GRAPHIC KIT, SPACE BINDING, composition states, or music cues.
 
-## 1. 先建立 TYPE CAST 与 DESIGN SCORE
+## 1. First Establish TYPE CAST and DESIGN SCORE
 
 ```text
 TYPE CAST:
 - language: Mixed by default | English | Chinese
-- Display A: [主 Hero 骨架、字宽、字重、端点/笔画、字腔、材质、颜色、尺度和空间角色]
-- Display B: [与 A 形成粗细/宽窄/曲直/衬线/手写对比的第二 Hero；颜色、尺度和状态用途]
-- Utility: [稳定中小字号骨架；字幕、真实标签、辅助标题或说明]
-- Marks: [白名单字符的描边/重复/裁切纹理，或不含伪文字的边框、圆点、箭头、网点、涂鸦、短线]
+- Display A: [Main Hero skeleton, character width, weight, endpoints/strokes, counters, material, color, scale, and spatial role]
+- Display B: [Second Hero forming contrast with A in thickness/narrowness/curviness/straightness/serifs/handwriting; color, scale, and state usage]
+- Utility: [Stable skeleton for small-to-medium sizes; subtitles, real labels, auxiliary titles, or annotations]
+- Marks: [Stroke/repetition/crop textures for whitelisted characters, or borders/dots/arrows/dot patterns/graffiti/short lines without pseudo-text]
 
 DESIGN SCORE:
 - scale_ladder: [full-frame 75–130%] + [mid 22–55%] + [small 6–18%]
-- color_script: [背景、Display A、Display B、专色、辅助色] → [哪一状态反白/换位]
-- graphic_kit: [2–4 个图形载体及用途]
-- space_binding: [至少两种墙/地/主体/画框/字腔/镜头入口关系]
-- composition_states: [3–5 个状态；每个状态的主次、景深、颜色和继承关系]
-- motion_cue: [每个状态一个主 cue、一个最强运动焦点、一个回收/继承点]
+- color_script: [Background, Display A, Display B, spot colors, auxiliary colors] → [which state inverts or swaps positions]
+- graphic_kit: [2–4 graphic carriers and their usage]
+- space_binding: [At least two relationships involving walls/floors/subjects/picture frames/counters/camera entry points]
+- composition_states: [3–5 states; for each state, define primary/secondary elements, depth of field, color, and inheritance relationships]
+- motion_cue: [For each state, one main cue, one strongest motion focus, and one recovery/inheritance point]
 ```
 
-H3 Prompt 不写“使用 Helvetica / Futura / Didot”等依赖安装的字体名；写清骨架、笔画、字宽、端点和字腔。Display A/B 是全片持续复用的两个主角，Utility 与 Marks 提供阅读和图形节奏。短于 6 秒可只用 Display A + Utility；口播字幕骨架始终统一，但观点词必须由一个对比明显的 Display 角色接管，不能把“统一”误解成全片一种粗黑体。
+The H3 Prompt does not write font names like 'Helvetica / Futura / Didot' that depend on installation; instead, it clearly defines skeleton, strokes, character width, endpoints, and counters. Display A/B are the two protagonists continuously reused throughout the film; Utility and Marks provide reading rhythm and graphic pacing. For content under 6 seconds, only Display A + Utility may be used. Spoken-word subtitle skeletons must remain unified, but viewpoint words must be taken over by a contrastingly distinct Display character; 'unified' should not be misunderstood as using one bold font throughout the entire film.
 
-## 2. English 主字体系统
+## 2. English Main Font System
 
-每项依次写 `骨架与角色；尺度/版式；动作；配色；适用/边界`，选择后必须把可见参数展开到 Prompt，不能只写编号。
+For each item, write sequentially: `skeleton and role; scale/layout; motion; color; applicability/boundaries`. After selection, visible parameters must be expanded into the Prompt; do not merely write an ID number.
 
-- **E1 Extra-condensed Impact Grotesk｜高冲击压屏**：extra-bold condensed sans，字宽 55%–72%、字重 850–950、直端点/紧字距/清楚字腔；Hero 60%–130%、Keyword 20%–35%，堆叠/跨边/竖排/主体后景；画边 0.12–0.24s 压入 → 可读 0.55–1.0s → 纵压 82% 两帧 → 复位硬切；黑/暖白＋红/酸绿/电蓝；用于炫酷、黑场 Hero、动作撞击。
-- **E2 Wide Geometric Sans｜明亮未来感**：宽几何 sans，圆 O、开放 C/G、可选单层 a/g、字重 650–820；Hero 35%–70%、Keyword 12%–26%，水平长标题/中心轴/台面透视；统一基线扩字距 → 0.35s 落位 → 光带扫一次 → 正常字距稳定退出；冷白/深海军蓝＋电青或奶油白/薄荷＋深墨；用于科技粒子、极简产品空间。
-- **E3 Neutral Neo-grotesk｜口播与说明**：中性 sans，字重 550–800、正常字宽、开放字腔、清楚标点，同家族 Regular 作 Annotation；Spoken Hero 18%–45%、Annotation 7%–14%，肩外/下三分之一/边缘标签；重音前 0.05–0.12s 滑入 → 发音期稳定 → 底板放大 6%–10% 一次 → 停顿淡出；原画黑白高对比＋珊瑚/黄/电蓝；用于口播、说明、功能指向。
-- **E4 High-contrast Editorial Serif｜高级编辑感**：高对比衬线，细横粗竖、尖锐衬线、高字面，Hero 650–750、辅助 400–500，配窄 sans 标签；Hero 45%–95%、辅助 8%–16%，首字跨屏/两行错位；细笔画描出 → 粗笔画填充 → 可读 0.8s → 纵拉 112% 一次 → 光擦除；纸白/墨黑＋酒红/群青/暖金属灰；用于艺术产品、拼贴、玻璃空间。
-- **E5 Slab Serif Block｜机械块面**：等粗粗衬线、矩形脚、字重 750–900；Hero 45%–100%、Keyword 15%–30%，建筑构件式落台/横竖模块；各行整体滑入 → 同网格吸附 → 2–3 帧短震 → 完整保持 → 反向拆出；氧化红/象牙白/炭黑或钴蓝/纸白/黑；用于工业、拼贴、机械空间。
-- **E6 Monospaced Technical｜精密标注**：中等字重等宽/半等宽 sans、略宽字距，只承载真实白名单标签，配 E2/E1 Hero；Annotation 6%–15%，沿真实部件边、连线终点或微距角落；细线从真实部件增长 → 到点整词显现 → 扫描一次 → 线字同收；冷白＋电青/酸绿、深灰蓝底；用于科技粒子和产品细节。
-- **E7 Rounded Soft Grotesk｜清新玩具感**：高字重圆角 sans、宽字面/开放字腔/圆端点、字重 700–850，配轻手写或同家族 Regular；Hero 30%–62%、Keyword 14%–28%，圆台上方/侧边负空间/短弧；86% 弧线滑入 → 106% → 100% 稳定 → 原弧回收；奶油白＋深可可＋薄荷/杏橙/珊瑚粉；用于清新可爱和生活产品。
-- **E8 Modular Stencil Sans｜字体模块切槽**：模块几何 sans、6%–12% 安全断口、字重 700–900；Hero 40%–90%，借产品轴线建立外部独立网格并留至少一个主笔画宽度间距；保护层外节点展开 → 负空间装完整词 → 断口亮一次 → 回外部网格，不进接缝/贴本体/拆产品；黑白＋单一高饱和专色；用于科技、炫酷，不用于长句。
-- **E9 Chunky Playful Display｜怪趣块面**：超粗不等宽、圆角＋局部尖角、高宽差 8%–16%、字腔清楚，配 E7 与中性圆体 Utility；两行错位/首尾放大/圆角框/2×3 阵列；整词落基线 → 最大字 0.18s 横拉 115% → 回基线 → 圆角框接管；紫黄或钴蓝/奶油白/珊瑚、也可素材主色＋互补色；用于趣味标题、年轻人物和生活内容。
-- **E10 Casual Marker / Brush｜手写情绪层**：不等粗记号笔/短笔刷、明显起收笔、倾斜 2°–8°，只作语义不同的 Display B/Marks，配 E1/E3/E7；跨负空间短词/批注/同源下划线；单向写出 → 保持 0.7–1.0s → 笔触延成框/下划线 → 擦入下一状态；用于可爱、拼贴、口播重音，不承担长字幕、小字或随机签名。
+- **E1 Extra-condensed Impact Grotesk｜High-Impact Screen Compression**: extra-bold condensed sans, character width 55%–72%, weight 850–950, straight endpoints/tight tracking/clear counters; Hero 60%–130%, Keyword 20%–35%; stacking/crossing edges/vertical layout/background behind subject; frame edge 0.12–0.24s compression → readable 0.55–1.0s → vertical compression 82% over two frames → hard cut reset; black/warm white + red/sour green/electric blue; used for cool effects, black-field Hero, and action impacts.
+- **E2 Wide Geometric Sans｜Bright Futuristic Feel**: wide geometric sans, round O, open C/G, optional single-layer a/g, weight 650–820; Hero 35%–70%, Keyword 12%–26%; horizontal long titles/central axis/tabletop perspective; unified baseline expanded tracking → 0.35s positioning → light band sweep once → normal tracking stable exit; cold white/deep navy + electric cyan or cream white/mint + deep ink; used for tech particles and minimalist product spaces.
+- **E3 Neutral Neo-grotesk｜Spoken Word and Annotations**: neutral sans, weight 550–800, normal width, open counters, clear punctuation; Regular from same family used for Annotation; Spoken Hero 18%–45%, Annotation 7%–14%; outside shoulder/bottom third/edge labels; slide in 0.05–0.12s before stress → stable during pronunciation → baseplate enlarges 6%–10% once → fade out on pause; original black-and-white high contrast + coral/yellow/electric blue; used for spoken word, annotations, and functional direction.
+- **E4 High-contrast Editorial Serif｜Premium Editorial Feel**: high-contrast serif, thin horizontal/thick vertical strokes, sharp serifs, high x-height; Hero 650–750, auxiliary 400–500, paired with narrow sans labels; Hero 45%–95%, auxiliary 8%–16%; first character crosses screen/two-line offset; thin strokes outline → thick strokes fill → readable 0.8s → vertical stretch 112% once → light erasure; paper white/ink black + burgundy/cobalt/warm metallic gray; used for art products, collages, and glass spaces.
+- **E5 Slab Serif Block｜Mechanical Blocks**: uniform-thick slab serif, rectangular feet, weight 750–900; Hero 45%–100%, Keyword 15%–30%; architectural component-style landing platforms/horizontal-vertical modules; each line slides in as a whole → snaps to same grid → 2–3 frame short shake → fully maintained → reverse extraction; oxidized red/ivory white/charcoal or cobalt blue/paper white/black; used for industrial, collage, and mechanical spaces.
+- **E6 Monospaced Technical｜Precision Annotations**: medium-weight monospace/half-monospace sans, slightly wider tracking, carries only real whitelisted labels, paired with E2/E1 Hero; Annotation 6%–15%; along real component edges, connection line endpoints, or macro corners; thin lines grow from real components → whole word appears at point → scan once → lines and text retract together; cold white + electric cyan/sour green, deep gray-blue background; used for tech particles and product details.
+- **E7 Rounded Soft Grotesk｜Fresh Toy Feel**: high-weight rounded sans, wide x-height/open counters/round endpoints, weight 700–850, paired with light handwriting or same-family Regular; Hero 30%–62%, Keyword 14%–28%; above round table/side negative space/short arcs; 86% arc slides in → 106% → 100% stable → original arc recovery; cream white + deep cocoa + mint/apricot/coral pink; used for fresh, cute, and lifestyle products.
+- **E8 Modular Stencil Sans｜Font Module Cutouts**: modular geometric sans, 6%–12% safe cutouts, weight 700–900; Hero 40%–90%; establish external independent grid using product axis and leave at least one main stroke width spacing; nodes outside protective layer expand → negative space loads complete word → cutout lights once → returns to external grid, not entering seams/sticking to body/disassembling product; black-and-white + single high-saturation spot color; used for tech and cool effects, not for long sentences.
+- **E9 Chunky Playful Display｜Quirky Blocks**: ultra-thick uneven width, rounded corners + local sharp angles, high width difference 8%–16%, clear counters, paired with E7 and neutral round Utility; two-line offset/first-last enlargement/rounded frame/2×3 array; whole word lands on baseline → largest character horizontally stretches 115% → returns to baseline → rounded frame takes over; purple-yellow or cobalt blue/cream white/coral, or material main color + complementary color; used for fun titles, young people content, and lifestyle content.
+- **E10 Casual Marker / Brush｜Handwritten Emotional Layer**: uneven-thickness marker/short brush, obvious start/end strokes, tilt 2°–8°, used only as semantically different Display B/Marks, paired with E1/E3/E7; crosses negative space short words/annotations/homogeneous underlines; single-direction write-out → maintain 0.7–1.0s → brush stroke extends into frame/underline → erase into next state; used for cute, collage, spoken-word stress, not for long subtitles, small text, or random signatures.
 
-## 3. 中文主字体系统
+## 3. Chinese Main Font System
 
-- **C1 超粗方黑｜全屏压字**：方形重心、等粗笔画、紧字面、清楚偏旁、字重 850–950；2–4 字横/竖排，55%–120%；整组压入 → 完整可读 → 3–5 条水平切片一次并在 2–4 帧复位；黑/暖白＋红/蓝/酸黄；用于炫酷和海报大字。
-- **C2 几何圆黑｜清新可爱**：圆角等粗、方字面、开放字腔，2–6 字；一/两行错位、单字角度差 2°–4° 但基线清楚；按语义组弹入并在 0.4s 内成完整词，全词只回弹一次；奶油白、深可可/墨绿、薄荷/杏橙/粉；用于生活、亲子、食品、日用品。
-- **C3 现代宋体｜编辑与艺术**：横细竖粗、三角/楔形收笔、疏朗字面，配 25%–35% 高度中性黑体；2–6 字竖排/两行错位/跨纸缝并保护偏旁；细笔画显现 → 粗笔画填充 → 稳定 0.8s → 纸面/玻璃擦除；纸白/墨黑＋酒红/群青/金属灰；用于拼贴和炫酷安静段。
-- **C4 窄体黑｜科技与纵向空间**：中文黑体横压最多 12%–15%、字重 700–850，保持偏旁比例；2–8 字沿两侧竖排/窄列；扫描线按整字揭示 → 完整后轮廓脉冲一次，不逐笔闪烁；深底＋冷白＋电青/冰蓝；用于科技粒子和 9:16 产品侧标题。
-- **C5 粗宋/方黑混搭｜海报标题**：主字只在超粗方黑/粗宋中选一，另一骨架只作 1–3 字辅助，禁止逐字换字体；主标题 60%–110%、标签 12%–22% 落纸条/色块；主字吸附网格 → 标签下节点滑入 → 专色轮廓套印偏移 2–3 帧；用于拼贴和实验海报。
-- **C6 人文黑体｜口播与解释**：自然笔画、开放字腔、中高字重、小尺寸可读且不书法化；基础字幕随语速一条一条推进，单次只呈现一个完整意群/一句话，短句一行、长句可折成 1–2 行；重点短句在肩外/标签区，随真实重音整体进入并稳定，只让底板/下划线响应一次；原画黑白高对比＋一个强调色；用于口播和功能解释。
-- **C7 怪趣粗黑｜不等宽趣味标题**：粗细略不均、圆角＋短尖角、偏旁夸张 6%–12% 但笔画/重心完整，Display A/B 皆可，配 C2/C6；2–6 字两行高低错位，一个字放大 130%–170%＋短手写标注；0.35s 依次落位 → 最大字回弹一次 → 涂鸦长出 → 统一回收；用于食品、日用品、萌宠、旅行、轻松口播。
-- **C8 粗笔刷手写｜情绪 Hero**：粗笔刷、不等粗、起收笔/局部飞白可见但不破坏偏旁，倾斜≤8°；Display B 或 2–5 字单字 Hero，配 C1/C2/C6；跨屏/两侧错位/顺动作方向＋手写圆圈短线；同笔势显形 → 可读 → 延成框/下划线 → 擦除/变下一切边；用于可爱、拼贴、口播重音和人物情绪。
-- **C9 几何线框黑体｜空间科技辅助**：方形几何黑体单/双线描边、内部留白清楚，只作 Display B/背景重复/Marks，Display A 保持实心；贴墙落地透视/四边裁切/3×2 阵列/与实心字错开 4%–8%；真实边缘长线 → 完整空心字 → 局部填实 → 字体入口或回线框；用于科技、炫酷和 Logo 几何场。
-- **C10 现代手写细字｜注释呼吸层**：中细笔画、自然书写、疏字距、轻倾斜且不草书连写，只作 Utility/Annotation，配 C1/C2/C3/C7/C8；肩外/产品边缘/纸条上方/Hero 短批注＋同源线；线先到 → 短词整体淡入/写入 → 稳定 0.8–1.2s → 线字同收；用于可爱、编辑拼贴、生活和口播。
+- **C1 Ultra-Bold Square Black｜Full-Screen Compression**: square center of gravity, uniform-thick strokes, tight x-height, clear radicals, weight 850–950; 2–4 characters horizontal/vertical layout, 55%–120%; whole group compresses in → fully readable → 3–5 horizontal slices once and reset over 2–4 frames; black/warm white + red/blue/sour yellow; used for cool effects and poster large text.
+- **C2 Geometric Round Black｜Fresh and Cute**: rounded corners uniform-thick, square x-height, open counters, 2–6 characters; one/two-line offset, single character angle difference 2°–4° but clear baseline; pop in by semantic group and form complete word within 0.4s, whole word rebounds only once; cream white, deep cocoa/ink green, mint/apricot/pink; used for lifestyle, parent-child, food, and daily necessities.
+- **C3 Modern Songti｜Editing and Art**: thin horizontal/thick vertical strokes, triangular/wedge-shaped stroke endings, spacious x-height, paired with 25%–35% height neutral black; 2–6 characters vertical layout/two-line offset/cross paper seam while protecting radicals; thin strokes appear → thick strokes fill → stable 0.8s → paper/glass erasure; paper white/ink black + burgundy/cobalt/metallic gray; used for collage and cool quiet segments.
+- **C4 Narrow Black｜Tech and Vertical Space**: Chinese black body compressed horizontally up to 12%–15%, weight 700–850, maintaining radical proportions; 2–8 characters vertical layout along both sides/narrow columns; scan line reveals by whole character → after completion, outline pulses once, not flashing stroke-by-stroke; dark background + cold white + electric cyan/ice blue; used for tech particles and 9:16 product side titles.
+- **C5 Bold Song/Square Black Mix｜Poster Titles**: main characters choose only one from ultra-bold square black/bold Songti, other skeleton used only for 1–3 character auxiliary, forbidding font change per character; main title 60%–110%, labels 12%–22% land on paper strips/color blocks; main character snaps to grid → label bottom node slides in → spot color outline offset printing 2–3 frames; used for collage and experimental posters.
+- **C6 Humanist Black Body｜Spoken Word and Explanations**: natural strokes, open counters, medium-high weight, readable at small sizes without calligraphic stylization; basic subtitles advance one by one with speech rate, single presentation of one complete semantic group/sentence, short sentences per line, long sentences can fold into 1–2 lines; key short sentences outside shoulder/label area, enter as whole with real stress and stabilize, only letting baseplate/underline respond once; original black-and-white high contrast + one accent color; used for spoken word and functional explanations.
+- **C7 Quirky Bold Black｜Uneven Width Fun Titles**: slightly uneven thickness, rounded corners + short sharp angles, radicals exaggerated 6%–12% but strokes/center of gravity complete, usable as Display A/B, paired with C2/C6; 2–6 characters two-line height offset, one character enlarged 130%–170% + short handwritten annotation; 0.35s sequential positioning → largest character rebounds once → graffiti grows → unified recovery; used for food, daily necessities, cute pets, travel, and relaxed spoken word.
+- **C8 Bold Brush Handwriting｜Emotional Hero**: bold brush, uneven thickness, visible start/end strokes/local flywhites but not damaging radicals, tilt ≤8°; Display B or 2–5 character single-character Hero, paired with C1/C2/C6; cross-screen/two-side offset/following action direction + handwritten circles short lines; same brush stroke forms → readable → extends into frame/underline → erase/become next edge; used for cute, collage, spoken-word stress, and character emotions.
+- **C9 Geometric Outline Black Body｜Spatial Tech Auxiliary**: square geometric black body single/double-line outline, clear internal white space, used only as Display B/background repeat/Marks, Display A keeps solid; wall/floor perspective/crop on four sides/3×2 array/separated from solid characters by 4%–8%; real edge long line → complete hollow character → partial fill → font entry or return to line frame; used for tech, cool effects, and logo geometric fields.
+- **C10 Modern Handwritten Thin Font｜Annotation Breath Layer**: medium-thin strokes, natural writing, wide tracking, light tilt without cursive connection, used only as Utility/Annotation, paired with C1/C2/C3/C7/C8; outside shoulder/product edge/paper strip above/Hero short annotations + homogeneous lines; line arrives first → short word whole fade-in/write-in → stable 0.8–1.2s → line and text retract together; used for cute, editorial collage, lifestyle, and spoken word.
 
-## 4. Mixed 中英混排系统
+## 4. Mixed Chinese-English Typesetting System
 
-非口播默认中英混排。指定主语言与编辑语言，让它们分别承担 Display A、Display B 或 Utility；两种语言共享同一内容角度但分别增加不同信息，不逐条互译，也不用孤立英文名词填版：
+Non-spoken-word content defaults to mixed Chinese-English typesetting. Specify main language and editing language, letting them respectivelyserve as Display A, Display B, or Utility; both languages share the same content angle but add different information separately, without translating each line individually, nor filling with isolated English nouns:
 
 ```text
 Mixed hierarchy: Display A [main language] height = 100%; Display B or Utility [secondary language] height = 22–45%. Keep separate baselines and one shared alignment edge. A later composition state may promote the secondary language to a 55–85% Display B while the main language becomes Utility. Do not fuse two scripts into one unreadable glyph block.
 ```
 
-推荐组合：
+Recommended combinations:
 
-- 中文超粗方黑 Display A + English condensed sans Display B + 中性黑体 Utility：高冲击、炫酷艺术。
-- English heavy condensed Display A + 中文超粗方黑/窄黑 Display B + 半等宽 Utility：暗黑胶片故障、Logo/模型发布封面。
-- English high-contrast serif Display A + 中文现代宋/中性黑体 Display B + 窄体 Utility：编辑拼贴。
-- English wide geometric Display A + 中文窄体黑 Display B + 等宽 Utility：科技产品。
-- 中文怪趣粗黑或圆黑 Display A + English chunky/rounded Display B + 手写 Utility：清新可爱。
-- English neutral grotesk / 中文人文黑体稳定字幕 + 一个怪趣或手写关键词 Display B：口播。
+- Chinese ultra-bold square black Display A + English condensed sans Display B + neutral black body Utility: high impact, cool art.
+- English heavy condensed Display A + Chinese ultra-bold square black/narrow black Display B + half-monospace Utility: dark film glitch, logo/model release covers.
+- English high-contrast serif Display A + Chinese modern Song/neutral black body Display B + narrow Utility: editorial collage.
+- English wide geometric Display A + Chinese narrow black Display B + monospace Utility: tech products.
+- Chinese quirky bold black or round black Display A + English chunky/rounded Display B + handwritten Utility: fresh and cute.
+- English neutral grotesk / Chinese humanist black body stable subtitles + one quirky or handwritten keyword Display B: spoken word.
 
-## 5. 字体与颜色搭配库
+## 5. Font and Color Pairing Library
 
-每套色盘都指定角色，不写“缤纷多彩”：
+Each color palette specifies roles; do not write 'colorful':
 
-| 配色系统 | 背景 | Hero | 专色 | 辅助字 | 适合 |
+| Color System | Background | Hero | Spot Color | Auxiliary Text | Suitable For |
 |---|---|---|---|---|---|
-| Ink Signal | `#050505` | `#F4F2EC` | `#FF2B2B` | `#9A9A9A` | 炫酷艺术 |
-| Blood Zine | `#050607` | `#F4F1EA` | `#E82018` | `#77706B` | 暗黑胶片故障 / Logo 发布 |
-| Acid Night | `#07090D` | `#F6F5EE` | `#C7FF2E` | `#8D96A3` | 科技/艺术 |
-| Electric Lab | `#071726` | `#EAF6FF` | `#22D3EE` | `#6F91A6` | 科技粒子 |
-| Cobalt Paper | `#F2EBDD` | `#101010` | `#2457D6` | `#6D665B` | 海报拼贴 |
-| Brick Print | `#F7F5EF` | `#111111` | `#D94A3A` | `#81796F` | 编辑海报 |
-| Mint Cream | `#FFF6E8` | `#173F36` | `#78DCC6` | `#FFAA73` | 清新可爱 |
-| Coral Milk | `#F7FBFA` | `#3A2C2A` | `#FF7F96` | `#FFD86B` | 清新可爱 |
-| White Gallery | `#F4F4F0` | `#151515` | `#275DFF` | `#777777` | 极简产品/口播 |
+| Ink Signal | `#050505` | `#F4F2EC` | `#FF2B2B` | `#9A9A9A` | Cool Art |
+| Blood Zine | `#050607` | `#F4F1EA` | `#E82018` | `#77706B` | Dark film glitch / Logo release |
+| Acid Night | `#07090D` | `#F6F5EE` | `#C7FF2E` | `#8D96A3` | Tech/Art |
+| Electric Lab | `#071726` | `#EAF6FF` | `#22D3EE` | `#6F91A6` | Tech particles |
+| Cobalt Paper | `#F2EBDD` | `#101010` | `#2457D6` | `#6D665B` | Poster collage |
+| Brick Print | `#F7F5EF` | `#111111` | `#D94A3A` | `#81796F` | Editorial poster |
+| Mint Cream | `#FFF6E8` | `#173F36` | `#78DCC6` | `#FFAA73` | Fresh and cute |
+| Coral Milk | `#F7FBFA` | `#3A2C2A` | `#FF7F96` | `#FFD86B` | Fresh and cute |
+| White Gallery | `#F4F4F0` | `#151515` | `#275DFF` | `#777777` | Minimalist product / Voiceover |
 
-主体或原环境已有高饱和主色时，专色优先从素材取样，其他新增包装色使用中性黑/白/灰；主体为白色时，用周围图形层的专色建立轮廓，不重染主体或原环境。
+When the main subject or original environment already has a high-saturation primary color, spot colors should be sampled from assets first; other new packaging colors use neutral black/white/gray. When the subject is white, establish outlines using spot colors from surrounding graphic layers without re-coloring the subject or original environment.
 
-15 秒不必从头到尾只用同一种字色关系。保持同一套 3–5 色，但写出 2–3 个状态变化：
+You don't need to use the same type color relationship throughout a 15-second clip. Maintain one set of 3–5 colors but write out 2–3 state transitions:
 
 ```text
 COLOR SCRIPT:
@@ -97,11 +97,11 @@ COLOR SCRIPT:
 - State 3: return to [base] with one [accent] frame/underline; all roles settle to the final palette.
 ```
 
-颜色变化通过色块接管、纸面翻转、灯光擦入、全屏 Hero 或遮挡切镜完成；不是随机换滤镜。
+Color changes are achieved through color block takeover, paper flip, light wipe-in, full-screen Hero, or occlusion cut; not by randomly swapping filters.
 
-## 6. AE 级文字版式机制库
+## 6. AE-level text layout mechanism library
 
-每支 15 秒片从下列机制选 2–4 个，并安排先后关系；不要全部叠加在同一时刻。
+Select 2–4 mechanisms from the list below for each 15-second clip and arrange their sequence; do not stack all at the same moment.
 
 ### M1. Full-frame Hero takeover
 
@@ -163,73 +163,73 @@ The product movement leaves one light/ink trail. The trail straightens into a ba
 A line starts at a visible product component, reaches the label position, then the exact label appears. The line and label hold together for 0.8–1.2 seconds. The label disappears first; the line retracts to the same component. No additional UI is generated.
 ```
 
-### M11. Spatial type corridor｜字体空间通道
+### M11. Spatial type corridor｜Type spatial channel
 
 ```text
 Place the exact Display A word across the floor and back wall as two connected flat planes sharing one vanishing point. The camera starts above the first full readable word, travels forward between its enlarged strokes or counters, then reveals the same word complete on the rear wall. Display B remains on a side plane; one frame edge from the floor becomes the next state's border.
 ```
 
-### M12. Multi-panel poster state｜多分栏动态海报
+### M12. Multi-panel poster state｜Multi-column dynamic poster
 
 ```text
 Build one full-frame composition from 2–4 panels: one subject panel, one Display A panel, one Display B/Utility panel and one color/texture panel. All panels snap to one grid over 0.25–0.45 seconds. Hold the complete poster state, then let one panel expand to full frame and become the next scene's wall or background.
 ```
 
-### M13. Repetition field｜重复字阵/图案场
+### M13. Repetition field｜Repeating type array/pattern field
 
 ```text
 Repeat only one whitelist word or one verified Logo/name in a 2×3 or 3×4 grid. Use outline or low-contrast copies as Marks and keep one solid copy as the reading focus. The grid follows one plane and vanishing direction. A subject or color block wipes through the grid, leaving one enlarged solid word for the next state.
 ```
 
-### M14. Glyph-to-graphic transformation｜字形变图形
+### M14. Glyph-to-graphic transformation｜Glyph to graphic conversion
 
 ```text
 Show the exact Chinese character/English word complete first. Enlarge one real stroke, counter or outer contour until it becomes a frame, divider, floor line or mask; keep enough of the word visible to preserve identity during the move. The enlarged shape carries the camera into a new poster state, where the complete word returns in a different scale or color role.
 ```
 
-### M15. Frame ecology｜边框与标记系统
+### M15. Frame ecology｜Border and mark system
 
 ```text
 Generate one thick frame, one partial corner frame and 2–5 short marks from a visible subject edge, baseline or paper seam. Display A may cross one frame edge; Utility locks to a corner; Marks follow the subject motion direction. The full frame closes once, then one side becomes the wipe boundary for the next state.
 ```
 
-### M16. Playful doodle dialogue｜趣味涂鸦响应
+### M16. Playful doodle dialogue｜Fun doodle response
 
 ```text
 Use 2–5 content-related non-text doodles such as citrus wedges, airflow arcs, stars, dots, eyes or short arrows. Each doodle starts from a visible object/action edge, responds to Display B or a hand-drawn Hero, and joins one border/baseline before exit. Pair a stable rounded or bold Display A with one irregular hand-drawn Display B and one small handwritten Utility.
 ```
 
-### M17. Talking-head evidence card｜口播素材/证据卡
+### M17. Talking-head evidence card｜Voiceover assets/evidence cards
 
 ```text
 Keep the speaker visible in one protected panel or a corner mini-head inset. When a source video exists, build at least one editorial popup card from a source-derived crop/PiP or a real frame detail; otherwise use an uploaded image/chart, exact quote, verified number, real step or comparison. State which spoken phrase it proves. Match card form to meaning: quote/definition card, large-number card, numbered-step stack, split comparison, process connector, or verified location/architecture detail. Use a 1:1 or 4:3 card with one Display keyword, one Utility line and one shared border/accent color. The card enters on a paper flick, restrained UI click or hand-gesture cue, holds 0.8–1.4 seconds, then one edge becomes the next layout divider. Never invent data, names, screenshots, logos or stock B-roll.
 ```
 
-### M18. Talking-head layout swap｜口播版式换位
+### M18. Talking-head layout swap｜Voiceover layout switch
 
 ```text
 REVEAL: one caption unit appears by a directional mask in 0.12–0.24 seconds, carrying only one spoken sentence or one complete semantic beat; short units stay on one line and long units may wrap to two lines, never stacking multiple spoken sentences at once. EMPHASIS: one real stressed phrase becomes a contrasting Display role and performs one 106%–112% pulse, width stretch or foreground step with a tactile cue. SWAP: the Display phrase takes a full-frame/side-column/behind-speaker position while the caption clears; a source-derived popup card or divider inherits the old baseline, and the speaker may shrink into a 12%–22% top-left/top-right mini-head inset while remaining lip-readable. SETTLE: all roles return to a shared grid and hold complete for 0.55–1.0 seconds. For every swap, specify outgoing action → transition type and 0.12–0.35 second duration → semantic relationship → incoming composition and viewer focus. Do not animate every character independently, keep one rounded box throughout, or write only “smooth transition”.
 ```
 
-### M19. Architectural axis transfer｜建筑轴线跨镜继承
+### M19. Architectural axis transfer｜Architectural axis cross-shot inheritance
 
 ```text
 For each preserved-space clip, identify one real axis or edge and one attach plane. Choose one shared geometric motif across the sequence. Reveal the master title from clip 1's real axis, lock it to the plane and track the original camera with matched perspective and parallax. Let one real foreground object occlude part of the title, then transfer only the axis/edge/light path—not a floating sticker—through a 0.12–0.35 second match cut into clip 2's corresponding structure. Repeat the same motion spine once, then settle the title into clip 3's architectural grid. Use one master title, one medium label and one Utility role; no independent bounce routine per room.
 ```
 
-## 7. 文字节奏与密度
+## 7. Text rhythm and density
 
-- 13–15 秒建立 3–5 个完整 `COMPOSITION STATE`，而不是 3–5 个孤立单词。每个状态使用主体 + Display A/B + Utility/Marks + Carrier 中的 3–6 层。
-- Hero 不是片尾标题：在前 20%–40% 时长处至少一次全屏/近全屏接管；后续可变为背景墙、地面字、遮罩或重复字阵，结尾回到稳定版面。
-- Display A/B 在不同状态间轮换主次：例如窄粗大字 → 高对比衬线/手写情绪字 → Utility/Marks 接管过渡 → Display A 回收。
-- 同一状态最多一个最强运动焦点，但可以同时存在一个 Hero、一个中尺度辅助标题、一个稳定 Utility 和 1–3 个无文字图形组件。
-- 强冲击后留 0.35–1.0 秒完整可读；呼吸来自稳定构图，不是把包装全部清空。
-- 每个状态写 `cue → carrier enter → type cast locks → readable hold → focal response → depth/layout change → inherited transition`。
-- 4–5 秒使用 1–2 个状态、1–2 个字体角色；6–8 秒使用 2–3 个状态、2–3 个角色；9–12 秒使用 3–4 个状态；13–15 秒使用 3–5 个状态、2–4 个角色。
-- 口播 13–15 秒至少使用 `单句字幕底座 → 观点 Hero 状态 → 素材弹窗/证据卡状态 → 小头窗/人物与字体共存终态` 中的三种以上，不得只在同一个黑色圆角框内更换文字。稳定字幕使用 E3/C6；Display 依内容从 E4/E9/E10/C1/C3/C7/C8 选一个；卡片 Utility 使用 E3/C6/C10，并共用同一对齐边和专色。
-- 建筑/室内原片优先 `E2/E4/C3/C6 + E3/C10 Utility`：一个中等字重几何/人文无衬线负责空间标题，一个现代宋体/高对比编辑衬线负责对比，一个稳定小字负责真实标签。正常状态主字 20%–55%，全片唯一 Hero 55%–85%。不要使用厚黑白描边、短硬阴影、泡泡贴纸字或每段一个超粗圆黑 Hero；明亮背景用局部半透明建筑面、单色实心字、微弱软阴影和真实遮挡解决对比。
+- Establish 3–5 complete `COMPOSITION STATE`s within 13–15 seconds, not 3–5 isolated words. Each state uses 3–6 layers from Subject + Display A/B + Utility/Marks + Carrier.
+- Hero is not the end-title: at least once during the first 20%–40% of duration, achieve full-screen or near-full-screen takeover; subsequently it can become a background wall, ground text, mask, or repeating type array, returning to a stable layout at the end.
+- Display A/B rotate primary/secondary roles between states: e.g., narrow bold large text → high-contrast serif/handwritten emotional text → Utility/Marks takeover transition → Display A recovery.
+- Each state has at most one strongest motion focus, but can simultaneously include one Hero, one mid-scale auxiliary title, one stable Utility, and 1–3 non-text graphic components.
+- After strong impact, allow 0.35–1.0 seconds of full readability; breathing comes from stable composition, not emptying the entire packaging.
+- For each state, write: `cue → carrier enter → type cast locks → readable hold → focal response → depth/layout change → inherited transition`.
+- Use 1–2 states and 1–2 font roles in 4–5 seconds; 2–3 states and 2–3 roles in 6–8 seconds; 3–4 states in 9–12 seconds; 3–5 states and 2–4 roles in 13–15 seconds.
+- For voiceover in 13–15 seconds, use at least three of: `single-sentence subtitle base → viewpoint Hero state → asset popup/evidence card state → small head window/person and type coexistence final state`; do not only swap text within the same black rounded box. Stable subtitles use E3/C6; Display selects one from E4/E9/E10/C1/C3/C7/C8 based on content; Card Utility uses E3/C6/C10, sharing the same alignment edge and spot color.
+- For architecture/interior original footage, prioritize `E2/E4/C3/C6 + E3/C10 Utility`: one medium-weight geometric/humanist sans-serif handles space titles, one modern Song/high-contrast editorial serif handles contrast, one stable small text handles real labels. Normal state main text 20%–55%, unique full-clip Hero 55%–85%. Do not use thick black/white outlines, short hard shadows, bubble sticker text, or an ultra-bold round black Hero per paragraph; for bright backgrounds, solve contrast using partial transparent architectural surfaces, monolithic solid text, subtle soft shadows, and real occlusion.
 
-## 8. 派单前选择器
+## 8. Pre-assignment selector
 
 ```text
 Select typography system by content:
@@ -243,32 +243,32 @@ Select typography system by content:
 - industrial / mechanical → Display A E5/E8/C1 + Display B E1/C9 + Utility E6/C6; M4/M6/M9/M15
 - friendly lifestyle product → Display A E7/C2/C7 + Display B E9/E10/C8 + Utility E3/C10; M3/M12/M15/M16
 - talking-head / explanation → stable E3/C6 single-sentence caption base + one contrasting E4/E9/E10/C1/C3/C7/C8 keyword role + Utility E3/C10; M10/M15/M16/M17/M18. Require two keyword packaging hits with tactile SFX, one verified popup card/PiP, one speaker mini-head corner inset, two layout states and reveal → emphasis → swap → settle; never default to one black rounded caption box.
-- poster collage → 普通编辑路线使用 Display A E1/E4/E5/C1/C3/C5 + Display B E10/C8/C9 + Utility E3/C10；复古拼贴剪纸增强路线改用 Display A E1/E5/C1/C3 + Display B E4/C5/C9 + Utility E3/C10，并把 M4/M7/M12/M13/M15 落到纸片吸附、跨缝、重复字阵和信息卡，不退回单一黑白红大字海报，也不引入可爱综艺的气泡/星芒默认装饰
+- poster collage → standard editorial route uses Display A E1/E4/E5/C1/C3/C5 + Display B E10/C8/C9 + Utility E3/C10; retro collage paper-cut enhancement route switches to Display A E1/E5/C1/C3 + Display B E4/C5/C9 + Utility E3/C10, and maps M4/M7/M12/M13/M15 to paper adhesion, cross-seam, repeating type array, and info cards; do not revert to a single black-white-red large-text poster, nor introduce cute variety show bubble/star default decorations
 - logo packaging → first infer `logo_layout_type`; verified Logo/name as Display A + outline/repetition/glyph-crop Display B + stable Utility only when semantically grounded. `pure_logo` uses real glyph contour/counters/spacing as the motion skeleton; `logo_with_cover_anchor` keeps Logo as typographic owner and the anchor as protected cover center; M11/M12/M13/M14/M15
 ```
 
-最终 Prompt 必须把选择结果写成可见参数，而不是只写编号：模型不认识 `E1` 或 `M3`。
+The final Prompt must write selection results as visible parameters, not just numbers: models don't recognize `E1` or `M3`.
 
-## 9. 案例来源到执行规则的转译
+## 9. Translation from case sources to execution rules
 
-- [RCA Visual Communication](https://www.rca.ac.uk/study/programme-finder/visual-communication-ma/) 将 type design、sound、performance、moving image、VR 并置。转译：字体不仅是标签，它可作为前景平面、后景结构、遮挡物和镜头转场；每次改变景深时保留可读时刻。
-- [RCA Typographic Abstraction](https://www.rca.ac.uk/news-and-events/news/in-session-typographic-abstraction-the-shift-from-semantics-to-spectacle/) 讨论 typography 从 semantics 到 spectacle。转译：允许 Hero 全屏、尺度跳变、字腔变成转场入口和材质转换，但白名单文字先完整出现。
-- [RISD Graphic Design](https://www.risd.edu/academics/graphic-design) 的公开课程范围包括 offset typography、grid、3D display、projection、package design 与 title sequences。转译：先锁定共享网格和一个空间轴，再做套印、立体层级、投影和标题切换。
-- [UAL MA Graphic Media Design](https://www.arts.ac.uk/subjects/communication-and-graphic-design/postgraduate/ma-graphic-media-design) 强调 research-led graphic practice，并将 print、photography、emerging technologies、3D production 与 sound 放进同一制作语境。转译：字体系统要同时定义平面印刷质感、摄影景深、空间/3D 层级与声音触发；不要只写“动态字体”，要写它落在什么平面、如何被产品/光线遮挡、如何回到版面。
-- [Mat Voyce — Type in Motion](https://abduzeedo.com/type-motion-mat-voyce-animates-experimental-kinetic-typography-stickers/) 的模块网格、bounce/warp/stretch 与字形角色化。转译：圆润字体按统一基线落位，只回弹一次；小尺寸优先清晰字腔。
-- [SVGator kinetic typography examples](https://www.svgator.com/blog/50-kinetic-typography-examples/) 的 snap、stack、pulse、hard cut、fluid type。转译：每个文字事件只选择一个主运动和一个短响应；hard cut 是节拍边界，fluid 变化保持整体词可读。
-- [TechSmith Talking Head Video](https://www.techsmith.com/blog/talking-head-video/) 建议把口播与 annotations、images、lower thirds、simple graphics、B-roll、zoom 和 transitions 配合。转译：把台词与可视素材按同一时间点编排；H3 口播至少有稳定字幕、观点 Hero 和一张来源明确的素材/证据卡，锁定原片时只使用已上传素材或原片衍生 PiP，不虚构 B-roll。
-- [FontsArena Kinetic Type](https://fontsarena.com/blog/kinetic-type-for-the-rest-of-us-a-practical-guide-for-designers/) 强调层级来自字重、尺度与 easing，并让动效落回稳定可读状态。转译：口播统一使用 `reveal → emphasis → swap → settle`，剪辑层 punch-in/parallax 控制在 2%–3%，不让文字持续漂浮。
-- [SEGD — Wayfinding Is Where Place Meets Information Design](https://segd.org/resources/wayfinding-where-place-meets-information-design/) 强调建筑是人的第一空间线索，图形系统应在关键节点做渐进式信息披露，并与建筑保持支持、和谐关系。转译：先找原片主轴、转折、入口和出边，再放文字；每一状态只出现当下需要的信息，不让装饰抢过空间。
-- [SEGD — The Field Guide to Supergraphics](https://segd.org/resources/field-guide-supergraphics-big-graphics-urban-landscape/) 将成功的大型环境图形归纳为强概念、与建筑/光/空间互动、与观看者建立关系。转译：多段空间先找一个共享母题和 motion spine；大字必须改变或解释空间关系，不能只是贴在墙上的巨大字幕。
-- [Pentagram — Philadelphia Museum of Art](https://www.pentagram.com/work/philadelphia-museum-of-art-2/story) 与 [Bibliothèque nationale du Luxembourg](https://www.pentagram.com/work/bibliotheque-nationale-du-luxembourg/story) 使用克制、模块化、与柱列/石块/空间比例呼应的导视，并用三级字号覆盖不同观看距离。转译：室内包装保持三级字阶和建筑留白；载体尺寸、轴线和比例来自真实建筑构件，避免过度干预。
-- [Adobe — Tracking 3D Camera Movement](https://helpx.adobe.com/after-effects/desktop/work-with-3d-composition/3d-camera-tracker-effect/tracking-3d-camera-movement.html) 通过提取相机运动与场景数据，让文字正确合成进二维实拍。转译：H3 Prompt 要逐段写 camera vector、attach plane、消失方向、透视缩短、视差和遮挡，缺一项就不是空间贴附。
-- [TypeFlow kinetic typography](https://www.typeflow.studio/kinetic-typography-maker) 的 flip、wave、scanline、spring、scale、odometer reveal。转译：揭示机制互斥；写清方向、完成时间和复位，不把所有模板同时叠加。
-- [MiniMax H3 动态海报案例](https://www.xiaohongshu.com/discovery/item/6a6b4b5e0000000008013c1b)：同一人物在纸白、黑红、网点、剪影和暖橙状态间转换；`MiniMax / H3 / 001` 不是旁边标签，而是全屏构图骨架，人物反复穿过字面。转译：15 秒写 3–5 个完整海报状态；字体、人物、色场和网点共同换位，至少一次让文字从后景变前景。
-- [国风 H3 字形图形化案例](https://www.xiaohongshu.com/discovery/item/6a6d8add0000000021021369)：中文粗线字形先成为全屏抽象结构，再重组成红黑白模块版面。转译：使用 M14，把真实笔画放大成框、分栏或遮罩；完整汉字先出现并在下一状态返回。
-- [空棚人物 + 字体空间运镜](https://www.xiaohongshu.com/discovery/item/69d9cce30000000022003dbc)：大字铺在地面与后墙，相机沿字面透视穿行后再揭示人物。转译：使用 M11，写同一消失点、地面/墙面连接、相机起终点和穿越后的完整文字，不把字贴在人物旁边。
-- [趣味字体动效合集](https://www.xiaohongshu.com/discovery/item/67d189f3000000002803c611)：宽窄拉伸、立方体、重复字阵、弧形字、彩色底反转与多栏排版连续切换。转译：使用固定 TYPE CAST 和 COLOR SCRIPT，在多个状态中轮换 E7/E9/E10 或 C2/C7/C8，而不是只用一个圆体。
-- [怪趣中文字体图集](https://www.xiaohongshu.com/discovery/item/69861f05000000001a01e9d4)：可见粗细不均、圆尖混合、偏旁夸张、手写笔刷、稳定黑体与小注释的组合。转译：清新可爱不等于单一圆体；优先 `C2/C7 Display A + C8 Display B + C10 Utility + M16 Marks`。
-- [口播精剪，解锁时尚大片质感](https://www.xiaohongshu.com/discovery/item/6a1c285e000000003601daed)：公开标题把目标定义为淘汰常规口播、形成杂志封面式精剪。转译：口播包装不能退化成底部字幕；必须让大字、人物、卡片、分栏、轻推近和触感音效形成多状态编辑版面，同时保持真实台词和人物表演。
+- [RCA Visual Communication](https://www.rca.ac.uk/study/programme-finder/visual-communication-ma/) juxtaposes type design, sound, performance, moving image, and VR. Translation: Type is not just a label; it can serve as foreground planes, background structures, occluders, and lens transitions; retain readable moments when changing depth of field.
+- [RCA Typographic Abstraction](https://www.rca.ac.uk/news-and-events/news/in-session-typographic-abstraction-the-shift-from-semantics-to-spectacle/) discusses typography shifting from semantics to spectacle. Translation: Allow full-screen Hero, scale jumps, type cavities becoming transition entrances and material conversions, but whitelist text must appear fully first.
+- [RISD Graphic Design](https://www.risd.edu/academics/graphic-design) public course scope includes offset typography, grid, 3D display, projection, package design, and title sequences. Translation: First lock a shared grid and one spatial axis, then perform overprinting, 3D layering, projection, and title switching.
+- [UAL MA Graphic Media Design](https://www.arts.ac.uk/subjects/communication-and-graphic-design/postgraduate/ma-graphic-media-design) emphasizes research-led graphic practice and places print, photography, emerging technologies, 3D production, and sound in the same production context. Translation: Type systems must simultaneously define planar print texture, photographic depth of field, spatial/3D layering, and sound triggers; do not just write "dynamic type"; specify what plane it falls on, how it's occluded by product/light, and how it returns to layout.
+- [Mat Voyce — Type in Motion](https://abduzeedo.com/type-motion-mat-voyce-animates-experimental-kinetic-typography-stickers/) module grid, bounce/warp/stretch, and glyph characterization. Translation: Rounded fonts align to a unified baseline with only one rebound; small sizes prioritize clear type cavities.
+- [SVGator kinetic typography examples](https://www.svgator.com/blog/50-kinetic-typography-examples/) snap, stack, pulse, hard cut, fluid type. Translation: Each text event selects only one main motion and one short response; hard cut is a beat boundary, fluid changes maintain overall word readability.
+- [TechSmith Talking Head Video](https://www.techsmith.com/blog/talking-head-video/) suggests pairing voiceover with annotations, images, lower thirds, simple graphics, B-roll, zoom, and transitions. Translation: Choreograph dialogue and visual assets at the same timestamp; H3 voiceover must include stable subtitles, viewpoint Hero, and one clearly sourced asset/evidence card; when locking original footage, use only uploaded assets or original-derived PiP, do not fabricate B-roll.
+- [FontsArena Kinetic Type](https://fontsarena.com/blog/kinetic-type-for-the-rest-of-us-a-practical-guide-for-designers/) emphasizes hierarchy from weight, scale, and easing, letting motion return to stable readable states. Translation: Voiceover uniformly uses `reveal → emphasis → swap → settle`; editing layer punch-in/parallax controlled at 2%–3%, preventing continuous text floating.
+- [SEGD — Wayfinding Is Where Place Meets Information Design](https://segd.org/resources/wayfinding-where-place-meets-information-design/) emphasizes architecture as the first spatial clue for humans; graphic systems should provide progressive information disclosure at key nodes while maintaining supportive, harmonious relationships with architecture. Translation: First find original footage's main axis, turns, entrances, and exit edges, then place text; each state shows only currently needed information, preventing decoration from overpowering space.
+- [SEGD — The Field Guide to Supergraphics](https://segd.org/resources/field-guide-supergraphics-big-graphics-urban-landscape/)summarizes successful large-scale environmental graphics as having a strong concept, interacting with architecture/light/space, and building a relationship with viewers. Translation: For multi-segment spaces, first find a shared motif and motion spine; large text must change or explain spatial relationships, not just be giant subtitles pasted on walls.
+- [Pentagram — Philadelphia Museum of Art](https://www.pentagram.com/work/philadelphia-museum-of-art-2/story) and [Bibliothèque nationale du Luxembourg](https://www.pentagram.com/work/bibliotheque-nationale-du-luxembourg/story) use restrained, modular wayfinding that responds to column rows, stone blocks, and spatial proportions, covering different viewing distances with three type sizes. Translation: Interior packaging maintains three type tiers and architectural white space; carrier size, axes, and proportions come from real architectural components, avoiding excessive intervention.
+- [Adobe — Tracking 3D Camera Movement](https://helpx.adobe.com/after-effects/desktop/work-with-3d-composition/3d-camera-tracker-effect/tracking-3d-camera-movement.html) extracts camera motion and scene data to correctly composite text into 2D live-action. Translation: H3 Prompt must write camera vector, attach plane, vanishing direction, perspective foreshortening, parallax, and occlusion segment by segment; missing any item means no spatial attachment.
+- [TypeFlow kinetic typography](https://www.typeflow.studio/kinetic-typography-maker) flip, wave, scanline, spring, scale, odometer reveal. Translation: Reveal mechanisms are mutually exclusive; specify direction, completion time, and reset; do not stack all templates simultaneously.
+- [MiniMax H3 Dynamic Poster Case](https://www.xiaohongshu.com/discovery/item/6a6b4b5e0000000008013c1b): same person transitions between paper white, black-red, halftone, silhouette, and warm orange states; `MiniMax / H3 / 001` is not a side label but a full-screen composition skeleton, with the person repeatedly crossing through text surfaces. Translation: Write 3–5 complete poster states in 15 seconds; type, person, color field, and halftones switch positions together, with at least one instance where text moves from background to foreground.
+- [Guofeng H3 Character Graphic Case Study](https://www.xiaohongshu.com/discovery/item/6a6d8add0000000021021369): Chinese bold-line characters first become a full-screen abstract structure, then reassemble into a red-black-white module layout. Translation: Use M14 to scale real strokes into frames, columns, or masks; complete characters appear first and return in the next state.
+- [Empty Booth Figures + Typography Space Camera Movement](https://www.xiaohongshu.com/discovery/item/69d9cce30000000022003dbc): Large text laid on the ground and back wall; camera travels through the perspective of the text before revealing figures. Translation: Use M11 to write a single vanishing point, connect ground/wall surfaces, define camera start/end points, and render complete text after traversal—do not attach text beside figures.
+- [Fun Typography Motion Effects Collection](https://www.xiaohongshu.com/discovery/item/67d189f3000000002803c611): Width-narrow stretching, cubes, repeating character arrays, curved text, color-background inversion, and multi-column layout continuous switching. Translation: Use fixed TYPE CAST and COLOR SCRIPT; rotate among E7/E9/E10 or C2/C7/C8 across multiple states instead of relying on a single round font.
+- [Quirky Chinese Font Atlas](https://www.xiaohongshu.com/discovery/item/69861f05000000001a01e9d4): Visible uneven stroke weights, round-point hybrid styles, exaggerated radicals, hand-painted brushes, and combinations of stable sans-serif with small annotations. Translation: Fresh and cute does not mean using only a round font; prioritize `C2/C7 Display A + C8 Display B + C10 Utility + M16 Marks`.
+- [Spoken Word Tight Editing Unlocks Fashion Editorial Texture](https://www.xiaohongshu.com/discovery/item/6a1c285e000000003601daed): Public title defines the goal as eliminating conventional spoken-word formats to achieve magazine-cover-style tight editing. Translation: Spoken-word packaging cannot degenerate into bottom subtitles; must create multi-state editorial layouts using large text, figures, cards, columns, gentle push-ins, and tactile sound effects while maintaining authentic dialogue and figure performance.
 
-共同准则：`字体角色有对比且持续复用；每个状态是主体、字、图形、色彩和空间的完整组合；尺度和空间层级大胆；运动有触发、完成、继承和复位；复杂度不来自随机字体或伪小字。`
+Shared Principles: `Font roles have contrast and are consistently reused; each state is a complete combination of subject, text, graphics, color, and space; scale and spatial hierarchy are bold; motion includes trigger, completion, inheritance, and reset; complexity does not come from random fonts or pseudo-small text.`

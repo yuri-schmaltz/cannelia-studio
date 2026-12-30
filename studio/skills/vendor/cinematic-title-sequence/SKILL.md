@@ -195,7 +195,7 @@ Without material, use only the user-confirmed original proposal. Never add chara
 - `basic_cast_plus_hook`: adds exactly 1 confirmed story hook verifiable by the imagery on top of `basic_cast`.
 - `user_exact`: uses only the user-confirmed exact text; when it cannot form the requested cast structure, return to the proposal stage to complete it — never guess-write.
 
-Every name card uses a primary/secondary structure: the name as primary; the secondary picks one or two confirmed items from the English name, the role, and `STARRING`. The director card likewise separates the name from a `DIRECTED BY / 导演` secondary. The final title adds no further character names.
+Every name card uses a primary/secondary structure: the name as primary; the secondary picks one or two confirmed items from the English name, the role, and `STARRING`. The director card likewise separates the name from a `DIRECTED BY / Director` secondary. The final title adds no further character names.
 
 Build a `TITLE_BIBLE` and `TEXT LEDGER` internally, locking Chinese, English, casing, line breaks, roles, appearance order, and provenance verbatim. Default bilingual means a Chinese primary + English secondary within one semantic group; English-only keeps English alone. No readable text absent from the confirmation draft may enter the prompt.
 

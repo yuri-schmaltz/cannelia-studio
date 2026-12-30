@@ -4,7 +4,7 @@
 
 Before rendering the first clip, use **MiniMax-H3 as the default video model**. Do not preselect, advertise, or suggest a named alternative model. If the user explicitly specifies another model, first check that model's support for the requested duration, aspect ratio, resolution, references, audio, and motion; follow the user's selection only when the capability check passes. If it does not pass, explain the limitation and offer a compatible route.
 
-Show a model choice card only when the user asks to change the model, when a capability check requires a decision, or when the user asks to compare options. Keep the default option as MiniMax-H3 and describe any other option generically as “用户明确指定的其他模型”. Preserve normal pricing information when available, but do not recommend a particular low-cost tier or a named substitute.
+Show a model choice card only when the user asks to change the model, when a capability check requires a decision, or when the user asks to compare options. Keep the default option as MiniMax-H3 and describe any other option generically as "user-specified alternative models". Preserve normal pricing information when available, but do not recommend a particular low-cost tier or a named substitute.
 
 ## Output quality choice
 

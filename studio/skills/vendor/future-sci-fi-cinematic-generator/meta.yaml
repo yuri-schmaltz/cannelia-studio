@@ -1,15 +1,15 @@
-display-name-zh: 未来科幻质感影视生成器
+display-name-zh: Future Sci-Fi Quality Film/TV Generator
 version: 1.0.1
 tag-en: "Professional Film"
-tag-cn: "专业影视"
+tag-cn: "Professional Film/TV"
 complete-tags-en:
   - "Professional Film / Creative Generation"
 complete-tags-cn:
-  - "专业影视 / 创作生成"
+  - "Professional Film/TV / Creative Generation"
 summary-en: "Turns a confirmed future-sci-fi brief into continuity-safe characters, scenes, storyboards, timed video segments, and an assembled realistic short film."
-summary-cn: "将确认的未来科幻故事转为连续的人物场景资产、分镜、分段视频和写实短片成片。"
+summary-cn: "Convert confirmed future sci-fi stories into continuous character scene assets, storyboards, segmented videos, and realistic short film outputs."
 desc-en: "For creators who need a realistic live-action future science-fiction short from a story brief. Provide a synopsis, optional character or scene references, duration, paragraph count, aspect ratio, language, and style preference. The workflow locks the visual direction, audits references, builds complete character, species, prop, and scene assets, binds them to a continuity storyboard, generates timed video segments, and assembles the approved film. MiniMax-H3 is the default video model; if the user explicitly selects another model, check its capabilities first, retry a failed segment once for the diagnosed cause, then switch to another available model. Best for one 16:9 narrative short; not for anime or game PVs, cyberpunk-first pieces, music videos, title sequences, or simple image-to-video motion."
-desc-cn: "面向需要制作超写实真人未来科幻短片的创作者。用户提供故事梗概、人物或场景参考图、时长、段落数、画幅和风格偏好。流程先锁定视觉方向与规格，再建立人物、物种、道具和场景资产，制作连续性分镜，分段生成并按时间轴合成成片。默认使用 MiniMax-H3；用户明确指定其他模型时先检查能力，失败按原因重试一次后切换可用模型。适合16:9叙事科幻短片，不适合二次元、赛博朋克主导、音乐视频、片头标题序列或简单图生视频。"
+desc-cn: "For creators needing to produce ultra-realistic live-action future sci-fi shorts. Users provide story outlines, character or scene reference images, duration, number of segments, aspect ratio, and style preferences. The workflow first locks visual direction and specifications, then builds character, species, prop, and scene assets, creates continuous storyboards, generates segments sequentially, and composites the final video along the timeline. Default model is MiniMax-H3; when users explicitly specify other models, check capabilities first; if failed, retry once based on the reason before switching to an available model. Suitable for 16:9 narrative sci-fi shorts; not suitable for anime styles, cyberpunk-dominated content, music videos, opening title sequences, or simple image-to-video tasks."
 author-en: "MiniMax Design"
 author-cn: "MiniMax Design"
 source: official-featured
@@ -19,13 +19,13 @@ showcase:
   - "https://cdn.hailuoai.com/hub-skill-market/showcase/2026-09-08/future-sci-fi-cinematic-generator-01-20260908-1788867276244.mp4"
 structured-info:
   zh-CN:
-    summary: 将未来科幻故事编排为人物、物种、道具和场景资产，再生成连续的写实影视短片。
+    summary: Arrange future sci-fi stories into character, species, prop, and scene assets, then generate continuous realistic film/TV shorts.
     best-for:
-      - 未来科幻
-      - 写实短片
-      - 世界观资产
-    how-to-use: 提供科幻故事、角色设定或参考素材，先锁定创意简报、视觉质感与叙事范围。
-    outputs: 人物与场景锚点、道具资产、分镜、视频片段、音画合成与科幻短片。
+      - Future Sci-Fi
+      - Realistic Shorts
+      - Worldview Assets
+    how-to-use: Provide sci-fi stories, character settings, or reference materials; first lock creative briefs, visual texture, and narrative scope.
+    outputs: Character and scene anchors, prop assets, storyboards, video segments, audio-visual synthesis, and sci-fi shorts.
   en-US:
     summary: Turn a future science-fiction story into character, species, prop, and scene assets before producing a continuous live-action-style short.
     best-for:

@@ -1,28 +1,28 @@
-display-name-zh: 极简产品广告生成器
+display-name-zh: Minimalist Product Ad Generator
 version: 1.0.4
 tag-en: "Commercial Ad"
-tag-cn: "商业广告"
+tag-cn: "Commercial Advertising"
 complete-tags-en:
   - "Commercial Ad / Planning"
   - "Commercial Ad / Creative Generation"
   - "E-Commerce / Creative Generation"
 complete-tags-cn:
-  - "商业广告 / 计划制定"
-  - "商业广告 / 创作生成"
-  - "电商 / 创作生成"
+  - "Commercial Advertising / Planning"
+  - "Commercial Advertising / Creation & Generation"
+  - "E-commerce / Creation & Generation"
 summary-en: "Turn product images and ad requirements into minimalist product ad shorts"
-summary-cn: "基于产品图片和广告需求，完成卖点提炼、英文文案与节拍分镜设计，输出极简产品广告短片，适用于电商推广与新品发布。"
+summary-cn: "Based on product images and ad requirements, extract key selling points, create English copy, and design storyboard beats to output minimalist product ad shorts suitable for e-commerce promotion and new product launches."
 desc-en: "Upload a product image and create a polished Apple-style ad short for e-commerce products, small-brand launches, food, toys, gadgets, accessories, and other physical goods. The Skill helps confirm format, extract selling points, write concise English copy, create product anchors, plan beat-synced typography, and generate a clean product film with premium camera language."
-desc-cn: "面向电商卖家、小品牌主理人和独立创作者，用于把食品、潮玩、数码配件等实体产品图片制作成极简高级广告短片。用户提供产品图、款式信息和广告需求后，Skill 会确认时长、画幅与文案方式，提炼卖点并生成简洁英文广告语，制作三张独立产品锚定图，规划文字卡点和精确节拍分镜，再默认使用 H3 生成具有留白、细节特写与高级镜头语言的产品片；如果原生音乐不理想，可按需替换独立配乐。最终交付适用于电商推广和新品发布的成片，不用于口播广告、普通剪辑或复杂屏幕演示。"
+desc-cn: "Designed for e-commerce sellers, small brand owners, and independent creators to turn physical product images like food, trendy toys, and digital accessories into minimalist, premium ad shorts. After users provide product images, style information, and ad requirements, Skill confirms duration, aspect ratio, and copy style, extracts selling points, generates concise English taglines, creates three independent product anchor images, plans text timing points and precise storyboard beats, then defaults to using H3 to generate product films featuring negative space, detail close-ups, and sophisticated cinematography; if native music is unsatisfactory, independent background tracks can be replaced as needed. The final deliverable is a completed film suitable for e-commerce promotion and new product launches, not for spoken-word ads, standard editing, or complex screen demos."
 structured-info:
   zh-CN:
-    summary: 将产品图片与广告需求转化为保持产品身份的极简高级广告短片，并输出成片。
+    summary: Transform product images and ad requirements into minimalist, premium ad shorts that maintain product identity, then output the finished film.
     best-for:
-      - 电商产品
-      - 新品发布
-      - 极简产品广告
-    how-to-use: 上传产品图，选择款式、时长、画幅、模板和文案方式。
-    outputs: 卖点文案、产品锚定图、节拍分镜及广告成片。
+      - E-commerce Products
+      - New Product Launch
+      - Minimalist Product Ads
+    how-to-use: Upload product images, select style, duration, aspect ratio, template, and copy style.
+    outputs: Selling point copy, product anchor images, storyboard beats, and the final ad film.
   en-US:
     summary: Turn product images and advertising requirements into a premium minimalist commercial that preserves product identity.
     best-for:

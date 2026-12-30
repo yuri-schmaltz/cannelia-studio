@@ -2,7 +2,7 @@
 name: future-sci-fi-cinematic-generator
 description: |
   Create a realistic future-sci-fi short from a brief and references: continuity-safe assets, storyboards, segmented video, and final assembly. MiniMax-H3 is default; check explicit alternatives first.
-trigger-words: [future sci-fi cinematic generator, future sci-fi film, realistic sci-fi short, live-action sci-fi, 未来科幻质感影视生成器, 未来科技感短片, 未来科幻写实短片, 超写实科幻电影]
+trigger-words: [future sci-fi cinematic generator, future sci-fi film, realistic sci-fi short, live-action sci-fi, future sci-fi quality video generator, futuristic tech short, realistic sci-fi short, hyper-realistic sci-fi movie]
 ---
 
 # Future Sci-Fi Cinematic Generator

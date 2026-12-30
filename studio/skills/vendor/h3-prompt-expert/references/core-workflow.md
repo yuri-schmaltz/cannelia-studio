@@ -1,4 +1,4 @@
-# Core Workflow / 核心流程
+# Core Workflow
 
 Use this reference for every H3 prompt request.
 

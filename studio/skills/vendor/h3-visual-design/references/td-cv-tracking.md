@@ -1,219 +1,219 @@
-# TD / CV 追踪表现
+# TD / CV Tracking Performance
 
-把"AI 看见的世界"（计算机视觉检测/追踪的可视化结果）做成短视频。
-
----
-
-## 何时使用
-
-用户要做 **TD 风格 / 动态追踪 / CV 调试风 / "AI 看见的世界"** 风格的视频时。
-
-**典型说法**：做个 TD 追踪视频、动态追踪、AI 看见的世界、CV 可视化、TD lab 风、像 sample 里那种。
+Turn "AI's View of the World" (visualization results from computer vision detection/tracking) into short videos.
 
 ---
 
-## 工作流
+## When to Use
 
-### 1. 收集 3 个 Question（独立条目，一次调用）
+When users want to create **TD-style / dynamic tracking / CV debugging style / "AI's View of the World"** videos.
 
-编写制作计划时，按 Q1 → Q2 → Q3 判断缺失项；命中的项目合并到一次 confirmation card 流程中，但每项仍是独立问题，不能合并成一个问题：
+**Typical Phrasing**: Make a TD tracking video, dynamic tracking, AI's View of the World, CV visualization, TD lab style, like the sample in the repo.
 
-- 用户未亲自明确提供的信息必须问，禁止根据平台、附件或推荐项静默补默认值。
-- 用户已明确提供的项不再问；只提交仍缺失的问题。
-- 每题把推荐项放第一位，但“推荐”不等于默认，必须等用户选择后才能继续。
+---
 
-#### Q1 — 比例 & 时长
+## Workflow
 
-**问题**：请选择视频比例和时长。
+### 1. Collect 3 Questions (independent items, one call)
 
-- A. **9:16 / 10s（推荐）** — 适合竖屏短视频
-- B. **16:9 / 15s** — 适合横屏与宽屏平台
-- C. **1:1 / 10s** — 适合正方形画面
+When drafting the production plan, determine missing items based on Q1 → Q2 → Q3; merge matched items into a single confirmation card flow, but each item remains an independent question and cannot be combined into one question:
 
-用户可以自定义其他组合。比例或时长只明确了一项时，保留已给值，并针对另一项继续提问；不得自动补齐。
+- Information not explicitly provided by the user must be asked about; do not silently fill in default values based on the platform, attachments, or recommendations.
+- Items already explicitly provided by the user should not be asked again; only submit questions that are still missing.
+- For each question, place the recommended option first, but "recommended" does not mean default; continuation requires user selection.
 
-#### Q2 — 素材 / 风格提供方式
+#### Q1 — Aspect Ratio & Duration
 
-**问题**：这次用哪种方式提供素材/风格？
+**Question**: Please select the video aspect ratio and duration.
 
-- A. **直接生成（推荐）**
-  → AI 用基线风格直接出视频，你只需描述场景。
-- B. **上传风格参考图片**
-  → 你给图片或视频作为风格参考，AI 参考它的视觉方向生成新视频；参考素材只用于风格参考，不作为视频底片、叠加层或音轨。
-- C. **试试描述**
-  → 你自己写：场景 + 风格 + 颜色。
-  例：
-  - 一个舞者 + 末日废土 + 红框
-  - 鸟群 + 黑白 + 纯蓝框 + HUD
-  - 手部特写 + 赛博朋克 + 绿框 + 中心准星
+- A. **9:16 / 10s (Recommended)** — Suitable for vertical short videos
+- B. **16:9 / 15s** — Suitable for horizontal and wide-screen platforms
+- C. **1:1 / 10s** — Suitable for square frames
 
-**选择 C 后的普通对话补充**：
+Users can customize other combinations. If only one of aspect ratio or duration is specified, retain the given value and continue asking about the other; do not auto-fill.
 
-- **是否追问只根据 C 的自定义输入判断，不使用用户发起任务时的原始输入作这一判断。**
-- C 的自定义输入包含风格词或视觉方向（如末日废土、赛博朋克、黑白、复古胶片、极简、低饱和、霓虹、HUD 等）时直接继续，不再询问。
-- C 的自定义输入为空，或只有主体、场景、动作而没有风格描述时，Agent 在普通对话中只问一句：`你想要什么画面风格？`
-- 这句话必须作为普通聊天消息发送，**禁止调用 confirmation card，禁止弹出 Question 卡片，也不要提供 A/B/C 选项**。
-- 普通对话补充最多问一次。用户没有回答、跳过，或下一条回复仍未提供风格时，使用默认 visual reference 继续，禁止再次追问。
-- 该普通对话补充不计入开始时的 3 个 Question，也不改变 Q1 → Q2 → Q3 的卡片顺序。
+#### Q2 — Material/Style Provision Method
 
-仅有图片或视频附件但未明确其用途时，不能静默视为 B；仍需提问确认。
+**Question**: Which method will be used to provide materials/style this time?
 
-#### Q3 — 节奏模式
+- A. **Direct Generation (Recommended)**
+  → AI generates the video directly using baseline style; you only need to describe the scene.
+- B. **Upload Style Reference Images**
+  → You provide images or videos as style references; AI generates new videos referencing their visual direction. Reference materials are used only for style guidance and not as video footage, overlays, or audio tracks.
+- C. **Try Describing**
+  → You write: scene + style + color.
+  Example:
+  - A dancer + post-apocalyptic wasteland + red box
+  - Flock of birds + black and white + pure blue box + HUD
+  - Hand close-up + cyberpunk + green box + center crosshair
 
-**问题**：请选择视频镜头节奏模式。
+**Ordinary Conversation Supplement After Choosing C**:
 
-- A. **一镜到底（推荐）** — 最终只输出一条完整视频；全程保持同一个连续镜头，不主动切镜
-- B. **多段切镜** — 最终仍只输出一条完整视频；在所选总时长内出现清晰的镜头切换。这里的“多段”只表示一条成片内部有切镜，**不是**分开生成多个视频再拼接；不规定切镜数量、每段时长或固定时间点
+- **Whether to follow up depends solely on the custom input under C; do not use the original input from when the user initiated the task for this judgment.**
+- If C's custom input contains style terms or visual directions (e.g., post-apocalyptic wasteland, cyberpunk, black and white, vintage film, minimalist, low saturation, neon, HUD, etc.), continue directly without further questioning.
+- If C's custom input is empty, or contains only subject, scene, or action without style description, the Agent asks once in ordinary conversation: `What visual style do you want?`
+- This message must be sent as an ordinary chat message; **do not call a confirmation card, do not pop up a Question card, and do not provide A/B/C options**.
+- The ordinary conversation supplement asks at most once. If the user does not answer, skips, or fails to provide style in the next reply, continue using the default visual reference; do not ask again.
+- This ordinary conversation supplement is not counted among the initial 3 Questions and does not change the card order of Q1 → Q2 → Q3.
 
-### 2. 判定主体类型
+If only image or video attachments are present without explicit indication of their purpose, do not silently treat them as B; still ask to confirm.
 
-| 画面主体 | 追踪策略 |
+#### Q3 — Rhythm Mode
+
+**Question**: Please select the video shot rhythm mode.
+
+- A. **Single Continuous Shot (Recommended)** — Outputs only one complete final video; maintains a single continuous shot throughout without active cuts
+- B. **Multi-Shot Editing** — Still outputs only one complete final video; clear shot transitions occur within the selected total duration. Here, "multi-shot" indicates cut editing within a single final piece, **not** generating multiple videos separately and splicing them; no fixed number of cuts, segment durations, or timestamps are specified
+
+### 2. Determine Subject Type
+
+| Screen Subject | Tracking Strategy |
 |---|---|
-| 单体植物 / 动物 | 整体外轮廓 |
-| 身体局部特写（手 / 脚 / 关节） | 局部精细 |
-| 面部 | 五官关键点（眼/鼻/嘴/轮廓） |
-| **群组**（人群 / 鸟群 / 鱼群 / 动物群） | **多目标统一追踪，每个个体都锁定并跟随移动** |
+| Single Plant/Animal | Overall Outer Contour |
+| Body Part Close-up (Hand/Foot/Joint) | Local Detailed |
+| Face | Facial Landmarks (Eyes/Nose/Mouth/Contour) |
+| **Group** (Crowd/Flock of Birds/Fish/School of Animals) | **Multi-Target Unified Tracking: Each Individual Locked and Followed as It Moves** |
 
-### 3. 组装 prompt
+### 3. Assemble Prompt
 
-1. 取下面的"基线 prompt"
-2. 把"主体描述段"（开头的 `[A single dancer in a black leotard ...]`）替换为用户场景展开后的描述
-3. 把"技术参数段"（末尾的 `[Technical] 10 seconds, 9:16 vertical, ...`）替换为 Q1 的比例/时长
-4. Q2 = A：使用基线 prompt，根据用户场景描述展开主体描述。
-5. Q2 = B：读取参考图片或视频的视觉方向（构图、色彩、光线、材质、镜头感），将其作为风格参考；最终仍由 video model 从头生成一条新视频，不使用参考素材的画面、动作或音轨作为底层内容。
-6. Q2 = C：按“选择 C 后的普通对话补充”判断是否追问。组装 prompt 时仍以用户发起任务时的原始输入为主体与场景基础，再叠加 C 的自定义输入；如果发生过风格追问，再叠加用户的风格回答。没有获得风格回答时使用默认 visual reference，同时保留基线 prompt 的追踪框、负片、音画同步和硬负面规则。
+1. Take the baseline prompt below
+2. Replace the "Subject Description Section" (the opening `[A single dancer in a black leotard ...]`) with the description expanded from the user's scene.
+3. Replace the "Technical Parameters Section" (ending with `[Technical] 10 seconds, 9:16 vertical, ...`) with Q1's ratio/duration.
+4. Q2 = A: Use the baseline prompt to expand the main description based on the user's scenario description.
+5. Q2 = B: Read the visual direction (composition, color, lighting, texture, lens feel) from reference images or videos and use it as a style reference; ultimately, the video model generates a new video from scratch, not using the reference material's frames, actions, or audio tracks as underlying content.
+6. Q2 = C: Determine whether to ask follow-up questions based on "Ordinary Conversation Supplement After Selecting C". When assembling the prompt, use the user's original input at the time of task initiation as the main body and scene foundation, then layer in C's custom input; if a style follow-up has occurred, also layer in the user's style response. If no style response is received, use the default visual reference while retaining the baseline prompt's tracking box, negative space, audio-visual synchronization, and hard negative rules.
 
-**主体描述展开规则**：把场景描述展开成 1-2 句的视觉化描述，必须包含“画面构图 + 相机视角 + 主体动作”。Q2 = A 由基线 prompt 定义 TD 风格；Q2 = B/C 可将参考或用户明确写出的风格、颜色要求加入 prompt，但不能覆盖基线硬性规则。
+**Main Description Expansion Rules**: Expand the scene description into a 1-2 sentence visualized description that must include "frame composition + camera angle + subject action". Q2 = A defines TD style via the baseline prompt; Q2 = B/C can incorporate reference or explicitly stated user style/color requirements into the prompt, but cannot override baseline hard rules.
 
-### 3.1 底层画面视觉 reference
+### 3.1 Underlying Visual Reference for Generated Frames
 
-读取 [td-visual-attributes.md](td-visual-attributes.md)，把它作为**底层 AI 生成画面**的默认视觉处理参考，不把它当成主体、场景或 overlay 规则：
+Read [td-visual-attributes.md](td-visual-attributes.md) and use it as the default visual processing reference for **underlying AI-generated frames**, not treating it as rules for the main subject, scene, or overlay:
 
-- 默认应用：低饱和、冷暖分离（冷阴影 / 暖高光）、中高对比、抬黑但保留高光细节、中高强度胶片颗粒、电影感单点/侧逆光、浅景深、轻微暗角和自然锐度。
-- 可选应用：轻微划痕、灰尘、褪色、偏色、眩光、漏光或高光 bloom；不要堆成满屏瑕疵。
-- 适用范围：只处理生成视频的主体画面、色调、质感、灯光和镜头观感；不得给描边框、连线、数字 ID 或局部负片遮罩增加填充、染色或颗粒。
-- 优先级：用户明确写出的场景 / 风格 / 颜色，以及 Q2 的图片或视频风格参考优先；本 reference 只补充未指定的画面属性；本路线的框、负片、同步和硬负面规则始终最高优先级。
-- 单色例外：用户明确要求黑白或单色底层画面时，停用本 reference 的彩色冷暖分离和主导色相，只保留不冲突的对比度、颗粒、灯光、景深和暗角；遵守“强制单色写法”。
+- Default Application: Low saturation, warm/cool separation (cool shadows / warm highlights), medium-high contrast, lifted blacks while preserving highlight details, medium-to-high intensity film grain, cinematic single-point/side-back lighting, shallow depth of field, slight vignetting, and natural sharpness.
+- Optional Application: Slight scratches, dust, fading, color casts, lens flare, light leaks, or highlight bloom; do not stack these into a screen full of flaws.
+- Scope of Application: Process only the generated video's main frames, tone, texture, lighting, and lens look; do not add fill, coloring, or grain to border boxes, connecting lines, digital IDs, or local negative space masks.
+- Priority: User explicitly stated scene/style/color requirements, as well as Q2 image/video style references, take priority; this reference only supplements unspecified frame attributes; the boxes, negative space, synchronization, and hard negative rules in this workflow always have the highest priority.
+- Monochrome Exception: When users explicitly request black-and-white or monochrome underlying frames, disable this reference's color warm/cool separation and dominant hue, retaining only non-conflicting contrast, grain, lighting, depth of field, and vignetting; adhere to the "forced monochrome writing" style.
 
-| 用户输入 | 展开后 |
+| User Input | Expanded Output |
 |---|---|
-| "跳舞的女孩" | "A single dancer in a black leotard performs sharp contemporary dance moves in a minimalist concrete dance studio. The camera holds a steady medium shot; the dancer fills the center of the frame..." |
-| "海鸥飞" | "A flock of dozens of seagulls flying dynamically against a pale overcast sky, shot from below on a windy coastline. The camera tracks the flock as it twists, expands, and contracts..." |
-| "郁金香开花" | "A single tulip slowly opening and blooming in time-lapse, against a soft warm gradient background. The camera holds a steady close-up shot..." |
-| "手部特写" | "A hand reaches and grabs an object in close-up, fingers extending and curling. The camera holds a tight macro shot, shallow depth of field..." |
-| "人群俯视" | "A crowd of people walking in a busy public square, shot from above in a high-angle perspective. The camera is static, the crowd moves organically..." |
+| "Dancing Girl" | "A single dancer in a black leotard performs sharp contemporary dance moves in a minimalist concrete dance studio. The camera holds a steady medium shot; the dancer fills the center of the frame..." |
+| "Seagulls Flying" | "A flock of dozens of seagulls flying dynamically against a pale overcast sky, shot from below on a windy coastline. The camera tracks the flock as it twists, expands, and contracts..." |
+| "Tulip Blooming" | "A single tulip slowly opening and blooming in time-lapse, against a soft warm gradient background. The camera holds a steady close-up shot..." |
+| "Hand Close-up" | "A hand reaches and grabs an object in close-up, fingers extending and curling. The camera holds a tight macro shot, shallow depth of field..." |
+| "Crowd Overhead View" | "A crowd of people walking in a busy public square, shot from above in a high-angle perspective. The camera is static, the crowd moves organically..." |
 
-### 4. 生成 + 自检 + 交付
+### 4. Generation + Self-Check + Delivery
 
-1. 使用视频生成一次完成所选总时长的完整单条视频：一镜到底保持单镜头连续动作；多段切镜只需在同一条视频内部产生清晰的镜头切换。禁止把段落拆成多个独立视频，禁止交付多个视频文件
-2. 生成完成后只走一次 §自检清单。全部通过 → 用 `<media>` 标签交付**单个视频**并结束
-3. 任一项不通过 → **禁止自动重新生成**，只使用一次独立 confirmation card：
-   - **问题**：要不要重新生成？
-   - A. **重新生成（推荐）** — 生成一个新版本
-   - B. **不重新生成** — 保留当前结果并结束
-4. 发出 Question 卡片前后都不要告诉用户哪一项不合格，也不要展示检查结论、失败原因或改进说明；卡片只保留上面的简短问题和两个选项
-5. 只有用户明确选择 A 后才能重新调用 video model；选择 B、关闭卡片、未回答或没有明确确认时都不得重新生成
-6. 每次用户确认只授权重新生成一次。新结果仍只检查一次；若仍不通过，必须重新询问同一个 Question，禁止沿用上一次确认连续重跑
+1. Use the video generation model to create a complete single video of the selected total duration in one go: maintain continuous action in a single shot for one-take sequences; multi-shot cuts should produce clear lens transitions within the same video file. Prohibit splitting segments into multiple independent videos; prohibit delivering multiple video files.
+2. After generation, run the §Self-Check List only once. If all items pass → deliver a **single video** using the `<media>` tag and end.
+3. If any item fails → **prohibit automatic regeneration**; use an independent confirmation card only once:
+   - **Question**: Should we regenerate?
+   - A. **Regenerate (Recommended)** — Generate a new version
+   - B. **Do Not Regenerate** — Keep current result and end
+4. Do not tell the user which item failed before or after issuing the Question card; do not show check conclusions, failure reasons, or improvement explanations; the card should only retain the short question above and the two options.
+5. Only after the user explicitly selects A can the video model be called again for regeneration; do not regenerate if B is selected, the card is closed, no answer is given, or explicit confirmation is missing.
+6. Each user confirmation authorizes only one regeneration. The new result is still checked once; if it still fails, the same Question must be asked again; prohibit continuously rerunning based on the previous confirmation.
 
 ---
 
-## 5 要素（必出 + 必齐）
+## 5 Elements (Must Appear + Must Be Complete)
 
-> 缺一个都算风格缺失；进入“要不要重新生成？”确认流程，禁止自动重跑。
+> Missing any one counts as a style deficiency; enter the "Should we regenerate?" confirmation workflow; prohibit automatic reruns.
 
-| # | 要素 | 形态 |
+| # | Element | Form |
 |---|---|---|
-| 1 | **描边框** | 空心方形，1-2px 描边，**无填充**。同屏 **12-20 个**，固定保持大 / 中 / 小 / 微型四级尺寸，且最大/最小面积差 ≥32x；框的位置和尺寸随重拍快速轮换 |
-| 2 | **连接线** | 细直线，星型/网状结构，框角/中心互相牵引 |
-| 3 | **数字 ID** | 4 位数字（或 `[x, y]` 坐标），等宽字体，**每帧随机变化** |
-| 4 | **颜色反转** | 对小框/微型框做**局部矩形遮罩合成**：只把遮罩内的底层像素做 RGB 反转，框外逐帧保持不变；每次重拍轮换负片窗口，不能整条视频总是同几个框在闪 |
-| 5 | **音画同步** | 视觉节奏跟随 AI 生成的音轨；负片在每个重音/底鼓点正↔负切换；BGM 使用无歌词纯音乐 |
+| 1 | **Border Boxes** | Hollow squares, 1-2px stroke, **no fill**. On-screen **12-20 boxes**, maintaining four fixed size levels (large/medium/small/micro), with max/min area difference ≥32x; box positions and sizes rotate quickly on each reshoot.
+| 2 | **Connecting Lines** | Thin straight lines, star/network structure, pulling between box corners/centers.
+| 3 | **Digital IDs** | 4-digit numbers (or `[x, y]` coordinates), monospaced font, **randomly changing per frame**.
+| 4 | **Color Inversion** | For small/micro boxes, perform **local rectangular mask compositing**: only invert RGB pixels within the mask; frames outside the mask (including inside large/medium boxes) must remain unchanged frame-by-frame; rotate negative space windows on each reshoot; do not have the same few boxes flashing throughout the entire video.
+| 5 | **Audio-Visual Sync** | Visual rhythm follows the AI-generated audio track; negative space switches positive↔negative on each accent/bass drum hit; BGM uses instrumental music without lyrics.
 
-### 描边框的硬性规则
+### Hard Rules for Border Boxes
 
-✅ **空心方形**：仅 axis-aligned 矩形，**不画人物轮廓形、五边形、星形等异形**
-✅ **多框并存**：同一目标范围内始终保持 **12-20 个**描边框；稳定画面不得少于 12 个
-✅ **四级尺寸分桶**：每个稳定画面同时具备四级框，数量固定在：**大框 2-4 个、中框 3-5 个、小框 3-5 个、微型框 4-6 个**，合计 12-20 个；相邻框不能属于同一尺寸档
-✅ **尺寸必须拉开**：以画面宽度为参照，大框约 15-25%、中框约 8-14%、小框约 4-7%、微型框约 1-3%；允许宽扁或高窄，但微型框必须肉眼明显小于小框
-✅ **最大框只取局部**：最大框面积不得超过可见主体包围区域的 **1/4**，不得完整框住整个人、整个头部或整个主体
-✅ **最小框必须足够小**：微型框面积不得超过最大框的 **1/32**；每个画面至少有 4 个微型框，形成清晰的针孔 / 局部采样感
-✅ **重拍轮换**：每个可感知的重拍触发框的出现、消失、跳位或缩放；每次轮换约 30%-50% 的框，保留其余框短暂跟随，不能整片只重复同一批框
-❌ **严格禁止同心框**：任意两个框都不得共享或近似共享中心点，每个框的中心必须明显错开并追踪不同局部。小框可以部分或完整落在大框内部，只要两者不同心
-❌ **禁止异形**：不是人物轮廓、不规则多边形、五角星等
-❌ **禁止实心**：框内不能有填充色块
-❌ **禁止全包框**：任何框都不能覆盖或包住完整主体
+✅ **Hollow Square**: Only axis-aligned rectangles; **do not draw irregular shapes** like human outlines, pentagons, stars, etc.
+✅ **Multiple Boxes Coexisting**: Within the same target range, always maintain **12-20** border boxes; stable frames must have no fewer than 12 boxes.
+✅ **Four-Level Size Buckets**: Each stable frame simultaneously possesses four size levels, with fixed counts: **2-4 large boxes, 3-5 medium boxes, 3-5 small boxes, 4-6 micro boxes**, totaling 12-20; adjacent boxes cannot belong to the same size tier.
+✅ **Sizes Must Be Distinct**: Referencing frame width, large boxes ≈15-25%, medium boxes ≈8-14%, small boxes ≈4-7%, micro boxes ≈1-3%; wide/flat or tall/narrow shapes are allowed, but micro boxes must be visibly smaller than small boxes to the naked eye.
+✅ **Max Box Takes Only Partial Area**: Max box area must not exceed **1/4** of the visible subject bounding region; do not fully frame an entire person, head, or main subject.
+✅ **Min Box Must Be Small Enough**: Micro box area must not exceed **1/32** of the max box area; each frame must have at least 4 micro boxes to create a clear pinhole/local sampling feel.
+✅ **Reshoot Rotation**: Each perceptible reshoot triggers appearance, disappearance, position jump, or scaling of boxes; each rotation changes about 30%-50% of boxes, keeping the rest briefly following; do not repeat the same batch of boxes throughout the entire clip.
+❌ **Strictly Prohibit Concentric Boxes**: No two boxes may share or approximately share a center point; each box's center must be distinctly offset and track different local areas. Small boxes can partially or fully fall inside large boxes as long as they are not concentric.
+❌ **Prohibit Irregular Shapes**: Not human outlines, irregular polygons, five-pointed stars, etc.
+❌ **Prohibit Solid Fill**: No filled color blocks inside boxes.
+❌ **Prohibit Full-Coverage Boxes**: No box may cover or enclose a complete subject.
 
-### 颜色反转的硬性规则
+### Hard Rules for Color Inversion
 
-- **合成方式**：先保留完整的 AI 生成帧作为 base layer，再复制同一帧；只在小框/微型框的矩形遮罩内替换为反转像素。遮罩外（包括大框、中框内部）每一帧都必须保持生成画面，不得闪烁、变黑或变白。
-- **像素定义**：对遮罩内每个彩色像素执行 RGB 通道反转 `R'=255-R, G'=255-G, B'=255-B`。彩色素材必须保留反转后的彩色（如红变青、蓝变黄），不能把整帧或遮罩强制降成黑白；黑白素材只在对应小框内做局部黑↔白反转。
-- **负片窗口**：把小框和微型框当作悬浮在主体上的小窗、小孔或取景器，透过窗口看到同一位置、同一时刻主体的负片版本；主体动作、轮廓和纹理必须连续不变。
-- **边界与对照**：负片精确裁切在小框内侧边界内，不能越过描边或向外扩散。框外和未反转区域始终保持 normal positive color，形成清晰的局部正片/负片对照。
-- **节拍切换**：音乐重音或底鼓点触发小框遮罩内 positive ↔ negative 切换，每个重音触发一次；视觉变化跟随音乐自然发生，不使用固定 BPM 或固定秒数间隔。
-- **窗口轮换**：不要让固定的几个小框/微型框贯穿全片反复闪负片。保留多个可用的小框，在连续重拍之间轮换不同的位置、尺寸和框身份，让负片窗口在一条视频内持续变化；每次被选中的窗口仍只在对应重拍切换。
-- **关键观感**：画面必须像“透过几个小窗口看到同一主体的负片版本”，而不是全屏黑白闪、全局负片、曝光闪烁或在主体上叠加色块。
+- **Compositing Method**: First retain the complete AI-generated frame as the base layer, then copy the same frame; only replace pixels within rectangular masks of small/micro boxes with inverted pixels. Frames outside the mask (including inside large/medium boxes) must maintain the generated image every frame; do not flash, turn black, or turn white.
+- **Pixel Definition**: Perform RGB channel inversion on each colored pixel within the mask: `R'=255-R, G'=255-G, B'=255-B`. Colored footage must retain the inverted colors (e.g., red becomes cyan, blue becomes yellow); do not force an entire frame or mask to black and white. For black-and-white footage, perform local black↔white inversion only within the corresponding small box.
+- **Negative Window**: Treat the small box and micro-box as a small window, hole, or viewfinder floating over the subject. Through the window, see the negative version of the subject at the same position and moment; the subject's motion, outline, and texture must remain continuous and unchanged.
+- **Boundary and Contrast**: The negative must be precisely cropped within the inner boundary of the small box and cannot cross the stroke or diffuse outward. Areas outside the box and non-inverted regions must remain normal positive color, forming a clear local positive/negative contrast.
+- **Beat Switching**: Music accents or bass drum hits trigger a positive ↔ negative switch within the small box mask; each accent triggers one switch. Visual changes occur naturally with the music, without using fixed BPM or fixed second intervals.
+- **Window Rotation**: Do not let a fixed few small boxes/micro-boxes flash negative throughout the entire video. Retain multiple available small boxes and rotate different positions, sizes, and box identities between consecutive beats, allowing the negative window to continuously change within a single video; each selected window still switches only at its corresponding beat.
+- **Key Visual Effect**: The image must look like "seeing the negative version of the same subject through several small windows," rather than full-screen black-and-white flashing, global negative, exposure flickering, or color blocks overlaid on the subject.
 
-### BGM 与音画同步规则
+### BGM and Audio-Visual Sync Rules
 
-- **所有 Q2 方式都生成新视频和新音轨**：根据用户提示词中的场景、情绪、主体动作、风格、颜色和节奏模式决定 BGM 的曲风、音色、乐器、BPM 与节奏密度；用户明确指定音乐要求时优先遵循。
-- **禁止写死音乐参数**：不得默认电子乐、固定 kick、`120 BPM`、每 `0.5s` 一次重拍或任何统一节拍模板。
-- **禁止人声和歌词**：生成的 BGM 必须为纯音乐，不得出现演唱、念白或可辨识歌词。
-- **同步要求**：音轨由 video model 与画面同步生成。框的出现、跳动、缩放和小框负片切换都跟随音乐节拍；负片在每个可感知的重音/底鼓点正↔负翻转，不在非重音位置单独闪烁。
+- **All Q2 Methods Generate New Video and Audio Tracks**: Determine the BGM's genre, timbre, instruments, BPM, and rhythmic density based on the scene, mood, subject action, style, color, and rhythm pattern specified in the user prompt; prioritize explicit music requirements from the user.
+- **Do Not Hardcode Music Parameters**: Do not default to electronic music, fixed kick, `120 BPM`, a beat every `0.5s`, or any uniform rhythmic template.
+- **No Vocals or Lyrics**: Generated BGM must be instrumental only; singing, recitation, or recognizable lyrics are prohibited.
+- **Sync Requirements**: The audio track is generated in sync with the video model and visuals. The appearance, jumping, scaling of boxes, and small-box negative switches follow the music's beat; the negative flips positive↔negative at each perceivable accent/bass drum hit and does not flash independently at non-accent positions.
 
-### 严禁的元素（HARD NEGATIVES）
+### Prohibited Elements (HARD NEGATIVES)
 
-- ❌ **实心色块**糊在主体上
-- ❌ **飘字**（`Hah, c'mon` 这类英文 subtitle drift）
-- ❌ **logo / 水印 / 角标**
-- ❌ **全局黑白 / 全局降饱和 / 全局负片**
-- ❌ **全屏黑↔白闪烁、全屏曝光闪、全屏颜色脉冲或 strobe**
-- ❌ **把彩色素材整体降成黑白来模拟负片**
-- ❌ **大框或中框内部出现负片**
-- ❌ **用实心色块、单色染色或半透明蒙版冒充 photographic negative**
-- ❌ **负片越过小框内侧边界或扩散到框外**
-- ❌ **框数量不足 12 个**，或缺少大 / 中 / 小 / 微型任一尺寸档
-- ❌ **所有框集中在相近尺寸**，或没有至少 4 个肉眼可见的微型框
-- ❌ **全身框 / 全主体框 / 整头框**
-- ❌ **同心框 / 近似同心框**（共享中心或视觉上中心过近都禁止；中心明显错开的嵌套框允许出现）
-- ❌ **同尺寸框**（"all the same size"——必须有明显尺寸差）
-- ❌ **静态数字 ID**（必须每帧变）
-- ❌ **人物轮廓形 / 异形** BBox
-
----
-
-## 自检清单
-
-视频出片后**只逐项核对一次**。任一不通过视为生成失败，但不得自动重跑；按 §生成 + 自检 + 交付 发起“要不要重新生成？”Question，等待用户明确确认。
-
-- [ ] 5 要素全部出现（框/线/数字/反转/同步）
-- [ ] 框是空心方形，不是异形
-- [ ] **没有任何"全包框"**（最大框面积 ≤ 可见主体包围区域的 1/4，且只框局部）
-- [ ] 稳定画面同时有 12-20 个框，不能只出现少数几个
-- [ ] 四级尺寸数量齐全：大框 2-4 个、中框 3-5 个、小框 3-5 个、微型框 4-6 个
-- [ ] 大 / 中 / 小 / 微型四档尺寸肉眼明显拉开；微型框宽度约为画面宽度 1-3%
-- [ ] 最小框面积 ≤ 最大框的 1/32，最大/最小面积差 ≥ 32x
-- [ ] 任意两个框的中心都明显错开，没有同心或近似同心框
-- [ ] 小框落在大框内部时，两者中心仍明显错开，没有形成同心套环
-- [ ] 小框遮罩切到 negative 状态时，所有可见小框/微型框内都能清楚看到同一底层画面的真实 photographic negative，不是色块或染色蒙版
-- [ ] 大框、中框和所有小框之外的画面保持正常正片颜色
-- [ ] 负片精确裁切在小框内侧，没有越过描边或向外扩散
-- [ ] positive ↔ negative 切换肉眼清晰可见
-- [ ] 连续重拍之间负片窗口会轮换到不同的小框/微型框，整条视频不是固定同几个框反复闪
-- [ ] 没有全屏黑白闪、曝光闪、strobe 或彩色素材整体降黑白
-- [ ] 负片切换与音乐重音/底鼓点对齐，每个重音触发一次，没有非重音位置的随机闪烁
-- [ ] AI 生成的 BGM 无人声、无歌词，且曲风、BPM 与节奏密度匹配用户提示词
-- [ ] 最终视频和音轨均由 AI 生成；没有把参考素材的画面、动作或音轨直接叠加进成片
-- [ ] 底层 AI 画面应用了 visual reference 的必要电影属性，且调色、颗粒和瑕疵没有污染 overlay 或局部负片遮罩
-- [ ] 数字肉眼可见在跳（前后帧数字不同）
-- [ ] 没有实心色块、飘字、logo、HUD 误入
-- [ ] （如强制单色）只有目标颜色出现，没有第三色
+- ❌ **Solid color blocks** smeared over the subject
+- ❌ **Drifting text** (e.g., English subtitles like `Hah, c'mon`)
+- ❌ **Logo / Watermark / Corner badge**
+- ❌ **Global black-and-white / Global desaturation / Global negative**
+- ❌ **Full-screen black↔white flashing, full-screen exposure flash, full-screen color pulse, or strobe**
+- ❌ **Converting colored footage entirely to black-and-white to simulate negative**
+- ❌ **Negative appearing inside large or medium boxes**
+- ❌ **Impersonating photographic negative using solid color blocks, monochromatic coloring, or semi-transparent masks**
+- ❌ **Negative crossing the small box's inner boundary or diffusing outside the box**
+- ❌ **Fewer than 12 boxes total**, or missing any size tier (large/medium/small/micro)
+- ❌ **All boxes clustered at similar sizes**, or lacking at least 4 micro-boxes clearly visible to the naked eye
+- ❌ **Full-body box / Full-subject box / Full-head box**
+- ❌ **Concentric boxes / Approximately concentric boxes** (sharing a center or having visually too-close centers is prohibited; nested boxes with clearly offset centers are allowed)
+- ❌ **Same-size boxes** ("all the same size"——there must be obvious size differences)
+- ❌ **Static digital ID** (must change every frame)
+- ❌ **Human silhouette-shaped / irregular BBox**
 
 ---
 
-## 基线 Prompt（10s / 9:16 / 单人舞蹈）
+## Self-Check List
 
-> 这是用户测试 OK 的版本，是所有 Q2 方式共用的**唯一基线**；无论素材/风格如何提供，最终都由 AI 从头生成一条新视频。
-> 主体描述和技术参数按 §Step 3 规则替换。
+After video rendering, **verify each item only once**. Any failure is considered a generation failure; do not automatically rerun. Instead, initiate a "Should we regenerate?" Question under §Generation + Self-Check + Delivery and wait for explicit user confirmation.
+
+- [ ] All 5 elements present (box/line/digital ID/inversion/sync)
+- [ ] Boxes are hollow squares, not irregular shapes
+- [ ] **No "full-coverage boxes"** (maximum box area ≤ 1/4 of the visible subject's bounding region, and only framing local areas)
+- [ ] Stable visuals with 12–20 boxes present; do not show only a few
+- [ ] All four size tiers complete: 2–4 large boxes, 3–5 medium boxes, 3–5 small boxes, 4–6 micro-boxes
+- [ ] Large/medium/small/micro size tiers are clearly distinguished to the naked eye; micro-box width is approximately 1–3% of screen width
+- [ ] Minimum box area ≤ 1/32 of maximum box area; max/min area difference ≥ 32x
+- [ ] Centers of any two boxes are clearly offset; no concentric or approximately concentric boxes
+- [ ] When a small box falls inside a large box, their centers remain clearly offset, forming no concentric rings
+- [ ] When the small box mask switches to negative state, all visible small/micro boxes clearly show the true photographic negative of the same underlying scene, not color blocks or colored masks
+- [ ] Areas outside large boxes, medium boxes, and all small boxes maintain normal positive color
+- [ ] Negative is precisely cropped within the small box's inner boundary, without crossing the stroke or diffusing outward
+- [ ] Positive ↔ negative switches are clearly visible to the naked eye
+- [ ] Between consecutive beats, negative windows rotate to different small/micro boxes; the entire video does not repeatedly flash with the same fixed few boxes
+- [ ] No full-screen black-and-white flashing, exposure flashes, strobe, or converting colored footage entirely to black-and-white
+- [ ] Negative switches align with music accents/bass drum hits; each accent triggers one switch, with no random flashing at non-accent positions
+- [ ] AI-generated BGM has no vocals or lyrics, and genre, BPM, and rhythmic density match the user prompt
+- [ ] Final video and audio track are both AI-generated; do not directly overlay reference footage's visuals, actions, or audio tracks into the final output
+- [ ] Underlying AI visuals apply necessary cinematic attributes of visual reference, and color grading, grain, and artifacts do not contaminate overlays or local negative masks
+- [ ] Digital IDs are visibly jumping (different between consecutive frames)
+- [ ] No solid color blocks, floating text, logos, or HUD elements intruding
+- [ ] (e.g., forced monochrome) Only the target color appears; no third color is present
+
+---
+
+## Baseline Prompt (10s / 9:16 / Single-person dance)
+
+> This is the version approved by user testing and serves as the **sole baseline** shared across all Q2 workflows; regardless of how assets or styles are provided, a new video is ultimately generated from scratch by AI.
+> Replace subject descriptions and technical parameters according to §Step 3 rules.
 
 ```text
 A single dancer in a black leotard performs sharp contemporary dance moves in a minimalist concrete dance studio. The camera holds a steady medium shot; the dancer fills the center of the frame and her arms sweep wide through the negative space.
@@ -261,13 +261,13 @@ Generate an instrumental BGM whose genre, sound palette, instrumentation, tempo/
 Apply the visual attributes from `td-visual-attributes.md` to the underlying AI-generated footage: low-saturation palette, natural teal/cyan shadows with warm orange/pink highlights, medium-high contrast with lifted blacks and preserved highlight detail, strong 35mm film grain, cinematic single-key or side/back lighting, shallow depth of field, subtle vignette, and natural rather than over-sharpened detail. Optional vintage scratches, dust, color shift, lens flare, light leak, or highlight bloom must stay subtle. Do not apply this grading, grain, or artifacts to the tracking overlay, box outlines, connection lines, numeric IDs, or the local negative masks. If the user explicitly requests monochrome or a different palette, follow that request and keep only compatible texture, lighting, contrast, and optical attributes.
 ```
 
-### 比例/时长替换表
+### Aspect Ratio/Duration Replacement Table
 
-修改最后一段 `[Technical]`：
+Modify the final `[Technical]` paragraph:
 
-| 比例 / 时长 | 替换为 |
+| Aspect Ratio / Duration | Replace with |
 |---|---|
-| 9:16 / 10s（推荐） | `10 seconds, 9:16 vertical, ...` |
+| 9:16 / 10s (recommended) | `10 seconds, 9:16 vertical, ...` |
 | 9:16 / 6s | `6 seconds, 9:16 vertical, ...` |
 | 9:16 / 15s | `15 seconds, 9:16 vertical, ...` |
 | 16:9 / 15s | `15 seconds, 16:9 horizontal, ...` |
@@ -277,28 +277,28 @@ Apply the visual attributes from `td-visual-attributes.md` to the underlying AI-
 | 1:1 / 6s | `6 seconds, 1:1 square, ...` |
 | 1:1 / 15s | `15 seconds, 1:1 square, ...` |
 
-### Q2 选择后的 prompt 处理
+### Prompt Processing After Q2 Selection
 
-- **A. 直接生成**：使用基线 prompt，并将用户的场景描述展开为主体描述。
-- **B. 上传风格参考图片**：从图片或视频中提取构图、色彩、光线、材质和镜头感等视觉方向，作为新视频的风格参考。参考素材不能作为底片、叠加层、动作来源或音轨。
-- **C. 试试描述**：是否追问只检查 C 的自定义输入；组装 prompt 时保留原始输入，并叠加 C 的自定义输入和后续风格回答。具体追问方式按 §选择 C 后的普通对话补充执行；基线 prompt 的框、连线、数字 ID、局部负片和音画同步规则始终保留。
+- **A. Direct Generation**: Use the baseline prompt and expand the user's scene description into the subject description.
+- **B. Upload Style Reference Images**: Extract visual direction—including composition, color, lighting, texture, and lens feel—from images or videos to serve as style references for the new video. Reference materials cannot be used as baseplates, overlays, motion sources, or audio tracks.
+- **C. Try Description**: Whether to follow up by checking only C's custom input; when assembling the prompt, retain the original input and layer in C's custom input plus subsequent style responses. Follow specific follow-up methods as outlined in §Follow-up Dialogue After Choosing C; always preserve the baseline prompt's boxes, connections, numeric IDs, local negative prompts, and audio-visual synchronization rules.
 
-无论选择哪一项，最终都只使用一次 video model 生成一条完整的新视频，并生成匹配的无歌词纯音乐音轨。
+Regardless of which option is selected, only one video model invocation is used to generate a complete new video, along with matching lyric-free instrumental audio tracks.
 
 ---
 
-## 配色规则
+## Color Scheme Rules
 
-| 场景 | Overlay 默认色 |
+| Scene | Default Overlay Color |
 |---|---|
-| 默认（彩色主体） | 模型自选（参考样本多为红/青/紫） |
-| 主体黑白 + 蓝 overlay | 强制 RGB 蓝（`#0000FF` 或类似纯蓝） |
-| 主体黑白 + 任意单色 overlay | 用户在 Q2 答完后补充指定 |
+| Default (Colorful Subject) | Model-selected (reference samples are mostly red/cyan/purple) |
+| Black-and-white subject + blue overlay | Force RGB blue (`#0000FF` or similar pure blue) |
+| Black-and-white subject + any monochrome overlay | User specifies after completing Q2 responses |
 
-**强制单色写法**（在主体描述后追加）：
+**Forced Monochrome Syntax** (append after the subject description):
 
 ```text
 COLOR DISCIPLINE — STRICT: The underlying AI-generated footage is ENTIRELY MONOCHROME BLACK AND WHITE. The ONLY color allowed in the entire video is pure RGB blue (around #0000FF) used for ALL overlay elements — bounding boxes, connection lines, numeric IDs, coordinate labels. No other colors anywhere.
 ```
 
-并在所有 overlay 段（§1 / §2 / §3）的描述里加 "in pure RGB blue"。
+Add "in pure RGB blue" to all overlay segments (§1 / §2 / §3) descriptions.

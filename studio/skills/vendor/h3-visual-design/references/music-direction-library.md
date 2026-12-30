@@ -1,68 +1,68 @@
-# 风格化音乐与声音方向库｜H3 15 秒执行规则
+# Stylized Music and Sound Direction Library | H3 15-Second Execution Rules
 
-当最终视频需要保留原声音、使用用户上传音频，或用户希望有与包装风格匹配的音乐时读取。这里的音乐不是理论描述，而是给 H3 的“声音材料 + 节奏节点 + 字体/镜头响应”规则。
+Read this when the final video needs to preserve original audio, use user-uploaded audio, or when the user wants music that matches the packaging style. The music here is not a theoretical description but rather "sound material + rhythm nodes + font/camera response" rules for H3.
 
-## 1. 音乐模式先判定，不增加默认必问
+## 1. Determine Music Mode First; Do Not Add Default Mandatory Questions
 
 ```text
 MUSIC_MODE = preserve_original_audio | style_generated_instrumental | use_uploaded_audio_as_rhythm_reference | no_music
 ```
 
-- 上传视频且用户没有要求改音乐：`preserve_original_audio`；原对白、环境声、剪辑节奏优先。
-- 上传视频并明确“加配乐”：`style_generated_instrumental`；对白和关键动作保持清楚，音乐只做非叙事性铺底。
-- 上传音频作为参考：`use_uploaded_audio_as_rhythm_reference`；只读取 BPM、拍点、重音、停顿和能量曲线，不擅自复制未授权歌词或旋律。
-- 图片/纯文字生成且用户没有声音素材：默认 `style_generated_instrumental`；生成无歌词、无品牌口号的短 instrumental bed。用户说不要音乐时使用 `no_music`。
-- 产品、人物、Logo、场景的图片架空或 AI 重建属于新生成视频，不能写 `Audio: N/A`；默认按已确认风格生成器乐，并让 cue 驱动字体角色、图形载体和构图状态。
-- 口播风：默认保留原声，不默认新增音乐；但默认生成 3–5 个分散的克制触感音效，服务观点大字、素材卡、轻推近和版式换位。用户明确“不要新增音效”时才关闭，所有新声音都在说话时让位。
+- Uploaded video and user has not requested a music change: `preserve_original_audio`; prioritize original dialogue, ambient sound, and editing rhythm.
+- Uploaded video with explicit request to "add background music": `style_generated_instrumental`; keep dialogue and key actions clear; music serves only as non-narrative bed.
+- Uploaded audio used as reference: `use_uploaded_audio_as_rhythm_reference`; read only BPM, beat points, accents, pauses, and energy curves; do not unauthorizedly copy lyrics or melodies.
+- Image/text-only generation with no audio material from user: default to `style_generated_instrumental`; generate short instrumental bed without lyrics or brand slogans. Use `no_music` when the user says not to include music.
+- Images of products, people, logos, or scenes that are staged or AI-reconstructed belong to newly generated videos; do not write `Audio: N/A`; default to generating instrumental based on confirmed style generator and let cues drive font characters, graphic carriers, and composition states.
+- Talking-head style: default to preserving original audio without adding music by default; however, default to generating 3–5 restrained tactile sound effects scattered throughout to serve large-point-of-view text, material cards, slight push-ins, and layout swaps. Disable only when the user explicitly says "do not add new sound effects"; all new sounds must yield during speech.
 
-## 1A. 简单划分
+## 1A. Simple Categorization
 
-把所有音乐先按听感分成四类，还是放在这一个 reference 里：
+Categorize all music into four types based on auditory feel within this single reference:
 
-- 开场钩子型：前 0.0–1.5 秒先给一个记忆点，负责“有头”。适合标题、第一眼主视觉、第一句字幕或第一次落位。
-- 节拍推进型：1.5–10 秒维持清楚 groove，负责“中段往前走”。适合字体反复出现、版式换位、镜头微动和素材切换。
-- 收束落板型：13.5–15 秒必须收干净，负责“有尾”。最后一拍要有落板、落点或收口感，不能只是在同一段 groove 上硬停。
-- 留白口播型：对白/字幕优先，音乐只在重音、卡片、轻推近和最终收尾上配短音效，不让整条片被音乐盖住。
+- Hook Opening Type: Provide a memorable point in the first 0.0–1.5 seconds to establish "a beginning." Suitable for titles, first-eye main visuals, first subtitle line, or first placement.
+- Groove Progression Type: Maintain clear groove from 1.5–10 seconds to drive "the middle forward." Suitable for repeated font appearances, layout swaps, subtle camera movements, and material switches.
+- Landing Closure Type: Must resolve cleanly by 13.5–15 seconds to establish "an ending." The final beat must have a landing, impact point, or finishing feel; do not simply stop hard on the same groove.
+- Dialogue/White-Space Type: Prioritize dialogue/subtitles; music provides only short sound effects on accents, cards, slight push-ins, and final endings to avoid letting music overpower the entire clip.
 
-简单对应：
+Simple Correspondence:
 
-- 清新可爱风：开场钩子 + 轻推进 + 柔和落板
-- 科技粒子风：扫描开场 + 精准推进 + 干净落板
-- 炫酷艺术风：折射开场 + 事件推进 + 暗场落板
-- 暗黑胶片故障风：低频压迫开场 + 硬切故障推进 + 封面落板
-- 海报大字拼贴风：纸条开场 + 版面推进 + 纸感落板
-- 口播包装风：留白开场 + 语音推进 + 轻触落板
+- Fresh Cute Style: Hook Opening + Light Progression + Soft Landing
+- Tech Particle Style: Scan Opening + Precise Progression + Clean Landing
+- Cool Art Style: Refraction Opening + Event Progression + Dark Scene Landing
+- Dark Film Glitch Style: Low-Frequency Pressure Opening + Hard-Cut Glitch Progression + Cover Landing
+- Poster Large-Text Collage Style: Paper Strip Opening + Layout Progression + Paper Texture Landing
+- Talking Head Packaging Style: White-Space Opening + Voice Progression + Light Touch Landing
 
-## 2. 15 秒统一音乐时间轴
+## 2. Unified 15-Second Music Timeline
 
-所有风格先遵循这一条，再套用风格专属声音：
+All styles must follow this rule first, then apply style-specific sounds:
 
 ```text
 0.0–1.5s  HEAD / establish the stage and product; sparse sound, one clear hook, no full-impact hit.
 1.5–5.0s  BODY 1 / one clear pulse or texture entry triggers the first Hero or camera move.
 5.0–10.0s BODY 2 / one contrast or layer change supports the second angle, macro or Keyword.
 10.0–13.5s PEAK / strongest but short accent aligns with the main readable Hero; leave a readable hold.
-13.5–15.0s TAIL / final landing or落板；remove extra layers, let the final product and exact text settle; no advertising sting.
+13.5–15.0s TAIL / final landing or final landing；remove extra layers, let the final product and exact text settle; no advertising sting.
 ```
 
-每个主要文字事件只绑定一个音乐触发点：`beat/downbeat/impact/texture swell/speech stress/gesture contact`。不要让每个字都跟着每个鼓点跳动。没有可靠音乐拍点时，按动作或明确时间点触发。
+Bind each major text event to only one music trigger point: `beat/downbeat/impact/texture swell/speech stress/gesture contact`. Do not make every letter jump with every drum beat. When no reliable music beat points exist, trigger based on action or explicit time points.
 
-把音乐写成 `COMPOSITION CUE SCORE`，而不是只给一个 BPM：
+Write music as `COMPOSITION CUE SCORE`, not just a BPM:
 
 ```text
 COMPOSITION CUE SCORE:
-- cue 1 / establish: [time]；建立主体、Display A 骨架和第一个 Carrier。
-- cue 2 / takeover: [time]；触发第一次全屏 Hero 或色场接管。
-- cue 3 / space change: [time]；触发主体/文字前后景交换、面板扩张或镜头穿过字腔。
-- cue 4 / contrast: [time]；Display B 或第二颜色状态接管。
-- cue 5 / resolve: [time]；各层回收，Display A/主体稳定共存。
+- cue 1 / establish: [time]; establish subject, Display A skeleton, and first Carrier.
+- cue 2 / takeover: [time]; trigger first full-screen Hero or color field takeover.
+- cue 3 / space change: [time]; trigger subject/text foreground-background swap, panel expansion, or camera passing through text cavities.
+- cue 4 / contrast: [time]; Display B or second color state takeover.
+- cue 5 / resolve: [time]; layers recover; Display A/subject coexist stably.
 ```
 
-13–15 秒通常写 4–6 个 cue；6–8 秒写 2–3 个。一个 cue 可以让 Hero、Carrier 和灯光作为一组同步落位，但只有一个最强声音瞬态。最后一个 cue 必须对应 landing / 落板，而不是继续堆新的层。
+Typically write 4–6 cues for 13–15 seconds and 2–3 cues for 6–8 seconds. One cue can allow Hero, Carrier, and lighting to land synchronously as a group, but only one strongest sound transient should exist. The final cue must correspond to landing / final landing, not continue stacking new layers.
 
-## 3. 风格专属音乐配方
+## 3. Style-Specific Music Recipes
 
-### 清新可爱风｜Fresh Cute
+### Fresh Cute Style | Fresh Cute
 
 ```text
 Music profile: light 4/4 instrumental, 100–118 BPM, soft marimba or plucked mallet, muted hand clap, small bell sparkle, warm rounded bass, no lyrics.
@@ -71,9 +71,9 @@ Cues: soft pluck establishes Display A and the rounded frame; one rounded clap t
 Mix: keep transient accents short; no dense hi-hats, no aggressive sidechain, no childish vocal syllables.
 ```
 
-音乐与画面：产品落台/轻浮起对应一次柔和低频，圆点或贴纸回弹对应一次短拍，结束时让旋律尾音和文字一起回收。推荐使用 `softbox sweep + sticker pop`，不要叠加多种音效。
+Music and visuals: Product landing on stand/light float corresponds to one soft low-frequency; dot or sticker rebound corresponds to one short beat; at the end, let melody tail notes and text recover together. Recommend using `softbox sweep + sticker pop`; do not stack multiple sound effects.
 
-### 科技粒子风｜Tech Particle
+### Tech Particle Style | Tech Particle
 
 ```text
 Music profile: precise 4/4 electronic instrumental, 110–128 BPM, tight kick, controlled sub pulse, short metallic tick, granular noise sweep, one cold synth tone, no lyrics.
@@ -82,9 +82,9 @@ Cues: rim scan establishes the spatial plane; particle convergence hits one down
 Mix: preserve product detail and dialogue; avoid continuous glitch noise, fake HUD beeps and wall-to-wall distortion.
 ```
 
-音乐与画面：冷青轮廓光扫到真实部件时进入短促 tick，粒子聚成 Hero 时只给一次干净 impact；不要每个粒子都配一个声音。
+Music and visuals: Cold cyan rim light scanning real parts triggers a short tick; when particles coalesce into Hero, provide only one clean impact; do not pair every particle with a sound.
 
-### 炫酷艺术风｜Cool Art
+### Cool Art Style | Cool Art
 
 ```text
 Music profile: fused editorial electronic, 112–124 BPM, filtered air, restrained foil/plastic flex, thin glass tick, clean dry beat, muted sub, one tile-click cluster, one metallic tape snap, one deep 3D block hit, one narrow scan zap and one dry fracture crack, no lyrics or chanting.
@@ -93,9 +93,9 @@ Cues: 0.0–2.6 foil flex + glass tick reveals the fold/card; 2.6–6.0 clean be
 Mix: play these cues sequentially, never simultaneously; every transient belongs to one visible fold, tile, type block, scan line or subject contact. No continuous glitch bed, wall-to-wall distortion, crowd chant, trailer boom or generic cinematic riser.
 ```
 
-音乐与画面：声音跟随同一条“折痕 → 网格 → 字块 → 扫描 → 终版”链路；Hero 先完整可读，声音瞬态结束前所有故障、折射和像素错位回到稳定。
+Music and visuals: Sound follows the same "crease → grid → text block → scan → final" chain; Hero must be fully readable first; before sound transients end, all glitches, refractions, and pixel misalignments return to stability.
 
-### 暗黑胶片故障风｜Dark Pop Glitch
+### Dark Pop Glitch Style | Dark Pop Glitch
 
 ```text
 Music profile: dark-pop / cyber-grunge instrumental, 78–96 BPM half-time or 120–144 BPM trap feel, deep descending synth, distorted 808, tape hiss, close breath, film projector rattle, dry industrial metal hit, short reverse inhale, narrow scan zap, one exposure-flash hit, no lyrics except user-confirmed spoken line.
@@ -104,9 +104,9 @@ Cues: 0.0–3.0 low synth descent + tape hiss establishes the still frame and re
 Mix: keep every glitch sound short and tied to a visible cut, scan, offset, particle burst or cover lock. No continuous glitch bed, EDM riser, crowd chant, trailer boom, neon synth arpeggio or random stutter.
 ```
 
-音乐与画面：故障声不是氛围铺底，而是“触发器”。每次 scan zap、808、金属撞击或闪光命中一个明确视觉事件，事件结束时主体、Logo/字标和主标题都恢复清晰。若保留原视频声音，新增声音只在包装层低电平叠加。
+Music and visuals: Glitch sounds are not atmospheric beds but "triggers." Each scan zap, 808, metal impact, or flash hit corresponds to a clear visual event; when the event ends, subject, logo/text mark, and main title recover clarity. If preserving original video audio, add new sounds only at low levels on the packaging layer.
 
-### 海报大字拼贴风｜Poster Collage
+### Poster Collage Style | Poster Collage
 
 ```text
 Music profile: tactile 4/4 instrumental, 90–108 BPM, dry drum break, muted bass, paper rustle, typewriter or print-click texture, one brass/wood hit, no lyrics.
@@ -115,9 +115,9 @@ Cues: paper strip/panel assembly follows a short drum fill; full-frame Display A
 Mix: keep paper and print textures local and quiet; avoid cinematic orchestra, generic riser and continuous vinyl crackle.
 ```
 
-音乐与画面：纸条从已有纸缝滑出时用短 drum fill，套印偏移只用一次 click，撕纸边回收时让纸张摩擦声自然消失。音乐不能把产品变成平面插画。
+Music and visuals: When paper strips slide out from existing paper seams, use a short drum fill; offset registration uses only one click; when tearing paper edges, let paper friction sounds fade naturally. Music must not turn the product into a flat illustration.
 
-### 口播包装风｜Talking Head
+### Talking Head Style | Talking Head
 
 ```text
 Music profile: no new music by default. If the user explicitly asks for music, use an optional low-density instrumental bed at 80–100 BPM with soft pad or muted pluck, no competing melody, no lyrics and no vocal chops.
@@ -127,9 +127,9 @@ Cues: each of the two or more Keyword Heroes must have one audible muted thump/c
 Mix: dialogue and original room tone stay in front; duck all non-diegetic sound under important words, preserve the original voice character, and do not add an advertising sting.
 ```
 
-如果是锁定原片，原音乐与对白不改，只在包装层上叠加 3–5 个低电平短音效；如果是二创但保留原声，新增音乐只在空白段落轻轻铺底。字幕、观点大字、卡片、轻推近和版式换位必须由真实语音时间点驱动，而不是由音乐强行切断口型。用户明确不要新增音效时，不添加任何非原声瞬态。
+If locking original clip: do not change original music or dialogue; only add 3–5 low-level short sound effects on the packaging layer. If secondary creation but preserving original audio: add new music only lightly as bed in blank segments. Subtitles, large-point-of-view text, cards, slight push-ins, and layout swaps must be driven by real voice time points, not forcibly cut by music. When user explicitly says not to add new sound effects, do not add any non-original transient sounds.
 
-## 4. 声音到字体/镜头的可执行映射
+## 4. Executable Mapping from Sound to Font/Camera
 
 ```text
 MUSIC_CUE_MAP:
@@ -137,24 +137,24 @@ MUSIC_CUE_MAP:
 - time: [exact time]
 - camera_response: [one camera change or preserve original camera]
 - product_response: [one visible product/light response or N/A]
-- type_response: [Display A/B/Utility/Marks 的组合进入、尺度、切片、描边或扫描]
-- carrier_response: [frame/panel/strip/grid/color field 的进入或接管]
+- type_response: [entry, scale, slice, stroke, or scan of Display A/B/Utility/Marks combinations]
+- carrier_response: [entry or takeover of frame/panel/strip/grid/color field]
 - reset: [exact time or musical decay where all extra layers settle]
 ```
 
-正确示例：
+Correct Example:
 
 ```text
 At 3.6s, one dry kick lands with the product's 3/4 turn. The Hero "[TEXT]" is already fully readable; compress its width by 10% once, hold the complete spelling, then restore by 4.2s. The kick tail fades; no second type event starts.
 ```
 
-错误示例：
+Error Example:
 
-- “配一段很燃的音乐，让所有字跟着节奏炸开。”
-- “随机加入鼓点、音效和电子噪声。”
-- “每个粒子都配一个声音。”
+- "Compose a highly energetic musical track, causing all text to explode in rhythm."
+- "Randomly add drum beats, sound effects, and electronic noise."
+- "Assign a unique sound to each particle."
 
-## 5. 最终 Prompt 音乐块
+## 5. Final Prompt Music Block
 
 ```text
 MUSIC / AUDIO:
@@ -164,6 +164,6 @@ Profile: [style-specific BPM range, meter, instruments/textures, energy curve, n
 Sync: bind each major type/camera event to one cue_source and exact time. Keep dialogue, room tone and product detail audible. No invented lyrics, brand sting, CTA or random sound effects.
 ```
 
-口播在 `Mode=preserve_original_audio` 下追加：`Editorial SFX MAP: [exact time] → [Keyword Hero / Evidence Card / editorial punch-in / layout swap] → [soft tick / paper flick / muted thump / air swipe / restrained UI click] → [dialogue ducking and recovery]`. 全片 3–5 个可听见的低电平短音效，其中两个必须对应不同 Keyword Hero，一个对应 Evidence Card；对白至少高出每个 cue 一个清晰混音层，不做逐字音效。
+Under `Mode=preserve_original_audio`, append: `Editorial SFX MAP: [exact time] → [Keyword Hero / Evidence Card / editorial punch-in / layout swap] → [soft tick / paper flick / muted thump / air swipe / restrained UI click] → [dialogue ducking and recovery]`. Include 3–5 audible low-level short sound effects throughout the entire video, with two corresponding to different Keyword Heroes and one to an Evidence Card; dialogue must exceed each cue by a clear mixing layer, without word-by-word sound effects.
 
-如果没有音乐或用户明确不需要，写：`MUSIC_MODE=no_music. Non-diegetic music: N/A. Do not add background music.`
+If there is no music or if the user explicitly does not need it, write: `MUSIC_MODE=no_music. Non-diegetic music: N/A. Do not add background music.`

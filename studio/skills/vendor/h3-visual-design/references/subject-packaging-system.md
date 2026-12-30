@@ -113,8 +113,8 @@ When `space_mode=preserve_source_space`, use `preserve_original_packaging` for e
 ### preserve_original_packaging
 
 ```text
-PRESERVE_ORIGINAL_FOOTAGE（视频）: 保持原片主体、背景、构图、相机、剪辑、速度、色彩、光线、声音和已有字幕。
-PRESERVE_SOURCE_FRAME（图片）: 保持原图主体、构图、空间骨架、关键物件、透视、色彩和光线；不把原环境替换成展示舞台。
+PRESERVE_ORIGINAL_FOOTAGE (video): Preserve the subject, background, composition, camera, editing, speed, color, lighting, sound, and existing subtitles of the original footage.
+PRESERVE_SOURCE_FRAME (image): Preserve the subject, composition, spatial skeleton, key objects, perspective, color, and lighting of the original image; do not replace the original environment with a display stage.
 TYPE LAYER STACK: Base Caption / Display A / Display B / Utility / Carrier / Depth-Occlusion / Texture-Light / Marks。
 ```
 
@@ -133,22 +133,22 @@ When the subject is a speaker or the user wants voice-led packaging, keep identi
 ```text
 TALKING_HEAD_LAYER_STACK: CAPTION_TRACK / KEYWORD_HERO_TRACK / EVIDENCE_CARD_TRACK / SPEAKER_MINI_HEAD / EDITORIAL_MARK_TRACK / DEPTH-MOTION / SFX_CUE
 SPEECH_BEAT_MAP:
-- BEAT N｜source time=[真实时间]｜exact phrase=[逐字原句]｜semantic role=[hook/claim/evidence/example/comparison/process/conclusion]
-  Viewer focus: [观看与理解目标]
-  Visual evidence: [真实表情/手势/物件/上传素材/准确卡片/图形关系]
-  Type and card: [准确文字、字体角色和版式]
-  Motion and sound: [编辑层微运动、进入 cue、可读停留、触感音效]
-  Transition contract: [上一版式出镜] → [转场类型与 0.12–0.35 秒] → [语义承接] → [下一构图和观察点]
+- BEAT N｜source time=[real time]｜exact phrase=[verbatim original sentence]｜semantic role=[hook/claim/evidence/example/comparison/process/conclusion]
+Viewer focus: [viewing and understanding goal]
+Visual evidence: [real expressions/gestures/objects/uploaded materials/accurate cards/graphical relationships]
+Type and card: [accurate text, font role, and layout]
+Motion and sound: [editing-layer micro-motions, entry cues, readable pauses, tactile sound effects]
+Transition contract: [previous layout on screen] → [transition type and 0.12–0.35 seconds] → [semantic continuity] → [next composition and viewpoint]
 ```
 
-- 按真实语句、停顿和重音划分 3–5 个节拍，不等分时间，也不改写口播迁就动画；每个节拍必须写 `Visual evidence`、`Type and card`、`Motion and sound`，不能只写“字幕出现”。
-- `CAPTION_TRACK` 是口播的稳定底座：按真实语速一条一条推进，单次只显示一个完整意群/一句话，不把前后多句同时堆在画面里；短句保持一行，长句可折成 1–2 行，行距、字重和断行服务可读性。同一底部字幕区最多连续使用一个状态，随后必须换位或清空给 Hero/卡片让空间。
-- `KEYWORD_HERO_TRACK` 从真实重音、观点、数字或结论取 2–6 字，15 秒至少两次以明显不同的 Display 角色做 65%–110% 大字接管，分别进入人物后景、前景、侧栏或跨画面版式；不能只轻微放大、换色或加下划线。
-- `EVIDENCE_CARD_TRACK` 至少一次使用来源明确的素材弹窗：优先原视频可截取的局部画面/人物动作/环境细节做 crop 或 PiP，其次使用用户上传的图片、数字、引语、步骤或比较卡；必须写清“素材来源→证明哪句台词→卡片比例/位置→停留→退出”。没有可靠素材时才退回准确文字卡，不虚构复杂图表、地图、UI、截图、身份或 B-roll。
-- `SPEAKER_MINI_HEAD` 用于卡片或关键词接管画面时保持口播人物存在：可把说话人从主画面缩到左上/右上角 12%–22% 的 protected mini-head 小窗，脸、口型和神态仍清楚，小窗只做陪伴/旁白位；主视觉让位给关键词 Hero、素材弹窗或分屏，不把人物糊成头像贴纸，也不改变原表演。
-- `EDITORIAL_MARK_TRACK` 只用一套下划线、指针、点、框、纸条、分隔线、图标、涂鸦或局部光效，由真实发音、停顿、手势或切点触发并回收。
-- 锁定原片仍保持原镜头内容，但必须安排 2 次以内的 2%–3% 合成层轻推近/轻横移/前后景视差，并在 0.3–0.8 秒内缓起缓停；不得改变脸、口型、手势或表演。不能把“原片镜头不动”解释成整条片完全静止。
-- 13–15 秒必须形成 `single-line caption base → keyword hero → source-derived evidence popup/PiP → speaker mini-head + layout swap/final editorial cover` 至少 3 种版式；至少一次人物在后景、字体在前景，另一次人物缩到角落小窗或字体退后让卡片成为主焦点。对白始终在前，但每个 Keyword Hero、Evidence Card、SPEAKER_MINI_HEAD、合成层轻推近和版式换位各自绑定一个 3–5 个以内的短触感音效；不逐字配音效，也不让同一种粗黑体、黑色圆角框或底部位置贯穿全片。
+- Divide into 3–5 beats based on real sentences, pauses, and stress; do not divide time equally or rewrite spoken content to accommodate animation. Each beat must include `Visual evidence`, `Type and card`, and `Motion and sound`; do not write only "subtitles appear".
+- `CAPTION_TRACK` is the stable foundation for spoken content: advance line by line at real speaking speed, displaying only one complete thought group or sentence at a time; do not stack multiple sentences from before and after simultaneously in the frame. Keep short phrases on one line; long phrases may wrap to 1–2 lines. Line spacing, font weight, and line breaks serve readability. Use at most one state consecutively in the same bottom subtitle area, then must switch positions or clear space for Hero/cards.
+- `KEYWORD_HERO_TRACK` takes 2–6 characters from real stress points, viewpoints, numbers, or conclusions; use a Display role that is clearly different at least twice per 15 seconds with large text (65%–110%) takeover. Enter into background behind the person, foreground, sidebar, or cross-frame layouts respectively. Do not merely enlarge slightly, change color, or add underlines.
+- `EVIDENCE_CARD_TRACK` must use source-confirmed material popups at least once: prioritize cropped or PiP local frames from the original video that can be captured (person actions/environment details), then use uploaded images, numbers, quotes, steps, or comparison cards from users. Must clearly state "material source → which line of dialogue it proves → card ratio/position → duration → exit". Only revert to accurate text cards when reliable material is unavailable; do not fabricate complex charts, maps, UI, screenshots, identities, or B-roll.
+- `SPEAKER_MINI_HEAD` maintains the presence of the speaking person when cards or keyword takeovers occur: shrink the speaker from the main frame to a protected mini-head window (12%–22%) in the top-left or top-right corner; face, mouth shape, and expression remain clear. The mini-window serves only as an accompaniment/narration position. Main visual yields to Keyword Hero, material popups, or split-screen layouts; do not blur the person into a profile sticker or alter the original performance.
+- `EDITORIAL_MARK_TRACK` uses only one set of underlines, pointers, dots, boxes, sticky notes, dividers, icons, doodles, or localized light effects, triggered and reclaimed by real pronunciation, pauses, gestures, or cut points.
+- Lock the original footage while maintaining original lens content, but must arrange 2%–3% composite-layer light push-in/light horizontal shift/foreground-background parallax within no more than 2 times, with slow start and stop over 0.3–0.8 seconds; do not change face, mouth shape, gestures, or performance. Do not interpret "original lens remains still" as the entire clip being completely static.
+- Within 13–15 seconds, form at least 3 layouts: `single-line caption base → keyword hero → source-derived evidence popup/PiP → speaker mini-head + layout swap/final editorial cover`. At least once, the person is in the background with text in the foreground; another time, shrink the person to a corner mini-window or let text recede so cards become the main focus. Dialogue always comes first, but each Keyword Hero, Evidence Card, SPEAKER_MINI_HEAD, composite-layer light push-in, and layout swap binds to one short tactile sound effect within 3–5 beats; do not dub sound effects word-for-word, nor let the same bold black font, black rounded box, or bottom position run through the entire clip.
 - Never turn speech packaging into a product demo or a brand ad by default.
 
 ## 7. Scene Packaging Checklist
@@ -175,9 +175,9 @@ For preserved real-estate, interior, exhibition, retail or architectural footage
 ```text
 SPATIAL_MOTIF_MAP:
 - clip N: camera_vector / primary_axis / vanishing_direction / attach_plane / occluder / negative_space / entry_edge / exit_edge / light_path
-- shared_motif: [跨片共享的一条竖轴/水平边/曲线/圆形/画框边/光路]；全片唯一 motion spine
+- shared_motif: [a vertical axis/horizontal edge/curve/circle/frame edge/light path shared across clips]; the unique motion spine for the entire clip
 TYPE PATH: DISCOVER → ATTACH → TRACK → OCCLUDE → TRANSFER → SETTLE
-TEXT ARC: master_title=[一个]；supporting_lines=[2–3 条空间关系/观看路径]；scene_labels=[3–5 个真实物件/材质/区域/光线标签]
+TEXT ARC: master_title=[one]; supporting_lines=[2–3 spatial relationships/viewing paths]; scene_labels=[3–5 real objects/materials/areas/lighting tags]
 ```
 
 - Build a `SPATIAL_MOTIF_MAP` for every source clip: camera vector, primary architectural axis, vanishing direction, attach plane, occluder, negative-space zone, entry edge, exit edge and light path.
@@ -217,7 +217,7 @@ TEXT ARC: master_title=[一个]；supporting_lines=[2–3 条空间关系/观看
 - Keep typography and product on independent depth layers with visible spacing. Allow at most one brief occlusion on a non-critical outer contour; never cover a connection, control, Logo or identifying feature, and restore the complete product and complete text immediately afterward.
 - Apply plastic, glass, fracture, scan, 3D blocks, collage and portals only outside the protected product layer. Product motion may translate or rotate the intact object; it may not become a slice field, a type carrier, a portal or a source of detached fragments.
 - Run `PRODUCT_STRUCTURE_CONFLICT_SCAN` before dispatch. If the Prompt cuts/detaches components, changes their count or assembly, makes an opaque region transparent, uses product structure/negative space as a portal, folds the product into type, or fuses it with typography, rewrite that action onto an independent carrier, background/foreground layer, light, shadow or reflection.
-- Keep the protection check out of `SCENE_PACKAGING_COPY`, `COPY_DECK` and `TEXT_WHITELIST`; phrases such as “结构完整”“组件关系”“透明度保持” describe an internal guardrail, never the product's narrative or on-screen text.
+- Keep the protection check out of `SCENE_PACKAGING_COPY`, `COPY_DECK`, and `TEXT_WHITELIST`; phrases such as "structurally complete", "component relationships", and "transparency preservation" describe an internal guardrail, never the product's narrative or on-screen text.
 - In rebuild mode for 9–15 seconds, show full view, 3/4 or side view, and one real detail/macro.
 - In preserve mode, use only the angles and detail already present in the source; create power through type-camera motion, perspective, occlusion, carriers, color states and local light instead of inventing new product shots.
 - Use text as wall/floor/independent frame/external portal/foreground/background across at least two relationships; do not derive a portal from product structure or place every word in negative space as a label.

@@ -2,92 +2,92 @@
 
 These chains use observable facial, breath, posture, timing, and prop cues. They are prompt-writing tools, not medical diagnosis. Count: 70.
 
-## 眼睑视线
-M001. 下眼睑轻收→视线偏开→半拍后回看
-M002. 上眼睑发重→眨眼延迟→焦点落空
-M003. 视线先靠近→头部不动→眼尾先退
-M004. 眼眶湿润→不眨眼维持→快速垂眼
-M005. 单侧眼睑收窄→焦点锁住→主动放松
-M006. 眼神扫过出口→回到对方脸→礼貌微笑
-M007. 瞳孔式停顿→快速重聚焦→轻点头
+## Eyelid Gaze
+M001. Lower eyelid gently closes → gaze shifts away → returns to look after half a beat
+M002. Upper eyelid heavy → delayed blink → focus falls empty
+M003. Gaze approaches first → head remains still → outer eye corner retreats first
+M004. Eye socket moistens → maintains without blinking → quickly lowers eyes
+M005. Unilateral eyelid narrows → focus locks → actively relaxes
+M006. Eyes scan exit → return to other person's face → polite smile
+M007. Pupil-style pause → rapid refocusing → slight nod
 
-## 眉心额部
-M008. 内眉短促上牵→立刻压平
-M009. 眉心聚拢→被理性抚平→残余竖纹
-M010. 单侧眉尾塌下→嘴角补笑
-M011. 眉毛先松→眼睛仍紧
-M012. 眉峰轻抬→怀疑被压回
-M013. 额头完全不动→眼睑泄露情绪
-M014. 眉心延迟反应→说话后才紧
+## Glabella Forehead
+M008. Inner eyebrows briefly pull up → immediately flattened
+M009. Glabella gathers → smoothed by reason → residual vertical lines remain
+M010. Unilateral eyebrow tail collapses → mouth corner compensates with a smile
+M011. Eyebrows relax first → eyes remain tight
+M012. Brow peak lightly lifts → suspicion pressed back
+M013. Forehead completely still → eyelids reveal emotion
+M014. Glabella delayed reaction → tightens only after speaking
 
-## 嘴角下颌
-M015. 嘴角想抬→一侧先失败
-M016. 唇线压平→下颌锁住→鼻息漏出
-M017. 嘴唇微张→吸气卡住→重新闭合
-M018. 笑容维持过久→嘴角慢慢掉
-M019. 咬住内唇→松开前吞咽
-M020. 下颌向侧方绷紧→短句回答
-M021. 嘴角上扬但眼睛不跟
+## Mouth Corner Jaw
+M015. Mouth corner tries to lift → one side fails first
+M016. Lip line flattened → jaw locked → breath leaks from nose
+M017. Lips slightly open → inhale stuck → re-close
+M018. Smile maintained too long → mouth corner slowly drops
+M019. Bite inner lip → swallow before releasing
+M020. Jaw tenses sideways → responds with short sentences
+M021. Mouth corner lifts but eyes do not follow
 
-## 喉咙呼吸
-M022. 吞咽先出现→眼神才躲开
-M023. 吸气被憋住→胸口不动→气从鼻间漏出
-M024. 破碎呼气→肩膀晚半拍下沉
-M025. 说话前喉咙动→声音变轻
-M026. 呼吸加快但脸不动
-M027. 长呼气后才敢看人
-M028. 语句结束后补一口气
+## Throat Breathing
+M022. Swallow appears first → eyes avoid afterward
+M023. Inhale held → chest still → air leaks between nose
+M024. Broken exhale → shoulders sink half a beat late
+M025. Throat moves before speaking → voice becomes softer
+M026. Breathing accelerates but face remains still
+M027. Dares to look at person only after long exhale
+M028. Takes a breath after sentence ends
 
-## 头颈肩膀
-M029. 下巴轻落→脖颈僵住
-M030. 头想转开→停在中途
-M031. 肩膀先绷→表情保持平静
-M032. 身体微后缩→脚不动
-M033. 头不动眼先走
-M034. 肩膀晚放松→嘴角才松
-M035. 脖颈吞咽牵动→立刻恢复
+## Head Neck Shoulders
+M029. Chin lightly drops → neck stiffens
+M030. Head tries to turn away → stops midway
+M031. Shoulders tense first → expression remains calm
+M032. Body slightly recoils → feet remain still
+M033. Head still while eyes move first
+M034. Shoulders relax late → mouth corner loosens after
+M035. Neck swallow movement → immediately recovers
 
-## 手部道具
-M036. 指尖压紧杯沿→松开又握住
-M037. 伸手到一半停住→改成整理衣角
-M038. 拇指摩擦指腹→眼神回避
-M039. 道具差点掉落→立刻抓稳
-M040. 手背到身后→肩膀僵住
-M041. 把纸抚平多次→话说不出口
-M042. 握拳未成形→改成轻敲
+## Hand Props
+M036. Fingertips press cup rim → release then grasp again
+M037. Reaches halfway then stops → changes to adjusting clothing hem
+M038. Thumb rubs fingertip pad → eyes avoid
+M039. Prop nearly drops → immediately secured
+M040. Back of hand moves behind → shoulders stiffen
+M041. Smooths paper multiple times → unable to speak
+M042. Fist not fully formed → changes to light tapping
 
-## 时机中断
-M043. 回答晚半拍→先眨眼再开口
-M044. 动作启动→被情绪打断→换成小动作
-M045. 微笑先到→情绪迟到→笑意消失
-M046. 台词说完后表情才塌
-M047. 对视两拍→第三拍避开
-M048. 听到关键词→呼吸漏拍
-M049. 恢复表情太快→露出过度控制
+## Timing Interruption
+M043. Response half a beat late → blinks first then speaks
+M044. Action initiated → interrupted by emotion → replaced with small gestures
+M045. Smile appears first → emotion lags behind → smile fades
+M046. Expression sags only after dialogue ends
+M047. Eye contact for two beats → third beat breaks away
+M048. Keyword heard → breath stutters
+M049. Expression recovers too quickly → reveals overcontrol
 
-## 左右不对称
-M050. 左嘴角先落→右侧还撑着笑
-M051. 一侧眉心先紧→另一侧保持平
-M052. 一只手握紧→另一只手假装自然
-M053. 单侧肩膀上提→立刻压下
-M054. 一侧眼睑发重→视线斜退
-M055. 单边鼻翼轻动→下颌收住
-M056. 身体重心偏移→头部保持原位
+## Asymmetry Left and Right
+M050. Left corner of mouth drops first → right side still holds the smile
+M051. One brow furrows first → other side remains flat
+M052. One hand clenches → other hand pretends to be natural
+M053. One shoulder lifts → immediately pressed down
+M054. One eyelid feels heavy → gaze retreats sideways
+M055. One nostril moves slightly → jaw tightens
+M056. Body center of gravity shifts → head stays in place
 
-## 姿态空间
-M057. 向前半寸→停住不靠近
-M058. 后退一步但视线留下
-M059. 身体面向出口→眼睛面向对方
-M060. 胸口收起→手臂没有抱紧
-M061. 坐姿变直→声音变低
-M062. 靠近道具而非靠近人
-M063. 转身前听见声音→停住
+## Posture and Space
+M057. Moves forward half an inch → stops without approaching
+M058. Steps back but keeps gaze fixed
+M059. Body faces exit → eyes face the other person
+M060. Chest retracts → arms not tightly crossed
+M061. Posture straightens → voice lowers
+M062. Moves toward prop rather than toward person
+M063. Hears sound before turning → stops
 
-## 修复面具
-M064. 表情破裂→快速礼貌微笑
-M065. 眼泪将出→眨眼吞回
-M066. 怒意上来→改成轻声反问
-M067. 恐惧出现→用点头盖住
-M068. 羞耻暴露→笑声补位
-M069. 悲伤塌下→吸气重建
-M070. 失控边缘→整理袖口恢复
+## Repairing the Mask
+M064. Expression cracks → quickly replaced with polite smile
+M065. Tears about to spill → blink and swallow back
+M066. Anger rises → changed to soft rhetorical question
+M067. Fear emerges → covered with nodding
+M068. Shame exposed → laughter fills the gap
+M069. Sadness collapses → breath in to rebuild
+M070. Edge of losing control → adjusts cuffs to recover

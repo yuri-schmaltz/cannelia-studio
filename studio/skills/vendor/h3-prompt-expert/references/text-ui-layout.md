@@ -25,20 +25,20 @@ Prefer a two-stage workflow when the request contains:
 ## Output Order For Two-Stage Workflow
 
 ```text
-【推荐链路】
-先生成 / 上传 1 张 UI、文字、构图参考图，再把它作为 @图片1 输入 H3。
+[Recommended Workflow]
+First generate or upload one reference image containing UI, text, and composition, then use it as @Image 1 input for H3.
 
-【文字与界面清单（唯一真源）】
-列出所有必须准确出现的文字、用户名、按钮、菜单、HUD 标签、标题、Logo/Slogan。
+[Text and Interface Checklist (Single Source of Truth)]
+List all text elements that must appear accurately: usernames, buttons, menus, HUD labels, titles, logos/slogans.
 
-【参考图生成提示词】
-静态图提示词，只锁定构图、UI 层级、文字、颜色、角色/产品位置、字体、可读性。
+[Reference Image Generation Prompt]
+Static image prompt: lock only composition, UI layering, text, colors, character/product placement, fonts, and readability.
 
-【H3 视频提示词】
-说明 @图片1 是 UI/文字/构图/色彩系统参考，H3 必须保持其结构和文字稳定，然后写时间线、动效、声音、禁止项。
+[H3 Video Prompt]
+Explain that @Image 1 serves as the reference for UI, text, composition, and color system; H3 must preserve its structure and text stability, then define timeline, motion effects, audio, and prohibited elements.
 
-【一致性校验】
-检查参考图提示词与 H3 提示词中的文字、角色名、颜色身份、布局位置是否一致。
+[Consistency Validation]
+Verify consistency of text, character names, color identity, and layout positions between the reference image prompt and the H3 prompt.
 ```
 
 ## Text Ledger Rules
@@ -46,13 +46,13 @@ Prefer a two-stage workflow when the request contains:
 - Every exact string appears once in the ledger.
 - Use quotes around exact strings.
 - Reuse the same spelling, capitalization, punctuation, and spacing everywhere.
-- If extra readable text is forbidden, write: `除清单文字外，不出现任何其他可读文字。`
-- If text should not change, write: `保持文字不变，只允许面板/光效/选中态/加载条产生动效。`
+- If extra readable text is forbidden, write: `Do not show any readable text beyond the checklist.`
+- If text should not change, write: `Keep the text unchanged; animate only panels, lighting effects, selected states, and loading bars.`
 
 ## H3 Prompt Rule With Reference Image
 
 ```text
-@图片1 是 UI/文字/构图/色彩系统参考图。这张内容必须按“图片”来理解，不能按文字重新处理。H3 必须保持 @图片1 中的 UI 结构、文字内容、字体层级、按钮位置、色彩身份和画面构图稳定清晰。视频中可以让面板滑入、按钮高亮、光标点击、加载条推进、角色动作和背景展开，但所有清单文字必须与 @图片1 完全一致，不新增随机文字。
+@Image 1 is a reference image for UI, text, composition, and color system. This content must be interpreted as an image, not reprocessed as text. H3 must maintain stability and clarity in the @Image 1 UI structure, text content, font hierarchy, button positions, color identity, and visual composition. In the video, panels may slide in, buttons may highlight, cursors may click, loading bars may progress, characters may move, and backgrounds may expand, but all checklist text must match @Image 1 exactly without adding any random text.
 ```
 
 ## Negative Constraints

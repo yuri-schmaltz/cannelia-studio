@@ -1,12 +1,12 @@
-# 暗黑胶片故障风｜Dark Pop Glitch
+# Dark Film Glitch Style | Dark Pop Glitch
 
-只在用户选择“暗黑胶片故障风”，或明确要求 dark-pop、cyber-grunge、rap MV、黑红高反差、地下音乐杂志、zine 拼贴、胶片扫描、复印纸故障、Logo/字标发布片、模型发布视觉时读取。本风格适合人物、Logo、字标、模型名和强封面感视觉；不是廉价霓虹赛博，也不是把主体做成怪物。
+Only read when the user selects 'Dark Film Glitch Style', or explicitly requests dark-pop, cyber-grunge, rap MV, high-contrast black-and-red visuals, underground music magazines, zine collages, film scans, photocopy paper glitches, logo/title card releases, or model release visuals. This style suits portraits, logos, title cards, model names, and strong cover-feel visuals; it is not cheap neon cyberpunk, nor does it turn the subject into a monster.
 
-核心目标：用写实高时装广告的主体质感，加地下音乐杂志的印刷破坏感，做一条压迫、冷酷、可读、能落成封面的 H3 字体包装片。
+Core Goal: Combine the realistic high-fashion ad texture of the subject with the printed destruction feel of underground music magazines to create an H3 font packaging piece that feels oppressive, cold, readable, and ready for a cover.
 
-## 1. 固定视觉 DNA
+## 1. Fixed Visual DNA
 
-生成 Prompt 前写：
+Write before generating the Prompt:
 
 ```text
 DARK_POP_GLITCH_DNA = {
@@ -19,14 +19,14 @@ DARK_POP_GLITCH_DNA = {
 }
 ```
 
-- 黑色不是空背景，而是深灰黑摄影棚、炭灰纸面、扫描阴影和印刷墨层；红色只承担品牌字标、裂纹光、套色偏移和最终封面重点。
-- 故障效果只作为 1–6 帧的视觉冲击；每次故障之后必须恢复主体身份、Logo/字标拼写和画面主构图。
-- 全片使用硬切、跳切、单帧插入和短促闪光，不使用淡入淡出、柔和叠化、梦幻光晕或连续 RGB glitch bed。
-- 参考美学来自 90s/00s 独立音乐杂志、复印纸、胶片扫描、rap MV 封面和 zine 拼贴；不要生成赛博城市、彩虹霓虹、游戏 UI 或伪代码界面。
+- Black is not an empty background; it is deep gray-black studio lighting, charcoal paper surfaces, scan shadows, and ink layers. Red only serves brand title cards, crack light, color offset, and final cover highlights.
+- Glitch effects serve as visual impact for only frames 1–6; after each glitch, the subject identity, logo/title card spelling, and main composition must be restored.
+- The entire piece uses hard cuts, jump cuts, single-frame inserts, and brief flashes; do not use fades, soft dissolves, dreamy halos, or continuous RGB glitch beds.
+- Reference aesthetics come from 90s/00s independent music magazines, photocopy paper, film scans, rap MV covers, and zine collages; do not generate cyber cities, rainbow neon, game UI, or pseudo-code interfaces.
 
-## 2. 主体与 Logo/字标保护
+## 2. Subject and Logo/Title Card Protection
 
-本风格常用于 `subject_mode=logo_motion_stage`、人物封面、模型发布视觉或人物 + 大字标组合。先建立：
+This style is commonly used for `subject_mode=logo_motion_stage`, portrait covers, model release visuals, or subject + large title card combinations. First establish:
 
 ```text
 IDENTITY LOCK:
@@ -38,79 +38,79 @@ IDENTITY LOCK:
 - forbidden damage: facial structure, logo geometry, letter order, product parts, scene identity
 ```
 
-- Logo、品牌名、模型名和背景标题至少一次完整、清晰、正确拼写；可做拖影、套印、扫描错位，但不能改字母结构或生成乱码。
-- 先从参考图判断 `logo_layout_type`：纯 Logo 走字形轮廓、字腔、扫描、材料和重组；Logo + 人物/物件走“字标主导 + 封面锚点保护”。不要让用户额外选择。
-- 人物保持五官、发型、正面/侧面身份和表情克制；不得变骷髅、怪物、机器人，不夸张张嘴，不改变年龄、性别或面部结构。
-- 产品/Logo 不做本体碎裂、融化、透明化或部件散架；裂纹、粒子、墨迹和扫描只作用在光影、背景、包装面或反射层。
-- 如果用户提供首帧/参考图，首帧构图、主体轮廓、主色和关键字标必须延续；镜头运动从这张图的空间里生长，不另起一个背景。
-- `logo_motion_stage` 遇到清晰人物、雕塑、动物、产品或物件时，按“字标主导 + 封面锚点”处理：Logo/模型名决定字体系统和版式节奏，主体决定封面压迫感、景深和最终定格；不得把主体挤成边角贴图，也不得让大字持续覆盖主体脸、轮廓或关键材质。
+- Logos, brand names, model names, and background titles must be complete, clear, and correctly spelled at least once; motion blur, overprint, scan misalignment, or color offset are allowed, but letter structure cannot be altered or garbled text generated.
+- First determine `logo_layout_type` from reference images: pure logos follow character outlines, counters, scans, materials, and reassembly; logo + subject/object combinations follow 'title card dominant + cover anchor protection'. Do not let users make extra selections.
+- Portraits maintain facial features, hairstyle, front/side identity, and restrained expressions; do not turn them into skeletons, monsters, or robots, exaggerate mouth opening, or alter age, gender, or facial structure.
+- Products/logos must not shatter, melt, become transparent, or have parts disassemble; cracks, particles, ink stains, and scans only affect lighting, background, packaging surfaces, or reflection layers.
+- If the user provides a first frame/reference image, the first-frame composition, subject outline, main color, and key title cards must continue; camera movement grows from this image's space without starting a new background.
+- When `logo_motion_stage` encounters clear portraits, sculptures, animals, products, or objects, treat them as 'title card dominant + cover anchor': the logo/model name determines the font system and layout rhythm, while the subject determines cover oppression, depth of field, and final freeze; do not crowd the subject into a corner sticker, nor let large text continuously cover the subject's face, outline, or key materials.
 
-## 3. 字体与版式系统
+## 3. Font and Layout System
 
 ```text
 TYPE CAST:
-- Display A: [exact brand/model/title]；粗窄无衬线、压缩 grotesk、模块方黑或厚重中文黑体；承担巨大后景字标、全屏 Hero、封面主标题。
-- Display B: [different exact phrase]；黑白红杂志副标题、竖排短语、侧栏标题或高对比编辑字；承担冲击状态和局部微距。
-- Utility: [real short labels]；半等宽/中性窄体小字，只写真实或用户允许的短标签、编号、边缘扫描标记。
-- Marks: 裁切线、扫描编号、半色调网点、套印十字、边缘印刷标记、黑色墨迹、胶片划痕；Marks 不伪造数据。
+- Display A: [exact brand/model/title]; bold narrow sans-serif, compressed grotesk, modular square black, or heavy Chinese black; carries large background title cards, full-screen hero, and main cover titles.
+- Display B: [different exact phrase]; black-white-red magazine subtitles, vertical phrases, sidebar titles, or high-contrast editorial text; carries impact states and local macro shots.
+- Utility: [real short labels]; monospaced or neutral narrow small text, writing only real or user-approved short labels, numbers, and edge scan marks.
+- Marks: crop lines, scan numbers, halftone dots, overprint crosses, edge printing marks, black ink stains, film scratches; Marks do not fake data.
 ```
 
-- Display A 必须先完整可读，再进入切片、套印、拖影或遮挡；不要从一开始就把字打散。
-- 中英文混排时，中文负责主信息或情绪钉子，英文负责独立编辑标签；不逐条翻译同一句话，也不用孤立英文词填版。
-- 最终封面只叠少量信息：如用户提供的模型名、真实编号、发布标签或 `NEW VIDEO MODEL` 这类被需求允许的短标签；不能编造价格、日期、奖项、媒体名或 CTA。
-- 如果白名单只有 Logo/模型名等极少文字，不要把同一词在 Display A/B/Utility 中反复堆满画面；Display B 可改为同一字标的局部字腔、轮廓、低对比重复场或非可读图形化切片，Utility 可省略，密度由 Marks 和镜头切换承担。
+- Display A must be fully readable first before entering slicing, overprinting, motion blur, or occlusion; do not scatter text from the start.
+- When mixing Chinese and English, Chinese handles main information or emotional anchors, while English handles independent editorial labels; do not translate the same sentence line by line, nor fill space with isolated English words.
+- The final cover stacks only a small amount of information: such as model names provided by the user, real numbers, release tags, or short labels like `NEW VIDEO MODEL` allowed by requirements; do not fabricate prices, dates, awards, media names, or CTAs.
+- If the whitelist contains only a few words like logos/model names, do not fill the screen repeatedly with the same word across Display A/B/Utility; Display B can change to local counter outlines, contours, low-contrast repetition fields, or non-readable graphical slices of the same title card, Utility can be omitted, and density is carried by Marks and camera cuts.
 
-## 4. 故障艺术动作库
+## 4. Glitch Art Action Library
 
-每个状态只选 1–2 个故障动作，并写清触发、持续时间和复位：
+Select only 1–2 glitch actions per state and specify trigger, duration, and reset:
 
-- `Negative flash`：插入 1 帧黑白高反差负片，立刻硬切回主画面。
-- `Scan tear`：把人物/字标的包装层分成极薄水平切片，错开 2–4 帧后复位；主体结构不变。
-- `Registration offset`：红/黑/白套印偏移一次，偏移量小，下一帧或下一个鼓点恢复清晰。
-- `Photocopy rip`：复印纸撕裂边、扫描条或墨层作为转场，只撕开包装面，不撕裂脸、Logo 或产品。
-- `Halftone macro`：硬切 2–4 帧到眼睛、字标边缘、材质纹理或印刷网点微距，再切回主构图。
-- `Exposure burn`：局部红/白曝光灼烧 0.10–0.25 秒，只扫过高光边或标题边，不吞掉主体。
-- `Particle recoil`：黑色颗粒或红色发光粉尘从阴影、裂纹、背景字边喷出后反向吸回；主体最终完整。
+- `Negative flash`: Insert one frame of high-contrast black-and-white negative film, then immediately hard cut back to the main image.
+- `Scan tear`: Split the subject/title card packaging layer into extremely thin horizontal slices, offset by 2–4 frames, then reset; main structure remains unchanged.
+- `Registration offset`: Red/black/white overprint offsets once, with small offset amount, restoring clarity in the next frame or on the next beat.
+- `Photocopy rip`: Photocopy paper tear edges, scan lines, or ink layers serve as transitions, tearing only the packaging surface, not faces, logos, or products.
+- `Halftone macro`: Hard cut to 2–4 frames of eyes, title card edges, material textures, or halftone dot macros, then cut back to main composition.
+- `Exposure burn`: Localized red/white exposure burn for 0.10–0.25 seconds, sweeping only over highlight edges or title edges, not swallowing the subject.
+- `Particle recoil`: Black particles or red glowing dust spray from shadows, cracks, or background text edges then suck back; subject remains complete at the end.
 
-禁止连续整片故障、满屏乱码、随机 HUD、RGB 彩虹重影、长时间频闪、血液内脏、卡通渲染和主体身份漂移。
+Prohibit continuous full-screen glitches, garbled text filling the screen, random HUDs, RGB rainbow ghosting, long-duration strobing, blood/organs, cartoon rendering, and subject identity drift.
 
-## 5. 15 秒状态结构
+## 5. 15-Second State Structure
 
 ```text
 STATE 1｜0.0–3.0s｜STILL PRESSURE
-延续首帧/主构图建立 0.6–1.2 秒，随后进入一次 logo-only 或字标局部抽象状态：字腔、横向扫描、红色能量线或反相字标成为主画面。主体/封面锚点可暂时退入阴影或被硬切离开，但身份不改。2.0–2.8s 可插入 1 帧黑白负片。
+Extend the first frame/main composition for 0.6–1.2 seconds, then enter a logo-only or partial title card abstract state: counters, horizontal scans, red energy lines, or inverted title cards become the main image. The subject/cover anchor can temporarily retreat into shadow or be hard-cut away, but identity remains unchanged. At 2.0–2.8s, insert one frame of black-and-white negative film.
 
 STATE 2｜3.0–6.0s｜SCAN TEAR / WORDMARK SHOCK
-第一次重拍触发扫描撕裂：包装层水平切片错位后迅速复位。硬切到主体局部、Logo 边缘或字标微距，红色裂纹/套印偏移在鼓点上出现一次，随后回到中近景。若 Display A 变成 75%–110% Hero，只持续 0.55–0.8 秒并完整可读，立刻退回后景或边界，不长期压住封面锚点。
+First reshoot triggers scan tear: packaging layer horizontal slices offset then quickly reset. Hard cut to subject local, logo edge, or title card macro; red cracks/overprint offsets appear once on the beat, then return to medium-close shot. If Display A becomes 75%–110% Hero, sustain only 0.55–0.8 seconds and remain fully readable, immediately retreat to background or boundary, not long-term press cover anchor.
 
 STATE 3｜6.0–10.0s｜ZINE COLLAGE ATTACK
-用 2–4 个极短硬切插入半色调微距、复印纸撕裂、黑白闪光照片、字标局部和材质纹理；每个 2–4 帧。复印纸和网点只能是插入或局部载体，不把整段变成明亮拼贴海报。主镜头可小幅绕拍或轻推近，形成真实空间视差；主体仍是封面锚点，主字标仍能找回。
+Insert 2–4 very short hard cuts of halftone macros, photocopy paper tears, black-and-white flash photos, title card locals, and material textures; each 2–4 frames. Photocopy paper and dots can only be inserts or local carriers, not turning the whole segment into a bright collage poster. Main camera can slightly orbit or push in lightly to form real space parallax; subject remains cover anchor, main title card still recoverable.
 
 STATE 4｜10.0–13.0s｜RED IMPACT
-音乐最强拍点让红色裂纹、标题拖影、颗粒喷射或曝光灼烧同时爆发一次。Display A 被冲击波短暂拉伸但保持可辨；主体/封面锚点必须回到中心或稳定主景深，形成“字标事件击中主体”的因果关系。可加入一句用户确认的短口播或屏幕标题，动作极小、语气冷静。
+Music's strongest beat lets red cracks, title drag shadows, particle spray, or exposure burn explode simultaneously. Display A is briefly stretched by shockwave but remains recognizable; subject/cover anchor must return to center or stable main depth of field, forming 'title card event hits subject' causality. Can add a short spoken line confirmed by user or screen title, action minimal, tone calm.
 
 STATE 5｜13.0–15.0s｜MAGAZINE COVER FREEZE
-所有颗粒悬停或回收，音乐抽空，只保留低频余震。镜头拉回接近首帧/主封面构图；主体、Logo/字标、Display A、少量 Utility 和印刷标记锁成高反差杂志封面，稳定 1.0–1.4 秒，最后一拍落板。
+All particles hover or recover, music empties, only low-frequency aftershocks remain. Camera pulls back to near first frame/main cover composition; subject, logo/title card, Display A, small Utility, and printing marks lock into high-contrast magazine cover, stable 1.0–1.4 seconds, final beat lands.
 ```
 
-短时长压缩：6–8 秒保留 `Still pressure → Scan tear → Red impact → Cover freeze`；9–12 秒保留四段；13–15 秒完整执行五段。
+Short duration compression: 6–8 seconds retain `Still pressure → Scan tear → Red impact → Cover freeze`; 9–12 seconds retain four segments; 13–15 seconds fully execute five segments.
 
-## 6. 原片 / 图生视频权限
+## 6. Source Video/Image-to-Video Permissions
 
-### 锁定原片，只做包装
+### Lock Source Video, Only Package
 
-- 保持原片镜头、剪辑、速度、人物、Logo、调色和声音；新增黑红标题、半色调、扫描层、印刷标记和短故障只覆盖包装层。
-- 不改原片背景文字，不把原片内容重拍成另一个 MV；所有故障必须在 2–6 帧内复位。
+- Maintain source video camera, editing, speed, subject, logo, color grading, and sound; add black-red titles, halftones, scan layers, printing marks, and short glitches only on packaging layer.
+- Do not change source video background text, nor re-shoot source content into another MV; all glitches must reset within 2–6 frames.
 
-### 根据视频二创 / 架空重建 / 图生视频
+### Based on Video Secondary Creation / Fictional Reconstruction / Image-to-Video
 
-- 可以建立黑灰摄影棚、地下杂志纸面、巨大后景字标、微绕拍和最终封面，但必须继承主体身份、首帧构图、字标拼写和主色关系。
-- 图生视频把参考图当准确起始帧；0 秒画面先像参考图，后续运动是微推进、硬切、扫描、颗粒和封面落板，不突然换场景。
-- 架空重建不是 15 秒重复同一张完整封面。必须在前半段至少一次离开完整封面，进入字标局部、抽象扫描、能量线、微距或负片状态；再把它们回收成最终封面。
+- Can establish black-gray studio, underground magazine paper surface, large background title cards, slight orbit, and final cover, but must inherit subject identity, first-frame composition, title card spelling, and main color relationships.
+- Image-to-video treats reference image as accurate starting frame; 0-second image first looks like reference image, subsequent motion is micro-push, hard cut, scan, particles, and cover landing, not suddenly changing scenes.
+- Rebuilding the cover art is not about repeating the same full cover for 15 seconds. At least once in the first half, you must depart from the full cover and enter states such as typography close-ups, abstract scans, energy lines, macro shots, or negative film; then recover these elements into the final cover.
 
-## 7. 声音与画面同步
+## 7. Audio-Visual Synchronization
 
-读取 `music-direction-library.md` 的暗黑胶片故障分支。声音必须像剪辑里的触发器：
+Read the 'dark-film-glitch' branch from `music-direction-library.md`. Sound must act like triggers in the edit:
 
 ```text
 0.0–3.0s: low synth descent + tape hiss + close breath / room pressure.
@@ -120,9 +120,9 @@ STATE 5｜13.0–15.0s｜MAGAZINE COVER FREEZE
 13.0–15.0s: low-frequency aftershock + one final dry flash/camera hit for the cover freeze.
 ```
 
-如果原片有对白或指定声音，保持原声在前；新增音效只在故障、硬切、封面落板处短促出现，不盖住人声和品牌名。
+If the original footage contains dialogue or designated sound, keep the original audio first; add new sound effects only briefly at glitch points, hard cuts, or when the cover lands, ensuring they do not overpower human voices or brand names.
 
-## 8. 可直接写入 H3 Prompt 的锁定块
+## 8. Locked Blocks Directly Writable into H3 Prompts
 
 ```text
 DARK POP GLITCH LOCK:
@@ -136,15 +136,15 @@ IDENTITY: preserve face/product/logo geometry, first-frame composition, hair/sil
 FINAL: resolve into a high-contrast magazine cover freeze with readable subject, readable wordmark, small print marks and one clean final beat.
 ```
 
-## 9. 派单前检查
+## 9. Pre-Dispatch Checklist
 
-- 是否明确使用黑/炭灰/血红/脏白，而不是霓虹彩色赛博？
-- Logo、模型名、背景字标和所有必现文字是否至少一次完整可读且拼写正确？
-- 人物/产品/Logo 是否保持身份，没有怪物化、机器人化、融化、散架或改结构？
-- 若存在人物/物件封面锚点，它是否始终承担压迫中心或最终封面中心，而不是被大字长期挤出画面？
-- 前半段是否至少一次进入字标局部/抽象扫描/能量/微距状态，而不是 15 秒重复完整封面？
-- 稀少文字是否没有被反复复制成满屏大字，密度是否由非可读 Marks、字腔、裁切、扫描和镜头状态承担？
-- 故障是否短促、可计数并复位，而不是连续噪声或乱码？
-- 是否使用硬切、跳切、单帧插入和微距，而不是柔和转场？
-- 是否有 13–15 秒的封面定格、少量真实 Utility 和最后落板？
-- 图生视频是否从参考图准确起步，并把参考图的构图、主体和字标作为全片锚点？
+- Are black, charcoal gray, blood red, and dirty white explicitly used instead of neon-colored cyberpunk aesthetics?
+- Are the logo, model names, background typography, and all required text at least once fully legible and correctly spelled?
+- Do people/products/logos maintain their identity without becoming monstrous, robotic, melting, disassembled, or structurally altered?
+- If there are character/object cover anchors, do they consistently occupy the oppressive center or final cover center rather than being pushed out of frame by large text for extended periods?
+- Does the first half include at least one transition into typography close-ups/abstract scans/energy/macro states instead of repeating the full cover for 15 seconds?
+- Are rare texts avoided from being repeatedly duplicated as large-screen fillers, with density instead managed through non-readable marks, letter cavities, cropping, scanning, and lens states?
+- Is the glitch brief, countable, and resettable rather than continuous noise or garbled text?
+- Are hard cuts, jump cuts, single-frame inserts, and macro shots used instead of soft transitions?
+- Is there a 13–15 second cover freeze, minimal real utility, and final landing plate?
+- Does image-to-video start accurately from the reference image, using its composition, subject, and typography as anchors for the entire piece?

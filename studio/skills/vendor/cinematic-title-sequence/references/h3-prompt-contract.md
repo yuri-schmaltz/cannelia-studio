@@ -1,29 +1,29 @@
-# MiniMax H3 片头与 15 秒预告派单合同
+# MiniMax H3 Opening and 15-Second Trailer Dispatch Contract
 
-生成 `final_h3_prompt` 时读取。目标是让 H3 直接执行可见、可听、可计时的 15 秒成片，不输出创意提案、内部账本、效果名清单或下游待改写 brief。
+Read when generating `final_h3_prompt`. The goal is to have H3 directly execute a visible, audible, and timed 15-second final cut, without outputting creative proposals, internal ledgers, effect name lists, or downstream briefs awaiting rewrite.
 
-## 1. 参数与一次成稿
+## 1. Parameters and One-Shot Drafting
 
-- 默认：MiniMax H3、15 秒、16:9、2K、24fps、同步生成音乐与环境声。
-- 只在 `TRAILER_FLOW_STATE=ready_to_compile` 且 `scope_confirmed=true / design_confirmed=true / reference_scope_confirmed=true / proposal_confirmed=true` 时编译；有参考图却未完成用途 Gate 时返回 Gate 3，不生成派单 Prompt。
-- 合法画幅、时长和参考模式以当前能力摘要为准。
-- Prompt 使用中文自然语言；屏幕文字按 `TITLE_BIBLE` 保持准确语言。
-- 硬范围 `5000–7000` 字符，目标 `5600–6500`。
-- 按稳定结构一次写完，首次成稿后计数一次；越界时只做一次静默修整，再计数并锁定。禁止第三轮试算、逐句替换凑字符和向用户直播计数。
-- 不足时补“新场景中的可见行动、主效果、支撑反馈、字体过程、转场因果”；超出时删内部字段、重复形容词、重复身份、重复边界和过细音乐说明。不能压缩准确文字、故事因果、场景变化和主效果。
-- 复用用户确认前已经展示并锁定的素材职责、海报扩展范围、场景条件、转场落点和主校准；编译时不临时改写，不新增问题、媒体分析、独立校验轮次或字符计数。
+- Default: MiniMax H3, 15 seconds, 16:9, 2K, 24fps, with synchronized generation of music and ambient sound.
+- Compile only when `TRAILER_FLOW_STATE=ready_to_compile` and `scope_confirmed=true / design_confirmed=true / reference_scope_confirmed=true / proposal_confirmed=true`; if reference images exist but the usage gate is not completed, return Gate 3 and do not generate the dispatch prompt.
+- Valid aspect ratios, durations, and reference modes are subject to the current capability summary.
+- Prompts use Chinese natural language; screen text maintains accurate language according to `TITLE_BIBLE`.
+- Hard range: 5000–7000 characters, target: 5600–6500.
+- Write in one go with a stable structure; count once after the first draft. If out of bounds, perform only one silent adjustment, then recount and lock. Prohibit a third round of estimation, sentence-by-sentence replacement to pad characters, or live counting for users.
+- When under the limit, add "visible actions in new scenes, main effects, supporting feedback, font processes, and transition causality"; when over, delete internal fields, repeated adjectives, repeated identities, repeated boundaries, and overly detailed music descriptions. Do not compress accurate text, story causality, scene changes, or main effects.
+- Reuse material responsibilities, poster extension scope, scene conditions, transition landing points, and main calibrations already displayed and locked before user confirmation. During compilation, do not temporarily rewrite, add new issues, media analysis, independent validation rounds, or character counts.
 
-内部使用的 `TITLE_INPUT / STORY_SPINE / CAMERA SCORE / EFFECT MAP / TEXT LEDGER / TYPE PROGRAM SCORE / 字符数` 不进入最终生成 Prompt。最终 Prompt 只保留 H3 可直接看见、听见和执行的内容。
+Internal `TITLE_INPUT / STORY_SPINE / CAMERA SCORE / EFFECT MAP / TEXT LEDGER / TYPE PROGRAM SCORE / Character Count` do not enter the final generation prompt. The final prompt retains only content that H3 can directly see, hear, and execute.
 
-## 2. 唯一生成执行
+## 2. Unique Generation Execution
 
-无素材时使用当前合法的纯文字路径；有素材时按最新能力摘要选择参考方式并保留全部已确认素材。只有派单锁全部通过、状态进入 `ready_to_dispatch` 后，才展示 `final_h3_prompt` 并在同一 assistant turn 直接执行。
+When no materials are available, use the current valid pure-text path; when materials exist, select the reference method based on the latest capability summary while retaining all confirmed materials. Only after the dispatch lock passes completely and the state enters `ready_to_dispatch` should `final_h3_prompt` be displayed and directly executed in the same assistant turn.
 
-展示和执行必须读取同一个已锁定字符串。不得经第二个 writer、摘要文件或另一版“派单 Prompt”转交；不得摘要、缩短、翻译、润色、重排或序列化后再执行。
+Display and execution must read the same locked string. Do not transfer via a second writer, summary file, or another version of "dispatch prompt"; do not summarize, shorten, translate, polish, rearrange, or serialize before execution.
 
-执行校验失败时只补齐缺失的能力信息，使用字符级相同的 Prompt、素材顺序和设置重发。运行期间明确告诉用户已经派单；完成但输出包含运行时错误时仍按失败处理。
+If execution validation fails, only supplement missing capability information and resend using character-identical prompts, material order, and settings. During operation, clearly inform the user that dispatch has occurred; if completion occurs but output includes runtime errors, treat it as a failure.
 
-派单锁：
+Dispatch Lock:
 
 ```text
 scope_confirmed=true
@@ -36,95 +36,95 @@ transition_plan_complete=true
 TRAILER_FLOW_STATE=ready_to_dispatch
 ```
 
-任一项为 false、unknown 或缺失时禁止调用 video generation。工具本身接受短 Prompt 不代表通过本合同。
+Video generation is prohibited if any item is false, unknown, or missing. The tool itself accepting short prompts does not mean this contract is passed.
 
-派单前必须在本 Skill 内部写出同一批检查记录，不能只用一句“已检查”代替：七项确认/编译状态、唯一案例校准、参考范围与序列模式、参考场景及使用方式、可区分视觉条件和转场落点都必须逐项核对并为真。默认模式仍要求参考环境只落在一个场景、全片至少发散到两个新地点；严格原景模式只有在用户主动选择后才成立。
+Before dispatch, the same batch of check records must be written within this Skill, not replaced with a single "checked" statement: seven confirmation/compilation statuses, unique case calibration, reference scope and sequence mode, reference scenes and usage methods, distinguishable visual conditions and transition landing points must all be checked item by item and set to true. The default mode still requires the reference environment to fall within only one scene, with the entire film diverging to at least two new locations; strict same-scene mode is valid only after the user actively selects it.
 
-编排 Agent 必须按最终 Prompt 的真实字符数检查 5000–7000，不采信预估值。`identity_grade_one_scene` 必须使用 `multi_scene`：参考图环境只对应一个场景，另外至少两个不同地点，并有 2 次落向新条件的完整转场。`strict_same_scene_people` 只有用户在 Gate 3 主动选择时使用 `single_scene_locked_reference`，且同一地点仍须至少三个可区分动作/尺度/光线状态。任一项失败就停止在本 Skill 内，不启动生成。
+TheOrchestration Agent must check 5000–7000 based on the actual character count of the final prompt, not trusting estimates. `identity_grade_one_scene` must use `multi_scene`: reference image environment corresponds to only one scene, plus at least two different locations, with two complete transitions landing on new conditions. `strict_same_scene_people` uses `single_scene_locked_reference` only when the user actively selects it at Gate 3, and even in the same location, there must be at least three distinguishable actions/scales/lighting states. If any item fails, stop within this Skill and do not start generation.
 
-## 3. 最终 Prompt 结构
+## 3. Final Prompt Structure
 
-无素材时删除参考段；没有某类署名时不创建空栏目：
+Delete reference sections when no materials are available; do not create empty columns if certain credits are missing:
 
 ```text
-【项目设置与成片模式】
-【参考素材与身份锁】（按需）
-【影片命题与故事钩子】
-【人物、世界与视觉系统】
-【准确文字、字体与版式】
-【完整 15 秒音乐与声音】
-【镜头与成片过程】
-【连续性与最终交付】
+[Project Settings and Film Mode]
+[Reference Materials and Identity Lock] (as needed)
+[Film Proposition and Story Hook]
+[Characters, World, and Visual System]
+[Accurate Text, Fonts, and Layout]
+[Complete 15-Second Music and Sound]
+[Shot Process and Final Cut]
+[Continuity and Final Delivery]
 ```
 
-推荐分配，不做逐段字符验收：
+Recommended allocation, without segment-by-segment character acceptance:
 
-| 部分 | 建议字符 | 重点 |
+| Section | Suggested Characters | Focus |
 | --- | ---: | --- |
-| 设置与素材 | 250–450 | 参数、OUTPUT_MODE、参考贡献 |
-| 命题、人物与世界 | 900–1250 | 因果故事/卡司关系、身份、场景、摄影、色盘 |
-| 文字与字体 | 750–1050 | 准确白名单、双语关系、三层字体角色、文字过程 |
-| 音乐与声音 | 260–420 | 完整短曲结构、音色、推进、高潮、收束、混音 |
-| 镜头过程 | 2800–3900 | 不同场景、动作、主效果、文字、转场、声音 |
-| 连续性 | 150–300 | 只保留真正会漂移的身份、世界、文字和声音 |
+| Settings and Materials | 250–450 | Parameters, OUTPUT_MODE, Reference Contribution |
+| Proposition, Characters, and World | 900–1250 | Causal story/cast relationships, identity, scenes, cinematography, color palette |
+| Text and Fonts | 750–1050 | Accurate whitelist, bilingual relationships, three-layer font roles, text process |
+| Music and Sound | 260–420 | Complete short song structure, timbre, progression, climax, resolution, mixing |
+| Shot Process | 2800–3900 | Different scenes, actions, main effects, text, transitions, sound |
+| Continuity | 150–300 | Retain only identities, worlds, text, and sound that will truly drift |
 
-## 4. 项目、素材与身份
+## 4. Project, Materials, and Identity
 
-开头直接写：
-
-```text
-MiniMax H3｜2K｜15 秒｜16:9｜24fps｜同步生成完整原创配乐、环境声与动作音｜OUTPUT_MODE=[opening_title 或 single_clip_trailer]｜主路由=[四类之一]｜屏幕语言=[中英双语或纯英语]。
-```
-
-逐项绑定素材，不写“参考全部”。每个素材只设一个主要职责，可补一个次要贡献：
+Start directly with:
 
 ```text
-@图片1：REFERENCE_SCOPE_MODE=[已确认模式]。默认模式只锁定[人物身份、服装主特征、色盘、光线和电影质感]，把图中环境仅用于[唯一场景及时间段]，其余场景保持人物与影调但主动更换地点和行动条件，原图站位/构图不贯穿；严格模式锁定[人物与同一地点]但变化动作、景别、机位、前中后景、光线和有来源效果；自定义模式逐项写明锁定与可发散白名单。
-@视频1：主要参考[动作/运镜/剪辑/风格]；提取[具体节奏或空间关系]。
-@音频1：只参考[节拍、重音、停顿、能量曲线或已授权内容]。
+MiniMax H3｜2K｜15 seconds｜16:9｜24fps｜Synchronized generation of complete original score, ambient sound, and action sounds｜OUTPUT_MODE=[opening_title or single_clip_trailer]｜Main Route=[one of four types]｜Screen Language=[Chinese-English bilingual or pure English].
 ```
 
-身份锁写人物/主体数量、脸、年龄、发型、服装、道具、关系与时代一致性；每位人物只保留能在画面中辨认的 4–6 个锚点。场景锁写时代、地点、建筑/舞台、物理法则、主材质、前中后景与尺度证据。
+Bind materials item by item; do not write "reference all." Each material has only one primary responsibility, with an optional secondary contribution:
 
-静态图即使已经像完整海报，也不能自行升级为全片构图锁。默认模式只让人物、服装主特征和颜色影调贯穿，把原图环境放进已确认的唯一场景；另外至少两个场景主动发散新地点和行动条件。严格原景模式才允许全片停留同一地点，但仍须有动作、尺度、空间层次和光线变化；自定义模式只执行用户白名单。
+```text
+@Image1: REFERENCE_SCOPE_MODE=[confirmed mode]. Default mode locks [character identity, main clothing features, color palette, lighting, and film texture], using the image environment only for [unique scene and time period]; other scenes maintain character and tone but actively change location and action conditions; original image stance/composition does not carry through. Strict mode locks [character and same location] but changes action, shot size, camera position, foreground/midground/background, lighting, and sourced effects. Custom mode writes out lock and divergence whitelist item by item.
+@Video1: Primarily references [action/camera movement/editing/style]; extracts [specific rhythm or spatial relationship].
+@Audio1: References only [beat, accent, pause, energy curve, or authorized content].
+```
 
-## 5. 两种成片模式
+Identity lock writes character/subject count, face, age, hairstyle, clothing, props, relationships, and era consistency; each character retains only 4–6 anchors recognizable in the frame. Scene lock writes era, location, building/stage, physical laws, main materials, foreground/midground/background, and scale evidence.
+
+Even if a static image looks like a complete poster, it cannot be self-upgraded to a full-film composition lock. Default mode lets characters, main clothing features, and color tone carry through, placing the original image environment into the confirmed unique scene; additionally, at least two scenes actively diverge to new locations and action conditions. Strict same-scene mode allows the entire film to stay in one location but still requires action, scale, spatial layers, and lighting changes; custom mode executes only the user's whitelist.
+
+## 5. Two Final Cut Modes
 
 ### `single_clip_trailer`
 
-命题必须包含可见因果：
+Propositions must include visible causality:
 
 ```text
-TRAILER STORY: [主体当前状态] → [触发事件] → [阻碍/对手/代价] → [主体行动] → [世界或关系升级] → [未解决问题/选择] → [片名]。
+TRAILER STORY: [Subject Current State] → [Trigger Event] → [Obstacle/Opponent/Cost] → [Subject Action] → [World or Relationship Upgrade] → [Unresolved Problem/Choice] → [Title].
 ```
 
-最终 Prompt 把用户确认的因果链写成一段自然中文，不保留字段名。每个主要镜头至少推进一项：新行动、新证据、新阻碍、新关系、新尺度或新悬念。只换景别、人物走路、人物看奇观、角色摆拍或片名淡入不算剧情推进。确认后不得临时增加人物关系、往事、秘密、地名、数字、灾难或时间跨度。
+The final Prompt writes the user-confirmed causal chain as a natural Chinese paragraph without retaining field names. Each major shot must advance at least one element: new action, new evidence, new obstacle, new relationship, new scale, or new suspense. Simply changing shot size, having characters walk, look at spectacles, pose for the camera, or fading in a title does not count as plot advancement. Once confirmed, no temporary additions of character relationships, past events, secrets, place names, numbers, disasters, or time spans are allowed.
 
-无声观看时必须能回答：主体是谁、发生了什么、阻碍是什么、结尾留下什么问题。题材可保持含蓄，但不能只靠 Prompt 内的文字说明剧情、画面却没有对应事件。
+During silent viewing, it must be answerable: who is the subject, what happened, what is the obstacle, and what question remains at the end. The genre can remain subtle, but the plot cannot rely solely on text explanations within the Prompt without corresponding events in the visuals.
 
 ### `opening_title`
 
-命题聚焦影片世界、人物关系、职业/旅程动作和视觉母题。卡司、字体和空间设计是主角，但每个人仍通过不同动作被认识；不能只换脸、换姓名和背景。
+The prompt focuses on the film's world, character relationships, profession/journey actions, and visual motifs. Casting, typography, and spatial design are protagonists, but each person is recognized through different actions; simply changing faces, names, and backgrounds is not allowed.
 
-## 6. 场景、效果与摄影
+## 6. Scenes, Effects, and Cinematography
 
-内部先完成以下判断，再转成逐镜自然语言：
+Complete the following judgments internally first, then convert them into natural language for each shot:
 
-- `SCENE DIVERSITY`：默认参考图模式使用 `multi_scene`，至少形成 3 个已确认的不同地点/行动条件，参考图环境只占其中一个。实拍 AE、架空特效和编辑拼贴仍至少形成 5 个物理地点、尺度区域或版面状态。电影叙事不强制镜头数量；严格原景模式不新增地点，但同一地点至少形成 3 个有信息增长的动作/尺度/光线状态。
-- `HERO EFFECTS`：全片 4–6 个会改变构图或世界状态、观众能明显感知的主效果。
-- `SUPPORT EFFECTS`：围绕主效果分布 8–14 个材质、反射、光线、视差、粒子、纸边、环境反馈或动作细节。
-- 胶片颗粒、基础调色、普通景深、常规阴影只算质感，不算主效果。
-- 每个主效果写清可见来源、运动/变化路径、接触对象、画面结果和结束状态；不要单列 26 个技术名词让模型平均忽略。
-- 每个镜头只用一种主相机运动；相机移动必须揭示人物反应、空间尺度、世界法则或文字平面。
-- 全片使用一种基础摄影纪律、最多三种主运镜、三至四个转场家族；转场写来源、切点、继承项和下一镜落点。
+- `SCENE DIVERSITY`: The default reference image mode uses `multi_scene`, forming at least three confirmed different locations/action conditions, with the reference image environment occupying only one. Live-action AE, fictional effects, and editorial collages must still form at least five physical locations, scale areas, or layout states. Film narrative does not mandate a specific number of shots; in strict original scene mode, no new locations are added, but within the same location, at least three actions/scale/lighting states with information growth must be formed.
+- `HERO EFFECTS`: Four to six main effects throughout the film that change composition or world state and are clearly perceptible to the audience.
+- `SUPPORT EFFECTS`: Eight to fourteen distributed around the main effects, including material, reflection, light, parallax, particles, paper edges, environmental feedback, or action details.
+- Film grain, basic color grading, standard depth of field, and conventional shadows count only as texture, not main effects.
+- For each main effect, clearly state the visible source, motion/change path, contact objects, visual result, and ending state; do not list 26 technical terms separately for the model to average out and ignore.
+- Each shot uses only one main camera movement; camera movement must reveal character reactions, spatial scale, world laws, or text planes.
+- The entire film uses one basic cinematography discipline, at most three main camera movements, and three to four transition families; transitions must state the source, cut point, inherited items, and the next shot's landing point.
 
-复用确认稿之前已经从 `case-calibration-matrix.md` 选择的唯一主校准，继承该案例的完整媒介链、摄影、材质、字体关系、主效果、转场种子与音乐气质；替换项目人物、世界、文案与专属物件。局部借用第二案例时只借一个机制，不改变主媒介。
+Before reusing a confirmed draft, inherit the unique main calibration selected from `case-calibration-matrix.md`, including the complete media chain, cinematography, material, typography relationships, main effects, transition seeds, and musical temperament of that case; replace project characters, world, copy, and exclusive objects. When partially borrowing from a second case, borrow only one mechanism without changing the main medium.
 
-实拍动态图形还要至少两次完整写出：真实 plate 与光源 → 文字/图形所在平面 → 相机跟踪与透视 → 前中后景视差 → 人物/建筑遮挡 → 接触影/反射 → 景深、运动模糊和颗粒匹配 → 完整阅读时刻。最终 Prompt 用自然画面语言表达，不抄英文键名。
+Live-action dynamic graphics must also be fully written out at least twice: real plate with light source → plane where text/graphics reside → camera tracking and perspective → foreground/midground/background parallax → character/architecture occlusion → contact shadows/reflections → depth of field, motion blur, and grain matching → complete reading moment. The final Prompt uses natural visual language expression and does not copy English key names.
 
-## 7. 准确文字与卡片结构
+## 7. Accurate Text and Card Structure
 
-先内部建立：
+First establish internally:
 
 ```text
 TITLE_BIBLE:
@@ -136,97 +136,97 @@ TITLE_BIBLE:
 - text_content_mode: basic_cast | basic_cast_plus_hook | user_exact
 ```
 
-文字数量只由用户在 Gate 2 选择的模式决定，不为追求密度增加万能短句：
+Text quantity is determined solely by the mode chosen by the user at Gate 2; do not add universal short phrases to pursue density:
 
-- `basic_cast`：片名 1、导演卡 1、主要角色姓名卡 2–3。
-- `basic_cast_plus_hook`：在基础卡司之外只增加 1 句用户已确认、且与画面事件直接对应的剧情钩子。
-- `user_exact`：只使用用户确认的白名单；信息不完整时回到文本方案补齐，不猜写。
+- `basic_cast`: Title 1, Director Card 1, Main Character Name Cards 2–3.
+- `basic_cast_plus_hook`: Outside the basic cast, add only one sentence of user-confirmed plot hook that directly corresponds to visual events.
+- `user_exact`: Use only the user-confirmed whitelist; if information is incomplete, return to the text scheme to complete it, do not guess and write.
 
-每张角色卡必须是主副标题结构：姓名为主层；英文名、角色身份或 `STARRING` 为副层。导演卡以导演姓名为主层，以 `导演 / DIRECTED BY` 为副层。具体出现次数、组合和无文字段由剧情与路由决定，不设固定句子下限。每组完整可读约 0.65–1.35 秒；最终片名按成片模式稳定约 1.4–2.4 秒。
+Each character card must have a main/subtitle structure: name as the main layer; English name, character identity, or `STARRING` as the sublayer. Director cards use director name as the main layer and `Director / DIRECTED BY` as the sublayer. Specific occurrence counts, combinations, and text-less segments are determined by plot and routing, with no fixed sentence lower limit. Each group of complete readable text lasts about 0.65–1.35 seconds; the final title remains stable at about 1.4–2.4 seconds in the finished film mode.
 
-### 语言与校对
+### Language and Proofreading
 
-- 默认中英双语：中文主信息 + 英文副信息为同一组，分别指定字形、字重、字距、行高、颜色和尺度；英文不是中文的机械缩小复制。
-- 纯英语：所有可读文字只使用英文。
-- 所有 Agent 提出的片名、姓名、身份、导演与剧情钩子必须已出现在用户确认的普通文本方案中；确认后不得临时补字。
-- 每个片名、姓名、角色身份和短句在白名单、逐镜与最终落版中逐字相同；大小写、标点、换行固定。
-- 白名单外不生成可读日期、编号、地点、品牌、伪 UI、报纸正文、Logo 或水印；非语义 Marks 只能是线、点、边框、网点、纸边或不可读纹理。
+- Default bilingual Chinese-English: Chinese main information + English sub-information form the same group, with separate specifications for font shape, weight, spacing, line height, color, and scale; English is not a mechanical scaled-down copy of Chinese.
+- Pure English: All readable text uses only English.
+- All titles, names, identities, directors, and plot hooks proposed by all Agents must appear in the user-confirmed ordinary text scheme; no temporary character additions after confirmation are allowed.
+- Each title, name, character identity, and short phrase must be identical character-for-character in the whitelist, shot-by-shot, and final layout; capitalization, punctuation, and line breaks are fixed.
+- Do not generate readable dates, numbers, locations, brands, fake UI, newspaper text, logos, or watermarks outside the whitelist; non-semantic marks can only be lines, dots, borders, halftones, paper edges, or unreadable textures.
 
-## 8. TYPE PROGRAM 与动态版式
+## 8. TYPE PROGRAM and Dynamic Typography
 
-最终 Prompt 必须写出 2–4 个可区分的字体角色，并逐项展开为可见参数：
+The final Prompt must write out 2–4 distinguishable font characters and expand each into visible parameters:
 
-- `Display A`：最终片名/主 Hero；写骨架、字宽、字重、字距、端点/笔画、字腔、材质、颜色、尺度、空间位置和动态过程。
-- `Display B`：角色姓名或第二标题；完整写出同样参数，并与 A 在衬线/无衬线、宽/窄、粗/细、实心/线框、静态/构建中至少形成两项明显对比。
-- `Utility`：承载已确认的身份、英文名、`STARRING`、`导演 / DIRECTED BY`；指定稳定小字骨架、字重、字距、对齐边和载体，不得只是 Display A 等比缩小。
-- `Marks`：不承担新文字的边框、线条、箭头、网点、胶片孔、纸边或图形碎片；写清颜色、来源和回收方式。
+- `Display A`: Final title/Main Hero; write skeleton, character width, weight, spacing, endpoints/strokes, character cavity, material, color, scale, spatial position, and dynamic process.
+- `Display B`: Character names or second title; write out the same parameters completely and form at least two obvious contrasts with A in serif/sans-serif, wide/narrow, bold/thin, solid/outline, static/construction.
+- `Utility`: Carries confirmed identities, English names, `STARRING`, `Director / DIRECTED BY`; specify stable small font skeleton, weight, spacing, alignment edge, and carrier; must not simply be Display A scaled proportionally.
+- `Marks`: Borders, lines, arrows, halftones, film perforations, paper edges, or graphic fragments that do not carry new text; clearly state color, source, and recycling method.
 
-先建立逐卡映射：每一张已确认文字卡只能归属一个主字体角色，同时写主标题、副标题和 Utility 的关系。每组文字写清：触发 → 揭示/构建 → 完整字组 → 可读停留 → 一次材质或空间响应 → 稳定/退出。AE 路线至少使用三种不同字体过程并按先后排序，例如轮廓构建、主体/字体景深交换、字块重组或笔画转场；不能把“字体有特效”写成墙上牌子、地面贴字和普通淡入。
+First establish card mapping: each confirmed text card can belong to only one main font character role, while writing the relationship between main title, subtitle, and Utility. For each group of text, clearly state: trigger → reveal/construction → complete character group → readable pause → one material or spatial response → stable/exit. AE routes must use at least three different font processes in sequence, such as outline construction, subject/font depth-of-field exchange, character block reassembly, or stroke transitions; do not write "font has special effects" as wall signs, ground-stuck text, and ordinary fades.
 
-同时完整写出 `scale ladder / COLOR SCRIPT / GRAPHIC KIT / SPACE BINDING / motion cue`：至少有全屏/近全屏 Hero、中尺度人物卡、小尺度身份三档；基础色关系在中段只做一次有来源的反白/专色接管，最终回到统一落版；2–4 个框、线、面板、纸片、圆环、网点或字形部件持续复用并成为转场。预告/AE 的 Hero 不能只在最终片名出现，前 20%–40% 至少有一次已确认文字的大字接管。
+Simultaneously fully write out `scale ladder / COLOR SCRIPT / GRAPHIC KIT / SPACE BINDING / motion cue`: at least three tiers including full/near-full screen Hero, mid-scale character cards, and small-scale identity; basic color relationships make only one sourced reverse-white/specialty takeover in the middle section, finally returning to unified layout; 2–4 frames, lines, panels, paper sheets, rings, halftones, or character parts are continuously reused and become transitions. The Hero in trailers/AE cannot appear only in the final title; at least once in the first 20%–40%, confirmed large text must take over.
 
-若最终 Prompt 只写“高级字体、清爽字体、现代字体、电影感字体、粗黑体、优雅衬线”而没有上述参数，设置 `type_program_complete=false` 并停止派单。
+If the final Prompt only writes "advanced fonts, clean fonts, modern fonts, cinematic fonts, bold black body, elegant serif" without the above parameters, set `type_program_complete=false` and stop dispatching orders.
 
-## 9. 完整 15 秒音乐
+## 9. Complete 15-Second Music
 
-音乐必须是一支自成起承转合的原创 15 秒短曲，不是环境氛围音床、零散低频、连续音效或无结尾长尾。只锁风格、情绪、2–4 个音色锚和四段能量作用，不规定 BPM、调性、具体和弦、音符或逐秒配器：
+Music must be an original 15-second short piece with its own beginning, development, climax, and ending, not ambient atmosphere beds, scattered low frequencies, continuous sound effects, or long tails without endings. Lock only style, mood, 2–4 tone anchors, and four segments of energy action; do not specify BPM, key, specific chords, notes, or second-by-second instrumentation:
 
-1. `0.0–2.0s`：立即建立一个可辨识的旋律、节奏或音色动机；环境声可以先入，但不能只有环境声。
-2. `2.0–8.0s`：加入清楚推进力，让人物卡、图形装配或世界揭示形成节奏。
-3. `8.0–12.0s`：通过抬升、变奏、密度增加或一次短暂抽空形成对比和高潮准备。
-4. `12.0–15.0s`：在最终奇观/片名处完成高潮，并用明确终止音、短促定格或完整和声收束；若使用余韵，也必须先完成可感知的终止句。
+1. `0.0–2.0s`: Immediately establish an identifiable melody, rhythm, or tone motif; ambient sound can enter first but cannot be only ambient sound.
+2. `2.0–8.0s`: Add clear driving force so character cards, graphic assembly, or world revelation form rhythm.
+3. `8.0–12.0s`: Form contrast and climax preparation through elevation, variation, density increase, or one brief emptying.
+4. `12.0–15.0s`: Complete the climax at the final spectacle/title with a clear terminating note, short freeze, or complete harmony; if using reverberation, a perceptible terminating sentence must be completed first.
 
-设置 2–3 个重要同步点，其余旋律、鼓点、和声和配器由 H3 原创。环境声与动作声只在接触瞬间突出；BGM 始终可辨识，不能被雨声、风声、打斗、机械和 whoosh 完全盖住。片尾不默认淡到无声。
+Set 2–3 important synchronization points; remaining melody, drum beats, harmony, and instrumentation are created by H3. Ambient and action sounds are highlighted only at contact moments; BGM must always be identifiable and not completely covered by rain, wind, fighting, machinery, or whooshes. The ending does not default to fading to silence.
 
-## 10. 镜头数量与节奏
+## 10. Shot Count and Rhythm
 
-不同路线使用不同密度，不再共用“5–7 个慢镜头”：
+Different routes use different densities; no longer share "5–7 slow shots":
 
-| 模式/路由 | 主要状态 | 可选短插入 | 节奏要求 |
+| Mode/Route | Main State | Optional Short Insertions | Rhythm Requirements |
 | --- | ---: | ---: | --- |
-| 预告 × 电影叙事 | 不设数量 | 按证据需要 | 以完整动作、人物反应和因果切点决定镜头；可把多个剧情节拍合并进连续表演，避免碎切 |
-| 预告 × 实拍 AE | 8–11 | 1–3 | 图形/相机交替运动；多地点、角色卡、卖点卡连续升级 |
-| 预告 × 架空特效 | 7–9 | 1–3 | 正常世界→异常→人物/代价→第二次升级→最大奇观→片名 |
-| 预告 × 编辑拼贴 | 8–12 | 1–3 | 版面、载体、内容 plate 和已确认文字卡快速接力 |
-| Opening Title × 电影叙事 | 不设数量 | 按动作需要 | 保留人物完整动作、卡司阅读与电影世界连续性；不为介绍每张姓名卡单独切镜 |
-| Opening Title × 实拍 AE | 5–8 | 0–3 | 人物卡、动态字体、多地点和最终视觉识别逐级建立 |
-| Opening Title × 架空特效 | 5–8 | 0–3 | 物理法则、尺度区域、角色/主题卡和最终奇观共同成立 |
-| Opening Title × 编辑拼贴 | 6–9 | 0–3 | 载体、内容 plate、混排文字和材料装配连续接力 |
+| Trailer × Film Narrative | No fixed count | Based on evidence needs | Shots determined by complete actions, character reactions, and causal cut points; multiple plot beats can be merged into continuous performance to avoid choppy cuts |
+| Trailer × Live-action AE | 8–11 | 1–3 | Graphic/camera alternating motion; continuous upgrade of multiple locations, character cards, and selling point cards |
+| Trailer × Fictional Effects | 7–9 | 1–3 | Normal world → abnormal → character/cost → second upgrade → maximum spectacle → title |
+| Trailer × Editorial Collage | 8–12 | 1–3 | Layout, carrier, content plate, and confirmed text cards quickly relay |
+| Opening Title × Film Narrative | No Quantity Limit | As Needed by Action | Preserve complete character actions, cast readings, and continuity of the film world; do not cut separately for each name card introduction |
+| Opening Title × Live-Action AE | 5–8 | 0–3 | Character cards, dynamic typography, multiple locations, and final visual identity are established progressively |
+| Opening Title × Fictional VFX | 5–8 | 0–3 | Physical laws, scale zones, character/theme cards, and the final spectacle are collectively realized |
+| Opening Title × Editorial Collage | 6–9 | 0–3 | Carriers, content plates, mixed text, and material assembly proceed in continuous relay |
 
-电影叙事不套用统一镜头时长：保持到人物完成一个动作阶段、环境产生结果、关系发生变化或文字完整可读后再切；连续镜头内部持续增加行动、构图或空间信息时，可以明显长于包装路线的状态镜头。实拍 AE、架空特效与编辑拼贴的普通状态约 0.8–2.2 秒，短插入 0.25–0.65 秒。所有路线都避免前半段用完事件后只剩长标题；最终片名段预告约 1.4–2.0 秒，Opening Title 约 1.8–2.4 秒。
+Film narrative does not apply uniform shot durations: hold until a character completes an action phase, the environment produces a result, a relationship changes, or text becomes fully readable before cutting; within continuous shots, when action, composition, or spatial information is continuously added, shots can be significantly longer than packaged route state shots. Standard states for Live-Action AE, Fictional VFX, and Editorial Collage are approximately 0.8–2.2 seconds, with short inserts at 0.25–0.65 seconds. All routes avoid exhausting events in the first half followed only by long titles; final title segment previews are about 1.4–2.0 seconds, and Opening Titles are about 1.8–2.4 seconds.
 
-逐镜先在内部确认 `camera_origin / size_and_lens / path_axis / foreground_pass / subject_action / endpoint / story_gain / transition_source / cut_point / inherited_item / next_landing`，再用以下自然中文结构展开：
+First confirm internally with `camera_origin / size_and_lens / path_axis / foreground_pass / subject_action / endpoint / story_gain / transition_source / cut_point / inherited_item / next_landing`, then expand using the following natural Chinese structure:
 
 ```text
-【镜头 N｜start–end｜新增信息】
-景别与相机：[焦段/稳定方式]，从[起点]沿[唯一路径]到[终点]，用于揭示[新行动/关系/尺度/文字]；在[对象]稳定[时长]。
-人物/主体与环境：[连续动作、前中后景、该镜推进的故事或卡司信息]。
-画面效果：[主效果来源→路径→接触→结果→结束]；[2–3 个支撑反馈]。
-文字与版式：[准确文字、字体角色、位置、构建、完整时刻、停留和一次响应]；无文字时明确写无文字。
-转场：[可见来源]到达[切点]，下一镜继承[一个形状/方向/颜色/速度/声音]并落到[新主体]。
-声音：[音乐阶段、同步点、环境/动作声与 BGM 混音优先级]。
+[Shot N｜start–end｜New Information]
+Shot Size and Camera: [Focal Length/Stabilization Method], moving from [Start Point] along [Unique Path] to [End Point] to reveal [New Action/Relationship/Scale/Text]; maintain stability on [Subject] for [Duration].
+Characters/Subjects and Environment: [Continuous action, foreground/midground/background, story progression or cast information advanced in this shot].
+Visual Effects: [Primary Effect Source → Path → Contact → Result → End]; [2–3 supporting feedback elements].
+Text and Layout: [Accurate text, font role, position, construction, full moment, dwell time, and one response]; explicitly state 'No Text' when there is none.
+Transition: [Visible Source] arrives at [Cut Point], next shot inherits [one shape/direction/color/speed/sound] and lands on [New Subject].
+Sound: [Music segment, sync point, environmental/action sound vs. BGM mix priority].
 ```
 
-每镜只选一个主运动；“横移或慢推”“可以使用”“可选”“建议”“例如”“等方式”均属于未决方案。最终 Prompt 出现未决运镜或缺少起点、路径、动作、终点、叙事增益、切点、继承项、落点中的任一项时，设置 `camera_plan_complete=false` 并停止派单。全片至少覆盖建立揭示、行动跟随、证据靠近、尺度释放中的三种摄影功能，并确定使用动作匹配、形状匹配、前景遮挡、声音桥中的 2–3 类。
+Select only one primary motion per shot; phrases like 'pan or slow push', 'can use', 'optional', 'suggested', 'for example', etc., are considered unresolved plans. If the final Prompt contains unresolved camera movement or lacks any of: start point, path, action, endpoint, narrative gain, cut point, inherited item, landing point, set `camera_plan_complete=false` and stop dispatching. The entire film must cover at least three of these cinematographic functions: establishment/reveal, action follow, evidence approach, scale release, and determine to use 2–3 types of match cuts, shape matches, foreground occlusion, or sound bridges.
 
-## 11. 连续性与最终检查
+## 11. Continuity and Final Check
 
-最终 Prompt 只写一次必要边界：人物身份、时代、世界法则、主材质、色盘、字体角色、准确文字、运动母题和音乐音色保持一致；案例专属名称、现实 IP、白名单外文字、乱码、Logo、水印、无来源粒子和无因果转场不进入画面。
+The final Prompt states necessary boundaries only once: maintain consistency in character identity, era, world laws, primary materials, color palette, font roles, accurate text, motion motifs, and music timbre; exclude case-specific names, real-world IPs, out-of-whitelist text, garbled characters, logos, watermarks, source-less particles, and acausal transitions from entering the frame.
 
-派单前一次性检查：
+One-time pre-dispatch check:
 
-- `TRAILER_FLOW_STATE` 是否为 `ready_to_dispatch`，三次确认与两项编译检查是否全为 true？
-- 有参考图时，是否逐字执行 Gate 3：默认模式只锁人物/服装/影调，原图环境只占一个场景并发散至少两个新地点；严格模式确由用户选择；自定义模式与用户白名单一致？
-- `OUTPUT_MODE` 是否准确，预告是否有用户确认的因果故事？
-- 默认中英双语或用户选择的纯英语是否贯穿所有文字？
-- 文字是否严格匹配 `TEXT_CONTENT_MODE`，每张人物/导演卡是否具有主副标题，且没有确认稿之外的新词？
-- 主校准、母体和风格 Reference 是否一致，没有题材词覆盖媒介路由？
-- 电影叙事是否以完整表演和有意义的换景为准；另外三条路线是否至少 5 个可区分场景/尺度/版面？是否有 4–6 个主效果和 8–14 个支撑效果？
-- 是否每个主效果、运镜和转场都增加新信息并有可见因果？
-- 是否在编译运镜的同一次过程中落实 2–3 类转场，且至少两次跨镜转场完整写出可见来源、切点、继承项和新落点；同一背景只换景别、继续走路或继续对视不计入？
-- 字体是否完整展开 TYPE PROGRAM、逐卡映射、三档尺度、颜色脚本、图形组件、空间绑定与运动 cue；AE 是否至少三种动态字体过程，拼贴是否保留材料与混排？
-- 每镜是否只有一个确定运镜，且起点、路径、前景、动作、终点、叙事增益和转场落点齐全？
-- 音乐是否是完整 15 秒短曲，开场有动机、中段推进、后段高潮、片尾明确收束且 BGM 可听？
-- 是否没有无信息增长的长镜头、前半全切完或后半只剩长标题；电影叙事中的较长连续镜头是否始终有动作、关系、构图或空间变化？
-- 所有准确文字是否逐字一致，没有同音异写、错误翻译或意外第三语言？
-- 字符数是否最多计数两次并落在 5000–7000；展示与实际执行是否为同一字符串？
+- Is `TRAILER_FLOW_STATE` set to `ready_to_dispatch`, with three confirmations and two compilation checks all true?
+- When reference images exist, is Gate 3 executed word-for-word? Default mode locks only character/clothing/tone, with original image environment occupying one scene and diverging into at least two new locations; strict mode is explicitly chosen by the user; custom mode aligns with the user whitelist?
+- Is `OUTPUT_MODE` accurate, and does the trailer have a causally confirmed story approved by the user?
+- Is bilingual Chinese-English or pure English (as chosen by the user) consistently used for all text throughout?
+- Does text strictly match `TEXT_CONTENT_MODE`, with each character/director card having main and subtitle titles, and no new words outside approved drafts?
+- Are primary calibration, master, and style references consistent, without genre terms overriding media routing?
+- Is film narrative based on complete performance and meaningful scene changes? Do the other three routes have at least 5 distinguishable scenes/scales/layouts? Are there 4–6 primary effects and 8–14 supporting effects?
+- Does every primary effect, camera move, and transition add new information with visible causality?
+- Are 2–3 types of transitions implemented within the same camera movement compilation process, with at least two cross-shot transitions fully written out including visible source, cut point, inherited item, and new landing point? Changes only in shot size, continuing to walk, or continuing eye contact within the same background do not count?
+- Is TYPE PROGRAM fully expanded with per-card mapping, three-scale tiers, color scripts, graphic components, spatial binding, and motion cues? Does AE include at least three dynamic typography processes, and does collage retain materials and mixed text?
+- Does each shot have only one determined camera move, with complete start point, path, foreground, action, endpoint, narrative gain, and transition landing point?
+- Is music a complete 15-second short piece, with motif at opening, progression in middle, climax at end, and clear resolution at closing, with BGM audible?
+- Are there no long shots without information growth, fully cut in the first half, or only long titles in the second half? In film narrative, do longer continuous shots always feature action, relationship, composition, or spatial change?
+- Is all accurate text character-for-character consistent, with no homophonic misspellings, erroneous translations, or accidental third languages?
+- Are character counts limited to two maximum checks and fall within 5000–7000? Is the displayed string identical to the executed string?

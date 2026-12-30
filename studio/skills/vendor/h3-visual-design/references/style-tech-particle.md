@@ -1,94 +1,94 @@
-# 科技粒子风｜H3 执行规则
+# Tech Particle Style | H3 Execution Rules
 
-只在用户选择“科技粒子风”，或内容需要精密、数字化、扫描、能量聚合与轻量界面感时读取本文件。科技感必须来自有因果的粒子、光线、扫描和几何字形，不来自随机 HUD、乱码或伪代码。
+Read this file only when the user selects "Tech Particle Style," or when content requires precision, digitalization, scanning, energy aggregation, and a lightweight interface feel. The sense of technology must come from causal particles, light rays, scanning lines, and geometric letterforms—not from random HUDs, garbled text, or pseudo-code.
 
-## 1. 视觉参数
+## 1. Visual Parameters
 
-### 色盘
+### Color Palette
 
-采用“深底 + 冷白文字 + 一个能量色”：
+Use "Dark Background + Cold White Text + One Energy Color":
 
-- 深底：近黑 `#05090F`、深海军蓝 `#071726` 或继承原片暗部。
-- 主文字：冷白 `#EAF6FF` 或浅灰蓝 `#C9DFEA`。
-- 能量色：电青 `#22D3EE`、冰蓝 `#4CA6FF` 或酸性绿 `#9CFF57` 三选一。
-- 警示色仅在语义真实需要时使用橙红 `#FF5C45`，占比不超过 8%。
+- Dark Background: Near-black `#05090F`, deep navy blue `#071726`, or inherit from the original footage's shadows.
+- Main Text: Cold white `#EAF6FF` or light gray-blue `#C9DFEA`.
+- Energy Color: Choose one of electric cyan `#22D3EE`, ice blue `#4CA6FF`, or acidic green `#9CFF57`.
+- Warning color is used only when semantically necessary, in orange-red `#FF5C45`, occupying no more than 8%.
 
-原片为明亮场景时，不强制压暗全片；改用深色几何文字 + 单一电青描边。禁止把所有画面覆盖成蓝黑“科技滤镜”。
+When the original footage features bright scenes, do not forcibly darken the entire image; instead, use dark geometric text with a single electric cyan outline. Prohibit covering the entire frame with a blue-black "tech filter."
 
-### 字体骨架
+### Font Skeleton
 
-- Display A：宽几何无衬线或高字重窄体 grotesk，字面清楚、直线端点，承担全屏实心 Hero 与空间墙面字。
-- Display B：模块化断口字或几何线框黑体，承担第二 Hero、轮廓字阵和字腔/框架转场；断口不破坏识别。
-- Utility：中等字重等宽/半等宽或中性黑体，只显示真实白名单标签、字幕和部件名。
-- Marks：透明网格板、轮廓框、扫描线、粒子轨迹、真实连接线；不生成编号、坐标、百分比或代码，除非用户提供。
-- 材质：Display A 以实心为主；Display B 可用单层 1%–2% 发光轮廓/透明板；Utility 保持平面高对比。
+- Display A: Wide geometric sans-serif or high-weight narrow grotesk with clear letterforms and straight endpoints; used for full-screen solid Hero text and spatial wall text.
+- Display B: Modular broken-edge fonts or geometric outline black type; used for secondary Hero, contour letter arrays, and letter cavity/frame transitions; broken edges must not impair recognition.
+- Utility: Medium-weight monospace/half-monospace or neutral sans-serif; displays only real whitelist labels, subtitles, and component names.
+- Marks: Transparent grid plates, outline frames, scan lines, particle trails, and real connection lines; do not generate numbers, coordinates, percentages, or code unless provided by the user.
+- Material: Display A is primarily solid; Display B may use single-layer 1%–2% glowing outlines/transparent plates; Utility maintains flat high contrast.
 
-### 层级
+### Hierarchy
 
-- `Full-frame Hero`：Display A/B 占 75%–115%，至少一次成为全屏色场、墙面字或镜头入口。
-- `Spatial Hero`：占 30%–70%，位于后墙、地面、透明板或产品后景。
-- `Utility`：占 6%–18%，连接真实主体或动作节点。
-- 一个状态可同时有一个 Hero、一个 Utility、一个透明框/网格和一条粒子轨迹；只有粒子聚合、扫描或镜头穿越之一承担最强运动。
+- `Full-frame Hero`: Display A/B occupies 75%–115%, becoming a full-screen color field, wall text, or lens entry at least once.
+- `Spatial Hero`: Occupies 30%–70%, located on the back wall, ground, transparent plate, or product background.
+- `Utility`: Occupies 6%–18%, connecting to real subjects or action nodes.
+- A single state can simultaneously include one Hero, one Utility, one transparent frame/grid, and one particle trail; only one of particle aggregation, scanning, or lens traversal should carry the strongest motion.
 
-## 2. 语言分支
+## 2. Language Branches
 
 ### English
 
-- Hero 优先 1–3 个 ALL CAPS 单词。
-- 可用窄体、斜切端点或局部断线，但断线不得改变字母识别。
-- 等宽辅助文字只显示白名单内容；不生成 `SYSTEM 01`、`LOADING`、`DATA` 等伪科技词。
+- Hero prioritizes 1–3 ALL CAPS words.
+- Narrow fonts, beveled endpoints, or localized broken lines are permissible, but broken lines must not alter letter recognition.
+- Monospace auxiliary text displays only whitelist content; do not generate pseudo-tech terms like `SYSTEM 01`, `LOADING`, `DATA`.
 
 ### Chinese
 
-- 使用高字重几何黑体；保留方形字面、偏旁比例和清晰笔画交叉。
-- 粒子可以沿外轮廓和笔画顺序聚合，但不能把汉字打散成不可识别的英文式碎片。
-- 扫描揭示按整字或语义词组进行；不要逐笔随机闪烁。
+- Use high-weight geometric sans-serif; preserve square letterforms, radical proportions, and clear stroke intersections.
+- Particles may aggregate along outer contours and stroke order but must not disperse Chinese characters into unrecognizable English-style fragments.
+- Scan reveals proceed by whole character or semantic phrase; do not flash randomly stroke by stroke.
 
 ### Mixed
 
-- 每个状态由一种语言承担 Hero，另一种语言使用语义不同的次级文案或 1–2 个具体标签；全片在不同状态中交换主次并完成 `COPY_DECK`，不把辅助语言限制成全片只有一个词。
-- 英文等宽标签与中文 Hero 分开基线，尺寸比为 1:2.8–1:4。
-- 不自动补充序号、坐标、单位、日期或逐字翻译，也不用 `FLOW / GRID / LINK` 等孤立技术词填版。
+- Each state is carried by one language for the Hero, while another language uses semantically different secondary copy or 1–2 specific labels; across different states, primary and secondary roles are swapped to complete `COPY_DECK`, without restricting auxiliary language to a single word throughout the entire piece.
+- English monospace labels and Chinese Hero text are separated by baseline, with a size ratio of 1:2.8–1:4.
+- Do not automatically supplement sequence numbers, coordinates, units, dates, or translate word-for-word; also do not fill space with isolated tech terms like `FLOW / GRID / LINK`.
 
-## 3. 空间、景深与遮挡
+## 3. Space, Depth of Field, and Occlusion
 
-- 粒子文字优先从主体高光、屏幕反光、物体边缘、地面光带或现有运动轨迹产生。
-- Hero 可置于中景，允许主体轮廓短暂从字前穿过；人脸和嘴必须保持前景清楚。
-- Annotation 用一条细线连接到真实物体边缘，线端必须触达目标；不画向空气。
-- 所有发光半径不超过字高的 8%；不能形成覆盖整片的雾状 bloom。
-- 文字与背景对比不足时先加 40%–65% 不透明度的局部深色底片，不改变全片曝光。
+- Particle text should originate from subject highlights, screen reflections, object edges, ground light bands, or existing motion trails.
+- Hero can be placed in the midground, allowing the subject's outline to briefly pass in front of the text; faces and mouths must remain clearly in the foreground.
+- Annotation uses a thin line connected to the real object edge; the line endpoint must touch the target; do not draw into empty air.
+- All glow radii must not exceed 8% of character height; cannot form a fog-like bloom covering the entire frame.
+- When text-background contrast is insufficient, first add a local dark backing plate with 40%–65% opacity without changing overall exposure.
 
-## 4. 字体运动语法
+## 4. Font Motion Grammar
 
-### 粒子聚字
-
-```text
-在[真实高光/物体边缘/文字轮廓]产生 60–120 个细小发光粒子。粒子沿可见的[直线/弧线/主体运动轨迹]移动，在 0.45–0.80 秒内聚合成准确文字“[TEXT]”。聚合结束后，粒子停止移动并形成完整实心字；保持拼写准确、稳定可读至少 0.8 秒。下一次[动作/声音触发]只让外轮廓发出一次扫描脉冲。退出时，文字从进入方向的反向边缘开始拆成粒子，并回到原高光/物体边缘；不要随机散满画面。
-```
-
-### 扫描揭示
+### Particle Aggregation into Text
 
 ```text
-一条宽度为字高 4% 的电青扫描线从左到右穿过“[TEXT]”，扫描线经过的区域才显示完整实心字。0.35 秒完成揭示，随后移除扫描线，保持文字稳定可读。退出时同一条扫描线反向扫回，文字在其后消失。
+Generate 60–120 small glowing particles at [real highlights/object edges/text contours]. Particles move along visible [straight lines/arcs/subject motion trails], aggregating into accurate text "[TEXT]" within 0.45–0.80 seconds. After aggregation, particles stop moving and form complete solid characters; maintain correct spelling and stable readability for at least 0.8 seconds. On the next [action/sound trigger], only the outer contour emits a single scan pulse. Upon exit, text disassembles into particles starting from the reverse edge of entry direction and returns to original highlights/object edges; do not scatter randomly across the screen.
 ```
 
-### 数据切片响应
+### Scan Reveal
 
 ```text
-在[重音/物体接触]时，把“[TEXT]”水平分成 3 个等高切片；中间切片向右错位不超过字宽 4%，持续 2–3 帧后立即复位。完整字形、拼写和基线不变；只触发一次。
+An electric cyan scan line with a width of 4% character height moves from left to right through "[TEXT]"; the area traversed by the scan line displays complete solid text. Reveal completes in 0.35 seconds, after which the scan line is removed while maintaining stable readability. Upon exit, the same scan line sweeps back in reverse, and text disappears behind it.
 ```
 
-禁止持续故障、整句乱码、字符滚动、无限加载动画或粒子永远悬浮。
+### Data Slice Response
 
-## 5. 小特效连续性
+```text
+When [accent/object contact] occurs, horizontally divide "[TEXT]" into three equal-height slices; the middle slice shifts right by no more than 4% of character width for 2–3 frames before immediately resetting. Complete character shape, spelling, and baseline remain unchanged; trigger only once.
+```
 
-粒子和光线使用同一条因果链：
+Prohibit continuous glitches, full-sentence garbled text, character scrolling, infinite loading animations, or particles floating indefinitely.
+
+## 5. Small Effect Continuity
+
+Particles and light use the same causal chain:
 
 ```text
 [visible source] emits [countable particles/light line] → follows [specific path] → forms or touches [exact text] → produces [one response] → returns to [source] or is absorbed by [text/object]
 ```
 
-可执行示例：
+Executable examples:
 
 ```text
 Eighty cyan particles detach from the moving metallic highlight on the object's right edge, travel along that same edge path, converge into the exact word "[TEXT]" in the upper-right negative space, become a solid readable word for 1.0 second, then reverse along the same path and merge back into the metallic highlight.
@@ -98,25 +98,25 @@ Eighty cyan particles detach from the moving metallic highlight on the object's 
 A thin cyan line grows from the subject's visible contact point to the lower-left corner of "[TEXT]". When it touches the word, one outline pulse travels clockwise around the letters and stops at the contact point. The line retracts to the original contact point; no extra interface appears.
 ```
 
-## 6. 两种视频模式
+## 6. Two Video Modes
 
-### 锁定原片，只做包装
+### Lock Original Footage, Perform Only Packaging
 
-- 不改变原片亮度、调色、场景或镜头来“制造科技感”。
-- 从原片真实高光、边缘、动作路径或声音重音中选择触发点。
-- 粒子只出现在文字与触发源之间的局部区域。
-- 不覆盖原有屏幕内容，不伪造按钮、数据和扫描界面。
+- Do not artificially create a 'tech feel' by altering the original footage's brightness, color grading, scenes, or shots.
+- Select trigger points from the original footage's real highlights, edges, motion paths, or audio accents.
+- Particles appear only in the localized area between the text and the trigger source.
+- Do not cover existing screen content; do not fake buttons, data, or scanning interfaces.
 
-### 二创原片
+### Secondary Creation of Original Footage
 
-- 保持核心主体、动作和语义。
-- 可调整主体与负空间比例，增加一条实际可见的边缘光或反射作为粒子来源。
-- 可使用一次短推镜或横向 truck 配合粒子聚合；不把全片改成太空舱、赛博城市或 UI 演示。
-- 每个状态只选择粒子聚字、扫描揭示、轮廓填充或字体通道穿越之一作为主运动；Display A/B、Utility、透明板和连接线可以同步落位。
+- Preserve the core subject, motion, and semantics.
+- Adjust the ratio between the subject and negative space; add a single visible edge light or reflection as a particle source.
+- Use a short push-in or lateral truck combined with particle aggregation; do not convert the entire footage into a spaceship, cyber city, or UI demo.
+- For each state, choose only one primary motion: particle text aggregation, scanning reveal, contour fill, or font channel traversal. Display A/B, Utility, transparent panels, and connecting lines can align simultaneously.
 
-## 6B. 保留原环境的多图层分支
+## 6B. Multi-Layer Branches Preserving the Original Environment
 
-当 `space_mode=preserve_source_space` 时，不给源素材套蓝黑滤镜；视频不改变原片相机，图片不改变原构图和空间骨架。新增字体层模拟一个精密的标题/扫描系统：
+When `space_mode=preserve_source_space`, do not apply a blue-black filter to source material; video retains the original camera settings, and images retain their original composition and spatial structure. A new font layer simulates a precise title/scanning system:
 
 ```text
 Utility: exact, stable, cold-white caption or context label in the existing lower/side safe area; no random numbers or code.
@@ -128,11 +128,11 @@ Overlay/depth: a translucent grid plate or outline can sit between the original 
 Light/effect: 60–120 particles or one cyan contour line must originate from a real highlight/edge in the footage, form/touch the exact text, make one outline pulse, then return to the source.
 ```
 
-全片保持一种粒子运动规律和一种扫描规律；3–5 个状态轮换实心字、线框字、重复字阵和透明板，保留原环境但不降低字体层级，任何可读标签都来自 `TEXT_WHITELIST`。
+Maintain one particle motion pattern and one scanning pattern throughout the entire footage; rotate between solid text, wireframe text, repeated text arrays, and transparent panels across 3–5 states. Preserve the original environment without reducing font hierarchy. All readable labels must come from `TEXT_WHITELIST`.
 
-## 6A. 产品架空展示分支
+## 6A. Product Fictionalized Display Branch
 
-当 `visual_treatment_mode=product_hero_stage` 时，科技粒子风必须把产品送入一个精密、可见深度的展示空间，而不是给原图套蓝黑滤镜：
+When `visual_treatment_mode=product_hero_stage`, the tech-particle style must place the product into a precise, visible-depth display space, rather than applying a blue-black filter to the original image:
 
 ```text
 Stage: reflective dark laboratory or translucent acrylic chamber; use a near-black/blue floor, one rear plane, one transparent depth plate and a narrow light strip. Remove the ordinary source background and preserve the product's exact silhouette, material and visible components.
@@ -143,16 +143,16 @@ Effect chain: 60–120 cyan particles detach from the moving rim highlight → f
 Typography depth: Display A begins as a midground wall/floor title during the orbit, then one real counter or frame becomes a camera portal. Display B appears as an outline/repetition field on one transparent plane; Utility connects to one visible detail. The final state returns to one solid full word and the product.
 ```
 
-建议 9–12 秒节奏：`全貌舞台 0.0–1.0s → 90° 绕拍与粒子聚字 1.0–4.5s → Hero 稳定 4.5–5.5s → 真实细节微距 5.5–7.5s → 侧后 3/4 角度与一次扫描响应 7.5–10.5s → 粒子回收 10.5–11.5s`。全片只使用一种粒子运动规律和一种扫描规律。
+Recommended 9–12 second rhythm: `Full-stage overview 0.0–1.0s → 90° orbit shot with particle text aggregation 1.0–4.5s → Hero stable shot 4.5–5.5s → Real detail macro 5.5–7.5s → Side-rear 3/4 angle with one scanning response 7.5–10.5s → Particle recovery 10.5–11.5s`. Use only one particle motion pattern and one scanning pattern throughout the entire footage.
 
-## 7. 4–15 秒密度
+## 7. Density for 4–15 Seconds
 
-- `4–5 秒`：1–2 个状态；Display A + Utility；粒子或扫描二选一。
-- `6–8 秒`：2–3 个状态；Display A/B 一次实心/线框切换，加入一个透明框。
-- `9–12 秒`：3–4 个状态；全屏 Hero、空间墙/地字、真实细节 Utility 各一次。
-- `13–15 秒`：3–5 个状态；Display A/B/Utility + 网格/透明框/粒子轨迹；保持一种粒子规律和一种扫描规律。
+- `4–5 seconds`: 1–2 states; Display A + Utility; choose either particles or scanning.
+- `6–8 seconds`: 2–3 states; one solid/wireframe switch for Display A/B, plus one transparent frame.
+- `9–12 seconds`: 3–4 states; full-screen Hero, space wall/floor text, and real detail Utility each once.
+- `13–15 seconds`: 3–5 states; Display A/B/Utility + grid/transparent frame/particle trails; maintain one particle pattern and one scanning pattern.
 
-## 8. 可直接写入 H3 Prompt 的执行块
+## 8. Execution Blocks Ready to Write Directly into H3 Prompts
 
 ```text
 Typography packaging style: precise technical type cast with localized energy particles. Display A is [wide geometric/heavy condensed] solid type; Display B is [modular stencil/geometric outline] for repetition fields and portals; Utility is [monospaced/neutral] for exact whitelist labels. Use [deep base or inherited color], cold white and one [cyan/blue/acid-green] energy accent; apply one color reversal state without recoloring the product.
@@ -164,27 +164,27 @@ Particle choreography: [60–120] small [accent-color] particles detach from [vi
 Glitch limit: on [single trigger], split the solid word into three horizontal slices, offset only the middle slice by no more than 4% of one letter width for 2–3 frames, then restore the complete word. No continuous glitch and no random characters.
 ```
 
-## 9. 风格专属反向约束
+## 9. Style-Specific Reverse Constraints
 
 ```text
-反向：不要随机 HUD、伪代码、乱码、无来源编号、坐标、百分比、加载条或数据面板；不要整片蓝黑滤镜；不要覆盖原屏幕内容；不要全屏 bloom；不要持续 glitch；不要粒子从空气凭空出现或散满画面；不要改写白名单文字；不要遮住脸、嘴、手和已有字幕；不要 Logo、卖点、价格或 CTA。
+Reverse constraints: Do not use random HUDs, fake code, garbled text, unsourceful numbers, coordinates, percentages, loading bars, or data panels; do not apply a full blue-black filter; do not cover original screen content; do not use full-screen bloom; do not sustain glitch effects; do not have particles appear from thin air or fill the entire frame; do not rewrite whitelisted text; do not obscure faces, mouths, hands, or existing subtitles; do not show logos, selling points, prices, or CTAs.
 ```
 
-## 10. 派单前检查
+## 10. Pre-Assignment Checklist
 
-- 是否指定了粒子的真实来源、明确轨迹和最终归宿？
-- 聚合结束后是否形成实心、准确、稳定可读的文字？
-- 中文是否保持偏旁和笔画结构？
-- 是否完全没有白名单外的数字、代码和 UI 文案？
-- 发光和粒子是否只作用在局部，没有改变原片整体？
-- 故障是否只触发一次并在 2–3 帧内复位？
+- Is the particle's real source, clear trajectory, and final destination specified?
+- After aggregation, does solid, accurate, stable, and readable text form?
+- Does Chinese maintain radical and stroke structure?
+- Are there absolutely no numbers, code, or UI copy outside the whitelist?
+- Do glow and particles affect only localized areas without altering the overall original footage?
+- Does glitch trigger only once and reset within 2–3 frames?
 
-## 11. 网页案例锚点：只借运动机制
+## 11. Web Case Study Anchors: Borrow Motion Mechanics Only
 
-以下网页用于校准粒子、扫描和数字化文字的因果关系，不复制源码中的界面、文字或 3D 场景：
+The following websites are used to calibrate the causal relationship between particles, scanning, and digitized text, without copying interfaces, text, or 3D scenes from the source code:
 
-- [Generative Kinetic Typography Engine](https://github.com/zfryrgnci/kinetic-typography)：把字体轮廓拆成大量粒子/顶点，用 physics、noise 和 shader 让字形发生波动、破碎与聚合，并把交互位置作为响应源。转译为 H3：把“物体高光/边缘/动作轨迹”设为粒子来源，先聚合成完整实心白名单文字，再只做一次局部脉冲；不要要求 H3 生成连续数学模拟。
-- [TypeFlow Kinetic Typography Maker](https://www.typeflow.studio/kinetic-typography-maker)：提供 flip-board 逐字落位、wave/color surge、CRT scanline 和 spring/scale reveal 等明确模板。转译为 H3：每个 Shot 只挑一种揭示机制，例如一条扫描线从左到右揭示整词，或粒子逐字落位；写清起点、方向、完成时间和复位，不能把 flip、wave、CRT、glitch 全部叠加。
-- [卡点文字快闪案例](https://www.xiaohongshu.com/discovery/item/680f6bf70000000009014498)：蓝色色场中，中文实心字、英文超大透明字、圆环、球体和波点网格在多个状态中重组。转译为 H3：Display A 使用实心几何字，Display B 使用低对比轮廓/透明大字，Utility 保持稳定；球体、波点网格和圆环属于 GRAPHIC KIT，每一状态只让一个组件承担主运动。
+- [Generative Kinetic Typography Engine](https://github.com/zfryrgnci/kinetic-typography): Splits font contours into many particles/vertices; uses physics, noise, and shaders to cause wave, fracture, and aggregation of character shapes, using interaction positions as response sources. Translate to H3: Set 'object highlights/edges/motion trajectories' as particle sources, first aggregating into complete solid whitelisted text, then performing only one localized pulse; do not require H3 to generate continuous mathematical simulations.
+- [TypeFlow Kinetic Typography Maker](https://www.typeflow.studio/kinetic-typography-maker): Provides explicit templates such as flip-board sequential text placement, wave/color surge, CRT scanlines, and spring/scale reveals. Translate to H3: Choose only one reveal mechanism per shot—for example, a single scanline revealing an entire word from left to right, or particles placing text sequentially; clearly define start point, direction, completion time, and reset; do not stack flip, wave, CRT, and glitch all together.
+- [Pinned-Point Text Flash Case](https://www.xiaohongshu.com/discovery/item/680f6bf70000000009014498): In a blue color field, Chinese solid text, English oversized transparent text, rings, spheres, and dot-grid waves reorganize across multiple states. Translate to H3: Display A uses solid geometric text; Display B uses low-contrast outline/large transparent text; Utility remains stable. Spheres, dot grids, and rings belong to the GRAPHIC KIT; only one component drives primary motion per state.
 
-从案例提取的执行规则：`数字效果必须有来源和响应对象`；`Display A 实心、Display B 线框/模块、Utility 稳定`；`粒子最终回到来源或被文字吸收`；`扫描/翻牌/波浪是互斥的主揭示机制`；`没有来源的 HUD、编号和代码不属于科技感`。
+Execution rules extracted from cases: `Digital effects must have a source and response object`; `Display A solid, Display B wireframe/module, Utility stable`; `Particles return to source or are absorbed by text`; `Scanning/flip/wave are mutually exclusive primary reveal mechanisms`; `HUDs, numbers, and code without sources do not constitute tech feel`.

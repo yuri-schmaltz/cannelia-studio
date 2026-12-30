@@ -1,19 +1,19 @@
-# 清新可爱风｜手绘综艺片头执行规则
+# Fresh and Cute Style | Execution Rules for Hand-Drawn Variety Show Openings
 
-只在用户选择“清新可爱风”，或素材明确要求手绘综艺片头、粉笔/蜡笔动画、人物定格、涂鸦互动、旅行回忆录时读取。本风格的核心是让真实画面、人物抠像、手绘线条、纸面拼贴和怪趣字体互相转化，不把“可爱”简化成一套低饱和圆体贴纸。
+Read only when the user selects 'Fresh and Cute Style', or when materials explicitly require a hand-drawn variety show opening, chalk/crayon animation, character freeze-frame, doodle interaction, or travel memoir. The core of this style is to transform real footage, cutout characters, hand-drawn lines, paper collage, and quirky fonts into one another, without simplifying 'cute' into a set of low-saturation round stickers.
 
-房地产、精致室内、展览、画廊、商业空间或建筑漫游优先执行 `7.1 建筑与精致室内适配`；该分支覆盖手绘综艺片头的高字重、强描边、人物定格、彩色涂鸦和快速换色。
+For real estate, refined interiors, exhibitions, galleries, commercial spaces, or architectural walkthroughs, prioritize executing `7.1 Architecture and Refined Interior Adaptation`; this branch covers the heavy weight, strong outlines, character freeze-frames, colorful doodles, and rapid color changes of hand-drawn variety show openings.
 
-## 导航
+## Navigation
 
-- 第 1–2 节：建立色盘、字体角色和手绘媒介。
-- 第 3–4 节：选择动画动作并编排 15 秒片头。
-- 第 5–7 节：判断原片权限、时长与特殊品类。
-- 第 8–10 节：生成 Prompt、检查边界并读取参考锚点。
+- Sections 1–2: Establish the color palette, font roles, and hand-drawn media.
+- Sections 3–4: Select animation actions and choreograph a 15-second opening.
+- Sections 5–7: Determine original footage permissions, duration, and special categories.
+- Sections 8–10: Generate Prompts, check boundaries, and read reference anchors.
 
-## 1. 固定视觉 DNA
+## 1. Fixed Visual DNA
 
-生成 Prompt 前写：
+Write before generating the Prompt:
 
 ```text
 FRESH_DRAWN_DNA = {
@@ -25,114 +25,114 @@ FRESH_DRAWN_DNA = {
 }
 ```
 
-### 颜色脚本
+### Color Script
 
-- 从原片取一个贯穿色，再建立 5–7 色的全片母盘；每个状态只显示其中 3–4 个颜色角色。
-- 固定墨色使用粉笔白 `#FFF8E9`，搭配深可可 `#382822`、深墨绿 `#173F36` 或钴蓝 `#1649B8` 中的一种。
-- 明亮组合按内容轮换：天空蓝/草绿/信号黄；木色/杏橙/西瓜红；钴蓝/叶绿/珊瑚粉。一个状态只使用一组组合，下一状态由继承的线条或色块换色。
-- 实拍人物和环境保持原色；高饱和色主要落在描边、手绘景片、标题挤压面和转场形状上。
-- 13–15 秒至少有三种颜色关系：实拍自然色 + 粉笔白、亮色人物定格、终版多色标题；同一深墨色负责全片稳定。
+- Extract one dominant color from the original footage and establish a full-film palette of 5–7 colors; each state displays only 3–4 color roles.
+- Fixed ink uses chalk white `#FFF8E9`, paired with one of: deep cocoa `#382822`, deep forest green `#173F36`, or cobalt blue `#1649B8`.
+- Bright combinations rotate based on content: sky blue/grass green/signal yellow; wood/peach/watermelon red; cobalt blue/chlorophyll/coral pink. Each state uses only one combination; the next state changes colors via inherited lines or color blocks.
+- Real-life characters and environments retain their original colors; high-saturation colors appear primarily on outlines, hand-drawn scenic plates, title compression surfaces, and transition shapes.
+- Within 13–15 seconds, at least three color relationships must exist: real-life natural colors + chalk white, bright character freeze-frames, and final multi-color titles; the same deep ink maintains stability throughout the film.
 
-### 字体角色
+### Font Roles
 
 ```text
 TYPE CAST:
-- Display A: [master id]；2–6 个汉字或 1–3 个英文词；怪趣不等宽粗黑/圆尖混合综艺字，白色或亮色正面，2%–4% 手绘描边，3%–7% 单向扁平错位挤压面；承担人物名、主标题和最终片头字。
-- Display B: [different secondary id]；4–12 个汉字或一条短英文 phrase；粉笔、蜡笔或记号笔骨架，笔画粗细和边缘纹理可见；承担心情句、动作句和手绘大字。
-- Utility: [different verified labels]；中等字重人文黑体/圆体或稳定手写细字；承担准确小标题、相片日期、地点、真实注释和录制框标签。
-- Marks: 无文字手绘线、箭头、花、叶、云、翅膀、动物轮廓、脚印、路径、圆框和内容图标；全部来自画面中的人物、物件、地点或动作。
+- Display A: [master id]; 2–6 Chinese characters or 1–3 English words; quirky uneven bold/round-point mixed variety fonts, white or bright front-facing, 2%–4% hand-drawn outline, 3%–7% one-directional flat offset compression surface; responsible for character names, main titles, and final opening text.
+- Display B: [different secondary id]; 4–12 Chinese characters or a short English phrase; chalk, crayon, or marker skeleton with visible stroke thickness and edge texture; responsible for mood sentences, action sentences, and hand-drawn large text.
+- Utility: [different verified labels]; medium-weight humanist sans-serif/round or stable handwritten thin fonts; responsible for accurate subtitles, photo dates, locations, real annotations, and recording frame labels.
+- Marks: Hand-drawn lines without text, arrows, flowers, leaves, clouds, wings, animal outlines, footprints, paths, round frames, and content icons; all derived from characters, objects, locations, or actions within the frame.
 ```
 
-可爱/综艺子路由可以额外使用气泡、箭头、星芒、手绘线、笑脸、胶带角和夸张感叹框；它们必须从真实动作或物件边缘生长，和圆润/怪趣字、亮色描边、相片卡一起使用。复古拼贴海报不自动继承这组糖果色装饰。
+The cute/variety sub-route can additionally use bubbles, arrows, starbursts, hand-drawn lines, smileys, tape corners, and exaggerated exclamation boxes; they must grow from real action or object edges and be used alongside rounded/quirky fonts, bright outlines, and photo cards. Retro collage posters do not automatically inherit this set of candy-colored decorations.
 
-- Display A/B/Utility 使用不同白名单文案；中英文分别补充信息，不逐条互译，也不把同一句换字体复用。
-- 字体多样性来自固定角色的粗细、材质和空间分工；每个状态继续复用同一 TYPE CAST，不临时换一套字体。
-- 汉字先保持完整偏旁和方形重心，再进行描边抖动、错位挤压或轻微角度差；英文保持完整拼写和清楚基线。
+- Display A/B/Utility use different whitelist copy; Chinese and English supplement information separately, without translating line-by-line or reusing the same sentence with different fonts.
+- Font diversity comes from the thickness, material, and spatial division of fixed roles; each state continues to reuse the same TYPE CAST without temporarily switching to a new set of fonts.
+- Chinese characters maintain complete radicals and square center of gravity before undergoing outline jitter, offset compression, or slight angle differences; English maintains complete spelling and clear baseline.
 
-## 2. 手绘媒介与画面层级
+## 2. Hand-Drawn Media and Image Layers
 
-先写 `HAND_DRAWN_SOURCE_MAP`：逐镜记录一个真实动作、一个可追踪轮廓、一处负空间、一件可画成图标的真实物件，以及该手绘元素在下一镜的去向。
+First write `HAND_DRAWN_SOURCE_MAP`: record per shot one real action, one trackable contour, one negative space, one real object that can be drawn as an icon, and the destination of this hand-drawn element in the next shot.
 
-- `Live layer`：保留真实人物、产品或环境，提供动作、光线和情绪锚点。
-- `Cutout layer`：人物/物件只抠一份，使用一种专色描边；可在前景、中景和后景交换一次，不复制五官和肢体。
-- `Doodle layer`：沿真实轮廓、手势、行走路线、流水、树线或物件边缘逐段生长；线条随后变成相框、地形、翅膀、气泡或下一镜擦屏边。
-- `Photo/card layer`：使用同一素材的真实裁切、相片、圆形局部或双格回忆卡；卡片边缘允许粉笔框、胶片孔、手撕纸或录制角标中的一种。
-- `Illustration layer`：用平涂、蜡笔或粉笔画出素材中已存在的人物、动物、植物和物件；完整插画状态保持发型、服装、动作、数量和身份线索。
+- `Live layer`: Retain real characters, products, or environments to provide action, lighting, and emotional anchors.
+- `Cutout layer`: Characters/objects are cut out only once, using a single spot color outline; can swap between foreground, midground, and background once without copying facial features or limbs.
+- `Doodle layer`: Grow along real contours, gestures, walking routes, flowing water, tree lines, or object edges segment by segment; lines subsequently become frames, terrain, wings, bubbles, or next-shot screen-erase edges.
+- `Photo/card layer`: Use real cuts of the same material, photos, circular crops, or double-grid memory cards; card edges allow one of: chalk frames, film holes, torn paper, or recording corner labels.
+- `Illustration layer`: Draw characters, animals, plants, and objects already existing in the material using flat wash, crayon, or chalk; complete illustration state maintains hairstyle, clothing, action, quantity, and identity clues.
 
-13–15 秒至少使用 Live、Cutout、Doodle、Photo/Illustration 中三层，并发生一次前后景遮挡和一次媒介转换。装饰必须服务当前内容：人物抬手可长出翅膀/动作弧，走路可留下路径/脚印，树线可延伸成山丘/相框，真实动物可转成插画伙伴。
+Within 13–15 seconds, use at least three layers from Live, Cutout, Doodle, Photo/Illustration, with one foreground-background occlusion and one media transition. Decorations must serve current content: a character raising a hand can grow wings/action arcs, walking can leave paths/footprints, tree lines can extend into hills/frames, and real animals can transform into illustration partners.
 
-## 3. 动画动作库
+## 3. Animation Action Library
 
-每个状态只选一个主动作；其他层同步落位或稳定。一个动作写清 `真实触发 → 手绘生成 → 完整构图 → 继承到下一状态`。
+Each state selects only one primary action; other layers align or stabilize synchronously. One action clearly writes: `Real Trigger → Hand-Drawn Generation → Complete Composition → Inheritance to Next State`.
 
-- `Line grow`：线头从真实边缘出发，0.25–0.70 秒沿一个方向画完；到达终点后才出现文字或图标，随后一段线变成下一镜边框。
-- `Stepped redraw`：手绘线以 6–10 fps 的逐帧重画感轻微变化，偏移不超过线宽的 30%；持续 0.4–0.9 秒后冻结成干净轮廓，人物实拍仍保持正常帧率。
-- `Freeze-frame cast`：动作重音处冻结 0.45–0.90 秒；人物抠像向前错层 2%–4%，专色轮廓写入，Display A 分语义组落位，插画伙伴或真实物件从背后探出。
-- `Photo-page swap`：一张真实相片沿画边推入，第二张由同一纸边翻开或擦出；0.30–0.60 秒完成，卡片稳定 0.8–1.2 秒。
-- `Live-to-drawn`：真实轮廓先被完整描出，颜色随后从接触点铺开，在 0.40–0.90 秒内形成局部或完整插画；下一触发点让同一色块擦回实拍或进入新镜。
-- `Doodle morph`：翅膀、花、叶、动物轮廓、路径或手写圈在 2–4 张明确关键形之间变化，最终成为相框、地形或转场遮罩。
-- `Color-shape wipe`：由前一镜已有的叶片、山丘、气泡、纸面或笔画扩张覆盖 70%–100% 画面，0.20–0.45 秒后揭开下一状态；形状与颜色必须在前镜先出现。
-- `Title assembly`：Display A 的字组、Display B 的弧形/手写短句、人物抠像和 2–4 个 Marks 依次到位，0.55–0.95 秒完成，终版稳定 1.0–1.4 秒。
+- `Line grow`: Line head starts from a real edge, drawing in one direction for 0.25–0.70 seconds; text or icons appear only after reaching the endpoint, then a segment of the line becomes the next shot's frame.
+- `Stepped redraw`: Hand-drawn lines change slightly with a frame-by-frame redrawing feel at 6–10 fps, offsetting no more than 30% of line width; after 0.4–0.9 seconds, they freeze into clean contours while real-life character shots maintain normal frame rate.
+- `Freeze-frame cast`: Freeze at action accents for 0.45–0.90 seconds; cutout characters shift forward by 2%–4%, spot color outlines are written, Display A aligns by semantic groups, and illustration partners or real objects peek out from behind.
+- `Photo-page swap`: One real photo slides in along the frame edge; a second is flipped open or erased from the same paper edge; completes in 0.30–0.60 seconds, with cards stabilizing for 0.8–1.2 seconds.
+- `Live-to-drawn`: Real contours are fully outlined first, then color spreads from contact points to form partial or complete illustrations within 0.40–0.90 seconds; the next trigger point lets the same color block erase back to real footage or enter a new shot.
+- `Doodle morph`: Wings, flowers, leaves, animal outlines, paths, or handwritten circles change between 2–4 clear key shapes, ultimately becoming frames, terrain, or transition masks.
+- `Color-shape wipe`: Existing leaves, hills, bubbles, paper surfaces, or strokes from the previous shot expand to cover 70%–100% of the frame; after 0.20–0.45 seconds, the next state is revealed; shapes and colors must appear in the previous shot first.
+- `Title assembly`: Display A word groups, Display B curved/handwritten short phrases, cutout characters, and 2–4 Marks align sequentially, completing in 0.55–0.95 seconds, with the final version stabilizing for 1.0–1.4 seconds.
 
-基础动作不再统一使用“短弧滑入 + 106% 回弹”。回弹只在内容本身具有跳跃、碰撞或惊喜重音时使用一次；其余状态分别使用写入、描边、翻页、错层、转绘、形变或擦屏。
+Basic actions no longer uniformly use 'short arc slide-in + 106% rebound'. Rebound is used only once when content itself has jumping, collision, or surprise accents; other states separately use writing, outlining, page-turning, offsetting, transfer, deformation, or screen-erasing.
 
-## 4. 15 秒手绘综艺片头
+## 4. 15-Second Hand-Drawn Variety Show Opening
 
 ```text
 STATE 1｜0.0–2.5s｜PHOTO COLD OPEN
-从真实画边翻出一至两张相片/局部卡；粉笔线把相片边缘接成标题基线，Display B 写出第一条完整心情或场景句。实拍底、纸面和粉笔白先建立。
+Flip out one or two photos/partial cards from the real frame edge; chalk lines connect photo edges to form the title baseline, and Display B writes the first complete mood or scene sentence. Real-life base, paper surface, and chalk white are established first.
 
 STATE 2｜2.5–5.3s｜FREEZE-FRAME CAST
-在真实动作重音处定格人物/物件；一层专色轮廓沿主体写完，Display A 以怪趣粗字建立人物/主题 Hero。一个内容相关的插画伙伴、物件或地形从主体背后进入，主体穿过文字一次。
+Freeze characters/objects at real action accents; one layer of spot color outlines completes along the subject, Display A establishes character/theme Hero with quirky bold text. An illustration partner, object, or terrain relevant to the content enters from behind the subject, and the subject passes through the text once.
 
 STATE 3｜5.3–8.5s｜DRAWN INTERACTION
-同一轮廓长出翅膀、花叶、路径、动物线稿或动作弧；局部实拍转成平涂/蜡笔插画，再由线条拉回真实主体。Display B 使用另一条真实文案，跟随负空间或动作方向写入。
+The same contour grows wings, flower leaves, paths, animal sketches, or action arcs; partial real footage transforms into flat wash/crayon illustrations, then lines pull back to the real subject. Display B uses another real copywriting line, writing along negative space or action direction.
 
 STATE 4｜8.5–11.8s｜COLLAGE / COLOR CHANGE
-前一状态的手绘元素扩成色块擦屏；进入新的亮色组合和双格/圆形相片拼贴。Utility 锁定真实地点、时间或内容标签；一条线跨卡片连接因果或行程，不做无关装饰。
+Hand-drawn elements from the previous state expand into color blocks to erase the screen; enter new bright combinations and double-grid/circular photo collages. Utility locks real locations, times, or content labels; one line spans cards to connect causality or itinerary, without unrelated decorations.
 
 STATE 5｜11.8–15.0s｜VARIETY TITLE RESOLVE
-相框边、人物描边和手绘路径汇成终版片头：Display A 主标题、不同 Display B 短句、稳定 Utility、中心主体和 2–4 个内容 Marks 共同落位。只在标题完成时给一次短促彩纸/叶片/线尾响应，稳定 1.0–1.4 秒。
+Frame edges, character outlines, and hand-drawn paths converge into the final opening: Display A main title, different Display B short phrases, stable Utility, central subject, and 2–4 content Marks align together. Give only one brief response of colored paper/leaves/line tails when the title completes, stabilizing for 1.0–1.4 seconds.
 ```
 
-五个状态继承同一条线、同一深墨色、同一 TYPE CAST 和同一主体身份。每段像同一本手绘旅行册/综艺片头的连续页面，不写成五套独立模板。
+Five states inherit the same line, same deep ink color, same TYPE CAST, and same subject identity. Each segment resembles consecutive pages from a single hand-drawn travel album or variety show intro, not five independent templates.
 
-## 5. 原片权限
+## 5. Original Footage Permissions
 
-### 锁定原片，只做包装
+### Lock Original Footage; Only Apply Packaging
 
-- 保持原片镜头、动作、声音、调色和剪辑；只新增相片裁切、单份人物抠像、粉笔线、平涂 Marks 和文字。
-- 人脸、身体和环境保持实拍；`Live-to-drawn` 只覆盖轮廓外侧、衣物局部或背景载体，并在 0.9 秒内回到实拍。
-- 手绘动物、植物、物件和地点只能来自原片或用户资料；抽象情绪使用线条、色块和无文字符号表达。
+- Preserve original footage shots, actions, sound, color grading, and editing; only add photo cropping, single-person matte painting, chalk lines, flat-color marks, and text.
+- Faces, bodies, and environments remain live-action; `Live-to-drawn` overlays only the outer contours of figures, partial clothing, or background carriers, returning to live-action within 0.9 seconds.
+- Hand-drawn animals, plants, objects, and locations must originate from original footage or user assets; abstract emotions are expressed using lines, color blocks, and text-free symbols.
 
-### 根据视频二创 / 架空重建
+### Secondary Creation / Fictional Reconstruction Based on Video
 
-- 保持人物/产品身份、服装、数量、关键动作和地点线索；允许 0.4–1.0 秒完整插画状态，并明确从哪条真实轮廓进入、从哪块颜色回到实拍。
-- 可重排负空间、相片卡和人物抠像，但每个新图形仍由真实内容触发；不自动改成商品广告舞台。
+- Preserve character/product identity, clothing, quantity, key actions, and location cues; allow a complete illustrated state for 0.4–1.0 seconds, clearly indicating which real contour is entered and which color block returns to live-action.
+- Negative space, photo cards, and character matte paintings may be rearranged, but each new graphic must still be triggered by real content; do not automatically convert into a commercial ad stage.
 
-## 6. 时长适配
+## 6. Duration Adaptation
 
-- `4–5 秒`：相片/真实边缘写线 → 人物定格 + Display A → 手绘标题终版，共 2 个状态。
-- `6–8 秒`：相片开场 → 定格抠像/描边 → 局部转插画 → 标题，共 3 个状态。
-- `9–12 秒`：保留 PHOTO、CAST、DRAWN、TITLE 四状态，至少一次换色和一次媒介转换。
-- `13–15 秒`：完整执行五状态，至少三种媒介、三种颜色关系和三种固定字体角色。
+- `4–5 seconds`: Photo/real edge line writing → character freeze + Display A → final hand-drawn title; total of 2 states.
+- `6–8 seconds`: Photo intro → freeze matte painting/outline tracing → partial transition to illustration → title; total of 3 states.
+- `9–12 seconds`: Retain PHOTO, CAST, DRAWN, and TITLE four states, with at least one color change and one medium transition.
+- `13–15 seconds`: Fully execute five states, incorporating at least three mediums, three color relationships, and three fixed font roles.
 
-## 7. 特殊品类覆盖
+## 7. Special Category Coverage
 
-### 7.1 建筑与精致室内适配
+### 7.1 Architecture and Refined Interior Adaptation
 
-- 把“可爱”转译成轻盈、亲和、低饱和专色和柔和缓动；Display A 使用中等字重几何/人文无衬线或现代宋体，Display B 只用一个克制手写角色，Utility 使用真实空间信息。
-- 保留原空间色盘，只取一个低饱和专色配暖白/深灰；从柱线、墙缝、画框、门窗、桌边、百叶、圆灯或光影生成一条真实空间轴和一个载体。
-- 使用 `SPATIAL_MOTIF_MAP` 和 `DISCOVER → ATTACH → TRACK → OCCLUDE → TRANSFER → SETTLE`；全片一个 master title、一次 55%–85% Hero、2–3 条空间关系文案和 3–5 个真实标签。
-- 字体使用单色实心、局部半透明建筑面或 1%–2% 软阴影；艺术品、家具、墙面比例和原相机运动保持主角。
+- Translate "cute" into lightness, approachability, low-saturation spot colors, and soft easing; Display A uses medium-weight geometric/humanist sans-serif or modern Songti fonts, Display B uses only one restrained handwritten character, and Utility uses real spatial information.
+- Preserve the original space color palette, selecting only one low-saturation spot color paired with warm white or dark gray; generate a real spatial axis and carrier from column lines, wall seams, picture frames, doors/windows, table edges, blinds, round lamps, or light and shadow.
+- Use `SPATIAL_MOTIF_MAP` and `DISCOVER → ATTACH → TRACK → OCCLUDE → TRANSFER → SETTLE`; the entire piece features one master title, one 55%–85% Hero segment, 2–3 lines of spatial relationship copy, and 3–5 real labels.
+- Fonts use solid single-color fills, partially transparent architectural surfaces, or 1%–2% soft shadows; artwork, furniture, wall proportions, and original camera motion remain the protagonists.
 
-### 7.2 产品架空展示
+### 7.2 Product Fictional Display
 
-- 使用奶油白圆角舞台、一个素材取样专色和柔和接触影；保持产品身份与真实结构，空间上优先做前景卡片 / 中景主体 / 后墙标题的三层关系，让可爱更像综艺片头，不像平贴纸。
-- 以干净 3/4 全貌开始，做一次 60° 绕拍与 4–6 cm 轻浮起，再推近一个真实按钮、纹理或边缘；产品本身只落稳一次。
-- 让产品真实边缘生成 2–5 个同源手绘点、短线或图标；它们触碰 Display A 后变成相框/基线。Display B 使用不同文案形成一次 75%–110% 片头状态，Utility 锁在一个圆角框角。
+- Use a cream-white rounded stage, one material sample spot color, and soft contact shadows; maintain product identity and real structure, prioritizing a three-layer spatial relationship of foreground card / midground subject / back-wall title to make "cute" resemble a variety show intro rather than flat stickers.
+- Begin with a clean 3/4 full view, perform one 60° orbit shot and a 4–6 cm light lift, then push in on a real button, texture, or edge; the product itself stabilizes only once.
+- Let the product's real edges generate 2–5 homologous hand-drawn points, short lines, or icons; after touching Display A, they become frames or baselines. Display B uses different copy to create a 75%–110% intro state, while Utility locks into a rounded frame corner.
 
-## 8. 可直接写入 H3 Prompt 的锁定块
+## 8. Locked Blocks Directly Writable into H3 Prompt
 
 ```text
 FRESH HAND-DRAWN VARIETY OPENING LOCK:
@@ -144,21 +144,21 @@ MEDIA CHOREOGRAPHY: photo cold open → freeze-frame cast → live/drawn interac
 READABILITY: complete text settles after each handmade transition and remains stable for 0.8–1.2 seconds；the final title holds for 1.0–1.4 seconds.
 ```
 
-## 9. 派单前检查
+## 9. Pre-Dispatch Checklist
 
-- 配色是否有贯穿色和分状态换色，而不是固定薄荷粉橙或全片彩虹？
-- Display A/B/Utility 是否为三种明确角色并使用不同文案？
-- 是否至少出现相片/卡片、人物定格、线条生长、局部转绘、内容涂鸦或色块擦屏中的三种媒介？
-- 每个手绘元素是否从真实动作/物件/轮廓产生，并成为下一状态的载体？
-- 动画是否交替使用写入、翻页、描边、错层、转绘、形变和擦屏，而不是所有文字回弹？
-- 锁定原片时是否保持人脸、镜头、声音和调色；完整插画是否只用于已授权二创？
-- 建筑/室内是否启用 7.1，保持一个主标题、一条真实空间轴和克制三级字阶？
-- 最终片头是否让主体、主标题、次级手写字和手绘图形稳定共存？
+- Does the color scheme feature arecurring color and state-based color changes, rather than fixed mint-pink-orange or rainbow throughout?
+- Are Display A/B/Utility three distinct roles using different copy?
+- Do at least three mediums appear: photo/card, character freeze, line growth, partial redraw, content doodle, or color-block screen wipe?
+- Does every hand-drawn element originate from real action/object/contour and become a carrier for the next state?
+- Do animations alternate between writing, page-turning, outlining, layer-offsetting, redrawing, deformation, and screen wiping, rather than having all text rebound?
+- When locking original footage, do faces, shots, sound, and color grading remain intact; is full illustration used only for authorized secondary creations?
+- For architecture/interiors, is section 7.1 enabled, maintaining one main title, one real spatial axis, and restrained three-tier typography hierarchy?
+- Does the final intro allow the subject, main title, secondary handwritten text, and hand-drawn graphics to coexist stably?
 
-## 10. 用户参考锚点：只内化机制
+## 10. User Reference Anchors: Internalize Mechanisms Only
 
-- [现在就出发 2 AE 栏目包装](https://www.xiaohongshu.com/discovery/item/6964c223000000000c0355ce)：内化人物定格抠像、白蓝怪趣立体名字、弧形英文、动物/地形插画、绿色路径与树形擦屏，以及多人物片头汇成终版标题的方式。
-- [用综艺的感觉打开夏天回忆录](https://www.xiaohongshu.com/discovery/item/65c35abf000000001100d1ca)：内化相片翻页、粉笔手写、线条生长、蝴蝶翅膀、实拍转插画、双格回忆卡、录制框和手绘英文终版。
-- [芒果综艺手绘后期](https://www.xiaohongshu.com/discovery/item/6860ed7200000000230049d9)：内化人物专色描边、夸张表情插画、黄橙漫画色场、反应动物和人物抠像压住后景手写标题的层级。
+- [Now Departure 2 AE Column Packaging](https://www.xiaohongshu.com/discovery/item/6964c223000000000c0355ce): Internalize character freeze matte painting, white-blue quirky 3D names, curved English, animal/terrain illustrations, green paths with tree-shaped screen wipes, and the method of merging multiple characters into a final title.
+- [Open Summer Memoir with Variety Show Feelings](https://www.xiaohongshu.com/discovery/item/65c35abf000000001100d1ca): Internalize photo page-turning, chalk handwriting, line growth, butterfly wings, live-action-to-illustration transition, dual-panel memory cards, recording frames, and final hand-drawn English.
+- [Mango Variety Show Hand-Drawn Post-Production](https://www.xiaohongshu.com/discovery/item/6860ed7200000000230049d9): Internalize character spot-color outlining, exaggerated expression illustrations, yellow-orange comic color fields, reaction animals, and the layering where character matte paintings suppress handwritten titles in the background.
 
-所有参考只校准媒介、运动、字体角色和颜色关系；生成时使用用户自己的主体、文案、物件与身份，不复制参考中的节目名、Logo、人物、水印或原文字。
+All references calibrate only mediums, motion, font roles, and color relationships; during generation, use your own subjects, copy, objects, and identities without replicating program names, logos, characters, watermarks, or original text from references.

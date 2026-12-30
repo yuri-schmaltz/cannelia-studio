@@ -32,7 +32,7 @@ Per-shot section structure (one `##` heading per shot, in shot order). Every sec
 6. **Continuity** (mirrors half-narrated's handoff fields):
    - `Continuity from S(N-1)` — one or two sentences referencing the previous shot's ending state.
    - `Continuity to S(N+1)` — one sentence setting up the next shot's opening.
-7. **Double-binding** — `[char:角色名-01] [char:角色名-02] ... [scene:场景名] [hook: visual-joke] [audio_mode: dialogue] [speaker: 角色名-01]` — exact character card names, scene card name, hook type, audio mode, and (for dialogue rows) the named speaker. These are storyboard-only reference markers; the video model strips them at render time. **v1.1: the `[audio_mode: …]` and `[speaker: …]` tags are new.**
+7. **Double-binding** — `[char:character_name-01] [char:character_name-02] ... [scene:scene_name] [hook: visual-joke] [audio_mode: dialogue] [speaker: character_name-01]` — exact character card names, scene card name, hook type, audio mode, and (for dialogue rows) the named speaker. These are storyboard-only reference markers; the video model strips them at render time. **v1.1: the `[audio_mode: …]` and `[speaker: …]` tags are new.**
 8. **Per-panel four-quadrant content** (one block per panel, in time order; this is the Pixar per-second directive, kept verbatim from the table row, with v1.1 mouth-state addition):
    - `Timecode` — e.g. `0–1s`.
    - `Pose + Expression` — concrete body posture, silhouette, key prop grip, eye-line, facial expression path; for elastic beats, explicitly call out squash / stretch / anticipation / overshoot. This is the largest section per panel and is what the video model reads as the visual beat. **v1.1: for `narration` seconds, the expression path is mandatory (mirroring the half-narrated-drama pattern) — describe brows, eyes, jaw tension, gaze direction beat-by-beat so the on-screen face has visible emotion even though the mouth is closed.**
@@ -71,7 +71,7 @@ Per-shot section structure (one `##` heading per shot, in shot order). Every sec
 Per-shot section template (copy-paste skeleton, valid for any shot, v1.1 additions in comments):
 
 ```markdown
-## S03 / 6s — Title: 奶奶把苹果筐递给 Mia
+## S03 / 6s — Title: Grandma hands the apple basket to Mia
 - **Hook type**: reveal
 - **Audio mode (v1.1)**: dialogue                       # copied from table
 - **Scene & characters**: scene:kitchen | char:Mia (SPEAKER), char:Grandma
@@ -80,49 +80,49 @@ Per-shot section template (copy-paste skeleton, valid for any shot, v1.1 additio
   - Character positions: SPEAKER Mia (L, midground, facing camera) | Grandma (R, foreground, facing Mia, non-speaker mouth: closed)
   - Exited character status: —
   - Lighting baseline: warm overhead key + cool bounce right
-- **Continuity from S02**: 奶奶弯下腰从中岛拿起苹果筐
-- **Continuity to S04**: Mia 接住筐转身，门铃响起
+- **Continuity from S02**: Grandma bends down and picks up the apple basket from the kitchen island
+- **Continuity to S04**: Mia catches the basket, turns around, and the doorbell rings
 - **Double-binding**: [char:Mia] [char:Grandma] [scene:kitchen] [hook:reveal] [audio_mode:dialogue] [speaker:Mia]
 
 ### Per-panel four-quadrant content
 
 #### 0–1s
-- Pose + Expression: 奶奶弯腰双手持筐；SPEAKER Mia 左侧站姿，眼神好奇
+- Pose + Expression: Grandma bends over holding the basket with both hands; SPEAKER Mia stands on the left with a curious gaze
 - Camera: locked medium shot, eye-level
 - Audio + Anchor: silent | Mia: L midground | basket: center bottom
 - Mouth State (v1.1): Mia CLOSED / Grandma CLOSED
 - Performance: [BEAT]
 
 #### 1–2s
-- Pose + Expression: 奶奶手臂伸向 Mia，筐倾斜；SPEAKER Mia 双手前伸准备接
+- Pose + Expression: Grandma extends her arm toward Mia, tilting the basket; SPEAKER Mia reaches forward with both hands to catch it
 - Camera: locked medium shot, eye-level
 - Audio + Anchor: ♪ SFX: basket rustle | anchor: door-frame: right third
 - Mouth State (v1.1): Mia CLOSED / Grandma CLOSED
 - Performance: [HANDOFF → S04 opening]
 
 #### 2–3s
-- Pose + Expression: SPEAKER Mia 抬头看向 Grandma，嘴张开说话
+- Pose + Expression: SPEAKER Mia looks up at Grandma, mouth open as if speaking
 - Camera: locked medium close-up on Mia
-- Audio + Anchor: ♪ dialogue [Mia]: "那我们开始吧。" | anchor: Mia: L midground
+- Audio + Anchor: ♪ dialogue [Mia]: "Let's get started." | anchor: Mia: L midground
 - Mouth State (v1.1): Mia OPEN (speaking) / Grandma CLOSED (listening)
 - Performance: [SPEAKER_HANDOFF → Mia]
 
 #### 3–4s
-- Pose + Expression: Grandma 微微点头，嘴唇轻抿
+- Pose + Expression: Grandma nods slightly, lips gently pressed together
 - Camera: locked medium shot
-- Audio + Anchor: ♪ dialogue [Grandma]: "好。" | anchor: Grandma: R foreground
+- Audio + Anchor: ♪ dialogue [Grandma]: "Okay." | anchor: Grandma: R foreground
 - Mouth State (v1.1): Mia CLOSED / Grandma OPEN (speaking)
 - Performance: [SPEAKER_HANDOFF → Grandma]
 
 #### 4–5s
-- Pose + Expression: Grandma 手臂继续递筐；Mia 双手接过
+- Pose + Expression: Grandma continues to extend the basket; Mia takes it with both hands
 - Camera: locked medium shot
 - Audio + Anchor: ♪ SFX: basket exchange | anchor: door-frame: right third
 - Mouth State (v1.1): Mia CLOSED / Grandma CLOSED
 - Performance: [HANDOFF → S05 opening]
 
 #### 5–6s
-- Pose + Expression: 沉默留白 — Mia 收筐转身，Grandma 视线跟随
+- Pose + Expression: Silent pause — Mia turns away after taking the basket, while Grandma's gaze follows her
 - Camera: slow push-in on Mia
 - Audio + Anchor: silent | anchor: door-frame: right third
 - Mouth State (v1.1): Mia CLOSED / Grandma CLOSED
@@ -135,9 +135,9 @@ Per-shot section template (copy-paste skeleton, valid for any shot, v1.1 additio
 [1-2s]  Grandma (R, fg) → Mia (L, mid)   basket (C, bottom)
         ──extends──                ──reaches──
         cam: locked | audio: SFX | mouth: Grandma CLOSED / Mia CLOSED
-[2-3s]  SPEAKER Mia (L, mid) — mouth OPEN — "那我们开始吧。"
+[2-3s]  SPEAKER Mia (L, mid) — mouth OPEN — "Let's get started."
         Grandma (R, fg) — mouth CLOSED — listening
-[3-4s]  SPEAKER Grandma (R, fg) — mouth OPEN — "好。"
+[3-4s]  SPEAKER Grandma (R, fg) — mouth OPEN — "Okay."
         Mia (L, mid) — mouth CLOSED — listening
 [4-5s]  basket exchange | both mouths CLOSED
 [5-6s]  silent beat | both mouths CLOSED | slow push-in on Mia
@@ -153,7 +153,7 @@ The narration panel template is structurally similar to the dialogue panel but t
 #### 0–1s (narration)
 - Pose + Expression: SPEAKER (off-screen narrator) — silent mouth; on-screen Mia stands center midground, brows soften, eyes drift toward upper left (memory focus), jaw relaxes
 - Camera: slow push-in from medium to medium close-up on Mia
-- Audio + Anchor: ♪ narration (off-screen): "我一直记得那个下午。" | anchor: Mia: center midground
+- Audio + Anchor: ♪ narration (off-screen): "I always remember that afternoon." | anchor: Mia: center midground
 - Mouth State (v1.1): Mia CLOSED — narrator off-screen, on-screen face carries the emotion
 - Performance: narrator-mouth-closed: true | expression-path: [0.0s brows soften, eyes drift UL; 0.3s gaze holds; 0.6s jaw relaxes; 1.0s lips press lightly] | [SPEAKER_HANDOFF → off-screen]
 ```
@@ -182,8 +182,8 @@ If the user picked the visualization mode in the storyboard-mode choice card, AL
 For each pencil image storyboard:
 
 - **Double-binding labels (top-right corner, mandatory on image)**:
-  - `[char:角色名-01] [char:角色名-02] ...` — exact character card names used in this row. **v1.1: the speaker's name is listed first for `dialogue` and `mixed` rows.**
-  - `[scene:场景名]` — exact scene card name.
+  - `[char:character_name-01] [char:character_name-02] ...` — exact character card names used in this row. **v1.1: the speaker's name is listed first for `dialogue` and `mixed` rows.**
+  - `[scene:scene_name]` — exact scene card name.
   - `[shot: S03] [dur: 6s] [hook: visual-joke] [audio_mode: dialogue] [speaker: Mia]` — shot ID, duration, hook type, audio mode, and (for dialogue rows) the named speaker.
   - These labels are storyboard-only reference markers; they are stripped at video render time.
 - Bind the exact character cards listed in that row to lock character appearance, face, hairstyle, body proportions, costume, signature props, and role identity.

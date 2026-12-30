@@ -1,153 +1,153 @@
-# 视觉风格参考库 / Visual Style Attributes Reference
+# Visual Style Attributes Reference
 
-> **用途**：从 17 张参考图里提取的**可量化视觉属性**，作为 AI 视频生成的 prompt 风格层参考。
-> **不含**内容共性（人物/场景/主题）——只沉淀**视觉处理方式**。
-> **由 `td-cv-tracking` 路线通过 Prompt 片段按需引用**。
-
----
-
-## 1. 色彩 / Color
-
-### 1.1 整体饱和度
-- **状态**：低饱和（饱和度约 30-50%）
-- **prompt 描述**：`low saturation palette`, `desaturated tones`, `muted colors`, `faded color`
-- **不要**：❌ 高饱和鲜艳色（纯红/纯蓝/纯黄），❌ 平面化色彩
-
-### 1.2 冷暖分离 / Color Temperature Split（teal/orange grading）
-- **状态**：必有——**这是参考库最一致的色彩特征**
-- **机制**：阴影偏冷（cyan / 蓝 / 冷绿）+ 高光偏暖（橙 / 粉 / 黄）
-- **强度**：中等（不是极端 teal/orange，而是"自然倾向"）
-- **prompt 描述**：`teal-and-orange color grading`, `cinematic color split with cool shadows and warm highlights`, `split toning with cool shadows / warm highlights`
-
-### 1.3 主导色相
-- **状态**：单色相主导
-- **常见**：蓝 / cyan / 灰蓝
-- **机制**：画面有一个统一色调倾向，**不是多色相混战**
-- **prompt 描述**：`blue-dominant color palette`, `monochromatic-leaning with cool tone`
-
-### 1.4 暗部 / Black Point
-- **状态**：压实但不死黑
-- **数值**：black point 提到 5-15（vs 纯 0）
-- **prompt 描述**：`lifted blacks`, `crushed but not pure black`, `shadows hold a touch of color`
-- **不要**：❌ 死黑（pure black everywhere）
-
-### 1.5 高光 / Highlight
-- **状态**：偏柔、不爆
-- **prompt 描述**：`rolled-off highlights`, `preserved highlight detail`, `no blown-out whites`
-- **不要**：❌ HDR 感（过曝 + 高光全亮）
+> **Purpose**: Extracted **quantifiable visual attributes** from 17 reference images, serving as a style layer reference for AI video generation prompts.
+> **Excludes** content commonalities (characters/scenes/themes) — only consolidates **visual processing methods**.
+> **Referenced via prompt snippets by the `td-cv-tracking` route as needed**.
 
 ---
 
-## 2. 对比度 / Contrast
+## 1. Color
 
-### 2.1 整体对比
-- **状态**：中-高对比
-- **数值范围**：对比度 +20 到 +40（vs 默认 0）
-- **prompt 描述**：`high contrast`, `deep blacks with preserved highlights`, `strong contrast but not crushed`
+### 1.1 Overall Saturation
+- **Status**: Low saturation (approximately 30-50%)
+- **Prompt Description**: `low saturation palette`, `desaturated tones`, `muted colors`, `faded color`
+- **Avoid**: ❌ Highly saturated vibrant colors (pure red/pure blue/pure yellow), ❌ Flat colors
 
-### 2.2 阴影 / Shadow Density
-- **状态**：暗部细节少、大量区域直接黑掉
-- **作用**：作为构图元素（剪影感）
-- **prompt 描述**：`dark shadows with little detail`, `silhouette composition`, `subjects as shapes in shadow`
+### 1.2 Color Temperature Split / teal-orange grading
+- **Status**: Must be present — **this is the most consistent color characteristic in the reference library**
+- **Mechanism**: Cool shadows (cyan/blue/cool green) + warm highlights (orange/pink/yellow)
+- **Intensity**: Moderate (not extreme teal/orange, but rather a "natural tendency")
+- **Prompt Description**: `teal-and-orange color grading`, `cinematic color split with cool shadows and warm highlights`, `split toning with cool shadows / warm highlights`
 
----
+### 1.3 Dominant Hue
+- **Status**: Single hue dominance
+- **Common**: Blue/cyan/gray-blue
+- **Mechanism**: The image has a unified tonal tendency, **not a mix of multiple hues**
+- **Prompt Description**: `blue-dominant color palette`, `monochromatic-leaning with cool tone`
 
-## 3. 画面质感 / Texture
+### 1.4 Black Point
+- **Status**: Compressed but not pure black
+- **Value**: Black point raised to 5-15 (vs. pure 0)
+- **Prompt Description**: `lifted blacks`, `crushed but not pure black`, `shadows hold a touch of color`
+- **Avoid**: ❌ Pure black everywhere
 
-### 3.1 胶片颗粒 / Film Grain ⭐⭐⭐
-- **状态**：**必有** —— 17 张图最一致的属性
-- **强度**：中-高
-- **prompt 描述**：`heavy film grain`, `analog texture`, `35mm film grain`, `high ISO noise`, `grainy photographic look`
-- **重要性**：这是这个参考库的**核心标志**，比色彩还重要
-
-### 3.2 复古瑕疵 / Vintage Artifacts
-- **状态**：50% 概率出现
-- **类型**：划痕、网点、暗角、褪色、偏色
-- **prompt 描述**（可选）：`subtle vintage artifacts`, `light scratches and dust`, `slight color shift, aged film look`, `risograph print texture`
-- **不要过度**：❌ 满屏划痕、❌ 强烈斑点
-
-### 3.3 边缘处理 / Edge Treatment
-- **状态**：常见
-- **类型**：轻微暗角（vignette）、边缘柔化（lens diffusion）
-- **prompt 描述**：`subtle vignette`, `soft lens diffusion at edges`, `slight falloff at frame edges`
-
-### 3.4 锐度 / Sharpness
-- **状态**：中等（不追求极锐）
-- **prompt 描述**：`natural sharpness`, `not over-sharpened`, `organic detail`
-- **机制**：颗粒 + 复古瑕疵自然降低锐度感
+### 1.5 Highlight
+- **Status**: Soft, not blown out
+- **Prompt Description**: `rolled-off highlights`, `preserved highlight detail`, `no blown-out whites`
+- **Avoid**: ❌ HDR look (overexposure + all-white highlights)
 
 ---
 
-## 4. 灯光 / Lighting
+## 2. Contrast
 
-### 4.1 风格
-- **状态**：电影感打光
-- **机制**：单点强光源 / 侧光 / 逆光
-- **prompt 描述**：`cinematic lighting`, `single key light`, `side-lit or backlit subject`, `moody dramatic lighting`
+### 2.1 Overall Contrast
+- **Status**: Medium-high contrast
+- **Value Range**: Contrast +20 to +40 (vs. default 0)
+- **Prompt Description**: `high contrast`, `deep blacks with preserved highlights`, `strong contrast but not crushed`
 
-### 4.2 剪影 / Silhouette
-- **状态**：常见
-- **机制**：主体作为剪影、暗部细节少
-- **prompt 描述**：`silhouette composition`, `subject against bright background`, `subjects as dark shapes`
-
-### 4.3 混合色温 / Mixed Color Temperature
-- **状态**：常见
-- **机制**：冷暖光源同时存在（舞台灯 / 室内灯 / 霓虹）
-- **prompt 描述**：`mixed color temperature lighting`, `cool ambient + warm practical light`, `multiple light sources of different temperatures`
+### 2.2 Shadow Density
+- **Status**: Few details in dark areas; large regions directly blacked out
+- **Function**: Serves as a compositional element (silhouette feel)
+- **Prompt Description**: `dark shadows with little detail`, `silhouette composition`, `subjects as shapes in shadow`
 
 ---
 
-## 5. 镜头/光学 / Lens & Optics
+## 3. Texture
 
-### 5.1 景深 / Depth of Field
-- **状态**：浅景深
-- **prompt 描述**：`shallow depth of field`, `subject in focus, background bokeh`, `cinematic portrait lens feel`
+### 3.1 Film Grain ⭐⭐⭐
+- **Status**: **Must be present** — the most consistent attribute across all 17 images
+- **Intensity**: Medium-high
+- **Prompt Description**: `heavy film grain`, `analog texture`, `35mm film grain`, `high ISO noise`, `grainy photographic look`
+- **Importance**: This is the **core hallmark** of this reference library, even more important than color
 
-### 5.2 镜头瑕疵 / Lens Imperfections
-- **状态**：40% 概率
-- **类型**：眩光（flare）、光晕（light leak）、轻微过曝（highlight bloom）
-- **prompt 描述**（可选）：`subtle lens flare`, `light leak`, `highlight bloom from bright light source`
+### 3.2 Vintage Artifacts
+- **Status**: Appears with 50% probability
+- **Types**: Scratches, halftone dots, vignetting, fading, color shifts
+- **Optional Prompt Description**: `subtle vintage artifacts`, `light scratches and dust`, `slight color shift, aged film look`, `risograph print texture`
+- **Avoid Overdoing**: ❌ Scratches covering the entire screen, ❌ Strong speckles
+
+### 3.3 Edge Treatment
+- **Status**: Common
+- **Type**: Slight vignette, edge softening (lens diffusion)
+- **prompt description**: `subtle vignette`, `soft lens diffusion at edges`, `slight falloff at frame edges`
+
+### 3.4 Sharpness
+- **Status**: Moderate (not pursuing extreme sharpness)
+- **prompt description**: `natural sharpness`, `not over-sharpened`, `organic detail`
+- **Mechanism**: Grain + vintage imperfections naturally reduce the sense of sharpness
 
 ---
 
-## 6. 后期处理总览 / Post-Processing Summary
+## 4. Lighting
 
-| 维度 | 状态 |
+### 4.1 Style
+- **Status**: Cinematic lighting
+- **Mechanism**: Single strong light source / side lighting / backlighting
+- **prompt description**: `cinematic lighting`, `single key light`, `side-lit or backlit subject`, `moody dramatic lighting`
+
+### 4.2 Silhouette
+- **Status**: Common
+- **Mechanism**: Subject as silhouette, few details in shadows
+- **prompt description**: `silhouette composition`, `subject against bright background`, `subjects as dark shapes`
+
+### 4.3 Mixed Color Temperature
+- **Status**: Common
+- **Mechanism**: Cool and warm light sources coexist (stage lights / indoor lights / neon)
+- **prompt description**: `mixed color temperature lighting`, `cool ambient + warm practical light`, `multiple light sources of different temperatures`
+
+---
+
+## 5. Lens & Optics
+
+### 5.1 Depth of Field
+- **Status**: Shallow depth of field
+- **prompt description**: `shallow depth of field`, `subject in focus, background bokeh`, `cinematic portrait lens feel`
+
+### 5.2 Lens Imperfections
+- **Status**: 40% probability
+- **Type**: Flare, light leak, slight highlight bloom
+- **prompt description** (optional): `subtle lens flare`, `light leak`, `highlight bloom from bright light source`
+
+---
+
+## 6. Post-Processing Summary
+
+| Dimension | Status |
 |---|---|
-| 色调曲线 | lift blacks, roll-off highlights |
-| 饱和度 | 降低 30-50% |
-| 颗粒 | 中-高强度（必有） |
-| 暗角 | 轻微 |
-| 锐化 | 不锐化或轻微 |
-| 冷暖分离 | teal shadows / orange highlights（必有） |
-| 复古瑕疵 | 可选 50% |
-| 暗部 | 压实 + 大量黑区（剪影感） |
-| 高光 | 偏柔、保留细节 |
+| Tone Curve | lift blacks, roll-off highlights |
+| Saturation | Reduce by 30-50% |
+| Grain | Medium to high intensity (mandatory) |
+| Vignette | Slight |
+| Sharpening | No sharpening or slight |
+| Cool/Warm Separation | teal shadows / orange highlights (mandatory) |
+| Vintage Imperfections | Optional 50% |
+| Shadows | Compressed + large black areas (silhouette feel) |
+| Highlights | Soft, retaining detail |
 
 ---
 
-## 7. 风格关键词 / Style Keywords（直接放进 prompt）
+## 7. Style Keywords (to be directly inserted into prompt)
 
 `filmic` / `lo-fi` / `indie` / `retro` / `cinematic` / `35mm film` / `analog photography` / `magazine editorial` / `fashion editorial` / `Kodak Portra`-like / `Fuji 400H`-like
 
 ---
 
-## 8. 反面（要避免的）
+## 8. Negatives (what to avoid)
 
-- ❌ 高饱和鲜艳色
-- ❌ 干净数字感（无颗粒）
-- ❌ 平面化打光（无阴影对比）
-- ❌ 均匀色温（无冷暖分离）
-- ❌ 过度锐化
-- ❌ HDR 感（过曝 + 高光全亮）
-- ❌ 死黑暗部
-- ❌ 完美无瑕（要保留"不完美"的质感）
+- ❌ High saturation and vivid colors
+- ❌ Clean digital look (no grain)
+- ❌ Flat lighting (no shadow contrast)
+- ❌ Uniform color temperature (no cool/warm separation)
+- ❌ Over-sharpening
+- ❌ HDR look (overexposed + all highlights blown out)
+- ❌ Dead black shadows
+- ❌ Flawless perfection (retain the texture of "imperfection")
 
 ---
 
-## 9. 怎么用这个库
+## 9. How to Use This Library
 
-### 9.1 在 prompt 里直接引用（精简版）
+### 9.1 Direct Reference in Prompt (Concise Version)
 
 ```text
 [Visual style]
@@ -160,47 +160,47 @@
 - Style keywords: filmic, lo-fi, cinematic, indie
 ```
 
-### 9.2 跟 TD / CV 追踪表现叠加
+### 9.2 Overlaying TD/CV Tracking Performance
 
-TD / CV 路线的 5 要素（框/线/数字/反转/同步）**保持不变**；
-底层视频的"颜色/对比度/质感"按这个 reference 走；
-最终效果 = "TD 追踪可视化 + filmic 调色"。
+The five elements of the TD/CV route (box/line/number/inversion/synchronization) remain unchanged;
+The 'color/contrast/texture' of the underlying video follows this reference;
+Final effect = 'TD tracking visualization + filmic color grading'.
 
-在 TD / CV 路线的基线 Prompt 的 `[Technical]` 段之后，**追加**：
+After the `[Technical]` section of the baseline prompt for the TD/CV route, append:
 ```text
 [Visual style — pull from `td-visual-attributes.md`]
 Apply the visual style reference: desaturated palette, teal/orange split tone, strong film grain, cinematic single-key lighting, shallow depth of field, lifted blacks, subtle vignette.
 ```
 
-### 9.3 用户输入映射
+### 9.3 User Input Mapping
 
-当用户在 Q2 说风格关键词时，按这个 reference 库映射到具体参数：
+When users mention style keywords in Q2, map them to specific parameters using this reference library:
 
-| 用户说法 | 映射参数 |
+| User Phrasing | Mapped Parameter |
 |---|---|
-| 末日风 / 废土 | 高对比 + 深暗部 + 蓝绿冷调 + 强颗粒 |
-| 赛博朋克 | 强霓虹 + 紫粉 + 高对比 + 高光 bloom |
-| 极简 | 干净 + 高调 + 留白 + 弱颗粒（甚至不要） |
-| 复古胶片 | 重颗粒 + 偏色 + 暗角 + 划痕 |
-| 黑白 | 完全去饱和 + 强对比 + 暗部压实 |
-| 港风 / 复古 | 橙黄暖调 + 中颗粒 + 复古偏色 |
-| cyber / 数字冷感 | 蓝绿 + 高对比 + 干净（少颗粒）+ neon |
+| Apocalypse/Desert | High contrast + deep shadows + blue-green cool tones + strong grain |
+| Cyberpunk | Strong neon + purple-pink + high contrast + highlight bloom |
+| Minimalist | Clean + bright + negative space + weak grain (or none) |
+| Retro Film | Heavy grain + color cast + vignette + scratches |
+| Black & White | Full desaturation + high contrast + compressed shadows |
+| Hong Kong Style/Retro | Orange-yellow warm tones + medium grain + retro color cast |
+| cyber/digital coolness | Blue-green + high contrast + clean (less grain) + neon |
 
-### 9.4 自由组合
+### 9.4 Free Combination
 
-这套库是**可拼装的**：
-- "末日 + 黑白" → 黑白 + 末日（高对比深暗）
-- "复古 + 赛博朋克" → 强颗粒 + 紫粉霓虹
-- "极简 + 黑白" → 黑白 + 弱对比 + 干净
+This library is modular:
+- 'Apocalypse + B&W' → B&W + Apocalypse (high contrast, deep shadows)
+- 'Retro + Cyberpunk' → strong grain + purple-pink neon
+- 'Minimalist + B&W' → B&W + low contrast + clean
 
-用户能想到的组合基本都能拼出来。
+Most combinations users can imagine can be assembled.
 
 ---
 
-## 10. 元信息
+## 10. Metadata
 
-- **参考样本数**：17 张
-- **来源**：用户提供（"我喜欢的风格.zip"）
-- **属性提取方式**：目视观察 + 风格摄影/调色行业通用描述
-- **不包含**：内容/题材/情绪分析——那是另一类问题
-- **维护**：v1，可根据用户反馈持续补充/调整
+- **Number of Reference Samples**: 17 images
+- **Source**: Provided by user ('my_favorite_styles.zip')
+- **Attribute Extraction Method**: Visual observation + industry-standard descriptions from style photography/color grading
+- **Excluded**: Content/genre/mood analysis—that's a different category of issue
+- **Maintenance**: v1; can be continuously supplemented and adjusted based on user feedback

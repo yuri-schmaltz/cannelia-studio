@@ -1,89 +1,89 @@
-# MiniMax H3 视频片段 Prompt 参考
+# MiniMax H3 Video Clip Prompt Reference
 
-> 仅当 `execution_locks.vendor_model_policy` 完整等于 `{vendor: MiniMax, model_id: MiniMax H3}` 时读取。本文是 MiniMax H3 视频 Prompt 的唯一完整可执行骨架；不依赖、不得拼接或摘取其他模型的 Prompt 骨架。
+> Read only when `execution_locks.vendor_model_policy` exactly matches `{vendor: MiniMax, model_id: MiniMax H3}`. This document is the sole complete executable skeleton for MiniMax H3 video prompts; do not rely on, splice with, or extract prompt skeletons from other models.
 
-## 单一来源与编译边界
+## Single Source and Compilation Boundaries
 
-- Planner 在当前 Visual Gen authoring turn 必须实际读取 `storyboard_document_node_id` 和条件性的 `blocking_memory_document_node_id` 所指向的分镜、站位原文，再结合资产锚点和有序 `refs` 完整填入下方骨架；只读取 Plan JSON、`execution_excerpt`、阶段摘要或此前上下文不算完成来源读取。Executor 只按 work item 原样派发最终 Prompt 和 `refs`。
-- 只在模型锁完整匹配 MiniMax H3 时使用本文；模型锁缺失、不完整或不匹配时阻塞，不得猜测模型、套用本文或混入本文固定句。
-- 骨架中除 `{{...}}` 外的首段、章节标题、标点和顺序全部必须逐字保留；`{{...}}` 是整块待替换变量。最终 Prompt 中不得留下变量、填写说明、检查项、教学文字或示例句。
-- 每个镜头组都从已确认的分镜、站位、资产和有序运行时 refs 重新编译；会话摘要、上一条 Prompt、失败重试摘要和宫格图都不能替代来源事实。完整效果优先于 token、payload 和批量效率，不能把逐镜叙事压成摘要。
-- 最终输出是一段连续的全画幅音视频；宫格仅提供本组构图、景别、动作和顺序参考。
+- The Planner must actually read the storyboard and blocking text pointed to by `storyboard_document_node_id` and conditionally by `blocking_memory_document_node_id` during the current Visual Gen authoring turn, then combine them with asset anchors and ordered `refs` to fully populate the skeleton below. Merely reading the Plan JSON, `execution_excerpt`, phase summaries, or prior context does not constitute completing source reading. The Executor dispatches the final Prompt and `refs` exactly as per the work item.
+- Use this document only when the model lock fully matches MiniMax H3; block if the model lock is missing, incomplete, or mismatched. Do not guess the model, apply this document, or mix in fixed sentences from this document.
+- Except for `{{...}}` placeholders, the first paragraph, chapter titles, punctuation, and order must be preserved verbatim. `{{...}}` denotes entire blocks of variables to be replaced. The final Prompt must not leave behind any variables, fill-in instructions, checklist items, instructional text, or example sentences.
+- Each shot group is recompiled from confirmed storyboard, blocking, assets, and ordered runtime `refs`; session summaries, previous Prompts, failure retry summaries, and grid images cannot substitute source facts. Complete effect takes priority over token count, payload size, and batch efficiency; do not compress per-shot narration into a summary.
+- The final output is a continuous full-frame audio-video sequence; the grid provides only compositional, shot scale, action, and order references for this group.
 
-## H3 唯一可执行填空骨架
+## H3 Sole Executable Fill-in Skeleton
 
-Mode A 真人实拍的 `{{H3_OPENING_VISUAL_LINE}}` 必须逐字替换为：`这是一段连续的全画幅画面，遵守对话轴和 180 度原则。电影质感画面，f1.8大光圈浅景深，长焦镜头拍摄，背景柔焦虚化，有明显光斑光晕。多用特写、近景和过肩正反打，少用全景和中近景，人物面部避免油光，真实哑光皮肤质感。群演禁止出现一模一样长相的人物。` Mode B 漫画/动画改为一行与已确认 Medium lock 相符的镜头层次描述，不混入真人摄影词。
+For Mode A live-action footage, `{{H3_OPENING_VISUAL_LINE}}` must be replaced verbatim with: `This is a continuous full-frame image adhering to the dialogue axis and 180-degree rule. Cinematic quality image, f1.8 large aperture shallow depth of field, shot with a telephoto lens, background soft-focus blur, distinct bokeh and lens flare. Use many close-ups, medium close-ups, and over-the-shoulder reverse shots; avoid wide shots and medium shots. Avoid oily skin on faces; use realistic matte skin texture. Do not allow identical-looking extras to appear.` For Mode B comics/animation, replace with a single line of shot layer description matching the confirmed Medium lock, without mixing in live-action photography terms.
 
-先按 `source.shot_count` 在【画面演进】中预留同等数量的独立自然段；每段之间保留一个空行。先填完每一段，再按顺序连成连续剧情。不得先写摘要再补镜头。
+- First, reserve an equal number of independent natural paragraphs in [Visual Evolution] based on `source.shot_count`; keep one blank line between each paragraph. Fill every paragraph first, then connect them sequentially into a continuous narrative. Do not write a summary first and then add shots.
 
 ```text
 {{H3_OPENING_VISUAL_LINE}}
 
-图1 = {{REF_1_NAME_ROLE_AND_LOCK}}
+Figure 1 = {{REF_1_NAME_ROLE_AND_LOCK}}
 {{REF_2_TO_N_ONE_ASSET_PER_LINE}}
 {{OPTIONAL_FINAL_GRID_REF_LINE}}
 
-【环境光影】{{LIGHTING_BASELINE}}
+[Environment Lighting] {{LIGHTING_BASELINE}}
 
-【空间基准】<具体场景与主锚物>；默认机位在<对话/动作轴的具体一侧>；<逐一写明所有在场角色相对锚物的位置、前中后景、身体面向与视线对象>；<核心道具由谁持有、位于何处、当前状态>。
+[Spatial Baseline] <Specific scene and primary anchor object>; default camera position on <specific side of the dialogue/action axis>; <list all present characters' positions relative to anchors, foreground/midground/background, body orientation, and gaze targets>; <who holds core props, where they are located, and their current state>.
 
-【角色声音签名】
-<说话角色A>：<语言/轻微口音；音色质地；音量；基础语速；音调走势；停顿或换气习惯；基础情绪>。
-<说话角色B>：<同样完整填写；必须与角色A可听见地区分>。
+[Character Voice Signatures]
+<Speaking Character A>: <language/light accent; timbre texture; volume; base speaking rate; pitch trajectory; pause or breathing habits; base emotion>.
+<Speaking Character B>: <fill in completely similarly; must be audibly distinguishable from Character A>.
 
-【画面演进】
-{{H3_SHOT_1_COMPLETE_PARAGRAPH：从本组起始快照或上一组末态的下一帧起笔。<景别、角度与明确机位侧>，镜头从<起点>以<一个主运镜>跟随<人物/道具>，落到<目标与景别>。<触发事件带出的视线、呼吸、面部和身体反应>。<有台词时，把本句的音色、音量、语速、音调、停顿/换气自然写进逐字台词；无台词时写可见行动与同步声音>。<听者/旁观者反应、目标身后的具体背景与同步声音>。<本镜末态>。}}
+[Visual Evolution]
+{{H3_SHOT_1_COMPLETE_PARAGRAPH: Start from the next frame after the starting snapshot of this group or the ending state of the previous group. <Shot scale, angle, and explicit camera side>, the camera follows <character/prop> with <one primary camera movement> from <start point> to <target and shot scale>. <Eye line, breathing, facial, and body reactions triggered by an event>. When there is dialogue, naturally weave the line's timbre, volume, speaking rate, pitch, pauses/breaths into the verbatim dialogue; when no dialogue, write visible actions and synchronous sound. <Reactions of listeners/onlookers, specific background behind the target, and synchronous sound>. <Ending state of this shot>}}.
 
-{{H3_ADDITIONAL_SHOT_COMPLETE_PARAGRAPHS_IF_PRESENT：若 `source.shot_count` 大于 1，从第 2 条来源分镜开始，逐条完整复制“镜头 → 表演/行动 → 台词或行动 → 反应/背景/声音 → 末态”的独立自然段；每段之间保留一个空行，直到数量准确等于 `source.shot_count`。不预设镜头数，不合段，不省略。}}
+{{H3_ADDITIONAL_SHOT_COMPLETE_PARAGRAPHS_IF_PRESENT: If `source.shot_count` is greater than 1, starting from the second source storyboard item, fully copy independent natural paragraphs following “shot → performance/action → dialogue or action → reaction/background/sound → ending state” for each; keep one blank line between paragraphs until the count exactly equals `source.shot_count`. Do not preset shot counts, mismatch paragraphs, or omit any.
 
-【声音设计】{{AMBIENCE_ACTION_AND_SPATIAL_SOUND}}
+[Sound Design] {{AMBIENCE_ACTION_AND_SPATIAL_SOUND}}
 
 {{H3_LOCKED_FINAL_STYLE_LINE}}
 ```
 
-## 参考图逐槽绑定
+## Per-Slot Binding for Reference Images
 
-1. 编写 `refs` 前，先从本 `clip_group_id` 的分镜行、站位起始/末态和场景/道具状态建立 required asset roster：列出所有具名可见角色（含在场但沉默的旁观者）、当前可复用场景和可见核心道具。同场景连续组以上一组完整在场名单为起点，只移除来源明确离场的角色，只加入来源明确入场的角色。
-2. 以完整 `asset-anchors.runtime.runtime_refs` 为可用资产事实表，并结合对应 `ref_capsules` 匹配身份和当前状态。不得把当前 `asset-anchors.work_items`、`retry_ids`、本轮局部修订清单或宫格 `refs` 当成完整资产表；它们都不能证明其他既有资产不存在。
-3. 对 required asset roster 逐项匹配：完整 runtime refs 中已有对应角色当前状态卡、场景卡或道具卡时，必须加入本组 `refs`，不得降级成文字描述。只有完整 runtime refs 确实没有可用匹配时，才以具体名称、外观/空间、位置和作用写成文字，不编造图号。
-4. `work_items[].refs` 是实际派单顺序：风格参考（仅需要时）→ 本组在场角色的当前状态卡 → 场景卡 → 可见核心道具卡 → 本组宫格（仅启用时，固定最后一张）。
-5. Reference roster 与 `refs` 数量、顺序一一相等，每张图独占一行：`图N = <角色/场景/道具名称>，锁定<身份、当前状态或空间属性>`。不得把多张资产塞进同一个“图1”，不得用文件名、asset id 或一段总述代替逐图绑定。
-6. 使用宫格时，Planner 先把对应 `clip_group_id` 的 grid runtime ref 写入 work item `refs` 最后一位，再写最后一条 `图N = 本镜头组宫格，STORYBOARD PLAN ONLY，只参考动作、空间、景别和顺序`。跳过宫格或不在 `keyframe_scope` 时两处都不出现；Executor 不得自行追加、替换或重排宫格。宫格只负责构图参考，不能决定或替代 required asset roster。
-7. 正文首次进入角色、切换焦点或重新绑定身份时写“角色名（图N）”。同一角色的互斥状态卡不进入同一组；在场但沉默的角色仍绑定其当前卡并在画面中定位。
+1. Before writing `refs`, first establish the required asset roster from this `clip_group_id`'s storyboard rows, blocking start/end states, and scene/prop states: list all named visible characters (including present but silent onlookers), currently reusable scenes, and visible core props. Use the complete present roster from the immediately preceding group in the same scene as the starting point; remove only characters explicitly confirmed to have exited, and add only characters explicitly confirmed to have entered.
+2. Use the complete `asset-anchors.runtime.runtime_refs` as the available asset fact table, combined with corresponding `ref_capsules` to match identity and current state. Do not treat current `asset-anchors.work_items`, `retry_ids`, this round's local revision list, or grid `refs` as a complete asset table; they cannot prove that other existing assets do not exist.
+3. Match each item in the required asset roster: when the complete runtime refs already contain a corresponding character current state card, scene card, or prop card, must add it to this group's `refs`; do not downgrade to text description. Only when complete runtime refs truly lack an available match should you write as text with specific name, appearance/space, position, and function; do not fabricate image numbers.
+4. `work_items[].refs` is the actual dispatch order: style reference (only when needed) → current state cards of characters present in this group → scene card → visible core prop cards → this group's grid (only when enabled, fixed as the last image).
+5. The Reference roster and `refs` count and order must match one-to-one; each image occupies its own line: `Figure N = <character/scene/prop name>, locked to <identity, current state, or spatial attribute>`. Do not stuff multiple assets into a single “Figure 1”; do not use filenames, asset IDs, or a general summary to replace per-image binding.
+6. When using a grid, the Planner first writes the corresponding `clip_group_id`'s grid runtime ref as the last item in the work item `refs`, then writes the final line `Figure N = this shot group's grid, STORYBOARD PLAN ONLY, for action/space/shot scale and order reference only`. Skip the grid or when not in `keyframe_scope` and neither appears; the Executor must not independently append, replace, or reorder grids. The grid is responsible only for compositional reference and cannot decide or substitute the required asset roster.
+7. When entering a character for the first time in the main text, switching focus, or rebinding identity, write “Character Name (Figure N)”. Mutually exclusive state cards for the same character do not enter the same group; characters present but silent remain bound to their current card and are positioned in the image.
 
-## 环境与空间只写起始事实
+## Environment and Space: Write Only Starting Facts
 
-- 【环境光影】用一至两句写本组时段、基础光源方向/色温和本组真实光影变化；不复述剧情、人物站位、每层布景或抽象戏剧功能。
-- 【空间基准】用紧凑自然语言写具体场景和锚物、全部在场角色的起始位置/面向/视线、核心道具状态和默认机位侧。只写模型还原本组起始画面必需的事实；人物移动、受击、表情变化、镜头落点和末态全部写进【画面演进】。
-- 把主锚、坐标和表格字段翻译成可见物件与相对位置；同场景连续组从上一组末态复制事实，仍写具体角色、锚物和状态，不写“沿用上一组”或“原位”。
+- [Environment Lighting] Write one to two sentences describing this group's time period, base light source direction/color temperature, and this group's real lighting changes; do not retell plot, character positions, each layer of set dressing, or abstract dramatic functions.
+- [Spatial Baseline] Write the specific scene and anchor objects, starting positions/orientations/gazes of all present characters, core prop states, and default camera side in compact natural language. Write only facts necessary for the model to reconstruct this group's starting image; character movement, being hit, expression changes, camera landing points, and ending states are all written into [Visual Evolution].
+- Translate main anchors, coordinates, and table fields into visible objects and relative positions; for continuous groups in the same scene, copy facts from the previous group's ending state while still writing specific characters, anchor objects, and states; do not write “carry over from previous group” or “in original position”.
 
-## 角色声音签名：服务连续剧情
+## Character Voice Signatures: Serving Continuous Narrative
 
-1. 只为本组实际说话的角色建立声音签名；签名来自已确认的语言、题材地域、角色年龄、身份和处境，并在后续镜头组保持连续。没有明确方言依据时，使用清晰自然的普通话；泛化的乡村或地方设定只加入轻微的口语节奏和不影响理解的地方腔调，不指定具体方言、不替换剧本字词。剧本明确使用方言或口音时，保留逐字台词，只将其作为轻度发音和节奏特征。
-2. 每个声音签名用自然短句写出语言/口音、音色质地、音量、语速、音调走势、停顿/换气习惯和基础情绪；不同角色必须有可听见的差异。签名是跨镜头的连续性锚点，不是对剧情的总结，也不能替代画面演进中的即时表演。
-3. 每句台词在画面演进中都要把声音签名转成当前情境下的变化：受到什么刺激、先出现怎样的呼吸或停顿、语速和音调如何变化、台词落下后谁产生什么反应。不要把“中文原生同期声”或“情绪饱满”当作声音签名。
+1. Establish voice signatures only for characters actually speaking in this group; signatures come from confirmed language, thematic region, character age, identity, and circumstances, and must remain continuous across subsequent shot groups. When no clear dialect basis exists, use clear natural Mandarin; generalized rural or regional settings add only slight conversational rhythm and local accents that do not hinder understanding, without specifying a particular dialect or replacing script words. When the script explicitly uses dialects or accents, preserve verbatim dialogue lines, using them only as mild pronunciation and rhythm characteristics.
+2. Each voice signature is written in natural short sentences covering language/accent, timbre texture, volume, speaking rate, pitch trajectory, pause/breathing habits, and base emotion; different characters must have audible differences. Signatures are cross-shot continuity anchors, not plot summaries, and cannot replace immediate performance in visual evolution.
+3. In visual evolution, each line of dialogue must transform the voice signature into changes under the current context: what stimulus is received, initial breathing or pauses, how speaking rate and pitch change, and who produces reactions after the line lands. Do not treat “native Chinese synchronous sound” or “full emotion” as voice signatures.
 
-## H3 画面演进：连续剧情、镜头与表演合成一条叙事
+## H3 Visual Evolution: Continuous Narrative, Shots, and Performance Synthesized into One Story
 
-1. 【画面演进】首先是一段能直接读懂的连续剧情：谁先做什么、镜头如何跟上、焦点落到谁、角色怎样表演和说话、其他人如何反应、画面怎样接到下一步。每个分镜行对应一个独立自然段，顺序与 `source.shot_count` 一致；不用内部标签、状态表或检查清单罗列字段。表演、动作和声音都必须推动台词关系或剧情变化。
-2. 每段从上一段可见末态自然起笔，按“当前动作与镜头落点 → 受到的刺激和可见反应 → 当前语气、语速、音调与逐字台词/行动 → 听者或旁观者反应 → 下一步落点”写成一条连贯 prose。不要把这几个部分拆成彼此孤立的状态句；空间事实只在理解当前画面、人物移动或正反打背景时自然带出，不能盖过剧情。
-3. 焦点人物按当前情绪选择最贴合的两至四个具体信号：视线轨迹或瞳孔变化、眉眼/嘴角/下颌、呼吸/吞咽、手指/手势、重心/肩颈。情绪依“触发 → 眼神或呼吸 → 面部与身体反应 → 台词或行动”连续变化；不堆叠无关表情，也不写空泛的“面无表情”“很震惊”。
+1. [Visual Evolution] First is a continuous narrative that can be directly understood: who does what first, how the camera follows, where focus lands, how characters perform and speak, how others react, and how the image connects to the next step. Each storyboard row corresponds to an independent natural paragraph; order matches `source.shot_count`; do not use internal tags, state tables, or checklists to list fields. Performance, action, and sound must all drive dialogue relationships or plot changes.
+2. Each paragraph starts naturally from the visible ending state of the previous one, written as a coherent prose following “current action and camera landing point → received stimulus and visible reaction → current tone, speaking rate, pitch, and verbatim dialogue/action → listener or onlooker reaction → next landing point”. Do not split these parts into isolated state sentences; spatial facts are naturally brought out only when understanding the current image, character movement, or reverse-shot backgrounds, and cannot overshadow the plot.
+3. The focal character chooses two to four specific signals most fitting their current emotion: eye line trajectory or pupil changes, eyebrows/eyes/corners of mouth/jaw, breathing/swallowing, fingers/gestures, center of gravity/shoulder-neck. Emotion changes continuously following “trigger → eyes or breathing → facial and body reaction → dialogue or action”; do not stack irrelevant expressions or write vague phrases like “expressionless” or “very shocked”.
 
-## 面部颜色状态的自然化表达
+## Naturalized Expression of Facial Color States
 
-当剧本或分镜出现“脸红”“眼眶红润”“脸色煞白/苍白”等文学化颜色词时，保留情绪和剧情事实，把它转译成局部、轻微、渐变的皮肤与生理反应，再写进【画面演进】。泛红写双颊、耳廓、鼻翼或下眼睑的局部升温，并结合视线、呼吸、吞咽或手势；眼眶红润写眼睑边缘的轻微湿润、泪光、眨眼变化和局部泛红；煞白写肤色失去暖调、嘴唇略褪色、面部肌肉绷紧和呼吸变化。保留自然肤色基底，不把整张脸渲染成纯红或纯白，也不让颜色描述盖过人物动作和台词。
+When the script or storyboard includes literary color terms like “blushing,” “red-rimmed eyes,” “pale/ashen complexion,” etc., preserve the emotion and plot facts by translating them into localized, slight, gradual skin and physiological reactions, then write into [Visual Evolution]. Blushing writes localized warming on cheeks, earlobes, nostrils, or lower eyelids, combined with eye line, breathing, swallowing, or gestures; red-rimmed eyes write slight moisture at eyelid edges, tear shine, blink changes, and localized reddening; ashen complexion writes loss of warm tone in skin color, lips slightly faded, facial muscles tensed, and breathing changes. Preserve natural skin color base; do not render the whole face pure red or pure white, nor let color descriptions overshadow character actions and dialogue.
 
-4. 每段明确镜头从哪里开始，以一个主运镜跟随什么，最后落到谁的何种景别。根据动作强度、视线变化和情绪节拍选择跟移、横摇、快速甩切、推进、后拉、升降、短促震动、轻推、转焦、短暂停稳或反打中的必要动作；不能把无关运镜堆进同一段。
-5. 突发动作、冲突、受击、追逐、取放道具或明显位移时，把动作、镜头和物理反馈写在同一时间线上：力量从身体何处发起，衣物/头发/道具如何响应，冲击或急停后如何回稳；随后落到人物的表情、身体反应、台词、听者反应及同步音效。文戏只写剧情真正需要的真实反馈，不为表演强加动作。
-6. 有台词时逐字复制原句，并在自然叙事中写清说话人的语言/轻微口音、音量、音色质地、语速、音调走势、停顿/换气和情绪走向；这些信息必须与角色声音签名和当前刺激一致。台词前后的停顿、换气、压低、抢话或失控必须与表情和动作同步，不能让所有人用相同平直语气朗诵，也不能把声音维度单独列成脱离剧情的标签。
-7. 对话中的听者不能停成背景。焦点人物说话时，自然写出在场关键听者的一项可见反应，例如视线回避、呼吸停滞、手指收紧、重心后移或目光转向关键道具；只写当前剧情真正需要的反应。
-8. 正反打或过肩镜头写清从谁的左肩或右肩后反打到谁的正面、侧面或三分之二侧脸，前景肩部位于画面哪侧及虚实状态，目标人物保持什么世界位置，目标身后是哪一侧具体背景；随后连续写目标的表情、动作、逐字台词、镜头保持或轻推/转焦，以及前景人物和旁观者的反应与声音承接。
-9. 第二组及之后从上一组动作的下一帧开始，通过景别跨档、视点转移、正反打或局部特写形成新构图。同场景保持空间与光照；跨空间、闪回、梦境、反转或章节断点才写与来源匹配的声音先行、溶解、渐白、硬切或黑场 cue。
-10. 末镜写清最终构图、角色/道具末态及下一片段可承接的动作、视线或声音；非集尾不为定格感强行停住动作。
+4. Each paragraph clearly states where the shot starts, follows with one primary camera movement following what, and finally lands on whose what shot scale. Choose follow/pan, quick whip cut, push-in, pull-back, rise/fall, short shake, gentle push, rack focus, brief hold, or reverse shot among necessary actions based on action intensity, eye line changes, and emotional beats; do not stack irrelevant camera movements into the same paragraph.
+5. For sudden actions, conflict, being hit, chase, picking up/placing props, or obvious displacement, write action, camera, and physical feedback on the same timeline: where force originates from the body, how clothing/hair/props respond, how to stabilize after impact or sudden stop; then land on the character's expression, body reaction, dialogue, listener reactions, and synchronous sound effects. For dramatic scenes, write only real feedback truly needed for the plot; do not forcibly add actions for performance.
+6. When there is dialogue, copy the original sentence verbatim and clearly write in natural narrative the speaker's language/light accent, volume, timbre texture, speaking rate, pitch trajectory, pauses/breaths, and emotional direction; this information must align with character voice signatures and current stimuli. Pauses, breaths, lowering voice, interrupting, or losing control before/after dialogue must synchronize with expressions and actions; do not let everyone recite in the same flat tone, nor list sound dimensions as labels detached from the plot.
+7. Listeners in dialogue cannot become background. When the focal character speaks, naturally write one visible reaction of a key present listener, such as avoiding eye contact, halted breathing, tightened fingers, shifted center of gravity backward, or gaze turning to a key prop; write only reactions truly needed by the current plot.
+8. For reverse shots or over-the-shoulder shots, clearly write from whose left shoulder or right shoulder back to whose front/side/three-quarter profile, which side of the foreground shoulder is in the image and its sharp/blur state, what world position the target character maintains, and which specific background is behind the target; then continuously write the target's expression, action, verbatim dialogue, camera hold or gentle push/rack focus, and reactions/soundcontinuity from foreground characters and onlookers.
+9. Starting from the second group and onward, form new compositions through shot scale jumps, viewpoint shifts, reverse shots, or close-ups from the next frame of the previous group's action. Maintain space and lighting within the same scene; only for cross-space, flashbacks, dreams, reversals, or chapter breakpoints write sound leads, dissolves, fades to white, hard cuts, or black screen cues matching the source.
+10. The final shot clearly states the final composition, character/prop ending states, and actions, eye lines, or sound that the next segment can pick up; do not forcibly stop action for a frozen feel unless it is the end of an episode.
 
-## 声音、风格与执行自检
+## Sound, Style, and Execution Self-Check
 
-- 【声音设计】只汇总本段持续环境声、逐镜动作声和空间声场；每个关键动作的声音仍在对应【画面演进】段落中同步出现。
-- Mode A 的 `{{H3_LOCKED_FINAL_STYLE_LINE}}` 必须逐字替换为 `【画面风格】写实真人摄影质感；真实皮肤质感；自然真实的人类面部特征，带有轻微的生理不完美。` Mode B 固定为 `【画面风格】<制作计划已确认的 Medium lock 原文>`，只替换尖括号内容。
-- 派单前只做一次自检：最终 Prompt 逐字保留本文对应模式的固定首段和末尾【画面风格】行；没有变量、教学文字或内部字段；required asset roster 中每个具备 runtime ref 的角色、场景和核心道具都已进入 `refs`，没有因当前 work items 或宫格清单省略而降级成文字；随后确认 roster 与真实 `refs` 一一对应且宫格只在最后；【环境光影】和【空间基准】没有挤占剧情；存在对白时有【角色声音签名】且每句台词都在画面演进中落实语言、音色、语速、音调、停顿和情绪变化；出现面部颜色状态词时已完成自然化转译；【画面演进】能从头到尾读通，段落数等于 `source.shot_count`，每段具备推动剧情的动作、镜头运动、表演、背景、逐字台词、反应、声音和末态，正反打与转场写清具体画面。任一项失败先重编译该 work item，不进入提示词确认或调用 `hub_generate_video`。
-- 提示词完整性不以固定字数判断；不得为了 token、payload、并发或效率删除剧情连接、台词语气、角色声音和反应。网络、超时以及 plan validation 报出的重复 id、缺少 source range、画幅、分辨率、锁项或其他非 Prompt 字段错误，只修改错误明确点名的字段；重试输入中的原 Prompt、原 `refs`、顺序和【画面演进】段落数量必须逐字复用，不得重排、合段、概括或重新编译。只有用户明确修改画面或上游分镜/站位发生变化时才重新编译受影响镜头组。
+- [Sound Design] Summarize only the continuous ambient sound, action-by-shot sounds, and spatial audio field for this segment; sound for each key action still appears synchronously in the corresponding [Visual Evolution] section.
+- The `{{H3_LOCKED_FINAL_STYLE_LINE}}` in Mode A must be replaced verbatim with `[Visual Style] Realistic live-action photography texture; realistic skin texture; natural, authentic human facial features with slight physiological imperfections.` Mode B is fixed as `[Visual Style] <Confirmed Medium lock original text from production plan>`, replacing only the content within angle brackets.
+- Perform only one self-check before assigning: the final Prompt must retain the fixed opening paragraph and closing [Visual Style] line corresponding to this mode's pattern verbatim; no variables, instructional text, or internal fields allowed; every character, scene, and core prop in required asset roster with a runtime ref must be included in `refs`, without degradation to text due to omission from current work items or grid lists; confirm roster one-to-one correspondence with actual `refs` and that grids appear only at the end; [Environmental Lighting] and [Spatial Baseline] must not crowd out plot; when dialogue exists, include [Character Voice Signature], ensuring each line of dialogue implements language, timbre, speed, pitch, pauses, and emotional shifts within visual evolution; facial color state terms are naturally translated; [Visual Evolution] reads coherently from start to finish, with paragraph count equaling `source.shot_count`, each segment advancing plot through action, camera movement, performance, background, verbatim dialogue, reactions, sound, and end state, with shot-reverse-shot and transitions specifying exact visuals. If any item fails, recompile the affected work item first; do not proceed to prompt confirmation or call `hub_generate_video`.
+- Prompt completeness is not judged by fixed word count; do not delete plot connections, dialogue tone, character voice, or reactions for token, payload, concurrency, or efficiency reasons. Network timeouts and plan validation errors reporting duplicate IDs, missing source ranges, aspect ratios, resolutions, locked items, or other non-Prompt field errors should only modify the explicitly named error fields; retry inputs must verbatim reuse the original Prompt, original `refs`, order, and [Visual Evolution] paragraph count without reordering, merging segments, summarizing, or recompiling. Recompilation occurs only when the user explicitly modifies visuals or upstream storyboards/positions change.

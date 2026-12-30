@@ -1,56 +1,56 @@
-# 字体、Logo 与口播包装
+# Fonts, Logos, and Voiceover Packaging
 
-把用户素材转成“主体、字体、图形、空间、镜头、光影和声音共同编排”的 H3 视频提示词。目标是接近 AE 标题包装和动态海报，不是给原图做推进后放一个词，也不是自动生成品牌广告。
+Convert user assets into H3 video prompts that are orchestrated by 'subject, typography, graphics, space, shots, lighting/shadows, and sound.' The goal is to approach AE title packaging and dynamic posters, not simply adding a word after enhancing the original image, nor automatically generating brand ads.
 
-## 最高优先级：H3 逐字执行锁
+## Highest Priority: H3 Word-by-Word Execution Lock
 
-1. 本路线由当前会话直接完成素材判断、设置确认和完整提示词工程；不创建用户可见的阶段计划，也不把创意写作交给下游写作者或能力资料。
-2. 设置全部确认后生成唯一字符串 `final_h3_prompt`。它必须符合本路线的结构、字符预算和 Reference 规则；展示给用户的代码块内容就是实际送入 H3 的完整字符串。
-3. 进入视频生成时只传递已经确认的模型、画幅、分辨率、时长、素材顺序和完整 `final_h3_prompt`；不得摘要、缩短、翻译、改写、重排、润色或追加文字。
+1. This route completes asset judgment, setting confirmation, and full prompt engineering directly within the current session; it does not create user-visible stage plans, nor does it hand creative writing to downstream writers or capability documentation.
+2. After all settings are confirmed, generate a unique string `final_h3_prompt`. It must conform to this route's structure, character budget, and Reference rules; the code block content shown to users is the actual complete string sent to H3.
+3. When entering video generation, only pass the already-confirmed model, aspect ratio, resolution, duration, asset order, and full `final_h3_prompt`; do not summarize, shorten, translate, rewrite, reorder, polish, or append text.
 
-4. 能力摘要只用于确认模型可用性、参考素材范围、时长、分辨率、音频和接口限制；不得重写、摘要、翻译、润色、重排或替换 `final_h3_prompt`。
-5. 展示给用户的字符串与实际执行的 Prompt 必须字符级一致；若实际分辨率低于确认值，视为执行未按设置完成。只发送 brief、style summary、composition summary、主体摘要或原始需求让下游继续编写 Prompt，均视为失败。
+4. Capability summaries are used only to confirm model availability, reference asset scope, duration, resolution, audio, and interface limits; do not rewrite, summarize, translate, polish, reorder, or replace `final_h3_prompt`.
+5. The string shown to users must be character-for-character identical to the actually executed Prompt; if the actual resolution is lower than the confirmed value, it counts as incomplete execution per settings. Sending only a brief, style summary, composition summary, subject summary, or original requirement for downstream to continue writing the Prompt is considered a failure.
 
-文案先行硬锁：`text_mode=agent_curated` 时，`FACTS_FOR_COPY → SCENE_PACKAGING_COPY → COPY_TRACE → COPY_DECK → TEXT_WHITELIST` 是不可跳过的顺序。把介绍词当作 music skill 的歌词底稿，先有连续语义再拆屏幕文案；`COPY_DECK` 中任何无法回指介绍词里的事实锚点或概念发散段落，或只有“主体名＋上线/启动/在线”这类包装动作词，均视为文案失败，必须重写后才能派单。
+Copy-first hard lock: When `text_mode=agent_curated`, the sequence `FACTS_FOR_COPY → SCENE_PACKAGING_COPY → COPY_TRACE → COPY_DECK → TEXT_WHITELIST` cannot be skipped. Treat introduction words as lyric drafts for music skills, establishing continuous semantics before splitting into screen copy; any segment in `COPY_DECK` that cannot refer back to factual anchors or concept-divergent paragraphs in the introduction, or contains only packaging action verbs like 'subject name + launch/online,' is considered a copy failure and must be rewritten before dispatching orders.
 
-### 口播包装的生成边界
+### Boundaries for Voiceover Packaging Generation
 
-1. 用户选择 `talking_head`，或需求命中口播包装、口播精剪、口播字幕包装、带动效的字幕包装后，最终视觉成片必须由视频生成完成并锁定 MiniMax-H3；不得把字幕格式化、媒体拼接或普通字幕烧录结果当作包装成片交付。
-2. 需要准确台词时，可在设置收齐后调用转写工具；转写结果只进入 `speech_facts`、`TEXT_WHITELIST`、重音和时间点，不负责生成视觉样式。
-3. subtitle formatting 不参与口播包装视觉生成。media assembly 只能在 H3 已成功生成之后，用于恢复/混合原口播音轨、精确裁切时长或封装容器；不得用它烧录字幕、绘制卡片或替代 H3 生成。
-4. 口播包装默认让 H3 同步生成克制触感音效，并要求原对白、口型和房间底噪保持在最前。用户明确“不要新增音效”时才关闭生成音效；需要字符级恢复原对白时，只在 H3 结果之后做确定性音轨处理。
+1. If the user selects `talking_head`, or if the requirement hits voiceover packaging, voiceover fine-cutting, voiceover subtitle packaging, or animated subtitle packaging, the final visual output must be completed and locked by video generation using MiniMax-H3; do not deliver formatted subtitles, media splices, or standard subtitle burn-in results as packaged outputs.
+2. When accurate dialogue is needed, call transcription tools after settings are collected; transcription results enter only `speech_facts`, `TEXT_WHITELIST`, stress accents, and timestamps, and are not responsible for generating visual styles.
+3. Subtitle formatting does not participate in voiceover packaging visual generation. Media assembly can only be used after H3 has successfully generated, to restore/mix original voiceover tracks, precisely trim duration, or encapsulate containers; do not use it to burn subtitles, draw cards, or replace H3 generation.
+4. Voiceover packaging defaults to having H3 synchronously generate restrained tactile sound effects, requiring original dialogue, lip-sync, and room ambient noise to remain foremost. Only disable sound effect generation when users explicitly state 'do not add new sound effects'; for character-for-character restoration of original dialogue, perform deterministic audio track processing only after H3 results.
 
-口播视觉硬锁：`CAPTION_TRACK` 必须做“一条一条推进”的基础字幕，单次只呈现一个完整意群/一句话，长句可折成 1–2 行；禁止一次出现多句口播，也禁止全片固定一个底部圆角框。15 秒至少两次 65%–110% `KEYWORD_HERO_TRACK` 关键词包装动画、一次来源明确的素材弹窗/原片 crop/PiP `EVIDENCE_CARD_TRACK`、一次说话人缩到左上/右上角的 `SPEAKER_MINI_HEAD` 小窗版式、两次 2%–3% 合成层轻推近/视差，以及 3–5 个分别绑定关键词、卡片、版式换位的短触感音效。若最终 Prompt 没写出素材来源、卡片证明的台词、停留/退出方式或这些时间点，不得派单。
+Voiceover Visual Hard Lock: `CAPTION_TRACK` must perform basic subtitles that advance one by one, presenting only one complete semantic group or sentence at a time; long sentences can be broken into 1–2 lines. Prohibit displaying multiple sentences of voiceover at once, and prohibit a fixed rounded-corner box at the bottom throughout the entire video. Include at least two instances of 65%–110% `KEYWORD_HERO_TRACK` keyword packaging animation within 15 seconds, one clearly sourced asset pop-up/original clip crop/PiP `EVIDENCE_CARD_TRACK`, one speaker mini-window `SPEAKER_MINI_HEAD` layout tucked to top-left or top-right, two instances of 2%–3% composite layer gentle push-in/parallax, and 3–5 short tactile sound effects respectively bound to keywords, cards, and layout swaps. If the final Prompt does not write out asset sources, card-proofed dialogue, stay/exit methods, or these timestamps, do not dispatch orders.
 
-## 1. 两阶段读取
+## 1. Two-Stage Reading
 
-设置问询前只使用本文件，不预读 Reference。用户完成全部设置后、编写每一条最终 Prompt 之前，用 reference reading 即时读取且只读取一次：
+Before setting inquiries, use only this file and do not pre-read References. After the user completes all settings and before writing each final Prompt, immediately read using reference reading once:
 
-- [h3-execution-grammar.md](h3-execution-grammar.md)：中文派单结构、文案、构图状态、时间轴、全局检查和 7000 字硬上限。
-- [subject-packaging-system.md](subject-packaging-system.md)：本次主体、空间模式、口播或原片权限。
-- [typography-system-library.md](typography-system-library.md)：字体角色、配色、图形组件、空间关系和动态语法。
-- [music-direction-library.md](music-direction-library.md)：所选风格的音乐材料与 cue。
-- 仅一份已确认的主风格：
-  - 清新可爱风 → [style-fresh-cute.md](style-fresh-cute.md)
-  - 科技粒子风 → [style-tech-particle.md](style-tech-particle.md)
-  - 炫酷艺术风 → [style-cool-art.md](style-cool-art.md)
-  - 暗黑胶片故障风 / dark-pop 故障 / cyber-grunge / 地下音乐杂志 / 黑红 Logo 发布片 → [style-dark-pop-glitch.md](style-dark-pop-glitch.md)
-  - 海报大字拼贴风 / 复古拼贴海报 / 拼贴剪纸 → [style-poster-collage.md](style-poster-collage.md)，命中“复古拼贴剪纸”时只启用其中 1A 增强路由
-  - 口播包装风 → 使用已读取的 [subject-packaging-system.md](subject-packaging-system.md) 口播分支，不重复读取文件
+- [h3-execution-grammar.md](h3-execution-grammar.md): Chinese dispatch structure, copy, composition status, timeline, global checks, and 7000-character hard limit.
+- [subject-packaging-system.md](subject-packaging-system.md): Current subject, space mode, voiceover, or original clip permissions.
+- [typography-system-library.md](typography-system-library.md): Font roles, color schemes, graphic components, spatial relationships, and dynamic grammar.
+- [music-direction-library.md](music-direction-library.md): Music materials and cues for the selected style.
+- Only one confirmed main style:
+  - Fresh & Cute Style → [style-fresh-cute.md](style-fresh-cute.md)
+  - Tech Particle Style → [style-tech-particle.md](style-tech-particle.md)
+  - Cool Art Style → [style-cool-art.md](style-cool-art.md)
+  - Dark Film Glitch Style / dark-pop glitch / cyber-grunge / underground music magazine / black-red logo release clip → [style-dark-pop-glitch.md](style-dark-pop-glitch.md)
+  - Poster Large Typography Collage Style / Retro Collage Poster / Collage Paper Cutting → [style-poster-collage.md](style-poster-collage.md); when hitting 'retro collage paper cutting,' enable only the 1A enhanced route within it.
+  - Voiceover Packaging Style → Use the voiceover branch from already-read [subject-packaging-system.md](subject-packaging-system.md), do not re-read the file.
 
-即使同一 session 早先读过，也不得依赖旧读取结果或记忆摘要；用户改选设置后重新执行这一组读取。不要新增同义 Reference。
+Even if the same session previously read these, do not rely on old reading results or memory summaries; re-execute this group of reads after the user changes settings. Do not add synonymous References.
 
-## 2. 先建立事实，不替用户做设置
+## 2. Establish Facts First, Do Not Make Settings for Users
 
 ```text
 INPUT_FACTS = {
   source_type: video | image | text | mixed,
-  source_assets: [真实附件名或素材 ID],
+  source_assets: [real attachment names or asset IDs],
   subject_type: product | person | logo | scene | mixed | unknown,
   logo_layout_type: pure_logo | logo_with_cover_anchor | not_logo | unknown,
-  identity_facts: [素材中真实可见、必须保持的轮廓/结构/材质/颜色/脸/字形/空间],
-  speech_facts: [准确语句、重音、停顿；无则 none],
-  reference_ratio: [只展示，不代替成片画幅],
+  identity_facts: [contours/structure/material/color/face/typeface/space visibly present in assets and must be maintained],
+  speech_facts: [accurate sentences, stress accents, pauses; none if absent],
+  reference_ratio: [display only, do not substitute for output clip aspect ratio],
   has_audio: yes | no | unknown
 }
 
@@ -64,49 +64,49 @@ PACKAGING_SETUP = {
   style: fresh_cute | tech_particle | cool_art | dark_pop_glitch | poster_collage | talking_head | awaiting,
   text_mode: agent_curated | exact_user_text | awaiting,
   text_language: agent_recommended | Chinese | English | Mixed | awaiting,
-  text_whitelist: [准确文字] | awaiting,
+  text_whitelist: [accurate text] | awaiting,
   caption_mode: auto_exact_transcript | user_transcript | keyword_only | no_caption | not_applicable,
   music_mode: preserve_original_audio | style_generated_instrumental | user_audio_reference | no_music
 }
 ```
 
-`reference_ratio`、素材气质和文件名都不能自动写入 `output_ratio` 或 `style`。`logo_layout_type` 只由参考图/视频自动判断并回显，不作为问询卡片的新问题。
+`reference_ratio`, asset temperament, and file names cannot be automatically written to `output_ratio` or `style`. `logo_layout_type` is auto-judged and echoed back only from reference images/videos, not used as a new question on inquiry cards.
 
-## 3. 一张前置设置卡收齐项目
+## 3. Collect All Items via One Pre-Settings Card
 
-缺少设置时显示同一张卡，已确认字段直接回显，不重复问。
+When settings are missing, display the same card; already-confirmed fields echo directly without re-questioning.
 
-进入本路线后，第一次 confirmation card 必须一次收齐所有仍为 `awaiting` 的独立设置。设置卡由本路线负责，优先于 execution layer 的通用成片信息问询。禁止先单独询问时长、比例，禁止把时长与比例拼成 `5秒 9:16`、`8秒 16:9` 一类组合选项，也禁止在设置未收齐时开始素材分析、模型能力查询或生成。
+After entering this route, the first confirmation card must collect all independent settings still marked `awaiting` in one go. The settings card is managed by this route and takes priority over generic clip information inquiries from the execution layer. Prohibit separately asking for duration or aspect ratio first; prohibit combining duration and aspect ratio into options like '5 seconds 9:16' or '8 seconds 16:9'; also prohibit starting asset analysis, model capability queries, or generation before settings are fully collected.
 
-设置卡前先用一行回显已知事实：
+Before the settings card, echo known facts in one line:
 
 ```text
-素材=[真实素材]｜视频使用=[二创/锁定/图片输入不适用]｜参考比例=[素材比例，仅供参考，不作为成片比例]｜Logo构图=[纯Logo/Logo+封面锚点/不适用]
+Assets=[real assets] | Video Usage=[re-creation/locked/image input not applicable] | Reference Ratio=[asset ratio, for reference only, not output clip ratio] | Logo Composition=[pure logo/logo+cover anchor/not applicable]
 ```
 
-图片输入直接记录 `video_use_mode=not_applicable`，不把它做成待选问题；检测到视频时，把“视频使用方式”加入同一张 confirmation card。
+For image input, directly record `video_use_mode=not_applicable`; do not make it a selectable question. When video is detected, add 'video usage method' to the same confirmation card.
 
-问询路由只保留这些规则：无素材也无描述时先让用户选择上传图片、上传视频或输入内容；视频使用方式与空间处理分开判断；锁定原片时强制 `preserve_source_space`；图片仍须确认空间处理，主体类型只调整推荐项顺序；参考比例只回显，不提供“自适应”；`Agent 推荐`仍需用户确认；用户选择必现文字但未提供原文时，下一次只追问准确文字。
+Inquiry routing retains only these rules: when there are no assets and no description, first let users choose to upload images, upload videos, or input content; judge video usage method and space processing separately; force `preserve_source_space` when locking original clips; image inputs still require confirmation of space processing; subject type only adjusts recommended item order; reference ratio echoes back only without providing 'adaptive'; 'Agent Recommendation' still requires user confirmation; if users choose mandatory text but do not provide the original, the next step only asks for accurate text.
 
-### 设置卡固定结构
+### Fixed Structure for Settings Card
 
-第一次确认卡只收齐尚未明确的决定，每项单选且推荐项放第一位，用户仍可输入自定义答案。依次确认：画面保留原环境、重建包装空间或局部混合；主体围绕产品、人物、Logo 或场景组织；最终画幅；5、10 或 15 秒时长；主包装风格；可读文字由用户提供还是由 Agent 基于事实提案；以及屏幕文字语言。若输入包含视频，再补问沿用视频做二创还是锁定原片只做包装。已明确的字段直接回显，不重复询问。
+The first confirmation card collects only undecided decisions, with single-choice items and recommended options placed first; users can still input custom answers. Confirm sequentially: whether to keep original environment, rebuild packaged space, or partially mix; whether subject is organized around product, person, logo, or scene; final aspect ratio; 5, 10, or 15 seconds duration; main packaging style; whether readable text is provided by users or proposed by Agent based on facts; and screen text language. If input contains video, additionally ask whether to use the video for re-creation or lock original clip for packaging only. Already-confirmed fields echo directly without re-questioning.
 
-主体包装的推荐项根据 `subject_type` 排到第一位，但不能替用户自动确认。文字控制默认推荐“输入必现文字”；用户选择“输入必现文字”后仍未给出文字时，下一次只追问准确文字；不重复整张卡。文字语言仍要确认，但它只决定排版角色：必现文字必须逐字保留，不得为了混排强行翻译、补写或替换。选择“Agent 自动搭配”时，必须先写 `SCENE_PACKAGING_COPY` 再拆 `TEXT_WHITELIST`，并允许用户继续改文字。选择“Agent 推荐”后，先根据主体、观看场景和文案长度给出一句推荐理由，再写入 `text_language`。
+Recommended items for subject packaging are ranked first based on `subject_type`, but cannot auto-confirm for users. Text control defaults to recommending 'input mandatory text'; after users choose 'input mandatory text' but still do not provide text, the next step only asks for accurate text; do not repeat the entire card. Text language still requires confirmation, but it only determines layout roles: mandatory text must be preserved verbatim, and cannot be forcibly translated, supplemented, or replaced to mix layouts. When choosing 'Agent Auto-Match,' first write `SCENE_PACKAGING_COPY` then split `TEXT_WHITELIST`, allowing users to continue modifying text. After choosing 'Agent Recommendation,' first provide one sentence of recommendation reason based on subject, viewing scenario, and copy length, then write to `text_language`.
 
-设置回显应包含素材、视频使用方式、画面处理、主体包装、画幅、分辨率、时长、风格、文字、字幕和音乐选择。
+Settings echo should include assets, video usage method, image processing, subject packaging, aspect ratio, resolution, duration, style, text, subtitles, and music selection.
 
-字段仍为 `awaiting` 时继续同一张卡，不生成派单 Prompt。
+If fields remain `awaiting`, continue with the same card; do not generate dispatch Prompts.
 
-## 4. 设置确认后的唯一执行链
+## 4. Unique Execution Chain After Settings Confirmation
 
-1. 按第 1 节即时读取五类 Reference，不使用同一 session 的旧摘要。
-2. 按 `h3-execution-grammar.md` 先列 `FACTS_FOR_COPY`，再写 `SCENE_PACKAGING_COPY`（一段连贯、可读懂的产品/场景介绍词），然后用 `COPY_TRACE` 逐条从介绍词拆出 `COPY_DECK / TEXT_WHITELIST`，完成语言检查和字符预算；不能直接从主体名、风格名、字体动作或材质词拼关键词，介绍词也不要求整段全部上屏。
-3. 按 `subject-packaging-system.md` 锁定主体身份、空间权限和本次主体最低交付；产品必须建立 `PRODUCT_PROTECTED_LAYER`。
-4. 按 `typography-system-library.md` 选择可见字体骨架与 2–4 个动作机制；再套当前风格 Reference 的独有材质、状态和锁定块。
-5. 按 `music-direction-library.md` 写音乐模式、声音材料和逐状态 cue。
-6. 严格使用 `h3-execution-grammar.md` 的唯一 Prompt 模板和全局检查，再执行当前主体与风格的专属检查。
+1. Immediately read the five categories of References per Section 1, without using old summaries from the same session.
+2. First list `FACTS_FOR_COPY` according to `h3-execution-grammar.md`, then write a coherent, readable product/scenario introduction as `SCENE_PACKAGING_COPY`. Next, use `COPY_TRACE` to extract `COPY_DECK / TEXT_WHITELIST` from the introduction line by line, completing language checks and character budgeting. Do not construct keywords directly from subject names, style names, font actions, or material terms; the introduction does not need to be displayed in full.
+3. Lock the subject identity, spatial permissions, and minimum delivery for this session according to `subject-packaging-system.md`. The product must establish a `PRODUCT_PROTECTED_LAYER`.
+4. Select the visible font skeleton and 2–4 action mechanisms according to `typography-system-library.md`; then apply the unique materials, states, and locked blocks from the current style Reference.
+5. Write music modes, sound materials, and per-state cues according to `music-direction-library.md`.
+6. Strictly use the sole Prompt template and global checks defined in `h3-execution-grammar.md`, then execute the exclusive checks for the current subject and style.
 
-## 5. 唯一派单
+## 5. Unique Dispatch
 
-最终只输出一个使用 `working_language`、目标 5600–6200、绝不超过 7000 字符的 `final_h3_prompt`。长度按实际字符串逐字符计数，包含空格、标点、换行和素材标记；超过 7000 或无法可靠计数时禁止展示和执行。自动压缩顺序：先删重复形容词 → 合并重复身份/负面边界 → 合并相邻状态的同义句；保留准确文字、时间点、字体角色、素材来源、空间关系、动作链和必要检查。展示给用户的 Prompt 与实际视频生成使用的字符串必须逐字一致；分辨率默认使用 2K 并检查结果；所有设置未确认、Reference 未即时读取或任一全局/主体/风格检查未通过时，不得执行。
+Output only a single `final_h3_prompt` using `working_language`, targeting 5600–6200 characters and never exceeding 7000. Length is counted character-by-character on the actual string, including spaces, punctuation, newlines, and material markers; do not display or execute if it exceeds 7000 or cannot be reliably counted. Automatic compression order: first remove duplicate adjectives → merge duplicate identities/negative boundaries → merge synonymous sentences for adjacent states; preserve accurate wording, timestamps, font roles, material sources, spatial relationships, action chains, and necessary checks. The Prompt shown to users must match the string used for actual video generation exactly, character for character. Resolution defaults to 2K with verification; do not execute if any settings are unconfirmed, Reference is not read in real time, or any global/subject/style check fails.

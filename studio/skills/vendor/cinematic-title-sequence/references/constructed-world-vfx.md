@@ -1,193 +1,193 @@
-# 架空世界特效型片头与单条预告
+# Pseudo-World Effects Opening Title and Individual Trailers
 
-只在不可能世界、巨型异象、真实微缩模型、太空/抽象舞台、粒子物理或空间变形本身是主要视觉事件时读取。科幻史诗、魔幻现实奇观、微缩奇幻世界、宇宙档案空间和架空舞台使用本路由。若人物连续行动比世界法则重要，改用电影叙事；若纸页、照片与印刷版面始终占主画面，改用编辑拼贴。
+Read only when the impossible world, giant anomalies, real miniature models, space/abstract stages, particle physics, or spatial deformation itself are the primary visual events. Use this route for sci-fi epics, magical realism spectacles, miniature fantasy worlds, cosmic archive spaces, and pseudo-stages. If continuous character action is more important than world laws, switch to film narrative; if pages, photos, and printed layouts always dominate the main frame, switch to editorial collage.
 
-“写实特效”指材质、尺度、光影、接触和运动可信，不等于删掉科幻、粒子、巨构或超自然现象。奇观必须大胆，物理反馈必须具体。
+"Realistic Effects" means materials, scale, lighting, contact, and motion are credible—it does not mean removing sci-fi, particles, megastructures, or supernatural phenomena. Spectacles must be bold; physical feedback must be specific.
 
-## 1. 三种底盘只选一个
+## 1. Choose Only One of Three Chassis
 
-### V1 Photoreal Impossible World｜写实巨型异象
+### V1 Photoreal Impossible World｜Realistic Giant Anomalies
 
-真实城市/自然环境、真实人物和自然光中出现一条不可能法则，如倒置介质、反重力水流、巨型天体、空间折叠或物质逆行。建筑、皮肤、布料、液体、阴影和介质保持真实重量；异象可宏大但不默认变成灾难、战争和怪物袭击。
+An impossible law appears within real cities/natural environments, real people, and natural light—for example, inverted media, anti-gravity water flows, giant celestial bodies, spatial folding, or retrograde matter. Buildings, skin, fabric, liquids, shadows, and media maintain realistic weight; anomalies can be grand but do not default to disasters, wars, or monster attacks.
 
-### V2 Miniature Crafted World｜真实微缩模型世界
+### V2 Miniature Crafted World｜Real Miniature Model Worlds
 
-所有空间像被真实 35/50/70mm 微距电影镜头拍摄的精致手工模型：纸张、木头、石材、金属、胶水边、尘埃、接触影、焦外和材料磨损可见。模型从地图、书页、桌面或机械舞台被装配；不是动画游戏 CG，也不复刻已有奇幻 IP。
+All spaces look like exquisite handmade models shot with real 35/50/70mm macro film lenses: paper, wood, stone, metal, glue edges, dust, contact shadows, bokeh, and material wear are visible. Models are assembled from maps, book pages, desks, or mechanical stages; they are not animated game CG nor do they replicate existing fantasy IPs.
 
-### V3 Abstract Spatial Archive｜复古硬科幻/抽象空间
+### V3 Abstract Spatial Archive｜Retro Hard Sci-Fi/Abstract Space
 
-深空黑场或架空舞台中由真实机械物件、星体照片、工程线、少量档案、人物剪影、粒子轨道与几何通道构成电影化三维空间。物件有接触影、纵深和尺度；不是平面素材堆桌面、不是伪 UI 数据墙、不是全息人物排队讲话。
+A cinematic three-dimensional space composed of real mechanical objects, star photos, engineering lines, a few archives, character silhouettes, particle orbits, and geometric channels within deep-space black fields or pseudo-stages. Objects have contact shadows, depth, and scale; they are not flat materials piled on a desk, not fake UI data walls, nor holographic characters queuing to speak.
 
-路由边界：V3 中若相机进入照片、轨道、黑洞、几何通道并形成真实纵深，留在本路由；若始终是纸页、杂志跨页和照片排版翻动，改用 `editorial_collage`。
+Route Boundary: In V3, if the camera enters photos, orbits, black holes, geometric channels, and forms real depth, stay on this route; if it remains as book pages, magazine spreads, and photo layout flips, switch to `editorial_collage`.
 
-## 2. 一条物理法则与一条戏剧法则
+## 2. One Physical Law and One Dramatic Law
 
-先内部写清，不把字段原样塞入最终 Prompt：
+Clarify internally first; do not insert fields verbatim into the final Prompt:
 
 ```text
-PHYSICAL LAW：现象从哪里来 → 沿什么路径作用 → 改变哪些物体/介质 → 哪些仍保持正常 → 最终汇聚/回收/停在哪里。
-DRAMATIC LAW：谁最先受到影响 → 他/她想完成什么 → 法则造成什么阻碍或代价 → 采取什么行动 → 法则第二次升级 → 最后必须做何选择。
+PHYSICAL LAW: Where the phenomenon originates → along what path it acts → which objects/media are changed → which remain normal → where it finally converges/recovers/stops.
+DRAMATIC LAW: Who is affected first → what they want to accomplish → what obstacle or cost the law creates → what action is taken → how the law escalates a second time → what final choice must be made.
 ```
 
-Opening Title 可以弱化戏剧法则，但仍需人物/物件/空间因果。Trailer 必须同时具备两条法则；不能只有普通人抬头、粒子聚集和最终大字。
+Opening Titles can weaken the dramatic law but still require character/object/space causality. Trailers must possess both laws simultaneously; they cannot consist only of ordinary people looking up, particle gathering, and final large text.
 
-禁止每镜增加新法则、粒子从空气随机出现、无边界流体漫溢、魔法爆炸、随机物件变形和“所有东西都漂浮”。同一法则第二次出现时必须扩大影响对象、尺度或代价，而不是换颜色重复。
+Prohibit adding new laws per shot, particles randomly appearing from air, boundary-less fluid overflow, magic explosions, random object deformation, and "everything floating." When a law appears for the second time, expand its affected objects, scale, or cost rather than repeating with a color change.
 
 ### SINGLE_FRAME_SPECTACLE_GATE
 
-V1 至少在三个相隔约 2 秒的定格画面中，无需对白就能看懂“不可能之处”；异常至少改变三类对象，例如建筑/地面、液体/光线、布料/尘埃/人群反应。每次完整揭示同时存在前景人物/建筑、中景法则作用和远景巨型尺度锚。
+In V1, the "impossible aspect" must be understandable without dialogue within at least three freeze-frames spaced about 2 seconds apart; anomalies must alter at least three categories of objects—for example, buildings/ground, liquids/light, fabric/dust/crowd reactions. Each full revelation must simultaneously feature foreground characters/buildings, mid-ground law action, and background giant-scale anchors.
 
-只发生在镜子、记忆、提前几秒动作或心理暗示中的异常更偏剧情悬念，应改走电影叙事。
+Anomalies occurring only in mirrors, memories, actions a few seconds early, or psychological suggestions lean more toward plot suspense and should switch to film narrative.
 
-## 3. 已验证视觉语言
+## 3. Verified Visual Language
 
-### V1 写实巨型异象
-
-```text
-70 毫米大画幅电影质感、真实人物和真实城市布景，采用传统光学合成与高级实拍特效感。画面不能像游戏过场动画或 AI 奇幻壁纸；建筑、人物、衣服、液体、阴影和光线拥有真实重量。异常世界使用深海蓝、银白介质光和自然金色阳光，不使用霓虹科技光；介质在城市、人物和物体表面形成真实焦散、折射、阴影、反射、气流和触感反馈。奇观宏大、尺度清楚，普通人通过可观察的动作承接，不只站立凝视。
-```
-
-验证母体链：
+### V1 Realistic Giant Anomalies
 
 ```text
-正常城市/自然环境与日常动作成立 → 巨型阴影、焦散、反射或气流先扫过道路、墙面、皮肤/布料三类表面 → 相机沿人物视线或环境轴线上仰/横移，第一次完整揭示巨型介质/天体/生物与城市比例 → 空/实心巨字横跨异象，建筑和巨物分别从字前后经过 → 法则作用到第二种介质/地点，连续液体、漂浮物、布料和人物触感共同反馈 → 人物采取行动并暴露代价 → 相机沿法则路径稳定穿越/升降，进入最大纵深 → 穿过介质表面、建筑空腔或巨物遮挡，最终片名、人物决定和奇观共同成立。
+70mm large-format film texture, real people and real city sets, using traditional optical compositing and advanced practical effects feel. The image cannot look like game cutscenes or AI fantasy wallpapers; buildings, people, clothes, liquids, shadows, and light possess real weight. The anomalous world uses deep-sea blue, silver-white medium light, and natural golden sunlight—not neon tech light; media forms real caustics, refractions, shadows, reflections, airflow, and tactile feedback on city, person, and object surfaces. Spectacles are grand with clear scale; ordinary people engage through observable actions, not just standing and gazing.
 ```
 
-### V2 手工微缩奇幻
+Validation Mother Chain:
 
 ```text
-微缩模型摄影 × 奇幻电影 Opening Title × 真实电影微距摄影；所有场景像被真实摄影机拍摄的精致手工世界，不是动画，不是 CG 游戏。使用深古铜、旧羊皮纸米色、灰石、深绿色玻璃和暖金色光；夜空、月光、雾为蓝灰冷光，蜡烛、壁灯和火光为暖光，形成自然冷暖分离。模型具有磨损石墙、木纹、尘埃、旧书、铜件和胶水边的使用痕迹，但不破败、不恐怖。粒子只从地图、书页或材料纹理升起，装配道路、建筑、轨道、人物模型和符号后回到可见材料。
+Normal city/natural environment and daily actions are established → giant shadows, caustics, reflections, or airflow sweep over roads, walls, skin/fabric surfaces of three types → camera tilts up or pans horizontally along character line-of-sight or environmental axes, first fully revealing the scale ratio between giant media/celestial bodies/creatures and the city → empty/solid giant text spans the anomaly, with buildings and mega-objects passing before and after the text respectively → law acts on a second medium/location, continuous liquids, floating objects, fabric, and character tactile feedback jointly respond → characters take action and expose costs → camera stably traverses/ascends along the law's path, entering maximum depth → passes through media surfaces, building cavities, or mega-object occlusions, finally establishing the title, character decisions, and spectacle together.
 ```
 
-验证母体链：
+### V2 Handcrafted Miniature Fantasy
 
 ```text
-俯视真实桌面/地图/书页 → 纸纹、墨线、木屑或金属粉从可见材料升起 → 60–160 个可辨粒子沿纹理聚成道路、书、建筑、轨道和人物模型 → 摄影机下降进入模型，浅景深从前景部件交换到后景建筑 → 书页翻转、羽毛笔划过、模型转台、光束切割或有来源烟雾完成硬转场 → 冷色夜空与暖烛光/机械光建立第二地点 → 主角模型沿明确路径行动，一片局部黑暗/能量改变任务并回收 → 模型内部、森林、桥梁或建筑出现更大尺度/代价 → 所有材料重组为完整模型海报，极窄重字或古典衬线从模型阴影显影并锁定。
+Miniature model photography × fantasy film Opening Title × real film macro photography; all scenes look like exquisite handmade worlds shot with real cameras—not animation, not CG games. Use deep bronze, old parchment beige, gray stone, dark green glass, and warm golden light; night sky, moonlight, and fog are cool blue-gray light, while candles, wall lamps, and firelight are warm light, forming natural cool-warm separation. Models show wear on stone walls, wood grain, dust, old books, copper parts, and glue edges, but are not dilapidated or horrific. Particles rise only from maps, book pages, or material textures, then return to visible materials after assembling roads, buildings, tracks, character models, and symbols.
 ```
 
-每镜至少出现模型边缘、接触影、尘埃、浅景深、胶水/磨损、真实灯光中的三项。禁止完整全息真人、光滑游戏角色和无材质的数字城堡。
-
-### V3 复古硬科幻空间
+Validation Mother Chain:
 
 ```text
-70 年代航天机构极简档案海报、写实硬科幻片头、复古工程蓝图印刷、现代极简留白动态图形、宇宙粒子流和低噪胶片扫描质感。以深空纯黑大面积留白为基底，使用冰蓝冷调强调色和浅米泛黄牛皮纸薄纹理；星体观测照片、工程图、手绘引力轨道、少量任务档案、宇航剪影与真实机械物件分层出现。氛围宏大、硬核、空旷、静谧、克制，并保留一点航天纪实的人性温度；不做太空 MV、迪斯科、恐怖、伪控制面板和堆满画面的数据墙。
+Overhead view of real desk/map/book page → paper texture, ink lines, wood shavings, or metal powder rise from visible materials → 60–160 distinguishable particles gather along textures to form roads, books, buildings, tracks, and character models → camera descends into the model, shallow depth of field exchanges from foreground components to background architecture → page flips, feather pen strokes, model turntables, beam cuts, or sourced smoke complete hard transitions → cool night sky and warm candle/mechanical light establish a second location → protagonist model acts along a clear path, a localized darkness/energy changes the mission and recovers it → larger scale/cost appears inside the model, forest, bridge, or building → all materials reorganize into a complete model poster, with extremely narrow heavy text or classical serif emerging from model shadows and locking in.
 ```
 
-验证母体链：
+At least three of the following must appear per shot: model edges, contact shadows, dust, shallow depth of field, glue/wear, and real lighting. Prohibit complete holographic real humans, smooth game characters, and digital castles without material.
+
+### V3 Retro Hard Sci-Fi Space
 
 ```text
-纯黑深空和 60% 左右留白 → 一个真实机械物件/唱片/观测装置进入，旋转或开合形成圆形/几何入口 → 工程图、星体照片和牛皮档案少量滑入并产生真实层间阴影 → 冰蓝粒子只沿既有轨道牵引照片和星图 → 纸面沿中线折叠、照片边缘粒子化或镜头穿入天体照片进入更深空间 → 几何通道、档案舱、引力网格或多维结构打开，人物剪影作为尺度锚并采取行动 → 一束粒子直线、仪器光阑或标题真实笔画切割空间 → 天体、通道、人物、档案和宽体工程字在巨大纵深中共同锁定。
+1970s space agency minimalist archive posters, realistic hard sci-fi opening titles, retro engineering blueprint prints, modern minimalist white-space dynamic graphics, cosmic particle flows, and low-noise film scan textures. Use deep-space pure black as the base for large areas of negative space, with ice-blue cool-tone accent colors and light beige yellowed kraft paper thin texture; star observation photos, engineering drawings, hand-drawn gravity orbits, a few mission archives, astronaut silhouettes, and real mechanical objects appear in layers. The atmosphere is grand, hardcore, empty, quiet, restrained, and retains a bit of human warmth from space documentation; do not create space music videos, disco, horror, fake control panels, or data walls filling the screen.
 ```
 
-V3 的人物以真实剪影、宇航服局部、头盔反射或单个完整真人为主；禁止批量生成透明全息人物站成一排，避免游戏 CG 和发布会大屏感。
+Validation Mother Chain:
 
-## 4. 按 OUTPUT_MODE 安排 15 秒
+```text
+Pure black deep space and about 60% negative space → one real mechanical object/record/disc/observation device enters, rotating or opening/closing to form a circular/geometric entrance → engineering drawings, star photos, and kraft archives slide in slightly with real inter-layer shadows → ice-blue particles only pull along existing orbits to drag photos and star charts → paper folds along the centerline, photo edges particleize, or lens penetrates star photos into deeper space → geometric channels, archive bays, gravity grids, or multi-dimensional structures open, character silhouettes act as scale anchors and take action → a beam of particles in a straight line, instrument aperture, or title real strokes cut space → celestial bodies, channels, characters, archives, and wide-body engineering text lock together in massive depth.
+```
+
+V3 characters are primarily real silhouettes, partial astronaut suits, helmet reflections, or single complete real humans; prohibit mass-generating transparent holographic characters standing in a row, avoiding game CG and press conference large-screen feels.
+
+## 4. Arrange 15 Seconds According to OUTPUT_MODE
 
 ### `opening_title`
 
-使用 5–8 个主要状态、0–3 个短插入；文字严格按用户确认的 `TEXT_CONTENT_MODE`。
+Use 5–8 main states and 0–3 short inserts; text strictly follows user-confirmed `TEXT_CONTENT_MODE`.
 
 ```text
-材料/正常世界建立 → 法则前兆 → 第一次完整揭示与第一人物/主题卡 → 第二空间和第二卡 → 无文字最大穿越/装配 → 法则回收或世界重组 → 最终片名海报
+Material/normal world establishment → law precursor → first full revelation with first character/theme card → second space and second card → maximum traversal/assembling without text → law recovery or world reorganization → final title poster
 ```
 
-卡司/署名可以主导结构，但每组文字仍需与一个新的尺度、材质和可见动作结合。
+Cast/credits can dominate structure, but each group of text still needs to combine with a new scale, material, and visible action.
 
 ### `single_clip_trailer`
 
-使用 7–9 个主要镜头、1–3 个短插入；文字严格按用户确认的 `TEXT_CONTENT_MODE`：
+Use 7–9 main shots and 1–3 short inserts; text strictly follows user-confirmed `TEXT_CONTENT_MODE`:
 
-1. `0.0–1.3s｜正常规则`：具体人物/物件正在完成任务，不能只拍空世界。
-2. `1.3–2.7s｜异常前兆`：法则先影响三类表面/物件；命题短句进入。
-3. `2.7–4.4s｜首次揭示`：完整奇观与主角卡同框，建立尺度。
-4. `4.4–6.0s｜阻碍/同伴`：人物行动受阻，第二角色或职责卡进入。
-5. `6.0–7.8s｜法则第二作用`：换地点/介质/模型区域，影响扩大并出现代价。
-6. `7.8–9.5s｜行动`：主角进入、启动、追随、修复、封闭、释放或保护某物；不是继续观看。
-7. `9.5–11.5s｜最大穿越`：进入介质内部、模型深层或多维空间；用 1–3 个短证据插入提高节奏。
-8. `11.5–13.2s｜选择/悬念`：奇观导致必须选择的结果，片名机制开始汇聚但仍有行动。
-9. `13.2–15.0s｜最终片名`：片名稳定约 1.4–1.8 秒，人物、法则和世界仍自然运动。
+1. `0.0–1.3s｜Normal Rules`: Specific people/objects are completing tasks; do not just shoot an empty world.
+2. `1.3–2.7s｜Anomaly Precursor`: Law affects three types of surfaces/objects first; proposition short sentences enter.
+3. `2.7–4.4s｜First Revelation`: Full spectacle and protagonist card appear together, establishing scale.
+4. `4.4–6.0s｜Obstacle/Companion`: Character action is hindered; second character or duty card enters.
+5. `6.0–7.8s｜Law Second Action`: Change location/media/model area, expand impact and show cost.
+6. `7.8–9.5s｜Action`: Protagonist enters, starts, follows, repairs, seals, releases, or protects something; not continuing to watch.
+7. `9.5–11.5s｜Maximum Traversal`: Enter media interior, model deep layers, or multi-dimensional space; use 1–3 short evidence inserts to increase rhythm.
+8. `11.5–13.2s｜Choice/Suspense`: Spectacle leads to a result requiring choice; title mechanism begins converging but action remains.
+9. `13.2–15.0s｜Final Title`: Title stabilizes for about 1.4–1.8 seconds; characters, laws, and world still move naturally.
 
-基础卡司使用片名、导演卡和 2–3 张角色姓名+职责主副标题；只有 `basic_cast_plus_hook` 才加入一条与异常法则直接对应的已确认钩子。不能用伪坐标、伪任务编号或临时史诗短句填充。
+Basic cast uses title, director card, and 2–3 character name + duty main/subtitles; only `basic_cast_plus_hook` adds one confirmed hook directly corresponding to the anomalous law. Do not fill with fake coordinates, fake task numbers, or temporary epic short sentences.
 
-## 5. 场景、尺度与材质证据
+## 5. Scene, Scale, and Material Evidence
 
-- 至少 5 个一眼不同的尺度/介质区域：正常世界、第一次揭示、第二作用地点、人物行动区域、介质/模型/通道内部、最终海报空间可按项目组合。
-- 相邻区域在尺度、光色、介质、相机高度、前景锚、人物动作中改变至少三项。
-- V1 同时保留前景人物/建筑、中景法则作用和远景尺度锚；影子、焦散、气流、反射、尘埃或接触证明影响。
-- V2 用模型边缘、桌面/书页、浅景深、接触影和真实灯光证明尺度；不能每层同样锐利。
-- V3 保留一个真实尺寸物件或人物作为尺度锚；留白通常不少于 35%，但预告关键状态可为冲突短暂提高信息密度。
-- 只使用一套主材质和一套特效介质，例如石材+水光、羊皮纸+金粒、深空+冰蓝轨道；不混入无关霓虹 HUD、糖果色和梦幻滤镜。
+- At least five distinct scale/medium regions at a glance: normal world, first revelation, second interaction location, character action area, medium/model/channel interior, and final poster space can be combined per project.
+- Adjacent regions must change at least three of the following: scale, light color, medium, camera height, foreground anchor, or character action.
+- V1 simultaneously retains foreground characters/buildings, midground rule application, and background scale anchors; shadows, caustics, airflow, reflections, dust, or contact points prove influence.
+- V2 uses model edges, desk/page surfaces, shallow depth of field, contact shadows, and real lighting to prove scale; not every layer can be equally sharp.
+- V3 retains one real-size object or character as a scale anchor; negative space is typically no less than 35%, but key states in teasers may briefly increase information density due to conflict.
+- Use only one primary material set and one special effect medium, such as stone + water light, parchment + gold flakes, deep space + ice-blue orbit; do not mix in unrelated neon HUDs, candy colors, or dreamy filters.
 
-## 6. Hero effects 与世界反馈
+## 6. Hero effects and world feedback
 
-全片使用 4–6 个观众明显感知的主效果和 8–14 个支撑反馈；它们必须都服从同一物理法则。
+- The entire film uses 4–6 main effects clearly perceived by the audience and 8–14 supporting feedback elements; they must all obey the same physical laws.
 
-可用主效果：
+Available main effects:
 
-- 巨型阴影/焦散先行，随后揭示不可能介质或天体。
-- 连续液体或物质逆重力汇聚，人物和建筑保持正常规则。
-- 真实材料粒子沿纹理装配出模型道路/建筑/角色，再局部解体回收。
-- 相机穿过水面、书页字腔、建筑空腔、照片视界、光阑或黑洞入口进入新尺度。
-- 巨型生物/天体/机械结构以真实质量移动，产生遮挡、影子、气流和环境响应。
-- 模型舞台/档案舱/多维通道机械打开，露出比外部更大的内部空间。
-- 空/实心巨字与世界形成前后景，现象从字腔内部经过。
-- 局部黑暗、能量、光束或粒子路径触发人物行动并在结果后回收。
+- Giant shadows/caustics appear first, followed by the revelation of impossible mediums or celestial bodies.
+- Continuous liquids or substances converge against gravity while characters and buildings remain under normal rules.
+- Real material particles assemble along textures to form model roads/buildings/characters, then partially disassemble for recycling.
+- The camera passes through water surfaces, book page cavities, building voids, photo horizons, apertures, or black hole entrances to enter new scales.
+- Giant creatures/celestial bodies/mechanical structures move with real mass, producing occlusion, shadows, airflow, and environmental responses.
+- Model stages/archive capsules/multi-dimensional channels mechanically open to reveal interiors larger than the exterior.
+- Empty or solid giant letters form foreground/background with the world; phenomena pass through letter cavities.
+- Local darkness, energy, light beams, or particle paths trigger character actions and are recycled after results.
 
-支撑反馈：介质焦散、折射边缘、空气尘粒、布料/纸张受力、接触影、桌面震动、金属高光、浅景深交换、星尘拖尾、灯光扫过、机械联动、远景人群/模型反应、反射变化、真实运动模糊。
+Supporting feedback: medium caustics, refractive edges, air dust particles, fabric/paper stress, contact shadows, desk vibrations, metal highlights, shallow depth-of-field swaps, star-dust trails, light sweeps, mechanical linkages, distant crowd/model reactions, reflection changes, real motion blur.
 
-颗粒、调色、普通阴影和“史诗感”不算主效果。每个主镜头写一个主效果和 2–3 个与之接触的支撑反馈。
+- Grain, color grading, ordinary shadows, and "epic feel" do not count as main effects. Write one main effect and 2–3 supporting feedback elements touching it for each main shot.
 
-## 7. 相机与转场
+## 7. Camera and Transitions
 
-- V1：低机位仰拍、广角横移、跟随人物/介质、受控升降和宏大航拍；运动必须揭示新尺度或人物行动。
-- V2：35/50/70mm 微距感，俯视下降、贴地跟随、穿过书架/模型、焦点从前景部件交换到远处建筑。
-- V3：沿粒子轨道横移、穿过圆形机械/照片/黑洞/档案舱、从二维工程面进入三维通道；不持续旋转和无尽虚拟飞行。
-- 预告普通状态约 0.8–2.0 秒，短插入 0.25–0.65 秒；Opening Title 可略放宽阅读，但不连续慢推。
-- 转场优先使用世界法则：水滴覆盖、书页翻转、机械光阑闭合、巨物遮挡、照片视界穿越、粒子直线切割、标题笔画扩张和形状匹配。
-- 每个转场写来源、覆盖/切点、下一镜继承的方向/形状/颜色/速度/声音以及新落点；禁止粒子万能擦屏。
+- V1: Low-angle shots, wide-angle pans, following characters/mediums, controlled vertical movements, and grand aerial views; motion must reveal new scales or character actions.
+- V2: 35/50/70mm macro feel, top-down descents, ground-level following, passing through bookshelves/models, focus swapping from foreground components to distant buildings.
+- V3: Pans along particle orbits, passing through circular mechanics/photos/black holes/archive capsules, entering 3D channels from 2D engineering planes; no continuous rotation or endless virtual flight.
+- Teasers show normal states for about 0.8–2.0 seconds and short inserts for 0.25–0.65 seconds; Opening Titles may slightly relax reading time but not with continuous slow pushes.
+- Prioritize world laws for transitions: water droplet coverage, page flips, mechanical aperture closures, giant object occlusion, photo horizon crossings, straight-line particle cuts, title stroke expansions, and shape matching.
+- For each transition, write the source, cover/cut point, next shot's inherited direction/shape/color/speed/sound, and new landing point; prohibit universal particle screen wipes.
 
-## 8. 巨型文字和角色卡
+## 8. Giant Text and Character Cards
 
-按 `typography-and-credits.md` 使用 Display A、Display B 和 Utility；巨型字不是唯一模板。
+- Use Display A, Display B, and Utility per `typography-and-credits.md`; giant text is not the only template.
 
-- Hero 文字可占 45%–80%，角色卡/身份卡约 18%–45%，最终片名按构图约 50%–80%。
-- V1 可用高对比空心/实心衬线与较窄角色卡对比；V2 可用极窄重型 Hero、古典衬线角色卡与克制铭文小层；V3 可用宽体工程 Hero、粗衬线/线框卖点和等宽 Utility。
-- 预告至少三种文字过程：空间遮挡显影/模型阴影显影、来源粒子沿准确轮廓构建、标题笔画/字腔进入新空间或空实心材质交换。
-- 文字先完整可读，再允许巨物、建筑、水流、模型或星体短暂从前后经过；不能一出现就被大面积遮住。
-- 人物不触碰、不观察、不操控卡司文字；标题不是魔法道具。字母不随机飞散、逐个乱转和变形。
-- 白名单外不生成伪咒语、坐标、任务编号、档案正文、品牌和 UI。
+- Hero text can occupy 45%–80%, character cards/identity cards about 18%–45%, and final titles approximately 50%–80% based on composition.
+- V1 can use high-contrast hollow/solid serifs contrasted with narrower character cards; V2 can use ultra-narrow heavy Hero, classical serif character cards, and restrained inscription small layers; V3 can use wide-body engineering Hero, bold serif/wireframe selling points, and monospace Utility.
+- Teasers must include at least three text processes: spatial occlusion revelation/model shadow revelation, source particles building along accurate contours, title strokes/letter cavities entering new spaces, or empty/solid material swaps.
+- Text must be fully readable first, then allow giant objects, buildings, water flows, models, or celestial bodies to briefly pass in front or behind; it cannot be immediately obscured by large areas upon appearance.
+- Characters do not touch, observe, or manipulate cast text; titles are not magical props. Letters do not randomly scatter, rotate individually, or deform.
+- Do not generate pseudo-incantations, coordinates, task numbers, archive body text, brands, or UI outside the whitelist.
 
-## 9. 特效因果句式
-
-```text
-可见来源 → 可数/可辨材料、液体、光或机械 → 单一路径 → 接触世界/人物/准确文字 → 一个可见结果 → 回收/吸收/停稳。
-```
-
-- 粒子给出大致规模如 60–160 个，并写聚合完成和稳定状态；不要密到像噪声。
-- 液体写连续流向、重力规则、折射、重量和落点；液体不是“粒子流”。
-- 烟雾、黑暗或能量只覆盖局部，结束时恢复主体、世界和文字清楚。
-- 巨型生物/天体运动有质量，以遮挡、影子和气流证明；不攻击、不瞬移、不复制。
-
-## 10. 完整 15 秒音乐与声音
-
-保留案例验证过的音色，只要求完整短曲，不锁死编曲：
+## 9. Special Effects Causality Sentences
 
 ```text
-Music direction：原创 15 秒电影配乐，只选一套气质和 2–4 个音色锚，不规定 BPM、拍号、调性、和弦或逐秒音符。V1 使用低弦、克制铜管、宽阔和声与自然介质声；V2 使用大提琴、木管、钟声和纸木/微型机械质感；V3 使用低沉管风琴、稀疏钢琴、冷弦、微量模拟合成器和唱针/机械质感。开场立即建立可辨识动机，中段随法则第一次与第二次作用形成节奏推进，最大穿越处通过增层或短抽空形成高潮准备，最终片名完成一次清楚高潮并以明确终止音/完整和声收束。具体旋律、节奏、和声和配器由 H3 原创。
-Diegetic layer：从水压、风、石材共鸣、翻页、模型机械、投影/唱片或深空低噪中选 2–4 类，只在可见动作发生时突出，不能盖住 BGM。
+- Visible source → countable/identifiable material, liquid, light, or mechanical → single path → contact with world/characters/accurate text → one visible result → recycle/absorb/stabilize.
 ```
 
-只绑定触发、最大穿越、片名中的 2–3 个同步点；不用连续 trailer boom，也不能只留“清楚余韵”而没有终止句。
+- Particles indicate approximate scale (e.g., 60–160) and write aggregation completion and stable state; do not make them dense like noise.
+- Liquids describe continuous flow, gravity rules, refraction, weight, and landing points; liquids are not "particle streams."
+- Smoke, darkness, or energy cover only local areas; upon ending, the main subject, world, and text remain clear.
+- Giant creatures/celestial bodies move with mass, proven by occlusion, shadows, and airflow; they do not attack, teleport, or replicate.
 
-## 11. 最低检查
+## 10. Complete 15-Second Music and Sound
 
-- 是否只选一个底盘、一条物理法则；预告是否还有一条清楚戏剧法则？
-- 写实异象是否通过三个定格的奇观 Gate，并影响至少三类对象？
-- 是否完整继承所选 V1/V2/V3 母体链，而不是只写“史诗、粒子、电影感”？
-- 预告是否有 7–9 个镜头、人物行动、代价和未解决选择；片头是否有 5–8 个状态；文字是否严格匹配 `TEXT_CONTENT_MODE`？
-- 是否有至少 5 个尺度/介质区域、4–6 个 Hero effects 和 8–14 个支撑反馈？
-- 写实要求是否增强奇观的材质和反馈，而没有误删科幻、巨构、粒子与空间穿越？
-- V3 是否避免全息人物排队、伪 UI 数据墙和游戏 CG；V2 是否保持真实模型证据？
-- 巨型标题是否与世界共享前中后景；角色卡是否使用不同字体角色，不是全片同一个巨字？
-- 最后 5 秒是否仍有法则升级、人物选择和空间变化；最终片名是否只稳定合理时长？
-- 音乐是否有动机、推进、高潮和明确结束，而非长音、低频和环境声拼接？
+- Retain verified timbres from case studies, requiring only complete short pieces without locking arrangements:
+
+```text
+Music direction: Original 15-second film score selecting one mood and 2–4 timbre anchors, without specifying BPM, time signature, key, chords, or second-by-second notes. V1 uses low strings, restrained brass, wide harmonies, and natural medium sounds; V2 uses cello, woodwinds, bells, and paper-wood/micro-mechanical textures; V3 uses deep pipe organs, sparse pianos, cold strings, minimal analog synths, and vinyl/mechanical textures. Establish an identifiable motif immediately at the start, progress rhythmically with the first and second interactions of the laws in the middle, prepare for a climax through layering or brief emptying at maximum crossings, complete one clear climax with the final title, and conclude with a definitive ending note/full harmony. Specific melodies, rhythms, harmonies, and instrumentation are created by H3.
+Diegetic layer: Select 2–4 categories from water pressure, wind, stone resonance, page turning, model mechanics, projection/records, or deep-space low noise; highlight only during visible actions and never cover the BGM.
+```
+
+- Bind only to triggers, maximum crossings, and 2–3 sync points in the title; do not use continuous trailer booms, nor leave only "clear reverberation" without a concluding sentence.
+
+## 11. Minimum Checks
+
+- Did you select only one chassis and one physical law? Is there still a clear dramatic law in the teaser?
+- Do realistic anomalies pass through three frozen wonder Gates and affect at least three types of objects?
+- Did you fully inherit the selected V1/V2/V3 parent chain instead of just writing "epic, particle, cinematic feel"?
+- Does the teaser have 7–9 shots, character actions, costs, and unresolved choices? Does the opening title have 5–8 states? Is text strictly matching `TEXT_CONTENT_MODE`?
+- Are there at least 5 scales/media regions, 4–6 Hero effects, and 8–14 supporting feedback elements?
+- Does the realism requirement enhance the spectacle's materials and feedback without mistakenly removing sci-fi, megastructures, particles, and spatial traversal?
+- Does V3 avoid holographic character queues, fake UI data walls, and game CG? Does V2 maintain evidence of real models?
+- Do giant titles share foreground, midground, and background with the world? Do character cards use different fonts for characters, rather than using one giant font throughout the entire film?
+- Are law upgrades, character choices, and spatial changes still present in the final 5 seconds? Is the final title only stable for a reasonable duration?
+- Does the music have motivation, progression, climax, and a clear ending, rather than consisting of long tones, low frequencies, and spliced ambient sounds?

@@ -8,17 +8,17 @@ For subtle micro-expression videos from a still image, default to a single conti
 
 Default single-shot wording:
 
-- 默认全程单镜头，一镜到底。
-- 默认不切镜，不换景别，不转场，不插入反打，不改变机位。
-- 默认保持原图特写构图，只允许面部、眼神、呼吸、头颈和必要的轻微身体微动。
+- Default: single-shot throughout, one continuous take.
+- Default: no cuts, no changes in shot size, no transitions, no reverse angles inserted, and no camera position changes.
+- Default: maintain the original close-up composition; only allow facial expressions, eye contact, breathing, head/neck movement, and necessary slight body movements.
 
 Override rule:
 
-- 如果用户明确要求镜头变化、运镜、切镜、反打、转场、多镜头，或任务本身明显需要镜头变化来完成表演表达，可以设计镜头变化。
-- 发生镜头变化时，必须说明每个镜头的新信息：新的情绪阶段、新的视线关系、新的身体反应、新的空间关系或新的叙事反馈。
-- 不要为了凑时长而切镜；镜头变化必须服务表演。
+- If the user explicitly requests camera changes, camera movement, cuts, reverse angles, transitions, or multiple shots, or if the task itself clearly requires camera changes to convey performance expression, design camera changes accordingly.
+- When camera changes occur, must specify new information for each shot: new emotional stage, new gaze relationships, new body reactions, new spatial relationships, or new narrative feedback.
+- Do not cut shots merely to fill time; camera changes must serve the performance.
 
-When using one shot, do not write `镜头1 / 镜头2 / 镜头3`; write time beats inside the same shot: 起始状态 → 微泄露 → 压回 → 收束. When using multiple shots, clearly state why each shot change is needed for the performance.
+When using one shot, do not write `Shot 1 / Shot 2 / Shot 3`; write time beats inside the same shot: initial state → micro-expression leak → suppression → resolution. When using multiple shots, clearly state why each shot change is needed for the performance.
 
 ## 2. Emotion polarity lock
 
@@ -26,10 +26,10 @@ Before generating video, identify the target emotional polarity and protect it.
 
 Examples:
 
-- 失恋却冷静 = grief + composure + numb clarity. It is not relief, not forgiveness, not gentle happiness, not a bittersweet smile.
-- 爱而不得 = longing + restraint. It is not flirtation or shy sweetness unless requested.
-- 强装镇定 = anxiety or sadness behind control. It is not confidence.
-- 笑着崩溃 = smile as failing mask. The smile must break or become unstable; it is not warm joy.
+- Heartbreak but calm = grief + composure + numb clarity. It is not relief, not forgiveness, not gentle happiness, not a bittersweet smile.
+- Unrequited love = longing + restraint. It is not flirtation or shy sweetness unless requested.
+- Pretending to be calm = anxiety or sadness behind control. It is not confidence.
+- Collapsing while smiling = smile as a failing mask. The smile must break or become unstable; it is not warm joy.
 
 If the target contains grief, breakup, loss, betrayal, regret, numbness, or restraint, never let the ending drift into warmth, relief, or smiling unless the user explicitly asks.
 
@@ -39,26 +39,26 @@ Mouth wording is high-risk because video models often convert ambiguous mouth-co
 
 Avoid these phrases for grief/restraint unless the user wants a smile:
 
-- 嘴角撑住
-- 温和
-- 体面微笑
-- 苦笑
-- 淡淡笑
-- 礼貌笑
-- 释然
-- 嘴角微微上扬
+- Chin held steady
+- Gentle
+- Dignified smile
+- Bitter smile
+- Faint smile
+- Polite smile
+- Relief
+- Corners of the mouth slightly raised
 - smile, slight smile, gentle smile, soft smile, bittersweet smile
 
 Safer replacements:
 
-- 唇线维持平直
-- 嘴角不上扬
-- 嘴角不笑也不明显下垂
-- 口周肌肉轻微收紧后恢复中性
-- 下颌一侧轻轻绷住
-- 双唇保持闭合，只有极轻的压力变化
+- Lip line remains straight
+- Corners of the mouth do not rise
+- Corners of the mouth neither smile nor droop noticeably
+- Perioral muscles slightly tighten then return to neutral
+- One side of the jaw gently tensed
+- Lips remain closed with only very slight pressure changes
 
-For loss/grief prompts, explicitly state: `嘴角全程不上扬，不出现微笑、苦笑、释然笑或礼貌笑。`
+For loss/grief prompts, explicitly state: `Corners of the mouth must not rise throughout; no smiling, bitter smiles, relieved smiles, or polite smiles should appear.`
 
 ## 4. Micro-expression timing structure
 
@@ -77,9 +77,9 @@ Use negative guidance only for real risks, but include it when converting to vid
 
 For restrained breakup prompts, include:
 
-- 不哭，不流泪，不皱眉，不张嘴，不微笑。
-- 不切镜，不转场，不改变脸型、发型、服装、背景。
-- 不出现明显戏剧化动作，不低头崩溃，不摇头。
+- No crying, no tears, no furrowed brows, no open mouth, no smiling.
+- No cuts, no transitions, no changes to face shape, hairstyle, clothing, or background.
+- No obvious dramatic actions, no collapsing by lowering the head, no shaking the head.
 
 ## 6. Pre-generation self-check
 

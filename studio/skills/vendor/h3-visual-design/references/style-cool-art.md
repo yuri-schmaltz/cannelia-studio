@@ -1,19 +1,19 @@
-# 炫酷艺术风｜H3 融合执行规则
+# Cool Art Style | H3 Fusion Execution Rules
 
-只在用户选择“炫酷艺术风”，或参考明确要求折射塑料、像素故障、主体驱动变形字体、高密度赛事海报、暗黑扫描裂变时读取。本风格固定把四类机制融合成同一套视觉 DNA；13–15 秒按顺序完整呈现五个连续状态，不提供风格底盘分支选择。
+Read only when the user selects "Cool Art Style," or when explicitly requested for refracted plastic, pixel glitch, subject-driven distorted typography, high-density event posters, or dark scan fission. This style fixedly fuses four mechanisms into a single visual DNA; it fully presents five consecutive states in sequence over 13–15 seconds and does not offer style chassis branch selection.
 
-融合不是同时堆四套滤镜。让同一组材质、字体、信号线和主体关系连续变形：`透明折痕 → 字体拼贴格/弧形场 → 3D 字块与事件海报 → 暗黑扫描裂变 → 融合终版海报`。
+Fusion is not stacking four sets of filters simultaneously. Let the same group of materials, typography, signal lines, and subject relationships deform continuously: `transparent crease → typography collage grid/arc field → 3D text blocks with event posters → dark scan fission → final fused poster`.
 
-## 导航
+## Navigation
 
-- 第 1–2 节：锁定全片共用的材质、色盘、字体与图形角色。
-- 第 3–4 节：统一变形主线和 15 秒固定状态。
-- 第 5–7 节：时长适配、原片权限、声音与最终 Prompt 锁定块。
-- 第 8–9 节：派单检查与用户参考转译。
+- Sections 1–2: Lock in materials, color palettes, typography, and graphic roles shared across the entire film.
+- Sections 3–4: Unify the main deformation thread and the fixed 15-second states.
+- Sections 5–7: Duration adaptation, source clip permissions, audio, and final Prompt lock blocks.
+- Sections 8–9: Order dispatch checks and user reference translation.
 
-## 1. 固定融合 DNA
+## 1. Fixed Fusion DNA
 
-生成 Prompt 前写：
+Write before generating the Prompt:
 
 ```text
 COOL_ART_FUSION = {
@@ -26,123 +26,123 @@ COOL_ART_FUSION = {
 }
 ```
 
-### 材质锚点
+### Material Anchors
 
-- 全片持续保留透明皱褶塑料、磨砂玻璃或银色/虹彩金属中的可见联系；即使进入黑场，折痕高光、透明边缘或 chrome 反射仍要证明它们是同一世界。
-- 折射只让材质后方的字/背景局部位移 1%–3%；不融化主体，不改变 Logo 几何，不破坏中文偏旁和英文拼写。
-- 所有塑料折痕沿 2–4 条固定折线运动；所有金属高光沿同一个主体轮廓或 3D 字块边缘运动，不随机闪烁。
+- Maintain visible connections to transparent crinkled plastic, frosted glass, or silver/iridescent metal throughout the entire film; even when entering black fields, crease highlights, transparent edges, or chrome reflections must prove they belong to the same world.
+- Refraction only causes local displacement of text/background behind the material by 1%–3%; do not melt the subject, alter logo geometry, or disrupt Chinese radicals and English spelling.
+- All plastic creases move along 2–4 fixed crease lines; all metal highlights move along the same subject contour or 3D text block edges, without random flickering.
 
-### 产品主体适配
+### Product Subject Adaptation
 
-当 `subject_type=product`，先把 `PRODUCT_PROTECTED_LAYER` 当作内部渲染检查，再把本风格映射到保护层之外。它不是故事主题、屏幕文案或视觉事件；最终 Prompt 只需一句轻量身份锁，不要反复解释“结构完整”。
+When `subject_type=product`, first treat `PRODUCT_PROTECTED_LAYER` as an internal rendering check, then map this style outside the protection layer. It is not a story theme, screen copy, or visual event; the final Prompt requires only one lightweight identity lock and should not repeatedly explain "structural integrity".
 
-- 透明塑料、磨砂玻璃和折射面只在产品前后景、背景面板或独立载体中显影；不得覆盖成产品材质，也不得改变产品任一分区的透明度。
-- 文字不默认贴在产品旁边：至少建立两块独立空间平面（地面/后墙、玻璃/前景板或海报分栏），让主字沿真实消失点跨平面、形成通道或前后景交换；只有一条辅助字带可以沿产品外轮廓的外侧偏移，始终留出清楚间距。字体与产品保持独立景深，不黏连、不共享轮廓、不互相生成。
-- 3D 字块是由白名单文字构成的独立图形载体，不由产品折叠、切片或拆件形成，也不使用产品结构或负形作为镜头入口。
-- 扫描线、裂隙和颗粒从产品背后、投影、倒影或相邻包装面经过；产品本体只接受源材质允许的光照响应，不出现结构裂变或部件剥离。
-- 建立态与终版保留清楚的主体识别；局部微距只能由镜头裁切画面，不能裁断或重组产品。最多一次短暂遮挡非关键外轮廓，随后产品和文字各自恢复。不要把“结构完整、组件关系、透明度”等保护术语写进文案或标签。
+- Transparent plastic, frosted glass, and refractive surfaces are revealed only in front/back of the product, background panels, or independent carriers; they must not be rendered as the product material itself, nor change the transparency of any product partition.
+- Text is not defaultly placed next to the product: at least establish two independent spatial planes (floor/back wall, glass/foreground panel, or poster columns), allowing main text to cross planes along a real vanishing point, forming channels or foreground/background swaps; only one auxiliary text band may offset along the outer side of the product contour, always leaving clear spacing. Typography and the product maintain independent depth of field, without sticking together, sharing contours, or generating each other.
+- 3D text blocks are independent graphic carriers composed of whitelisted text; they are not formed by folding, slicing, or disassembling the product, nor do they use product structure or negative space as camera entry points.
+- Scan lines, fissures, and grain pass behind the product, through projections, reflections, or adjacent packaging surfaces; the product body accepts only lighting responses allowed by source materials, without structural fission or component separation.
+- Establish clear subject recognition in both initial and final states; local macro shots can only crop the frame via camera, not cut or reassemble the product. At most one brief occlusion of non-critical outer contours is allowed, after which the product and text each recover. Do not write protection terms like "structural integrity," "component relationships," or "transparency" into copy or labels.
 
-### 统一色盘
+### Unified Color Palette
 
-- 高键阶段：雾白/浅银灰 `#ECEDEE–#F7F7F5` + 石墨黑 `#202124`。
-- 主专色：信号红橙 `#EB3C24–#FF4A16`，承担基线、主标题、扫描和事件海报色场，占新增包装 8%–30%。
-- 微专色：荧光黄绿 `#C7FF2E`，只承担一个真实日期/数字/标签或 2–4 个小标记，占比不超过 5%；没有真实信息时不用。
-- 暗场阶段：黑/炭灰 `#050607–#17191C` + 同一信号红橙；全片只允许一次 0.10–0.25 秒高键反白。
+- High-key phase: Fog white/light silver gray `#ECEDEE–#F7F7F5` + graphite black `#202124`.
+- Primary spot color: Signal red-orange `#EB3C24–#FF4A16`, serving baseline, main titles, scan lines, and event poster color fields, occupying 8%–30% of new packaging.
+- Micro spot color: Fluorescent yellow-green `#C7FF2E`, serving only one real date/number/label or 2–4 small marks, not exceeding 5%; do not use when no real information is present.
+- Dark-field phase: Black/charcoal gray `#050607–#17191C` + same signal red-orange; the entire film allows only one 0.10–0.25 second high-key inversion to white.
 
-本分支覆盖通用“必须颜色反转”的最低交付：高键折射界面进入黑橙赛事海报与暗黑扫描，再回收成高键/暗色并存的终版海报，原片锁定模式只切换新增包装层，不重调原素材。
+This branch covers the minimum delivery for generic "must invert colors": high-key refractive interfaces enter black-orange event posters and dark scans, then are recovered into final posters coexisting with high-key/dark tones; source clip lock mode only switches new packaging layers without re-tuning original assets.
 
-## 2. 固定字体与信息层级
+## 2. Fixed Typography and Information Hierarchy
 
-读取主 Skill 的 `COPY_BRIEF / COPY_DECK / TEXT_WHITELIST`。Display A/B/Utility 必须使用不同文字与语义；同一文字只在自己的角色内跨状态变形。
+Read the main Skill's `COPY_BRIEF / COPY_DECK / TEXT_WHITELIST`. Display A/B/Utility must use different text and semantics; the same text deforms only within its own role across states.
 
 ```text
 TYPE CAST:
-- Display A: [master id]；宽体/高字重模块化几何无衬线或自定义模块方黑；6%–12% 水平切槽；承担折射后景大字、3D 字块六面、黑橙赛事主标题与暗场扫描 Hero。
-- Display B: [不同 secondary id]；同一 neo-grotesk 家族的 Regular / Bold / Condensed / Italic 变化；承担人物穿字、弧形/环形基线、透明信息带和第二海报标题。
-- Utility: [不同 editorial_label ids]；稳定中性无衬线/半等宽；承担磨砂卡、真实功能/日期/参数/队伍/地点/Ticker。
-- Marks: 无文字细网格、红线、3×4/4×4 点阵、折痕高光、像素竖带、真实 Logo 轮廓和少量定位十字。
+- Display A: [master id]; wide-body/high-weight modular geometric sans-serif or custom module square black; 6%–12% horizontal slits; serves refracted background large text, 3D text block six faces, black-orange event main titles, and dark-field scan Hero.
+- Display B: [different secondary id]; variations within the same neo-grotesk family (Regular / Bold / Condensed / Italic); serves character-through-text, arc/circular baseline, transparent information bands, and second poster titles.
+- Utility: [different editorial_label ids]; stable neutral sans-serif/half-width; serves frosted cards, real functions/dates/parameters/teams/locations/Ticker.
+- Marks: No-text fine grids, red lines, 3×4/4×4 dot matrices, crease highlights, pixel vertical bands, real logo contours, and few positioning crosses.
 ```
 
-- 不再默认“超窄粗体 + 编辑衬线/现代宋 + 笔刷手写”。风格统一性来自模块几何主字与 neo-grotesk 宽窄/正斜变化。
-- 中文主标题的水平切槽只发生在笔画内部安全区；完整字先可读，切槽后仍保持偏旁、交叉点和方形重心。
-- 弧形/环形文字使用 Display B 的另一条准确文案，不把 Display A 原句换排版冒充新层级。
-- 微小信息必须真实。没有用户/台词/素材提供的日期、比分、队名、参数、Logo、编号或赛事信息时，删除该槽位，用无文字网格和点阵保持密度；禁止 Lorem ipsum、伪坐标和假 Ticker。
+- No longer default to "ultra-narrow bold + editorial serif/modern Song + brush handwriting." Style unity comes from modular geometry main text and neo-grotesk width/italic variations.
+- Horizontal slits for Chinese main titles occur only within safe stroke areas; complete characters remain readable first, maintaining radicals, intersection points, and square center of gravity even after slitting.
+- Arc/circular text uses a different accurate copy from Display B's other line, not swapping Display A's original sentence for layout to impersonate a new hierarchy.
+- Micro information must be real. When no date, score, team name, parameters, logo, number, or event info is provided by user/dialogue/assets, delete that slot and use no-text grids and dot matrices to maintain density; forbid Lorem ipsum, fake coordinates, and fake Ticker.
 
-### 字体进入空间，而不是粘在主体旁边
+### Typography Enters Space, Not Stuck Next to Subject
 
-炫酷艺术风必须把字体当成可被镜头经过的空间平面，学习音乐短片里“字面就是舞台”的关系：
+Cool Art Style must treat typography as spatial planes that the camera can pass through, learning from music videos where "the text itself is the stage":
 
-- 先让主标题在后墙或地面完整出现，再把同一平面沿一个消失点延伸到另一平面；相机可沿字面、字腔或两块字板之间穿行，字形保持一次完整可读停留。
-- Display B 进入玻璃、透明膜、前景框或侧向海报板，和 Display A 分开基线、尺度与景深；至少一次由后景转前景或由前景退到后景，形成视差和遮挡，不把所有文字贴到产品轮廓线上。
-- 产品只作为空间锚点，文字可以从主体运动方向获得 cue，但不能从产品组件、空洞或负形生成；主体与字块之间保留可见空气层。
-- 文字先读懂再变形：进入 → 完整可读 → 透视/折叠/套印响应 → 回到稳定版面。一个状态只设一个最强运动焦点，其他文字停稳。
+- First let the main title appear fully on the back wall or floor, then extend the same plane along a vanishing point to another plane; the camera can travel through the text surface, text cavity, or between two text boards, with character shape maintaining one full readable pause.
+- Display B enters glass, transparent film, foreground frames, or side poster boards, separated from Display A in baseline, scale, and depth of field; at least once transition from background to foreground or vice versa forms parallax and occlusion, without sticking all text to product contour lines.
+- The product serves only as a spatial anchor; text can gain cues from the subject's motion direction but cannot be generated from product components, voids, or negative space; maintain visible air layers between subject and text blocks.
+- Read text before deforming: enter → fully readable → perspective/folding/overprint response → return to stable layout. One state sets only one strongest motion focus; other text remains still.
 
-## 3. 同一元素的连续变形合同
+## 3. Continuous Deformation Contract for Same Elements
 
-### 折痕 → 拼贴格
+### Crease → Collage Grid
 
-透明塑料先从真实画边铺开，折线交点成为 4×4 或 6×4 网格。人物/场景可使用主体真实局部裁切、Display A/B 的完整字母/汉字和无文字银灰面；不得复制五官或制造多张脸。产品模式的网格只切分文字、背景、反射或独立包装面，并围绕完整产品合并，不切分产品保护层。
+Transparent plastic first spreads from real frame edges; crease intersections become 4×4 or 6×4 grids. Characters/scenes can use subject's real local crops, complete Display A/B letters/Chinese characters, and no-text silver-gray surfaces; do not replicate facial features or create multiple faces. In product mode, grids only partition text, background, reflections, or independent packaging surfaces, merging around the complete product without cutting the product protection layer.
 
-### 拼贴格 → 字母弧线/景深交换
+### Collage Grid → Letter Arcs/Depth-of-Field Swaps
 
-网格沿一个方向合并成完整主体和完整 Display B。Display B 字母/字组随后整体脱离基线，沿人物手势、主体运动方向或完整外轮廓的外侧偏移路径形成 180°–300° 弧形场；字符保持完整。人物可与字体做一次受控前后景交换；产品只与独立字体层交换景深并保持清楚间距，不穿入字形、不与文字黏连，随后字体形成透明信息带。
+Grid merges along one direction into a complete subject and complete Display B. Display B letters/text groups then detach from baseline as a whole, forming 180°–300° arc fields along character gesture, subject motion direction, or outer offset paths of the complete contour; characters remain intact. Characters can perform one controlled foreground/background swap with typography; the product swaps depth of field only with independent text layers while maintaining clear spacing, without entering character shapes or sticking to text, after which typography forms transparent information bands.
 
-### 信息带 → 3D 字块/赛事海报
+### Information Band → 3D Text Block/Event Poster
 
-同一透明信息带收紧成独立 3D 字块的一条边；Display A 的真实笔画与不同白名单短句折成可读六面体。字块旋转 90°–180°，一个面扩张成硬切边，进入黑橙高密度海报。3D 字块与塑料折射共享包装层光路；主体只匹配同一主光方向并保持自己的源材质，不变成金属、玻璃或字块。
+The same transparent information band tightens into one edge of an independent 3D text block; Display A's real strokes and different whitelisted short phrases fold into readable hexahedrons. Text blocks rotate 90°–180°, one face expands into a hard-cut edge, entering black-orange high-density posters. 3D text blocks and plastic refraction share packaging layer light paths; the subject matches only the same main light direction and keeps its own source materials, without becoming metal, glass, or text blocks.
 
-### 赛事色带 → 扫描裂变
+### Event Ribbon → Scanning Fission
 
-环绕主体的信息带在一侧收窄成唯一红橙扫描线；事件海报的主标题退到后景黑场。扫描线经过 Display A 后，让 20–40 条短线沿真实笔画向内聚合；局部红色裂隙/颗粒只出现在主体背后的影子、倒影或相邻包装面，触碰文字时只触发一次 2–4 帧水平像素拉伸，不覆盖或切开主体本体。
+The information ribbon surrounding the subject narrows on one side into a single red-orange scanning line; the main title of the event poster recedes into the black background. After passing Display A, the scanning line causes 20–40 short lines to converge inward along the real strokes; local red fissures/granules appear only in shadows, reflections, or adjacent packaging surfaces behind the subject, and when touching text, trigger only one instance of 2–4 frame horizontal pixel stretch without covering or cutting through the subject itself.
 
-### 裂变颗粒 → 终版折痕
+### Fission Granules → Final Folded Version
 
-裂隙颗粒只沿主体投影或相邻包装面的一侧剥离，随后变成透明塑料膜的银色折痕高光；主体自身始终完整。黑场与雾白面板重新拼成同一张终版海报。最初的红线回到版面基线，3D 字块的一个面变成终版磨砂信息卡。
+Fissure granules peel off only along one side of the subject's projection or adjacent packaging surface, then transform into silver fold highlights on transparent plastic film; the subject itself remains always intact. The black field and fog-white panel are reassembled into the same final poster. The original red line returns to the layout baseline, and one face of the 3D letter block becomes the final matte information card.
 
-## 4. 15 秒固定融合状态
+## 4. 15-Second Fixed Fusion State
 
 ```text
 STATE 1｜0.0–2.6s｜REFRACTIVE REVEAL
-雾白银灰留白；Display A 以柔焦超大后景字出现；透明皱褶塑料在中景显影；磨砂卡与 Utility 在前景锐利建立。唯一红橙细线横穿一次，折痕让后景字局部折射 1%–3%，随后稳定。
+Fog-white silver-gray negative space; Display A appears as a soft-focus oversized background text; transparent wrinkled plastic manifests in the midground; matte card and Utility establish sharply in the foreground. A single red-orange fine line crosses once, folds cause partial refraction of 1%–3% on background text, then stabilize.
 
 STATE 2｜2.6–6.0s｜SUBJECT-RESPONSIVE TYPE MORPH
-折痕交点形成 4×4/6×4 网格，人物/场景真实局部或产品外部包装面与不同 Display B 字组组成拼贴；网格合并恢复完整主体和完整文案。红线转为弧形运动轨道，Display B 沿主体动作或完整外轮廓的外侧偏移路径形成 180°–300° 字体弧线；人物可受控穿字一次，产品只做保持间距的景深交换。
+Fold intersection points form a 4×4/6×4 grid; real local parts of people/scenes or external packaging surfaces of products combine with different Display B text groups to create collages; the merged grid restores the complete subject and full copy. The red line transforms into an arc motion track, and Display B forms 180°–300° font arcs along offset paths outside the subject's action or complete outer contour; people can be controlled to pass through text once, while products only perform depth-of-field swaps maintaining spacing.
 
 STATE 3｜6.0–9.2s｜TYPE BLOCK / EVENT POSTER
-弧形线带收紧为透明信息带并折成 3D 字块边缘；Display A 笔画与白名单短句形成可读六面体，旋转 90°–180°。一个面扩张硬切为黑橙赛事/事件式海报：模块化主标题、中心主体、透明环绕带、真实 Utility 和底部非伪造信息层同时落位，稳定 0.8–1.0 秒。
+The arc ribbon tightens into a transparent information ribbon and folds into the edge of a 3D letter block; Display A strokes and whitelist short phrases form a readable hexahedron, rotating 90°–180°. One face expands and hard-cuts into a black-orange event-style poster: modular main title, central subject, transparent surrounding ribbon, real Utility, and bottom non-forged information layer all align simultaneously, stabilizing for 0.8–1.0 seconds.
 
 STATE 4｜9.2–12.1s｜DARK SCAN FRACTURE
-信息带收成一条红橙扫描线，新增包装层进入炭黑；Display A 由径向短线聚成完整扫描 Hero。短暂高键反白 0.10–0.25 秒后插入一个真实局部微距；主体背后的影子、倒影或相邻包装面出现单侧裂隙光/颗粒并触碰字边，引发一次 2–4 帧像素拉伸后完全复位，主体本体不裂变。
+The information ribbon harvests into a red-orange scanning line; a new packaging layer enters charcoal black; Display A forms a complete scanning Hero from radial short lines. After a brief high-key positive-negative inversion lasting 0.10–0.25 seconds, insert a real local macro shot; shadows, reflections, or adjacent packaging surfaces behind the subject show unilateral fissure light/granules touching text edges, triggering one instance of 2–4 frame pixel stretch before fully resetting, without fissioning the subject itself.
 
 STATE 5｜12.1–15.0s｜FUSED POSTER RESOLVE
-裂隙颗粒转成银色塑料折痕；雾白磨砂面板与黑橙事件面板在同一网格中锁定。中心主体、模块 Display A、弧形/透明带 Display B、真实 Utility、红橙基线和 chrome/塑料材质共同组成终版海报；荧光黄绿只点亮一个真实信息。完整稳定 1.0–1.4 秒后收尾。
+Fissure granules transform into silver plastic folds; fog-white matte panels and black-orange event panels lock within the same grid. The central subject, module Display A, arc/transparent ribbon Display B, real Utility, red-orange baseline, and chrome/plastic materials together compose the final poster; fluorescent yellow-green lights up only one piece of real information. After stabilizing completely for 1.0–1.4 seconds, conclude.
 ```
 
-五个状态必须继承元素：红线贯穿五段；塑料折痕变网格/字块/终版材质；Display A 始终使用同一骨架；主体身份和主光方向不变。不得把每个状态写成独立模板。
+Five states must inherit elements: red line runs through five segments; plastic folds become grid/letter blocks/final materials; Display A always uses the same skeleton; subject identity and main light direction remain unchanged. Do not write each state as an independent template.
 
-## 5. 时长适配
+## 5. Duration Adaptation
 
-- `13–15 秒`：完整执行五个状态。
-- `9–12 秒`：把 STATE 1+2 压成 3 秒，保留 3D 字块/事件海报、扫描裂变和终版，共 4 个状态。
-- `6–8 秒`：折射网格与主体/字体景深交换合并；3D 字块硬切事件海报；扫描裂变直接回到终版，共 3 个状态。
-- `4–5 秒`：前半以折痕网格组出主体/主字，后半让同一字块旋转硬切为带扫描裂隙的融合终版；仍需同时看见塑料/主体字/事件层级/暗红扫描四个 DNA，不逐项展开长段落。
+- `13–15 seconds`: Fully execute all five states.
+- `9–12 seconds`: Compress STATE 1+2 into 3 seconds, retaining 3D letter block/event poster, scanning fission, and final version for a total of four states.
+- `6–8 seconds`: Merge refractive grid with subject/font depth-of-field swaps; hard-cut 3D letter block into event poster; scanning fission directly returns to final version for a total of three states.
+- `4–5 seconds`: First half uses fold grid to compose subject/main text; second half lets the same letter block rotate and hard-cut into a fused final version with scanning fissures; still need to see plastic/subject text/event layers/dark red scanning simultaneously without expanding long paragraphs item by item.
 
-## 6. 原片权限
+## 6. Original Footage Permissions
 
-### 锁定原片，只做包装
+### Lock Original Footage, Only Apply Packaging
 
-- 保持原片镜头、动作、剪辑、色彩、光线和声音；高键/暗场切换只作用新增面板、文字、塑料膜和局部覆盖层。
-- 人物/场景网格只裁切原片同一时刻的真实局部，不复制人物；产品网格不裁切产品保护层。人物穿字只改变字体景深；产品与字体保持间距。裂隙只作用新增包装面、影子或倒影，不改变脸、Logo 或产品结构。
-- 原片没有可用的动作弧线、表面或切点时，用真实画边/剪辑边继承红线与折痕，不重拍主体。
+- Maintain original footage shots, actions, edits, colors, lighting, and sound; high-key/dark-field switches only affect newly added panels, text, plastic film, and partial overlay layers.
+- People/scene grids crop only real local parts from the same moment in original footage, without copying people; product grids do not crop product protective layers. People passing through text only change font depth-of-field; products and fonts maintain spacing. Fissures only affect newly added packaging surfaces, shadows, or reflections, without altering faces, logos, or product structure.
+- When original footage lacks usable action arcs, surfaces, or cut points, inherit red lines and folds using real frame edges/edit boundaries, without reshooting the subject.
 
-### 根据视频二创 / 架空重建
+### Second Creation / Fictional Reconstruction Based on Video
 
-- 可建立统一摄影棚、折射界面、事件海报和暗场，但保持人物、产品、Logo 与事件身份。
-- 相机只做一次低角度/穿字、一次围绕 3D 字块或一次塑料膜前后轻推近；不自动变成 MV 快切。
+- Can establish unified studio, refractive interfaces, event posters, and dark fields, while maintaining people, products, logos, and event identities.
+- Camera performs only one low-angle/pass-through-text shot, one orbit around 3D letter block, or one slight push/pull near plastic film front/back; does not automatically become MV fast cuts.
 
-## 7. 融合声音合同
+## 7. Fusion Sound Contract
 
-读取 `music-direction-library.md` 的炫酷艺术分支。声音也走同一条顺序，不把四套声效同时叠加：
+Read the cool art branch from `music-direction-library.md`. Sound follows the same sequence, not stacking all four sound effects simultaneously:
 
 ```text
 0.0–2.6s: filtered air + one foil/plastic flex + thin glass tick。
@@ -152,9 +152,9 @@ STATE 5｜12.1–15.0s｜FUSED POSTER RESOLVE
 12.1–15.0s: low sub tail + one glass settle tick；all distortion decays before the final hold。
 ```
 
-每个状态遵循：`MATERIAL / SUBJECT CAUSE → TYPE RESPONSE → DEPTH EXCHANGE → FULLY READABLE HOLD → TRANSFER`。主文字稳定可读 0.55–1.2 秒；速度线、纸裂、持续震动、无限切片、连续 glitch bed 和全屏频闪不再是默认动作。
+Each state follows: `MATERIAL / SUBJECT CAUSE → TYPE RESPONSE → DEPTH EXCHANGE → FULLY READABLE HOLD → TRANSFER`. Main text remains stable and readable for 0.55–1.2 seconds; speed lines, paper tears, continuous vibration, infinite slicing, continuous glitch bed, and full-screen strobe are no longer default actions.
 
-## 8. 可直接写入 H3 Prompt 的锁定块
+## 8. Locked Blocks Directly Writable to H3 Prompt
 
 ```text
 COOL ART FUSION LOCK:
@@ -168,22 +168,22 @@ SPACE TYPE RELATION: use at least two independent planes (floor→wall, glass→
 BOUNDARY: exact readable text before/after every deformation; no random data, continuous glitch, generic speed lines, paper tear, full-frame strobe or unrelated effect stack.
 ```
 
-## 9. 派单前检查
+## 9. Pre-Dispatch Checklist
 
-- 13–15 秒是否完整包含折射塑料、主体变形字、3D 字块/事件海报、暗黑扫描裂变和融合终版？
-- 四类机制是否通过同一红线、同一折痕、同一 Display A 骨架和同一主体连续变形，而不是四段模板拼接？
-- 字体是否统一为模块几何主字 + neo-grotesk 宽窄/正斜变化 + 半等宽 Utility，没有退回衬线/手写乱配？
-- Display A/B/Utility 是否使用不同白名单文案；日期、比分、Logo、参数、编号和 Ticker 是否全部真实？
-- 故障是否为一次可计数的折射/竖带/扫描/像素拉伸，并在 2–4 帧内复位？
-- 人物/场景是否通过受控网格与景深交换参与；产品是否只是独立空间锚点，字体是否进入墙/地/玻璃/前景板而不是粘在产品旁边？
-- 产品身份检查是否通过且没有被写成画面主题、屏幕文案或标签；是否没有切产品、拆组件、产品透明化、产品充当镜头入口或与字体融合？
-- 最终融合海报是否稳定 1.0–1.4 秒，所有材质、文字、主体和信息层都有清楚主次？
-- 锁定原片时是否没有改变原镜头、调色、人物、产品和声音？
+- Does 13–15 seconds fully include refractive plastic, deformed subject text, 3D letter block/event poster, dark scanning fission, and fused final version?
+- Do the four mechanisms flow continuously through the same red line, same fold, same Display A skeleton, and same subject deformation, rather than being stitched from four separate templates?
+- Is font unified as modular geometric main text + neo-grotesk wide/narrow/italic variations + monospaced Utility, without reverting to serif/handwritten mismatched pairings?
+- Do Display A/B/Utility use different whitelist copy; are dates, scores, logos, parameters, numbers, and Tickers all authentic?
+- Is glitch a countable refraction/vertical band/scanning/pixel stretch that resets within 2–4 frames?
+- Do people/scenes participate via controlled grids and depth-of-field swaps; are products only independent spatial anchors, and do fonts enter walls/floors/glass/foreground panels instead of sticking beside products?
+- Has product identity check passed without being written as visual theme, screen copy, or labels; no cutting products, disassembling components, making products transparent, using products as camera entrances, or fusing with fonts?
+- Is the final fused poster stable for 1.0–1.4 seconds, with all materials, text, subjects, and information layers having clear hierarchy?
+- When locking original footage, are original shots, color grading, people, products, and sound unchanged?
 
-## 10. 用户参考锚点：只内化机制
+## 10. User Reference Anchors: Internalize Mechanisms Only
 
-- [Ctrend｜科技像素故障塑料折痕反光反射](https://www.xiaohongshu.com/discovery/item/69d59e9c00000000230114ec)：内化雾白银灰底、透明皱褶塑料、磨砂卡、柔焦大字、细网格、红线/红点与短暂竖带错位。
-- [乍见一隅｜字幕用得好，小导变大佬，第二弹](https://www.xiaohongshu.com/discovery/item/66ee76b50000000012010025)：内化网格拼贴合并、完整词拆成字母场、环形/弧形/透视排版、人物层景深交换，以及产品外轮廓保持间距的字体弧线。
-- [高兴品牌｜英雄联盟 LPL 赛事包装](https://www.xiaohongshu.com/discovery/item/68932eb10000000005005822)：内化模块化中文主标题、2D 标题转 3D 字块、金属主体、透明环绕带与高密度真实信息层级。
+- [Ctrend｜Tech Pixel Glitch Plastic Fold Reflection](https://www.xiaohongshu.com/discovery/item/69d59e9c00000000230114ec): Internalize fog-white silver-gray base, transparent wrinkled plastic, matte card, soft-focus large text, fine grid, red line/red dot with brief vertical band misalignment.
+- [Zha Jian Yi Yu｜Good Subtitles Turn Small Directors into Pros, Part Two](https://www.xiaohongshu.com/discovery/item/66ee76b50000000012010025): Internalize grid collage merging, complete words split into letter fields, circular/arc/perspective layout, character layer depth-of-field swaps, and font arcs maintaining spacing outside product contours.
+- [Gao Xing Brand｜League of Legends LPL Event Packaging](https://www.xiaohongshu.com/discovery/item/68932eb10000000005005822): Internalize modular Chinese main titles, 2D title to 3D letter block transformation, metallic subjects, transparent surrounding ribbons, and high-density real information layers.
 
-从用户上传的暗黑 H3 参考中内化径向红线聚字、横向扫描条、中心人物与后景大字、一次黑白反相、局部微距、裂隙光与单侧粒子剥离。所有参考只提供机制和审美校准，不复制其中品牌、人物、Logo、广告卖点、水印或原文案。
+Internalize radial red line gathering text, horizontal scanning bars, central figure with background large text, one black-white inversion, local macro, fissure light, and unilateral particle peeling from dark H3 references uploaded by users. All references provide only mechanisms and aesthetic calibration, without copying brands, people, logos, advertising selling points, watermarks, or original copy.
