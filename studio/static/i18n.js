@@ -233,7 +233,7 @@
       "ui.progress16": "Done (Comfy output recovered)",
       "ui.samplingCount": "Sampling {step}/{max}",
 
-      "ui.btn-cancel-queue": "Cancel queue",
+      "ui.btn-cancel-queue": "Cancel",
       "ui.error-logs-title": "Error logs",
       "ui.btn-copy-error-logs": "Copy logs",
       "ui.cinema-char-lib-hint": "Saved characters — use Add to film to include them.",
@@ -504,7 +504,7 @@
       "vram.anyway": "Generate anyway",
       "vram.cancel": "Cancel",
       "vram.cancelled": "Generation cancelled; change the setting and try again.",
-      "prod.clearErr": "Clear errors",
+      "prod.clearErr": "Clear",
       "prod.clearDone": "Clear history",
       "prod.logs": "Logs",
       "dir.llmClose": "Close",
