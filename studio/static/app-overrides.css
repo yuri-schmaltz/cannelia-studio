@@ -1133,21 +1133,20 @@ html #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan {
 /* Queue toolbar: keep layout and action sizing in one rule group. */
 body.cinema-dock-open #view-studio .queue-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   overflow-x: auto;
-  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
   margin-bottom: 0;
 }
-body.cinema-dock-open #view-studio .queue-toolbar::-webkit-scrollbar { display: none; }
 body.cinema-dock-open #view-studio .queue-toolbar > button {
   white-space: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
+  flex: 0 0 auto;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+html body.cinema-dock-open #view-studio .queue-toolbar > button { padding-inline: 7px !important; }
 html body.cinema-dock-open #view-studio .queue-toolbar > button:not(.hidden),
 html body.cinema-dock-open #view-studio .queue-toolbar > #btn-cinema-produce {
   margin-block: 0;
