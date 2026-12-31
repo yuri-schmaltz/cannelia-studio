@@ -197,7 +197,9 @@
     for (const node of document.querySelectorAll("[data-pl]")) node.textContent = t(node.dataset.pl);
     const select = element("pl-edit-category");
     const selected = select.value;
-    const entries = Object.entries(categories);
+    const entries = Object.entries(categories).sort(([, a], [, b]) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" })
+    );
     select.replaceChildren(...entries.map(([key, label]) => new Option(label, key)));
     if (selected) select.value = selected;
     folders.replaceChildren(...entries.map(([key, label]) => {
