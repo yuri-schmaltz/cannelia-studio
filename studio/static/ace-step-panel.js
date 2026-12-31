@@ -35,31 +35,40 @@
     '    <div class="ace-step-heading"><span id="ace-panel-title" class="ace-step-eyebrow" data-i18n="ace.eyebrow">Soundtrack</span></div>',
     '    <span id="ace-status-badge" class="ace-step-badge" role="status" data-i18n="ace.checking">Checking…</span>',
     '  </header>',
+    '  <div class="ace-step-tabs" role="tablist" aria-label="Soundtrack views">',
+    '    <button id="ace-compose-tab" class="ace-step-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="ace-compose-panel" tabindex="0" data-ace-tab="compose" data-i18n="ace.composeTab">Compose</button>',
+    '    <button id="ace-tracks-tab" class="ace-step-tab" type="button" role="tab" aria-selected="false" aria-controls="ace-tracks-panel" tabindex="-1" data-ace-tab="tracks"><span data-i18n="ace.tracksTab">Tracks</span><span id="ace-tab-job-count" class="ace-step-tab-count">0</span></button>',
+    '  </div>',
     '  <div id="ace-msg" class="ace-step-msg" role="status" aria-live="polite"></div>',
-    '  <section class="ace-step-section ace-step-idea" aria-labelledby="ace-idea-title">',
-    '    <div class="ace-step-section-head"><div><h4 id="ace-idea-title" data-i18n="ace.ideaTitle">Scene idea</h4><p data-i18n="ace.ideaHint">Describe the mood or moment to get a music suggestion.</p></div></div>',
-    '    <label class="ace-step-field" for="ace-desc"><textarea id="ace-desc" rows="2" data-i18n-aria-label="ace.description" data-i18n-placeholder="ace.descriptionPlaceholder"></textarea></label>',
-    '    <div class="ace-step-actions ace-step-idea-actions">',
-    '      <button id="ace-btn-llm" type="button" class="ace-step-btn primary-soft"><span class="ace-step-spark" aria-hidden="true">✦</span> <span data-i18n="ace.suggestPrompt">Suggest prompt</span></button>',
-    '      <button id="ace-btn-refresh" type="button" class="ace-step-btn quiet" data-i18n="ace.refreshStatus">Refresh status</button>',
-    '    </div>',
-    '  </section>',
-    '  <section class="ace-step-section" aria-labelledby="ace-composition-title">',
-    '    <div class="ace-step-section-head"><div><h4 id="ace-composition-title" data-i18n="ace.compositionTitle">Composition</h4><p data-i18n="ace.compositionHint">Use style descriptors, instruments, energy, and progression.</p></div></div>',
-    '    <label class="ace-step-field" for="ace-prompt"><textarea id="ace-prompt" rows="3" data-i18n-aria-label="ace.musicPrompt" data-i18n-placeholder="ace.musicPromptPlaceholder"></textarea></label>',
-    '    <div class="ace-step-grid ace-step-settings">',
-    '      <label class="ace-step-field" for="ace-dur"><span><span data-i18n="ace.duration">Duration</span> <small data-i18n="ace.seconds">seconds</small></span><input id="ace-dur" type="number" min="5" max="360" step="1" value="60"></label>',
-    '      <label class="ace-step-field" for="ace-bpm"><span><span data-i18n="ace.tempo">Tempo</span> <small>BPM</small></span><input id="ace-bpm" type="number" min="30" max="260" step="1" value="90"></label>',
-    '      <label class="ace-step-field" for="ace-key"><span data-i18n="ace.key">Key</span><input id="ace-key" type="text" value="F major" placeholder="F major"></label>',
-    '      <label class="ace-step-field" for="ace-format"><span data-i18n="ace.format">Format</span><select id="ace-format"><option value="wav" data-i18n="ace.wav">WAV · lossless</option><option value="mp3" data-i18n="ace.mp3">MP3 · compact</option><option value="flac" data-i18n="ace.flac">FLAC · lossless</option></select></label>',
-    '    </div>',
-    '    <div class="ace-step-grid ace-step-details-grid">',
-    '      <label class="ace-step-field" for="ace-title"><span data-i18n="ace.trackTitle">Track title</span><input id="ace-title" type="text" data-i18n-placeholder="ace.trackTitlePlaceholder"></label>',
-    '      <label class="ace-step-field" for="ace-lyrics"><span data-i18n="ace.voiceLyrics">Voice / lyrics</span><input id="ace-lyrics" type="text" value="[instrumental]" data-i18n-placeholder="ace.lyricsPlaceholder"></label>',
-    '    </div>',
-    '    <div class="ace-step-generate-row"><p data-i18n="ace.generateHint">Generated tracks will appear in the list and can be played here.</p><button id="ace-btn-gen" type="button" class="ace-step-btn primary"><span aria-hidden="true">♫</span> <span data-i18n="ace.generateMusic">Generate music</span></button></div>',
-    '  </section>',
-    '  <section class="ace-step-tracks" aria-labelledby="ace-tracks-title"><div class="ace-step-tracks-head"><div><h4 id="ace-tracks-title" data-i18n="ace.tracksTitle">Generated tracks</h4><span id="ace-job-count" class="ace-step-count">0</span></div><span class="ace-step-hint" data-i18n="ace.recentLimit">Up to 12 recent tracks</span></div><div id="ace-jobs" class="ace-step-jobs"><div class="ace-step-empty" data-i18n="ace.loadingTracks">Loading tracks…</div></div></section>',
+    '  <div class="ace-step-tab-panels">',
+    '    <section id="ace-compose-panel" class="ace-step-tab-panel" role="tabpanel" aria-labelledby="ace-compose-tab">',
+    '      <section class="ace-step-section ace-step-idea" aria-labelledby="ace-idea-title">',
+    '        <div class="ace-step-section-head"><div><h4 id="ace-idea-title" data-i18n="ace.ideaTitle">Scene idea</h4><p data-i18n="ace.ideaHint">Describe the mood or moment to get a music suggestion.</p></div></div>',
+    '        <label class="ace-step-field" for="ace-desc"><textarea id="ace-desc" rows="2" data-i18n-aria-label="ace.description" data-i18n-placeholder="ace.descriptionPlaceholder"></textarea></label>',
+    '        <div class="ace-step-actions ace-step-idea-actions">',
+    '          <button id="ace-btn-llm" type="button" class="ace-step-btn primary-soft"><span class="ace-step-spark" aria-hidden="true">✦</span> <span data-i18n="ace.suggestPrompt">Suggest prompt</span></button>',
+    '          <button id="ace-btn-refresh" type="button" class="ace-step-btn quiet" data-i18n="ace.refreshStatus">Refresh status</button>',
+    '        </div>',
+    '      </section>',
+    '      <section class="ace-step-section ace-step-composition" aria-labelledby="ace-composition-title">',
+    '        <div class="ace-step-section-head"><div><h4 id="ace-composition-title" data-i18n="ace.compositionTitle">Composition</h4><p data-i18n="ace.compositionHint">Use style descriptors, instruments, energy, and progression.</p></div><button id="ace-btn-gen" type="button" class="ace-step-btn primary"><span aria-hidden="true">♫</span> <span data-i18n="ace.generateMusic">Generate music</span></button></div>',
+    '        <label class="ace-step-field" for="ace-prompt"><textarea id="ace-prompt" rows="3" data-i18n-aria-label="ace.musicPrompt" data-i18n-placeholder="ace.musicPromptPlaceholder"></textarea></label>',
+    '        <div class="ace-step-grid ace-step-settings">',
+    '          <label class="ace-step-field" for="ace-dur"><span><span data-i18n="ace.duration">Duration</span> <small data-i18n="ace.seconds">seconds</small></span><input id="ace-dur" type="number" min="5" max="360" step="1" value="60"></label>',
+    '          <label class="ace-step-field" for="ace-bpm"><span><span data-i18n="ace.tempo">Tempo</span> <small>BPM</small></span><input id="ace-bpm" type="number" min="30" max="260" step="1" value="90"></label>',
+    '          <label class="ace-step-field" for="ace-key"><span data-i18n="ace.key">Key</span><input id="ace-key" type="text" value="F major" placeholder="F major"></label>',
+    '          <label class="ace-step-field" for="ace-format"><span data-i18n="ace.format">Format</span><select id="ace-format"><option value="wav" data-i18n="ace.wav">WAV · lossless</option><option value="mp3" data-i18n="ace.mp3">MP3 · compact</option><option value="flac" data-i18n="ace.flac">FLAC · lossless</option></select></label>',
+    '        </div>',
+    '        <div class="ace-step-grid ace-step-details-grid">',
+    '          <label class="ace-step-field" for="ace-title"><span data-i18n="ace.trackTitle">Track title</span><input id="ace-title" type="text" data-i18n-placeholder="ace.trackTitlePlaceholder"></label>',
+    '          <label class="ace-step-field" for="ace-lyrics"><span data-i18n="ace.voiceLyrics">Voice / lyrics</span><input id="ace-lyrics" type="text" value="[instrumental]" data-i18n-placeholder="ace.lyricsPlaceholder"></label>',
+    '        </div>',
+    '      </section>',
+    '    </section>',
+    '    <section id="ace-tracks-panel" class="ace-step-tab-panel" role="tabpanel" aria-labelledby="ace-tracks-tab" hidden>',
+    '      <section class="ace-step-tracks" aria-labelledby="ace-tracks-title"><div class="ace-step-tracks-head"><div><h4 id="ace-tracks-title" data-i18n="ace.tracksTitle">Generated tracks</h4><span id="ace-job-count" class="ace-step-count">0</span></div><span class="ace-step-hint" data-i18n="ace.recentLimit">Up to 12 recent tracks</span></div><div id="ace-jobs" class="ace-step-jobs"><div class="ace-step-empty" data-i18n="ace.loadingTracks">Loading tracks…</div></div></section>',
+    '    </section>',
+    '  </div>',
     '</div>',
   ].join("\n");
   host.appendChild(drawer);
@@ -69,9 +78,39 @@
   var elMsg = document.getElementById("ace-msg");
   var elJobs = document.getElementById("ace-jobs");
   var elJobCount = document.getElementById("ace-job-count");
+  var elTabJobCount = document.getElementById("ace-tab-job-count");
   var loadingJobs = false;
   var lastJobsSignature = "";
   var msgTimer = 0;
+
+  function selectView(view, focusTab) {
+    var selected = view === "tracks" ? "tracks" : "compose";
+    drawer.querySelectorAll(".ace-step-tab[data-ace-tab]").forEach(function (button) {
+      var active = button.dataset.aceTab === selected;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    document.getElementById("ace-compose-panel").hidden = selected !== "compose";
+    document.getElementById("ace-tracks-panel").hidden = selected !== "tracks";
+    if (selected === "tracks") void loadJobs();
+    if (focusTab) drawer.querySelector('.ace-step-tab[data-ace-tab="' + selected + '"]').focus();
+  }
+
+  drawer.querySelector(".ace-step-tabs").addEventListener("click", function (event) {
+    var tab = event.target.closest(".ace-step-tab[data-ace-tab]");
+    if (tab) selectView(tab.dataset.aceTab, false);
+  });
+  drawer.querySelector(".ace-step-tabs").addEventListener("keydown", function (event) {
+    var current = event.target.closest(".ace-step-tab[data-ace-tab]");
+    if (!current || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    var tabs = [...drawer.querySelectorAll(".ace-step-tab[data-ace-tab]")];
+    var index = tabs.indexOf(current);
+    var nextIndex = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+    event.preventDefault();
+    selectView(tabs[nextIndex].dataset.aceTab, true);
+  });
 
   function setMsg(message, kind) {
     window.clearTimeout(msgTimer);
@@ -202,6 +241,7 @@
       lastJobsSignature = signature;
       elJobs.replaceChildren();
       elJobCount.textContent = String(jobs.length);
+      if (elTabJobCount) elTabJobCount.textContent = String(jobs.length);
       if (!jobs.length) {
         var empty = document.createElement("div");
         empty.className = "ace-step-empty";
@@ -282,6 +322,7 @@
       });
       setMsg(job.warning ? t("trackQueuedWarning", { warning: job.warning }) : t("trackQueued"), job.warning ? "warning" : "success");
       await loadJobs();
+      selectView("tracks", false);
     } catch (error) { setMsg(error.message, "error"); }
     finally { setBusy(button, false); }
   });
