@@ -3543,59 +3543,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   justify-content: space-between;
   gap: 8px;
 }
-button.cinema-fold-toggle {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  border-radius: 8px;
-  padding: 8px 10px;
-}
-button.cinema-fold-toggle:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-.cinema-fold-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-.cinema-fold-chevron {
-  display: inline-block;
-  transition: transform 0.15s ease;
-}
-.cinema-stack.is-collapsed .cinema-fold-chevron {
-  transform: rotate(-90deg);
-}
-.cinema-stack.is-collapsed .cinema-fold-body {
-  display: none;
-}
-.cinema-stack:not(.is-collapsed) .cinema-fold-summary {
-  display: none;
-}
-.cinema-fold-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.cinema-fold-chip {
-  font-size: 0.75rem;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.28);
-  color: var(--text);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cinema-col-head h3,
-.cinema-fold-title {
+.cinema-col-head h3 {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
@@ -3672,7 +3620,7 @@ button.cinema-fold-toggle:hover {
 /* iOS-inspired control system: keeps the warm cinema palette, softens the UI. */
 
 .menu-btn, .btn-secondary, .btn-ghost, .chip, .cta,
-.film-pill, .film-pill-option, .cinema-fold-toggle {
+.film-pill, .film-pill-option {
   transition: transform 150ms ease, background 150ms ease, border-color 150ms ease,
     box-shadow 150ms ease, filter 150ms ease;
 }

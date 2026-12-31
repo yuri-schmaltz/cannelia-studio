@@ -2821,7 +2821,6 @@
           ? tf("cinema.hintCounts", { c: nC, l: nL, s: nS })
           : tt("cinema.hintAssets");
     }
-    syncCinemaFold();
     scheduleCinemaPreview();
   }
 
@@ -2949,87 +2948,28 @@
     void refreshCinemaPreview();
   }
 
-  const CINEMA_FOLD_KEY = "h3-cinema-fold";
+  const CINEMA_ASSET_TAB_KEY = "h3-cinema-asset-tab";
+  const CINEMA_ASSET_TABS = ["characters", "locations", "vehicles", "creatures"];
 
-  function cinemaFoldState() {
-    let stored = {};
+  function setCinemaAssetCategory(key, focus = false) {
+    const selected = CINEMA_ASSET_TABS.includes(key) ? key : "characters";
+    const tablist = $("cinema-library-tabs");
+    if (!tablist) return;
+    tablist.querySelectorAll("[role=tab][data-cinema-category]").forEach((tab) => {
+      const active = tab.dataset.cinemaCategory === selected;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    });
+    $("cinema-asset-stack")?.querySelectorAll(":scope > .cinema-stack[data-fold]").forEach((panel) => {
+      panel.hidden = panel.dataset.fold !== selected;
+    });
     try {
-      stored = JSON.parse(localStorage.getItem(CINEMA_FOLD_KEY) || "{}") || {};
-    } catch {
-      stored = {};
-    }
-    return {
-      characters: stored.characters !== false,
-      creatures: stored.creatures !== false,
-      vehicles: stored.vehicles !== false,
-      locations: stored.locations !== false,
-    };
-  }
-
-  function setCinemaFold(key, open) {
-    const next = cinemaFoldState();
-    next[key] = !!open;
-    try {
-      localStorage.setItem(CINEMA_FOLD_KEY, JSON.stringify(next));
+      localStorage.setItem(CINEMA_ASSET_TAB_KEY, selected);
     } catch {
       /* ignore */
     }
-    syncCinemaFold();
-  }
-
-  function cinemaFoldSummaryHtml(items, emptyLabel) {
-    const chips = (items || [])
-      .map((x) => (x.name || "").trim() || tt("cinema.untitled"))
-      .map((name) => '<span class="cinema-fold-chip">' + htmlEsc(name) + "</span>");
-    if (!chips.length) {
-      return '<span class="muted">' + htmlEsc(emptyLabel) + "</span>";
-    }
-    return chips.join("");
-  }
-
-  function syncCinemaFold() {
-    const fold = cinemaFoldState();
-    const c = ensureCinema();
-    const characters = state.cinemaLibraryView ? cinemaLibraryEntries("character") : (c.characters || []);
-    const creatures = state.cinemaLibraryView ? cinemaLibraryEntries("creature") : (c.creatures || []);
-    const vehicles = state.cinemaLibraryView ? cinemaLibraryEntries("vehicle") : (c.vehicles || []);
-    const locations = state.cinemaLibraryView ? cinemaLibraryEntries("location") : (c.locations || []);
-    const nC = characters.length;
-    const nCr = creatures.length;
-    const nV = vehicles.length;
-    const nL = locations.length;
-    if ($("cinema-char-count")) $("cinema-char-count").textContent = String(nC);
-    if ($("cinema-creature-count")) $("cinema-creature-count").textContent = String(nCr);
-    if ($("cinema-vehicle-count")) $("cinema-vehicle-count").textContent = String(nV);
-    if ($("cinema-loc-count")) $("cinema-loc-count").textContent = String(nL);
-    if ($("cinema-char-summary")) {
-      $("cinema-char-summary").innerHTML = cinemaFoldSummaryHtml(
-        characters,
-        tt("cinema.noChars")
-      );
-    }
-    if ($("cinema-creature-summary")) {
-      $("cinema-creature-summary").innerHTML = cinemaFoldSummaryHtml(
-        creatures,
-        tt("cinema.noCreatures") || "No creatures"
-      );
-    }
-    if ($("cinema-vehicle-summary")) {
-      $("cinema-vehicle-summary").innerHTML = cinemaFoldSummaryHtml(
-        vehicles,
-        tt("cinema.noVehicles") || "No vehicles"
-      );
-    }
-    if ($("cinema-loc-summary")) {
-      $("cinema-loc-summary").innerHTML = cinemaFoldSummaryHtml(locations, tt("cinema.noLocs"));
-    }
-    document.querySelectorAll(".cinema-stack[data-fold]").forEach((stack) => {
-      const key = stack.dataset.fold;
-      const open = fold[key] !== false;
-      stack.classList.toggle("is-collapsed", !open);
-      const btn = stack.querySelector(".cinema-fold-toggle");
-      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
   }
 
   function cinemaItem(kind, id) {
@@ -3583,7 +3523,7 @@ async function clearCinemaSheetRef(kind) {
         c[meta.key] = list;
       }
       setCinemaAssetTab(meta.kind, "list");
-      setCinemaFold(meta.fold, true);
+      setCinemaAssetCategory(meta.fold);
       renderCinema();
       state.prodLane = "director";
       setProdLane("director");
@@ -3624,7 +3564,6 @@ async function loadCinemaLibrary() {
     renderCinemaLibrary("creature");
     renderCinemaLibrary("vehicle");
     renderCinemaLibrary("location");
-    if (state.cinemaLibraryView) syncCinemaFold();
   }
 
   function cinemaLibraryThumbnail(item, kind) {
@@ -3735,7 +3674,6 @@ async function saveCinemaAssetToLibrary(kind, assetId, opts) {
       await loadCinemaLibrary();
     }
     renderCinemaLibrary(meta.kind);
-    if (state.cinemaLibraryView) syncCinemaFold();
     if (!opts?.quiet) toast(tf("cinema.savedLib", { name: data.asset?.name || "" }));
     return data.asset;
   }
@@ -3770,7 +3708,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
     if (!state.cinemaLibraryView) {
       setCinemaAssetTab(meta.kind, "library");
-      setCinemaFold(meta.fold, true);
+      setCinemaAssetCategory(meta.fold);
     }
     renderCinema();
 
@@ -3841,7 +3779,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const path = meta?.api || "/api/cinema/character";
     const key = meta?.key || "characters";
     const fold = meta?.fold || "characters";
-    setCinemaFold(fold, true);
+    setCinemaAssetCategory(fold);
     clearTimeout(cinemaPreviewTimer);
     cinemaSaveGen += 1;
     abortCinemaSaves();
@@ -3867,7 +3805,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         else list.push(data);
         c[key] = list;
       }
-      setCinemaFold(fold, true);
+      setCinemaAssetCategory(fold);
       renderCinemaAssetCards(kind, { force: true });
       renderCinema();
       const hostSel = meta?.host ? "#" + meta.host : "#cinema-chars";
@@ -9905,14 +9843,24 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
   $("btn-cinema-add-char")?.addEventListener("click", () => void addCinemaAsset("character"));
   $("btn-cinema-add-loc")?.addEventListener("click", () => void addCinemaAsset("location"));
-  $("view-cinema")?.addEventListener("click", (e) => {
-    const toggle = e.target.closest(".cinema-fold-toggle");
-    if (!toggle) return;
-    const key = toggle.dataset.fold;
-    if (key !== "characters" && key !== "creatures" && key !== "vehicles" && key !== "locations") return;
-    e.preventDefault();
-    setCinemaFold(key, cinemaFoldState()[key] === false);
+  const cinemaLibraryTabs = $("cinema-library-tabs");
+  cinemaLibraryTabs?.addEventListener("click", (event) => {
+    const tab = event.target.closest("[role=tab][data-cinema-category]");
+    if (tab && cinemaLibraryTabs.contains(tab)) setCinemaAssetCategory(tab.dataset.cinemaCategory);
   });
+  cinemaLibraryTabs?.addEventListener("keydown", (event) => {
+    const current = event.target.closest('[role="tab"][data-cinema-category]');
+    if (!current || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const tabs = [...cinemaLibraryTabs.querySelectorAll('[role="tab"][data-cinema-category]')];
+    const index = tabs.indexOf(current);
+    const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+    event.preventDefault();
+    setCinemaAssetCategory(tabs[nextIndex].dataset.cinemaCategory, true);
+  });
+  let storedAssetCategory = "characters";
+  try { storedAssetCategory = localStorage.getItem(CINEMA_ASSET_TAB_KEY) || storedAssetCategory; } catch { /* ignore */ }
+  setCinemaAssetCategory(storedAssetCategory);
   $("btn-cinema-add-scene")?.addEventListener("click", () => addCinemaShot("t2v"));
   $("btn-cinema-add-t2v")?.addEventListener("click", () => addEmptyCinemaChapter());
   $("btn-cinema-save")?.addEventListener("click", () => void saveCinema(false));

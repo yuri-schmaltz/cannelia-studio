@@ -983,14 +983,73 @@ body.cinema-dock-open #view-studio .prod-strip-toggle {
   padding-bottom: var(--layout-pad);
   margin-top: 0;
 }
-#view-cinema .cinema-col-stack > *:first-child,
+#view-cinema #cinema-asset-stack {
+  min-height: 0;
+  gap: 8px;
+  overflow: hidden;
+}
+#view-cinema .cinema-library-tabs {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+#view-cinema .cinema-library-tab {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#view-cinema .cinema-library-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+#view-cinema #cinema-asset-stack > .cinema-stack {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#view-cinema #cinema-asset-stack > .cinema-stack[hidden] {
+  display: none !important;
+}
+#view-cinema #cinema-asset-stack .cinema-stack .cinema-fold-body {
+  display: flex !important;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 2px !important;
+}
+@media (max-width: 1250px) {
+  #view-cinema .cinema-library-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (pointer: coarse) {
+  #view-cinema .cinema-library-tab { min-height: 44px; }
+}
+#view-cinema .cinema-col-stack > *:first-child {
+  margin-top: 0;
+}
 #view-cinema .cinema-script-col > .cinema-col-head,
 body.cinema-dock-open #view-studio .player-stage {
   margin-top: 0;
   padding-top: 0;
-}
-#view-cinema .cinema-col-stack .cinema-fold-summary {
-  margin-top: 0;
 }
 /* === Comfy Status Color Indicator (off = red, on = green) === */
 .app-statusbar #sys-comfy.is-off {

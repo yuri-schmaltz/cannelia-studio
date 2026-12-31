@@ -18,8 +18,8 @@
     })();
   </script>
   <script src="/static/agent-token.js?v=2"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio156" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio95" />
+  <link rel="stylesheet" href="/static/app.css?v=studio157" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio98" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=9">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
@@ -869,14 +869,15 @@
       </details>
       <div class="cinema-grid">
         <div class="cinema-col cinema-col-stack" id="cinema-asset-stack" aria-label="Library" data-i18n-aria-label="ui.cinema-asset-stack.aria-label">
-          <section class="cinema-stack" data-fold="characters">
-            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="characters" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-char-title">Characters</span>
-              <span class="cinema-fold-meta"><span id="cinema-char-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
-            </button>
-            <div class="cinema-fold-summary" id="cinema-char-summary"></div>
+          <div class="cinema-library-tabs" id="cinema-library-tabs" role="tablist" aria-label="Asset categories">
+            <button type="button" class="cinema-library-tab is-active" id="cinema-library-tab-characters" role="tab" aria-selected="true" aria-controls="cinema-panel-characters" tabindex="0" data-cinema-category="characters">Characters</button>
+            <button type="button" class="cinema-library-tab" id="cinema-library-tab-locations" role="tab" aria-selected="false" aria-controls="cinema-panel-locations" tabindex="-1" data-cinema-category="locations">Locations</button>
+            <button type="button" class="cinema-library-tab" id="cinema-library-tab-vehicles" role="tab" aria-selected="false" aria-controls="cinema-panel-vehicles" tabindex="-1" data-cinema-category="vehicles">Vehicles</button>
+            <button type="button" class="cinema-library-tab" id="cinema-library-tab-entities" role="tab" aria-selected="false" aria-controls="cinema-panel-entities" tabindex="-1" data-cinema-category="creatures">Entities</button>
+          </div>
+          <section class="cinema-stack" data-fold="characters" id="cinema-panel-characters" role="tabpanel" aria-labelledby="cinema-library-tab-characters">
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="character" role="tablist" aria-labelledby="cinema-char-title">
+              <div class="chips cinema-asset-tabs" data-asset-kind="character" role="tablist" aria-labelledby="cinema-library-tab-characters">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-char-tab-list" role="tab" aria-selected="true" aria-controls="cinema-char-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
                 <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-char-tab-library" role="tab" aria-selected="false" aria-controls="cinema-char-panel-library" tabindex="-1">Library</button>
                 <button type="button" class="chip" data-asset-tab="create" id="cinema-char-tab-create" role="tab" aria-selected="false" aria-controls="cinema-char-panel-create" tabindex="-1">Create</button>
@@ -923,14 +924,9 @@
               </div>
             </div>
           </section>
-          <section class="cinema-stack" data-fold="locations">
-            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="locations" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-loc-title">Locations</span>
-              <span class="cinema-fold-meta"><span id="cinema-loc-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
-            </button>
-            <div class="cinema-fold-summary" id="cinema-loc-summary"></div>
+          <section class="cinema-stack" data-fold="locations" id="cinema-panel-locations" role="tabpanel" aria-labelledby="cinema-library-tab-locations" hidden>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist" aria-labelledby="cinema-loc-title">
+              <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist" aria-labelledby="cinema-library-tab-locations">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-loc-tab-list" role="tab" aria-selected="true" aria-controls="cinema-loc-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
                 <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-library" tabindex="-1">Library</button>
                 <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-create" tabindex="-1">Create</button>
@@ -972,14 +968,9 @@
               </div>
             </div>
           </section>
-          <section class="cinema-stack" data-fold="vehicles">
-            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="vehicles" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-vehicle-title">Vehicles</span>
-              <span class="cinema-fold-meta"><span id="cinema-vehicle-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
-            </button>
-            <div class="cinema-fold-summary" id="cinema-vehicle-summary"></div>
+          <section class="cinema-stack" data-fold="vehicles" id="cinema-panel-vehicles" role="tabpanel" aria-labelledby="cinema-library-tab-vehicles" hidden>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="vehicle" role="tablist" aria-labelledby="cinema-vehicle-title">
+              <div class="chips cinema-asset-tabs" data-asset-kind="vehicle" role="tablist" aria-labelledby="cinema-library-tab-vehicles">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-vehicle-tab-list" role="tab" aria-selected="true" aria-controls="cinema-vehicle-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
                 <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-vehicle-tab-library" role="tab" aria-selected="false" aria-controls="cinema-vehicle-panel-library" tabindex="-1">Library</button>
                 <button type="button" class="chip" data-asset-tab="create" id="cinema-vehicle-tab-create" role="tab" aria-selected="false" aria-controls="cinema-vehicle-panel-create" tabindex="-1">Create</button>
@@ -1021,14 +1012,9 @@
               </div>
             </div>
           </section>
-          <section class="cinema-stack" data-fold="creatures">
-            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="creatures" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-creature-title">Creatures</span>
-              <span class="cinema-fold-meta"><span id="cinema-creature-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
-            </button>
-            <div class="cinema-fold-summary" id="cinema-creature-summary"></div>
+          <section class="cinema-stack" data-fold="creatures" id="cinema-panel-entities" role="tabpanel" aria-labelledby="cinema-library-tab-entities" hidden>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist" aria-labelledby="cinema-creature-title">
+              <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist" aria-labelledby="cinema-library-tab-entities">
                 <button type="button" class="chip on" data-asset-tab="list" id="cinema-creature-tab-list" role="tab" aria-selected="true" aria-controls="cinema-creature-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
                 <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-library" tabindex="-1">Library</button>
                 <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-create" tabindex="-1">Create</button>
@@ -1597,7 +1583,7 @@
   <script src="/static/settings-tabs.js?v=1" charset="utf-8"></script>
   <script src="/static/cinema-asset-tabs.js?v=2" charset="utf-8"></script>
   <script src="/static/hardware-setup.js?v=2" charset="utf-8"></script>
-  <script src="/static/app.js?v=studio136" charset="utf-8"></script>
+  <script src="/static/app.js?v=studio138" charset="utf-8"></script>
   <script src="/static/lora-access.js?v=film1" charset="utf-8"></script>
   <script src="/static/model-storage.js?v=hardware7" charset="utf-8"></script>
   <script src="/static/model-downloads.js?v=8" charset="utf-8"></script>
