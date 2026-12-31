@@ -19,6 +19,9 @@
     root.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
       element.setAttribute("placeholder", window.t(element.dataset.i18nPlaceholder));
     });
+    root.querySelectorAll("[data-i18n-aria-label]").forEach(function (element) {
+      element.setAttribute("aria-label", window.t(element.dataset.i18nAriaLabel));
+    });
   }
 
   var drawer = document.createElement("section");
@@ -35,7 +38,7 @@
     '  <div id="ace-msg" class="ace-step-msg" role="status" aria-live="polite"></div>',
     '  <section class="ace-step-section ace-step-idea" aria-labelledby="ace-idea-title">',
     '    <div class="ace-step-section-head"><div><h4 id="ace-idea-title" data-i18n="ace.ideaTitle">Scene idea</h4><p data-i18n="ace.ideaHint">Describe the mood or moment to get a music suggestion.</p></div></div>',
-    '    <label class="ace-step-field" for="ace-desc"><span data-i18n="ace.description">Description</span><textarea id="ace-desc" rows="2" data-i18n-placeholder="ace.descriptionPlaceholder"></textarea></label>',
+    '    <label class="ace-step-field" for="ace-desc"><textarea id="ace-desc" rows="2" data-i18n-aria-label="ace.description" data-i18n-placeholder="ace.descriptionPlaceholder"></textarea></label>',
     '    <div class="ace-step-actions ace-step-idea-actions">',
     '      <button id="ace-btn-llm" type="button" class="ace-step-btn primary-soft"><span class="ace-step-spark" aria-hidden="true">✦</span> <span data-i18n="ace.suggestPrompt">Suggest prompt</span></button>',
     '      <button id="ace-btn-refresh" type="button" class="ace-step-btn quiet" data-i18n="ace.refreshStatus">Refresh status</button>',
@@ -43,7 +46,7 @@
     '  </section>',
     '  <section class="ace-step-section" aria-labelledby="ace-composition-title">',
     '    <div class="ace-step-section-head"><div><h4 id="ace-composition-title" data-i18n="ace.compositionTitle">Composition</h4><p data-i18n="ace.compositionHint">Use style descriptors, instruments, energy, and progression.</p></div></div>',
-    '    <label class="ace-step-field" for="ace-prompt"><span data-i18n="ace.musicPrompt">Music prompt</span><textarea id="ace-prompt" rows="3" data-i18n-placeholder="ace.musicPromptPlaceholder"></textarea></label>',
+    '    <label class="ace-step-field" for="ace-prompt"><textarea id="ace-prompt" rows="3" data-i18n-aria-label="ace.musicPrompt" data-i18n-placeholder="ace.musicPromptPlaceholder"></textarea></label>',
     '    <div class="ace-step-grid ace-step-settings">',
     '      <label class="ace-step-field" for="ace-dur"><span><span data-i18n="ace.duration">Duration</span> <small data-i18n="ace.seconds">seconds</small></span><input id="ace-dur" type="number" min="5" max="360" step="1" value="60"></label>',
     '      <label class="ace-step-field" for="ace-bpm"><span><span data-i18n="ace.tempo">Tempo</span> <small>BPM</small></span><input id="ace-bpm" type="number" min="30" max="260" step="1" value="90"></label>',
