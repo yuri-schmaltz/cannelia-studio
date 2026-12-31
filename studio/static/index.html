@@ -15,7 +15,7 @@
   </script>
   <script src="/static/agent-token.js?v=2"></script>
   <link rel="stylesheet" href="/static/app.css?v=studio164" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio107" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio108" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=9">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
@@ -883,6 +883,10 @@
                   <input type="checkbox" id="cinema-force-sheets" />
                   <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
                 </label>
+                <div class="cinema-empty-state" role="status">
+                  <span class="cinema-empty-state-icon" data-theme-icon="character" aria-hidden="true"></span>
+                  <div><strong data-i18n="cinema.empty.characters.title">No characters yet</strong><p data-i18n="cinema.empty.characters.hint">Add, import, or create a character reference to get started.</p></div>
+                </div>
                 <div id="cinema-chars" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-char">Add character+</button>
@@ -927,6 +931,10 @@
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="location" data-asset-panel="list" role="tabpanel" id="cinema-loc-panel-list" aria-labelledby="cinema-loc-tab-list">
                 <p class="muted mode-hint" id="cinema-loc-hint">Locations in this film. Mention a location by name in a shot to lock it.</p>
+                <div class="cinema-empty-state" role="status">
+                  <span class="cinema-empty-state-icon" data-theme-icon="location" aria-hidden="true"></span>
+                  <div><strong data-i18n="cinema.empty.locations.title">No locations yet</strong><p data-i18n="cinema.empty.locations.hint">Add, import, or create a location reference to get started.</p></div>
+                </div>
                 <div id="cinema-locs" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-loc">Add location+</button>
@@ -971,6 +979,10 @@
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="vehicle" data-asset-panel="list" role="tabpanel" id="cinema-vehicle-panel-list" aria-labelledby="cinema-vehicle-tab-list">
                 <p class="muted mode-hint" id="cinema-vehicle-hint">Spaceship, car, mecha… Its appearance follows the description; refer to it by name in a shot. Continue keeps the same vehicle even if it is absent from the last frame.</p>
+                <div class="cinema-empty-state" role="status">
+                  <span class="cinema-empty-state-icon" data-theme-icon="vehicle" aria-hidden="true"></span>
+                  <div><strong data-i18n="cinema.empty.vehicles.title">No vehicles yet</strong><p data-i18n="cinema.empty.vehicles.hint">Add, import, or create a vehicle reference to get started.</p></div>
+                </div>
                 <div id="cinema-vehicles" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-vehicle">Add vehicle+</button>
@@ -1015,6 +1027,10 @@
               </div>
               <div class="cinema-asset-tab-panel" data-asset-kind="creature" data-asset-panel="list" role="tabpanel" id="cinema-creature-panel-list" aria-labelledby="cinema-creature-tab-list">
                 <p class="muted mode-hint" id="cinema-creature-hint">Monster, ghost, zombie, shadow, or animal… Its appearance follows the description; refer to it by name in a shot.</p>
+                <div class="cinema-empty-state" role="status">
+                  <span class="cinema-empty-state-icon" data-theme-icon="entity" aria-hidden="true"></span>
+                  <div><strong data-i18n="cinema.empty.entities.title">No entities yet</strong><p data-i18n="cinema.empty.entities.hint">Add, import, or create an entity reference to get started.</p></div>
+                </div>
                 <div id="cinema-creatures" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-creature">Add creature+</button>
@@ -1548,7 +1564,7 @@
     </div>
   </div>
 
-  <script src="/static/i18n.js?v=studio72" charset="utf-8"></script>
+  <script src="/static/i18n.js?v=studio73" charset="utf-8"></script>
   <script src="/static/ui-dialogs.js?v=4" charset="utf-8"></script>
   <script src="/static/director-tools.js?v=12" charset="utf-8"></script>
   <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>

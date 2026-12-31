@@ -1858,3 +1858,56 @@ body.cinema-dock-open #view-studio .prod-info {
     overflow: visible;
   }
 }
+
+/* Show a centered, category-specific message when an asset list has no cards. */
+#view-cinema .cinema-asset-tab-panel[data-asset-panel="list"] > .cinema-empty-state {
+  display: none;
+  flex: 0 1 auto;
+  align-items: center;
+  align-self: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  margin-block: auto;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elevated) 62%, transparent);
+  color: var(--text-muted);
+}
+#view-cinema .cinema-asset-tab-panel[data-asset-panel="list"]:has(> .cinema-cards:empty) > .cinema-empty-state {
+  display: flex;
+}
+#view-cinema .cinema-asset-tab-panel[data-asset-panel="list"]:has(> .cinema-cards:empty) > .cinema-cards {
+  display: none !important;
+}
+#view-cinema .cinema-empty-state-icon {
+  display: inline-flex !important;
+  flex: 0 0 36px !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+#view-cinema .cinema-empty-state-icon::before {
+  flex-basis: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+#view-cinema .cinema-empty-state strong {
+  display: block;
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+#view-cinema .cinema-empty-state p {
+  margin: 3px 0 0;
+  font-size: .74rem;
+  line-height: 1.4;
+}
