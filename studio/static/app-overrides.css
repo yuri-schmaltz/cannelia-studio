@@ -502,9 +502,9 @@ body.cinema-dock-open #view-studio .queue-workspace {
   min-height: 0;
   padding: 8px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-panel);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   box-sizing: border-box;
 }
 body.cinema-dock-open #view-studio .queue-workspace .drawer-body-production {
