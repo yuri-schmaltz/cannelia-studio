@@ -56,10 +56,6 @@
     '    </div>',
     '    <div class="ace-step-generate-row"><p data-i18n="ace.generateHint">Generated tracks will appear in the list and can be played here.</p><button id="ace-btn-gen" type="button" class="ace-step-btn primary"><span aria-hidden="true">♫</span> <span data-i18n="ace.generateMusic">Generate music</span></button></div>',
     '  </section>',
-    '  <section class="ace-step-section ace-step-mix" aria-labelledby="ace-mix-title">',
-    '    <div class="ace-step-section-head"><div><h4 id="ace-mix-title" data-i18n="ace.mixTitle">Mix into video</h4><p data-i18n="ace.mixHint">Combine ready tracks with a local MP4. Ducking lowers the music when other sounds are present.</p></div></div>',
-    '    <div class="ace-step-mix-row"><label class="ace-step-field" for="ace-video-path"><span data-i18n="ace.videoPath">Local MP4 path</span><input id="ace-video-path" type="text" placeholder="/path/to/video.mp4" autocomplete="off"></label><button id="ace-btn-mix" type="button" class="ace-step-btn" data-i18n="ace.mixTracks">Mix ready tracks</button></div>',
-    '  </section>',
     '  <section class="ace-step-tracks" aria-labelledby="ace-tracks-title"><div class="ace-step-tracks-head"><div><h4 id="ace-tracks-title" data-i18n="ace.tracksTitle">Generated tracks</h4><span id="ace-job-count" class="ace-step-count">0</span></div><span class="ace-step-hint" data-i18n="ace.recentLimit">Up to 12 recent tracks</span></div><div id="ace-jobs" class="ace-step-jobs"><div class="ace-step-empty" data-i18n="ace.loadingTracks">Loading tracks…</div></div></section>',
     '</div>',
   ].join("\n");
@@ -283,29 +279,6 @@
       });
       setMsg(job.warning ? t("trackQueuedWarning", { warning: job.warning }) : t("trackQueued"), job.warning ? "warning" : "success");
       await loadJobs();
-    } catch (error) { setMsg(error.message, "error"); }
-    finally { setBusy(button, false); }
-  });
-
-  document.getElementById("ace-btn-mix").addEventListener("click", async function (event) {
-    var button = event.currentTarget;
-    var videoPath = document.getElementById("ace-video-path").value.trim();
-    if (!videoPath) {
-      setMsg(t("videoPathRequired"), "warning");
-      document.getElementById("ace-video-path").focus();
-      return;
-    }
-    setBusy(button, true);
-    try {
-      var data = await api("/api/ace-step/jobs");
-      var ready = (data.jobs || []).filter(function (job) { return !!job.output_file; }).map(function (job) { return job.id; });
-      if (!ready.length) throw new Error(t("mixNeedsTrack"));
-      var result = await api("/api/ace-step/mix", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ video_path: videoPath, job_ids: ready.reverse(), ducking: true }),
-      });
-      setMsg(t("mixComplete", { output: result.output_file }), "success");
     } catch (error) { setMsg(error.message, "error"); }
     finally { setBusy(button, false); }
   });

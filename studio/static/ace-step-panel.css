@@ -125,7 +125,6 @@
 .ace-step-btn.quiet { background: transparent; color: var(--text-muted, #b7c0ce); }
 .ace-step-generate-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgb(148 163 184 / .14); }
 .ace-step-generate-row p { margin: 0; color: #929bad; font-size: 10px; line-height: 1.35; }
-.ace-step-mix-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .ace-step-count { display: inline-flex; min-width: 19px; height: 19px; align-items: center; justify-content: center; margin-left: 6px; padding: 0 5px; border: 1px solid var(--ace-border); border-radius: 999px; color: var(--text-muted, #c8cfda); font-size: 9px; }
 .ace-step-hint { color: var(--text-muted, #8791a2); font-size: 9px; }
 .ace-step-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -162,8 +161,7 @@
   .ace-step-jobs { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .ace-step-details-grid, .ace-step-mix-row { grid-template-columns: 1fr; }
-  .ace-step-mix-row .ace-step-btn { justify-self: start; }
+  .ace-step-details-grid { grid-template-columns: 1fr; }
   .ace-step-generate-row { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
