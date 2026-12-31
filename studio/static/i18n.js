@@ -1725,7 +1725,6 @@
     ["#btn-gallery-close", "cinema.back"],
     ["#view-settings h2", "settings.title"],
     ["#view-settings .gallery-order-hint", "settings.hint"],
-    ["#btn-settings-close", "cinema.back"],
     ["#view-support h2", "support.title"],
     ["#view-support .gallery-order-hint", "support.hint"],
     ["#btn-support-close", "cinema.back"],

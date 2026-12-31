@@ -1885,6 +1885,7 @@ html[data-theme] .view-switch button.on { color: var(--accent-foreground); }
   width: min(820px, 100%);
 }
 .settings-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-inline-start:auto; flex-wrap:wrap; }
+.settings-header-actions .settings-close-button { width:36px; height:36px; padding:0; display:grid; place-items:center; font-size:22px; line-height:1; }
 .support-sponsor {
   margin: 4px 0 18px;
   padding: 16px;
