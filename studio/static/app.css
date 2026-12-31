@@ -2628,7 +2628,7 @@ body.ws-director .zone-player .player-actions .btn-ghost {
   gap: 10px;
   flex-wrap: wrap;
 }
-.director-sequence { display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 14px; margin: 12px 0; min-width: 0; }
+.director-sequence { display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 14px; margin: 4px 0; min-width: 0; }
 .director-sequence:nth-of-type(12n/**/+1)  { background: #1e2430; }
 .director-sequence:nth-of-type(12n/**/+2)  { background: #262130; }
 .director-sequence:nth-of-type(12n/**/+3)  { background: #1e2a29; }
