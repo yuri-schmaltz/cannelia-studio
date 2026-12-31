@@ -4264,6 +4264,18 @@ select option:disabled {
   padding: 0;
   margin-bottom: 0;
 }
+.cinema-chapter-wrap:nth-of-type(12n/**/+1) > .cinema-chapter  { background:#1e2430; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+2) > .cinema-chapter  { background:#262130; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+3) > .cinema-chapter  { background:#1e2a29; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+4) > .cinema-chapter  { background:#2a241d; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+5) > .cinema-chapter  { background:#2a1f26; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+6) > .cinema-chapter  { background:#1f2720; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+7) > .cinema-chapter  { background:#232333; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+8) > .cinema-chapter  { background:#2b2220; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+9) > .cinema-chapter  { background:#1b262e; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+10) > .cinema-chapter { background:#27271d; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+11) > .cinema-chapter { background:#291e2c; border-color:rgba(255,255,255,.10); }
+.cinema-chapter-wrap:nth-of-type(12n/**/+12) > .cinema-chapter { background:#1e2624; border-color:rgba(255,255,255,.10); }
 .cinema-chapter > summary.cinema-chapter-sum {
   list-style: none;
   cursor: pointer;
