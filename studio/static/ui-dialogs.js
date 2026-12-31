@@ -119,15 +119,32 @@
     deactivateOverlay(overlay);
   }
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.querySelector("dialog[open]")) return;
     const overlay = [...overlayDialogs.keys()].reverse().find((item) =>
       !item.classList.contains("hidden") && item.getAttribute("aria-hidden") !== "true");
-    if (!overlay) return;
     if (event.key === "Escape") {
+      if (!overlay) {
+        const floating = [...document.querySelectorAll("[data-escape-close]")].reverse().find((item) => {
+          if (item.hidden || item.classList.contains("hidden") || item.getAttribute("aria-hidden") === "true" || item.inert) return false;
+          if (item instanceof HTMLDetailsElement) return item.open;
+          return true;
+        });
+        if (!floating) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const closeButton = document.getElementById(floating.dataset.escapeClose);
+        if (closeButton && !closeButton.disabled) closeButton.click();
+        else {
+          floating.classList.add("hidden");
+        }
+        return;
+      }
       event.preventDefault();
       event.stopImmediatePropagation();
       overlayDialogs.get(overlay)?.();
       return;
     }
+    if (!overlay) return;
     if (event.key !== "Tab") return;
     const focusable = [...overlay.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
       .filter((item) => !item.hidden && item.getClientRects().length);

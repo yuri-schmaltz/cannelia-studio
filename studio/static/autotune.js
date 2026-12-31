@@ -53,6 +53,7 @@
   function openModal(title) {
     body.innerHTML = "";
     body.appendChild(el("button", {
+      id: "h3x-close",
       class: "h3x-close",
       type: "button",
       text: "✕",
@@ -213,11 +214,10 @@
   }
 
   function init() {
-    backdrop = el("div", { class: "h3x-backdrop", hidden: "hidden" });
+    backdrop = el("div", { id: "h3x-backdrop", class: "h3x-backdrop", "data-escape-close": "h3x-close", hidden: "hidden" });
     body = el("div", { class: "h3x-modal" });
     backdrop.appendChild(body);
     backdrop.addEventListener("click", (event) => { if (event.target === backdrop) closeModal(); });
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !backdrop.hidden) closeModal(); });
 
     autoTuneButton = el("button", { type: "button", class: "btn-secondary", text: "Auto-Tune", onclick: openAutoTune });
     agentButton = el("button", { type: "button", class: "btn-secondary", text: "Agent Access", onclick: openAgentAccess });

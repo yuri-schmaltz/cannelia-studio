@@ -24,18 +24,6 @@
         syncWs();
         new MutationObserver(syncWs).observe(document.body, { attributes: true, attributeFilter: ["class"] });
       }
-      document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape") return;
-        var d = document.querySelector("#view-cinema .project-setup-card[open]");
-        if (d) {
-          d.open = false;
-          var btn = document.getElementById("btn-project-setup-toggle");
-          if (btn) {
-            btn.setAttribute("aria-expanded", "false");
-            btn.focus();
-          }
-        }
-      });
       var projectSetup = document.getElementById("project-setup-panel");
       var projectSetupToggle = document.getElementById("btn-project-setup-toggle");
       if (projectSetup && projectSetupToggle) {

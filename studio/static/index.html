@@ -179,7 +179,7 @@
       </button>
     </nav>
 
-    <div class="zone zone-adv" id="adv-drawer" aria-hidden="true">
+    <div class="zone zone-adv" id="adv-drawer" aria-hidden="true" data-escape-close="btn-adv-close">
       <div class="adv-head">
         <h2 data-i18n="adv.title">Advanced</h2>
         <button type="button" class="btn-ghost adv-close" id="btn-adv-close" data-i18n-title="adv.close" title="Close" aria-label="Close">×</button>
@@ -467,7 +467,7 @@
     </div>
   </section>
 
-  <div class="overlay hidden" id="view-clip-prompt">
+  <div class="overlay hidden" id="view-clip-prompt" data-escape-close="btn-clip-prompt-close">
     <div class="gallery-panel clip-prompt-panel">
       <header>
         <h2>Video prompt</h2>
@@ -744,7 +744,7 @@
 
   <div class="overlay cinema-dock hidden" id="view-cinema">
     <div class="gallery-panel cinema-panel is-mode-seamless">
-      <details class="project-setup-card" id="project-setup-panel">
+      <details class="project-setup-card" id="project-setup-panel" data-escape-close="btn-project-setup-toggle">
       <summary><strong>Project settings</strong>
       </summary>
       <header>
@@ -1234,7 +1234,7 @@
     </div>
   </div>
 
-  <div class="overlay hidden" id="view-gallery">
+  <div class="overlay hidden" id="view-gallery" data-escape-close="btn-gallery-close">
     <div class="gallery-panel" id="gallery-panel">
       <header>
         <h2>Gallery</h2>
@@ -1260,7 +1260,7 @@
     </div>
   </div>
 
-  <div class="overlay hidden" id="view-support">
+  <div class="overlay hidden" id="view-support" data-escape-close="btn-support-close">
     <div class="gallery-panel support-panel">
       <header>
         <h2>Support</h2>
@@ -1300,7 +1300,7 @@
     </div>
   </div>
 
-  <div class="overlay hidden" id="view-settings">
+  <div class="overlay hidden" id="view-settings" data-escape-close="btn-settings-close">
     <div class="gallery-panel settings-panel">
       <header>
         <h2>Settings</h2>
@@ -1549,7 +1549,7 @@
   </div>
 
   <script src="/static/i18n.js?v=studio72" charset="utf-8"></script>
-  <script src="/static/ui-dialogs.js?v=3" charset="utf-8"></script>
+  <script src="/static/ui-dialogs.js?v=4" charset="utf-8"></script>
   <script src="/static/director-tools.js?v=12" charset="utf-8"></script>
   <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>
   <script src="/static/plan-review.js?v=3" charset="utf-8"></script>
@@ -1580,8 +1580,8 @@
   <script src="/static/video-upscale.js?v=8"></script>
   <script src="/static/scene-selectors.js?v=director8"></script>
   <script src="/static/scene-settings.js?v=4"></script>
-  <script src="/static/autotune.js?v=4"></script>
-  <script src="/static/layout-focus.js?v=5"></script>
+  <script src="/static/autotune.js?v=5"></script>
+  <script src="/static/layout-focus.js?v=6"></script>
   <section id="view-projects" class="projects-hub" aria-label="Projects">
     <div class="projects-hub-inner">
       <div class="projects-hub-head">
@@ -1748,7 +1748,7 @@
       <span data-i18n="sys.title">System performance</span>
       <span class="sys-inline" id="sys-inline" aria-hidden="true"></span>
     </button>
-    <div class="sys-drawer-panel" id="sys-drawer-panel" inert>
+    <div class="sys-drawer-panel" id="sys-drawer-panel" data-escape-close="sys-toggle" inert>
       <div class="sys-drawer-content">
         <div class="sysbar" id="sysbar" title="System performance">
           <div class="sys-item"><span>CPU</span><b id="sys-cpu">—</b><meter id="sys-cpu-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
@@ -1761,7 +1761,7 @@
       </div>
     </div>
   </footer>
-  <script src="/static/page-ui.js?v=35" charset="utf-8"></script>
+  <script src="/static/page-ui.js?v=36" charset="utf-8"></script>
   <script src="/static/system-status.js?v=2" charset="utf-8"></script>
   <script src="/static/media-panel-tabs.js?v=4" defer></script>
   <script src="/static/ace-step-panel.js?v=9" defer></script>

@@ -36,9 +36,6 @@
   btnClose?.addEventListener("click", () => setAdv(false));
   railAdv?.addEventListener("click", () => setAdv(!advIsOpen()));
   railLora?.addEventListener("click", () => setAdv(true, loraZone));
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && advIsOpen()) setAdv(false);
-  });
   try {
     if (localStorage.getItem(ADV_KEY) === "1") setAdv(true);
   } catch {}
