@@ -2783,8 +2783,26 @@
     root.innerHTML = items.map((x, index) => cinemaCardHtml(x, kind, index)).join("");
   }
 
+  function syncCinemaAssetTabCounts(cinema) {
+    const counts = {
+      characters: (cinema.characters || []).length,
+      locations: (cinema.locations || []).length,
+      vehicles: (cinema.vehicles || []).length,
+      creatures: (cinema.creatures || []).length,
+    };
+    document.querySelectorAll("#cinema-library-tabs .cinema-library-tab[data-cinema-category]").forEach((tab) => {
+      const category = tab.dataset.cinemaCategory;
+      const count = counts[category] || 0;
+      const countNode = tab.querySelector(".cinema-library-tab-count");
+      const label = tab.querySelector(".cinema-library-tab-label")?.textContent?.trim();
+      if (countNode) countNode.textContent = String(count);
+      if (label) tab.setAttribute("aria-label", `${label}: ${count}`);
+    });
+  }
+
   function renderCinema() {
     const c = H3CinemaPrompt.hydrate(ensureCinema());
+    syncCinemaAssetTabCounts(c);
     renderCinemaPills();
     renderCinemaKnobs();
     syncMergeToolbar();

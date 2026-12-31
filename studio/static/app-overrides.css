@@ -1015,6 +1015,26 @@ body.cinema-dock-open #view-studio .prod-strip-toggle {
   white-space: nowrap;
   cursor: pointer;
 }
+#view-cinema .cinema-library-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#view-cinema .cinema-library-tab-count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 1.55em;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 999px;
+  font-size: .62rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  opacity: .78;
+}
 #view-cinema .cinema-library-tab.is-active {
   border-color: var(--accent);
   background: var(--accent);
