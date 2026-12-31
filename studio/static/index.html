@@ -65,10 +65,10 @@
     <div class="zone zone-media-hub" id="media-hub">
       <div class="media-upper-panel">
       <nav class="media-tabs" role="tablist" aria-orientation="horizontal" aria-label="Media panel">
-        <button type="button" class="media-tab" id="media-tab-queue" role="tab" aria-selected="false" aria-controls="media-panel-queue" tabindex="-1">Queue</button>
-        <button type="button" class="media-tab" id="media-tab-player" role="tab" aria-selected="true" aria-controls="media-panel-player" tabindex="0">Video player</button>
+        <button type="button" class="media-tab" id="media-tab-queue" role="tab" aria-selected="true" aria-controls="media-panel-queue" tabindex="0">Queue</button>
+        <button type="button" class="media-tab" id="media-tab-player" role="tab" aria-selected="false" aria-controls="media-panel-player" tabindex="-1">Video player</button>
       </nav>
-      <div class="media-panel" id="media-panel-player" role="tabpanel" aria-labelledby="media-tab-player">
+      <div class="media-panel" id="media-panel-player" role="tabpanel" aria-labelledby="media-tab-player" hidden>
     <section class="zone zone-player panel player">
       <div class="player-stage" id="player-stage">
         <button type="button" class="player-nav player-nav-next hidden" id="btn-player-next" title="Next video" aria-label="Next video" data-i18n-title="ui.btn-player-next.title" data-i18n-aria-label="ui.btn-player-next.aria-label">‹</button>
@@ -90,7 +90,7 @@
       </div>
     </section>
       </div>
-      <div class="media-panel" id="media-panel-queue" role="tabpanel" aria-labelledby="media-tab-queue" hidden>
+      <div class="media-panel" id="media-panel-queue" role="tabpanel" aria-labelledby="media-tab-queue">
     <section class="zone zone-prod panel drawer-production">
       <div class="production-heading">
         <h2 data-i18n="prod.list">Production list</h2>
