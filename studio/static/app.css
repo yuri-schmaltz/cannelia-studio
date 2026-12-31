@@ -815,6 +815,10 @@ body.director-modal-open .zone-scene {
   letter-spacing: 0.02em;
   color: var(--text);
 }
+.model-downloads-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; margin:0 0 10px; }
+.model-downloads-heading .llm-settings-title,
+.model-downloads-heading .mode-hint { margin:0; }
+.model-downloads-heading .mode-hint { font-size:.8rem; line-height:1.4; }
 .h3-models-advanced {
   border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
   padding-top: 0.75rem;

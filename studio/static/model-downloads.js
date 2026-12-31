@@ -74,8 +74,9 @@
     const expanded=new Set([...host.querySelectorAll('details[open][data-group]')].map(node=>node.dataset.group));
     const first=!host.querySelector('details[data-group]');
     host.replaceChildren();
-    host.append(el('h3',{className:'llm-settings-title',textContent:'Models & downloads'}));
-    host.append(el('p',{className:'muted mode-hint',textContent:'Install or delete models here. Downloads run one at a time and resume if interrupted.'}));
+    host.append(el('div',{className:'model-downloads-heading'},
+      el('h3',{className:'llm-settings-title',textContent:'Models & downloads'}),
+      el('p',{className:'muted mode-hint',textContent:'Install or delete models here. Downloads run one at a time and resume if interrupted.'})));
     const actions=el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'});
     const all=el('button',{type:'button',className:'btn-secondary',disabled:state.busy||!state.missing,
       textContent:state.missing?`Install all (${state.missing} · ~${size(state.missing_bytes)})`:'All installed'});
