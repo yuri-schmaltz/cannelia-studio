@@ -504,6 +504,7 @@ body.cinema-dock-open #view-studio :is(
   align-items: center !important;
   justify-content: center !important;
   height: 32px !important;
+  min-height: 32px !important;
   line-height: 30px !important;
   padding-inline: 10px !important;
   font-size: .68rem !important;
