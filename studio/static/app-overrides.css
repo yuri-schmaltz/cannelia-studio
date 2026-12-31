@@ -1031,9 +1031,44 @@ body.cinema-dock-open #view-studio .prod-strip-toggle {
 #view-cinema #cinema-asset-stack .cinema-stack .cinema-fold-body {
   display: flex !important;
   flex: 1 1 0;
+  flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   padding: 0 0 2px !important;
+}
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="list"]:not([hidden]) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="list"] > .mode-hint,
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="list"] > .cinema-character-rebuild-toggle {
+  flex: 0 0 auto;
+}
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="list"] > .cinema-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="list"] > .cinema-add-row {
+  flex: 0 0 auto;
+  margin-top: 8px !important;
+  padding-top: 2px;
+  background: var(--bg-panel);
+}
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="library"]:not([hidden]),
+#view-cinema #cinema-asset-stack .cinema-asset-tab-panel[data-asset-panel="create"]:not([hidden]) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 @media (max-width: 1250px) {
   #view-cinema .cinema-library-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
