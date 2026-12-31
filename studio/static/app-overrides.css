@@ -486,11 +486,38 @@ body.cinema-dock-open #view-studio .job-queue {
   border-radius: 10px !important;
 }
 /* === Pixel-Perfect Standardization (Director Right Column) === */
+#view-studio .queue-workspace { display: contents; }
 body.cinema-dock-open #view-studio .prod-strip {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
   min-height: 30px !important;
+}
+body.cinema-dock-open #view-studio .queue-workspace {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  box-sizing: border-box;
+}
+body.cinema-dock-open #view-studio .queue-workspace .drawer-body-production {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body.cinema-dock-open #view-studio .queue-workspace .job-queue {
+  margin-top: 0 !important;
+  border-radius: 9px !important;
 }
 
 body.cinema-dock-open #view-studio :is(
@@ -838,10 +865,17 @@ body.cinema-dock-open #view-studio .prod-strip .prod-lane-tabs {
   flex-wrap: nowrap !important;
   gap: 4px !important;
   margin: 0 !important;
+  padding: 2px !important;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
 }
 body.cinema-dock-open #view-studio .prod-strip .prod-lane-tabs .chip {
-  min-height: 28px !important;
-  padding: 0 9px !important;
+  min-height: 26px !important;
+  padding: 0 8px !important;
+  border-color: transparent;
+  border-radius: 6px;
+  font-size: .68rem;
   white-space: nowrap !important;
 }
 body.cinema-dock-open #view-studio .prod-strip #btn-queue-save {
