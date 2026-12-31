@@ -156,6 +156,7 @@ body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-he
   left: 50%;
   transform: translateX(-50%);
   display: grid;
+  gap: 5px;
   grid-template-columns: repeat(3, minmax(112px, 1fr));
   width: fit-content;
   align-items: center;
