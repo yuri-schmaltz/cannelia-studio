@@ -5,6 +5,7 @@ import ssl
 import hashlib
 import asyncio
 import atexit
+from contextlib import asynccontextmanager
 import contextvars
 import json
 import logging
@@ -767,7 +768,16 @@ def _voice_refs_from_hits(hits: list[dict[str, Any]]) -> list[str]:
     return out
 
 
-app = FastAPI(title="Cannelia Studio")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    try:
+        await startup()
+        yield
+    finally:
+        await shutdown()
+
+
+app = FastAPI(title="Cannelia Studio", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -2159,7 +2169,6 @@ def _continuum_recovery_status(job: dict) -> dict:
     return status
 
 
-@app.on_event("startup")
 async def startup():
     global _announce_task
     _acquire_single_instance()
@@ -2305,7 +2314,6 @@ async def startup():
             name="h3-scratch-cleanup")
 
 
-@app.on_event("shutdown")
 async def shutdown():
     global _queue_task, _queue_supervisor, _telegram_poll_task
     slog.info("studio shutdown", pid=os.getpid())

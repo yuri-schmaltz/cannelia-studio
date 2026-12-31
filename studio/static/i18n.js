@@ -1524,6 +1524,7 @@
       "cinema.charDeleted": "Character removed",
       "cinema.locDeleted": "Location removed",
       "cinema.produceSeamless": "Director: Continuum · {takes} takes ({n} jobs)",
+      "cinema.continuumDurationUnsupported": "Scene {scene} uses {seconds}s. Continuum supports variable scene durations from 4 to 15 seconds. Change this duration or switch the backend to Multishot.",
       "cinema.produceFilm": "Director: {n} shots queued — dialogue+SFX",
       "cinema.produceSilent": "Director: {n} shots (silent picture)",
       "cinema.imgMax": "Up to 6 stills · {slug}1, {slug}2…",

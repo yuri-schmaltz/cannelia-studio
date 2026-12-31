@@ -20,6 +20,7 @@ O maior custo de manutenção restante é a concentração de responsabilidades 
 - A navegação superior acompanha a área ativa e segue ordem de documento e ordem visual.
 - O botão Open mostra carregamento e bloqueia acionamento repetido. Também há um bloqueio global durante a abertura: outros projetos não podem trocar o contexto e a exclusão fica indisponível até o resultado. A região de status anuncia o carregamento. O carregamento do projeto e de Music Video só troca a área depois da inicialização; erros são capturados e permitem nova tentativa.
 - A criação valida a importação e apresenta falha sem afirmar sucesso falso. Se a criação terminou mas o pacote não foi importado, o estado parcial continua visível e recuperável.
+- A produção com duração variável em Continuum valida 4–15 s no cliente antes do envio. Durações fora dessa faixa recebem orientação para ajustar a cena ou trocar para Multishot.
 - A alternância Player/Queue atualiza a aba selecionada, o foco por teclado e o painel visível.
 - A hidratação do Cinema não regrava o projeto sem mudanças semânticas. O backfill da Galeria deixa de gravar índices já equivalentes.
 - Saves do Cinema e do Music Video atualizam agora apenas suas chaves de `data` do projeto Hub. O endpoint aplica `data_patch`/`data_remove` sob o lock do projeto, reduzindo o risco de dois módulos com filas independentes sobrescreverem campos um do outro a partir de snapshots antigos.
@@ -101,8 +102,9 @@ Uma busca dirigida mais ampla encontrou fallbacks em turco em labels e ajuda de 
 - No Director vazio dessa cópia, a viewport permaneceu com 390 px de largura; Queue e Video player alternaram `aria-selected` e visibilidade dos painéis corretamente.
 - O backend de fila e ACE-Step estava indisponível na cópia: o painel mostrou estado offline/erro de rede. Isso não valida geração, fila persistida ou recuperação de falha do serviço.
 - Verificações estáticas atuais: `git diff --check` sem erros, JS sintaticamente válido, CSS parseável, inventário de assets sem órfãos conhecidos, 781 IDs únicos no `index.html`, 21 no `editor.html`, e relações ARIA verificadas com alvos presentes. Revalidei após as últimas mudanças: sem IDs duplicados, zero alvos ARIA ausentes e 265 chaves únicas dos atributos i18n do Studio todas definidas no catálogo.
-- Não executei testes automatizados. A serialização de abertura do Hub passou por inspeção estática e `node --check`; não foi possível conferir o fluxo com backend, pois não havia serviço na porta 8787. Nenhum projeto foi criado, excluído ou alterado nesta rodada.
-- Leitor de tela, toque físico, zoom nativo, teclado virtual e concorrência de backend ainda não foram verificados. A auditoria cobre a interface e os fluxos estáticos observados, não prova ausência absoluta de código morto.
+- Não executei testes automatizados. A serialização de abertura do Hub passou por inspeção estática e `node --check`. Nesta rodada, consultei apenas configurações e durações pela API ativa; não criei, excluí, produzi nem salvei projetos.
+- Os avisos de ciclo de vida FastAPI foram substituídos por `lifespan`. `server.py` passou por `py_compile` e os decoradores `@app.on_event` foram removidos. O servidor que já estava ativo não foi reiniciado; a ausência do warning ainda precisa ser confirmada no próximo startup.
+- Leitor de tela, toque físico, zoom nativo, teclado virtual e concorrência de backend ainda não foram verificados. O novo preflight de duração ainda precisa de uma verificação renderizada; `app.js` passou em `node --check`. A auditoria cobre a interface e os fluxos estáticos observados, não prova ausência absoluta de código morto.
 
 ## Recomendações de padrão
 

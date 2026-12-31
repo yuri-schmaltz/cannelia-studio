@@ -4280,6 +4280,23 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       }
       const studioMode = cinemaStudioMode();
       const wantSeamless = studioMode === "seamless";
+      const seamlessBackend = globalThis.getDirectorContinuumBackend?.() || "continuum";
+      if (wantSeamless && c.variable_duration && seamlessBackend === "continuum") {
+        const fallbackDuration = Number($("cinema-duration")?.value) || c.duration || 5;
+        const unsupportedIndex = shots.findIndex((shot) => {
+          const seconds = Number(shot.durationSec || shot.duration) || fallbackDuration;
+          return seconds < 4 || seconds > 15;
+        });
+        if (unsupportedIndex >= 0) {
+          const shot = shots[unsupportedIndex];
+          const seconds = Number(shot.durationSec || shot.duration) || fallbackDuration;
+          toast(tf("cinema.continuumDurationUnsupported", {
+            scene: unsupportedIndex + 1,
+            seconds,
+          }));
+          return;
+        }
+      }
       if (shots.some(s => s.mode === 'continue')) {
         if (!(globalThis.isDirectorContinuumReady?.() ?? !!state.multishot)) {
           toast(tt("cinema.modeSeamlessNeedPack"));
@@ -4335,7 +4352,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           silent_audio: !filmMode,
           link_continue: true,
           seamless: wantSeamless,
-          seamless_backend: globalThis.getDirectorContinuumBackend?.() || 'continuum',
+          seamless_backend: seamlessBackend,
           variable_duration: !!cine.variable_duration,
           continuum_grouping: cine.continuum_grouping || 'cuts',
           prepare_sheets: true,
