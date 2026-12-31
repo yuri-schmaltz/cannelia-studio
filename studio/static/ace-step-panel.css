@@ -31,13 +31,11 @@
 .ace-step-heading { min-width: 0; }
 .ace-step-eyebrow {
   display: block;
-  margin-bottom: 2px;
-  color: var(--text-muted, #929bad);
-  font-size: 9px;
+  color: var(--text, #f4f6fa);
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .04em;
 }
-.ace-step-header h3 { margin: 0; color: var(--text, #f4f6fa); font-size: 15px; line-height: 1.25; }
 .ace-step-badge {
   flex: 0 0 auto;
   padding: 4px 9px;

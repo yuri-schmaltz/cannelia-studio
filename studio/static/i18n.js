@@ -1072,7 +1072,6 @@
       "cinema.copyLibraryConfirmMessage": "Copy this film’s references to the local library?",
       "cinema.copyLibraryConfirmAction": "Copy",
       "ace.eyebrow": "Soundtrack",
-      "ace.title": "Create music",
       "ace.checking": "Checking…",
       "ace.ideaTitle": "Scene idea",
       "ace.ideaHint": "Describe the mood or moment to get a music suggestion.",

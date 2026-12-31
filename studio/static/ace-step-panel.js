@@ -29,7 +29,7 @@
   drawer.innerHTML = [
     '<div class="ace-step-content">',
     '  <header class="ace-step-header">',
-    '    <div class="ace-step-heading"><span class="ace-step-eyebrow" data-i18n="ace.eyebrow">SOUNDTRACK</span><h3 id="ace-panel-title" data-i18n="ace.title">Create music</h3></div>',
+    '    <div class="ace-step-heading"><span id="ace-panel-title" class="ace-step-eyebrow" data-i18n="ace.eyebrow">Soundtrack</span></div>',
     '    <span id="ace-status-badge" class="ace-step-badge" role="status" data-i18n="ace.checking">Checking…</span>',
     '  </header>',
     '  <div id="ace-msg" class="ace-step-msg" role="status" aria-live="polite"></div>',
