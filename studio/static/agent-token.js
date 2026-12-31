@@ -13,7 +13,7 @@
   const read = () => {
     try {
       return sessionStorage.getItem(KEY) || "";
-    } catch (_) {
+    } catch {
       return "";
     }
   };
@@ -26,7 +26,7 @@
       url.searchParams.delete("token");
       window.history.replaceState({}, "", url.toString());
     }
-  } catch (_) {
+  } catch {
     /* ignore */
   }
 
@@ -41,7 +41,7 @@
       try {
         const parsed = new URL(target, window.location.href);
         sameOrigin = parsed.origin === window.location.origin && parsed.pathname.startsWith("/api/");
-      } catch (_) {
+      } catch {
         sameOrigin = false;
       }
     }

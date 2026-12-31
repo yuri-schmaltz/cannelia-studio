@@ -14,7 +14,13 @@
   async function loadCatalog() {
     const response = await fetch('/api/upscale/catalog', { cache: 'no-store' });
     if (!response.ok) throw Error(String(response.status));
-    catalog = await response.json();
+    const data = await response.json();
+    if (!data || !Array.isArray(data.qualities) || data.qualities.some((item) =>
+      !item || typeof item.id !== 'string' || typeof item.label_en !== 'string' ||
+      typeof item.note_en !== 'string' || typeof item.ready !== 'boolean' ||
+      !Array.isArray(item.missing_pack_ids)
+    )) throw Error('Invalid upscale catalog response');
+    catalog = data;
     return catalog;
   }
 
@@ -57,15 +63,16 @@
     let runToken = 0;
     const modal = document.createElement('dialog');
     modal.className = 'video-upscale-dialog';
+    modal.setAttribute('aria-labelledby', 'video-upscale-title');
     modal.innerHTML = `<form method="dialog">
-      <h3>${t('upscale.title')}</h3>
+      <h3 id="video-upscale-title">${t('upscale.title')}</h3>
       <p class="muted">${t('upscale.intro')}</p>
-      <div class="vu-tiers" role="radiogroup" aria-label="${t('upscale.quality')}"></div>
+      <div class="vu-tiers" role="group" aria-label="${t('upscale.quality')}"></div>
       <p class="muted vu-note"></p>
       <p role="status" class="vu-status"></p>
       <div class="row-btns">
         <button type="button" class="btn-ghost vu-models">${t('upscale.models')}</button>
-        <button class="btn-secondary">${t('upscale.cancel')}</button>
+        <button type="submit" class="btn-secondary">${t('upscale.cancel')}</button>
       </div>
     </form>`;
     document.body.appendChild(modal);
@@ -82,27 +89,29 @@
       const qualities = catalog?.qualities || [];
       tiers.replaceChildren();
       qualities.forEach((item) => {
-        const en = window.h3Lang?.() !== 'tr';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'vu-tier' + (selected === item.id ? ' on' : '') + (item.ready ? '' : ' missing');
-        btn.setAttribute('role', 'radio');
-        btn.setAttribute('aria-checked', selected === item.id ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', selected === item.id ? 'true' : 'false');
         btn.disabled = busy || downloading;
         let state = t('upscale.tapToStart');
         if (selected === item.id && downloading) state = t('upscale.downloading');
         else if (selected === item.id && busy) state = t('upscale.working');
         else if (!item.ready) state = t('upscale.willDownload');
         else if (item.ready) state = t('upscale.ready');
-        btn.innerHTML = `<strong>${en ? item.label_en : item.label_tr}</strong>
-          <span>${en ? item.note_en : item.note_tr}</span>
-          <em>${state}</em>`;
+        const label = document.createElement('strong');
+        label.textContent = item.label_en;
+        const description = document.createElement('span');
+        description.textContent = item.note_en;
+        const stateLabel = document.createElement('em');
+        stateLabel.textContent = state;
+        btn.append(label, description, stateLabel);
         btn.onclick = () => startQuality(item.id);
         tiers.appendChild(btn);
       });
       const current = currentQuality();
       note.textContent = current
-        ? (window.h3Lang?.() !== 'tr' ? current.note_en : current.note_tr)
+        ? current.note_en
         : t('upscale.pickHint');
     }
 

@@ -6,10 +6,32 @@ window.createPlanReview = function (api) {
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const t = k => window.t(`review.${k}`);
   const snapshot = () => JSON.stringify({...api.get(), updated_at: undefined});
-  const error = data => { const key = String(data.detail || 'review.failed'); return window.t(key) || key; };
+  const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const error = data => { const key = String(isRecord(data) && data.detail || 'review.failed'); return window.t(key) || key; };
   async function post(path, body) {
     const r = await fetch(`/api/cinema/review${path}`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const data = await r.json(); if (!r.ok) throw Error(error(data)); return data;
+    let data;
+    try { data = await r.json(); } catch { throw Error(t('failed')); }
+    if (!r.ok) throw Error(error(data)); return data;
+  }
+  function validReport(data, shots) {
+    return isRecord(data) && Array.isArray(shots) && typeof data.checkpoint === 'string' && data.checkpoint.length > 0
+      && typeof data.semantic === 'boolean' && Array.isArray(data.issues)
+      && data.issues.every(row => isRecord(row) && typeof row.shot_id === 'string'
+        && shots.some(shot => shot.id === row.shot_id) && typeof row.message === 'string'
+        && typeof row.evidence === 'string' && typeof row.repairable === 'boolean');
+  }
+  function validDraft(data, ids) {
+    return isRecord(data) && typeof data.checkpoint === 'string' && data.checkpoint === report?.checkpoint
+      && isRecord(data.patches) && Object.keys(data.patches).length === ids.length
+      && ids.every(id => Object.prototype.hasOwnProperty.call(data.patches, id))
+      && Object.entries(data.patches).every(([id, text]) => ids.includes(id) && typeof text === 'string' && text.trim());
+  }
+  function validApplied(data, film, ids) {
+    return isRecord(data) && isRecord(data.cinema) && data.cinema.film_id === film.film_id
+      && Array.isArray(data.cinema.shots) && Array.isArray(data.repaired)
+      && data.repaired.length === ids.length && ids.every(id => data.repaired.includes(id))
+      && data.cinema.shots.every(shot => isRecord(shot) && typeof shot.id === 'string');
   }
   function render() {
     if (!host) return;
@@ -39,8 +61,9 @@ window.createPlanReview = function (api) {
         report=null; preview=null; selected.clear();
         await api.save();
         const start = snapshot();
-        const result = await post('',{film_id:api.get().film_id,semantic:action==='ai',lang:window.h3Lang?.()||'tr',lora_names:api.get().active_lora_names||[]});
+        const result = await post('',{film_id:api.get().film_id,semantic:action==='ai',lang:'en',lora_names:api.get().active_lora_names||[]});
         if (snapshot() !== start) throw Error(t('stale'));
+        if (!validReport(result, api.get().shots || [])) throw Error(t('invalidReview'));
         report=result; baseline=start;
         result.issues.filter(r=>r.repairable).slice(0,20).forEach(r=>selected.add(r.shot_id));
       } else {
@@ -49,11 +72,13 @@ window.createPlanReview = function (api) {
         if (action === 'draft') {
           const result = await post('/draft',{checkpoint:report.checkpoint,shot_ids:ids});
           if (snapshot() !== baseline) throw Error(t('stale'));
+          if (!validDraft(result, ids)) throw Error(t('invalidDraft'));
           preview=result;
         }
         if (action === 'apply' && preview) {
           api.lock?.(true);
           const result = await post('/apply',{checkpoint:report.checkpoint,shot_ids:ids});
+          if (!validApplied(result, api.get(), ids)) throw Error(t('invalidApply'));
           api.replace(result.cinema); report=null; preview=null; selected.clear();
           api.toast(t('applied'));
         }

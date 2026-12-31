@@ -1,27 +1,25 @@
-/* Persistent themes and a bilingual workflow guide. */
+/* Persistent theme settings and workflow guide. */
 (() => {
   const $ = id => document.getElementById(id);
-  const tr = () => window.h3Lang?.() === 'tr';
-  const label = (en, turkish) => tr() ? turkish : en;
   function render() {
-    const guideButton = $('btn-workflow-guide');
-    if (guideButton) guideButton.textContent = label('Guide', 'Rehber');
     const theme = document.documentElement.dataset.theme || 'orange';
     const style = document.documentElement.dataset.uiStyle || 'modern';
     const themes = [
-      ['orange', 'Orange'],
-      ['graphite', 'Graphite'],
+      ['orange', window.t('appearance.theme.orange')],
+      ['graphite', window.t('appearance.theme.graphite')],
     ];
     const styles = [
-      ['modern', 'Modern'],
-      ['studio', 'Studio'],
-      ['editorial', 'Editorial'],
+      ['modern', window.t('appearance.style.modern')],
+      ['old-school', window.t('appearance.style.oldSchool')],
+      ['studio', window.t('appearance.style.studio')],
+      ['soft', window.t('appearance.style.soft')],
+      ['editorial', window.t('appearance.style.editorial')],
     ];
-    $('studio-theme-settings').innerHTML = `<h3>${label('Appearance', 'Görünüm')}</h3>
+    $('studio-theme-settings').innerHTML = `<h3>${window.t('appearance.title')}</h3>
       <div class="appearance-columns">
-        <div class="appearance-group"><h4>${label('Colors', 'Renkler')}</h4><div class="ios-segment theme-choices" role="group" aria-label="${label('Colors', 'Renkler')}">${themes.map(([id,name]) => `<button type="button" data-theme-choice="${id}" aria-pressed="${theme===id}" class="${theme===id?'on':''}"><span class="appearance-swatch swatch-${id}" aria-hidden="true"></span><span>${name}</span></button>`).join('')}</div></div>
-        <div class="appearance-group"><h4>${label('Style', 'Stil')}</h4><div class="ios-segment style-choices" role="group" aria-label="${label('Style', 'Stil')}">${styles.map(([id,name]) => `<button type="button" data-style-choice="${id}" aria-pressed="${style===id}" class="${style===id?'on':''}"><span class="style-sample sample-${id}" aria-hidden="true">Aa</span><span>${name}</span></button>`).join('')}</div></div>
-      </div><p class="muted appearance-hint">${label('Choose colors and style independently. Style changes fonts, corners and controls.', 'Renk ve stili ayrı seç. Stil; yazı tipini, köşeleri ve kontrolleri değiştirir.')}</p>`;
+        <div class="appearance-group"><h4>${window.t('appearance.colors')}</h4><div class="ios-segment theme-choices" role="group" aria-label="${window.t('appearance.colors')}">${themes.map(([id,name]) => `<button type="button" data-theme-choice="${id}" aria-pressed="${theme===id}" class="${theme===id?'on':''}"><span class="appearance-swatch swatch-${id}" aria-hidden="true"></span><span>${name}</span></button>`).join('')}</div></div>
+        <div class="appearance-group"><h4>${window.t('appearance.style')}</h4><div class="ios-segment style-choices" role="group" aria-label="${window.t('appearance.style')}">${styles.map(([id,name]) => `<button type="button" data-style-choice="${id}" aria-pressed="${style===id}" class="${style===id?'on':''}"><span class="style-sample sample-${id}" aria-hidden="true">Aa</span><span>${name}</span></button>`).join('')}</div></div>
+      </div><p class="muted appearance-hint">${window.t('appearance.hint')}</p>`;
   }
   $('studio-theme-settings').addEventListener('click', event => {
     const button = event.target.closest('[data-theme-choice], [data-style-choice]'); if (!button) return;
@@ -34,15 +32,14 @@
     }
     render();
   });
-  const workflowGuideButton = $('btn-workflow-guide');
-  if (workflowGuideButton) workflowGuideButton.onclick = () => {
+  function openWorkflowGuide() {
     const old = $('workflow-guide'); if (old) old.remove();
     const dialog = document.createElement('dialog'); dialog.id = 'workflow-guide';
-    dialog.setAttribute('aria-label', label('Scene and Director guide', 'Sahne ve Direktör rehberi'));
-    dialog.innerHTML = window.h3StudioGuideHTML(tr());
+    dialog.setAttribute('aria-label', 'Scene and Director guide');
+    dialog.innerHTML = window.h3StudioGuideHTML();
     dialog.querySelector('button').onclick = () => dialog.close();
     dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
-  };
-  document.addEventListener('h3-lang', render);
+  }
+  window.h3OpenWorkflowGuide = openWorkflowGuide;
   render();
 })();

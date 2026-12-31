@@ -93,7 +93,7 @@
       const pct = parseInt(($("progress-pct")?.textContent || "0").replace(/[^\d]/g, ""), 10);
       stripFill.style.width = `${Number.isFinite(pct) ? pct : 0}%`;
     }
-    if (stripState) stripState.textContent = ($("prod-text")?.textContent || "").trim();
+    if (stripState) stripState.textContent = stripState.dataset.refreshError || ($("prod-text")?.textContent || "").trim();
   }
 
   function setProdExpanded(expanded) {
@@ -120,7 +120,9 @@
 
   /* ------------------------- atalhos do rail ------------------------- */
   $("rail-gallery")?.addEventListener("click", () => $("btn-gallery")?.click());
-  $("rail-guide")?.addEventListener("click", () => $("btn-workflow-guide")?.click());
+  $("rail-guide")?.addEventListener("click", () => {
+    if (typeof window.h3OpenWorkflowGuide === "function") window.h3OpenWorkflowGuide();
+  });
 
   /* ------------------------ pílula de sistema ------------------------ */
   const sysInline = $("sys-inline");

@@ -35,6 +35,23 @@ h3 { font-size: 12px; color: var(--ed-muted); }
 .ed-brand span { color: var(--ed-accent); }
 .ed-top-actions { display: flex; gap: 8px; }
 
+dialog.h3-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--ed-line);
+  border-radius: 12px;
+  background: var(--ed-panel);
+  color: var(--ed-text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / .55);
+}
+dialog.h3-dialog::backdrop { background: rgb(0 0 0 / .62); }
+.ui-ask-dialog > .dialog-title { margin: 0; font-size: 18px; }
+.ui-ask-dialog .confirm-delete-message { white-space: pre-line; }
+.ui-ask-dialog .h3-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.ui-ask-dialog .h3-dialog-actions > button { min-height: 34px; padding: 0 14px; border: 1px solid var(--ed-line); border-radius: 8px; color: var(--ed-text); background: #24272d; font: inherit; cursor: pointer; }
+.ui-ask-dialog .h3-dialog-actions > .cta { border-color: var(--ed-danger); background: var(--ed-danger); color: #fff; }
+.ui-ask-dialog .h3-dialog-actions > button:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+
 .ed-layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr) 280px;
@@ -64,7 +81,24 @@ input, select, button {
   padding: 6px 8px;
 }
 
-.ed-btn { cursor: pointer; text-decoration: none; display: inline-block; }
+:where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+}
+
+.ed-btn {
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--ed-line);
+  border-radius: 6px;
+  color: var(--ed-text);
+  background: #23262d;
+}
 .ed-btn:hover { border-color: var(--ed-accent); }
 .ed-btn-primary { background: var(--ed-accent); color: #1a1206; border-color: var(--ed-accent); font-weight: 600; }
 .ed-btn-danger { border-color: var(--ed-danger); color: var(--ed-danger); }
@@ -116,4 +150,21 @@ input, select, button {
 
 @media (max-width: 1100px) {
   .ed-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .ed-top { align-items: stretch; flex-direction: column; padding: 10px 12px; }
+  .ed-top-actions { width: 100%; flex-wrap: wrap; }
+  .ed-top-actions > .ed-btn { flex: 1 1 130px; text-align: center; }
+  .ed-layout { gap: 8px; padding: 8px; }
+  .ed-side, .ed-inspector, .ed-main { padding: 10px; }
+  .ed-project-bar { align-items: stretch; }
+  .ed-title { flex-basis: 100%; }
+  .ed-top button, .ed-top a, .ed-layout button, .ed-layout input:not([type="checkbox"]), .ed-layout select, .ed-layout textarea { min-height: 44px; }
+  .ed-clip { min-height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .ed-new { flex-direction: column; }
+  .ed-new > :is(input, button) { width: 100%; min-width: 0; }
 }

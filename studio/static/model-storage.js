@@ -1,23 +1,22 @@
 (() => {
   const host=document.getElementById('model-storage');
   if (!host) return;
-  let files=[];
-  const en=()=>window.h3Lang?.() !== 'tr';
+  let files=[]; let loadSequence=0;
   const size=bytes=>bytes>=1024**3 ? (bytes/1024**3).toFixed(1)+' GB' : (bytes/1024**2).toFixed(1)+' MB';
   const messages={
-    'storage.busy':['Üretim veya indirme sürüyor; bitince tekrar dene.','Generation or downloading is active; try again when it finishes.'],
-    'storage.queueUnknown':['Üretim kuyruğu kontrol edilemedi; silme yapılmadı.','Cannot check the generation queue; nothing was deleted.'],
-    'storage.protected':['Aktif veya temel kurulum dosyası silinemez.','Active or required base files cannot be deleted.'],
-    'storage.notFound':['Dosya zaten silinmiş.','File has already been removed.'],
-    'storage.fileBusy':['Dosya kullanımda; daha sonra tekrar dene.','File is in use; try again later.'],
-    'storage.invalidFile':['Geçersiz model dosyası.','Invalid model file.']
+    'storage.busy':'Generation or downloading is active; try again when it finishes.',
+    'storage.queueUnknown':'Cannot check the generation queue; nothing was deleted.',
+    'storage.protected':'Active or required base files cannot be deleted.',
+    'storage.notFound':'File has already been removed.',
+    'storage.fileBusy':'File is in use; try again later.',
+    'storage.invalidFile':'Invalid model file.'
   };
   function render() {
     const expanded=new Set([...host.querySelectorAll("details[open][data-folder]")].map(el=>el.dataset.folder));
     host.replaceChildren();
-    const title=document.createElement('h3');title.textContent=en()?'Model storage':'Model depolama';host.append(title);
-    const hint=document.createElement('p');hint.className='muted';hint.textContent=en()?'Delete downloaded weights to free disk space. Selected models and files used by queued jobs are protected.':'Diskte yer açmak için indirilen ağırlıkları sil. Seçili modeller ve kuyruktaki işlerin kullandığı dosyalar korunur.';host.append(hint);
-    const refresh=document.createElement('button');refresh.type='button';refresh.className='btn-secondary';refresh.textContent=en()?'Refresh':'Yenile';refresh.onclick=load;host.append(refresh);
+    const title=document.createElement('h3');title.textContent='Model storage';host.append(title);
+    const hint=document.createElement('p');hint.className='muted';hint.textContent='Delete downloaded weights to free disk space. Selected models and files used by queued jobs are protected.';host.append(hint);
+    const refresh=document.createElement('button');refresh.type='button';refresh.className='btn-secondary';refresh.textContent='Refresh';refresh.onclick=load;host.append(refresh);
     const list=document.createElement('div');list.style.cssText='max-height:340px;overflow:auto;margin-top:12px';host.append(list);
     let folder=''; let groupItems;
     files.sort((a,b)=>a.folder.localeCompare(b.folder) || a.file.localeCompare(b.file));
@@ -28,26 +27,40 @@
       const badge=document.createElement('span');
       const partial=file.file.endsWith('.part');
       badge.className='model-state ' + (file.selected?'selected':partial?'':'installed');
-      badge.textContent=file.selected?(en()?'Active':'Aktif'):partial?(en()?'Partial':'Yarım indirme'):(en()?'Installed':'Kurulu');
+      badge.textContent=file.selected?'Active':partial?'Partial':'Installed';
       label.append(badge);
-      const del=document.createElement('button');del.type='button';del.className='btn-ghost';del.disabled=file.protected;del.textContent=file.protected?(en()?'Protected':'Korumalı'):(en()?'Delete':'Sil');
+      const del=document.createElement('button');del.type='button';del.className='btn-ghost';del.disabled=file.protected;del.textContent=file.protected?'Protected':'Delete';
       del.onclick=async()=>{
-        if(!window.confirm(en()?`Delete ${file.file} (${size(file.bytes)}) from disk?`:`${file.file} (${size(file.bytes)}) diskten silinsin mi?`))return;
+        const accepted=await window.h3ConfirmDialog({
+          title:'Delete model file',
+          message:`Delete ${file.file} (${size(file.bytes)}) from disk?`,
+          okLabel:'Delete',
+        });
+        if(!accepted)return;
         del.disabled=true;
         try {
           const r=await fetch('/api/models/storage/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder:file.folder,file:file.file})});
-          const data=await r.json();if(!r.ok)throw Error(messages[data.detail?.code]?.[en()?1:0] || String(data.detail || 'Error'));
+          const data=await r.json();if(!r.ok)throw Error(messages[data.detail?.code] || String(data.detail || 'Error'));
           window.dispatchEvent(new Event('h3-model-files-changed'));await load();
-        } catch(error){window.alert(error.message);del.disabled=false;}
+        } catch(error){window.h3Toast?.(error.message);del.disabled=false;}
       };
       row.append(del);groupItems.append(row);
     });
   }
   async function load(){
-    try{const r=await fetch('/api/models/storage',{cache:'no-store'});if(!r.ok)throw Error(String(r.status));files=(await r.json()).files || [];render();}
-    catch(error){host.textContent=(en()?'Storage unavailable: ':'Depolama okunamadı: ')+error.message;}
+    const sequence=++loadSequence;
+    try{
+      const r=await fetch('/api/models/storage',{cache:'no-store'});if(!r.ok)throw Error(String(r.status));
+      const data=await r.json();
+      if(!data || !Array.isArray(data.files) || data.files.some(file=>
+        !file || typeof file.folder!=='string' || typeof file.file!=='string' ||
+        !Number.isFinite(file.bytes) || typeof file.protected!=='boolean' || typeof file.selected!=='boolean'
+      ))throw Error('Invalid model storage response');
+      if(sequence!==loadSequence)return;
+      files=data.files;render();
+    }
+    catch(error){if(sequence===loadSequence)host.textContent='Storage unavailable: '+error.message;}
   }
-  new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   window.addEventListener('h3-model-files-changed',load);
   window.addEventListener('h3-model-selection-changed',load);
   load();

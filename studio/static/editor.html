@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cannelia Studio — Editor</title>
-  <link rel="stylesheet" href="/static/editor.css?v=2" />
+  <link rel="stylesheet" href="/static/editor.css?v=6" />
 </head>
 <body>
   <header class="ed-top">
@@ -19,7 +19,7 @@
     <aside class="ed-side">
       <h2 data-i18n="editor.projects">Projects</h2>
       <div class="ed-new">
-        <input type="text" id="ed-new-name" placeholder="New project name" maxlength="120" data-i18n-placeholder="editor.newProject" />
+        <input type="text" id="ed-new-name" placeholder="New project name" maxlength="120" data-i18n-placeholder="editor.newProject" data-i18n-aria-label="editor.newProject" />
         <button type="button" id="ed-create" class="ed-btn" data-i18n="editor.create">Create</button>
       </div>
       <ul id="ed-projects" class="ed-list"></ul>
@@ -31,8 +31,8 @@
 
     <section class="ed-main">
       <div class="ed-project-bar">
-        <input type="text" id="ed-name" class="ed-title" maxlength="120" />
-        <select id="ed-aspect">
+        <input type="text" id="ed-name" class="ed-title" maxlength="120" data-i18n-aria-label="editor.projectName" />
+        <select id="ed-aspect" data-i18n-aria-label="editor.aspect">
           <option value="16:9">16:9</option>
           <option value="9:16">9:16</option>
           <option value="1:1">1:1</option>
@@ -40,7 +40,7 @@
           <option value="4:3">4:3</option>
           <option value="3:4">3:4</option>
         </select>
-        <select id="ed-quality">
+        <select id="ed-quality" data-i18n-aria-label="editor.quality">
           <option value="352">352p</option>
           <option value="480">480p</option>
           <option value="608">608p</option>
@@ -69,9 +69,9 @@
         <h3 data-i18n="editor.titles">Titles</h3>
         <div id="ed-titles" class="ed-clips"></div>
         <div class="ed-title-form">
-          <input type="text" id="ed-title-text" placeholder="Title text" maxlength="200" data-i18n-placeholder="editor.titleText" />
-          <input type="number" id="ed-title-start" value="0" min="0" step="0.1" title="Start (s)" data-i18n-title="editor.startS" />
-          <input type="number" id="ed-title-duration" value="3" min="0.2" step="0.1" title="Duration (s)" data-i18n-title="editor.durationS" />
+          <input type="text" id="ed-title-text" placeholder="Title text" maxlength="200" data-i18n-placeholder="editor.titleText" data-i18n-aria-label="editor.titleText" />
+          <input type="number" id="ed-title-start" value="0" min="0" step="0.1" title="Start (s)" data-i18n-title="editor.startS" data-i18n-aria-label="editor.startS" />
+          <input type="number" id="ed-title-duration" value="3" min="0.2" step="0.1" title="Duration (s)" data-i18n-title="editor.durationS" data-i18n-aria-label="editor.durationS" />
           <button type="button" id="ed-title-add" class="ed-btn" data-i18n="editor.addTitle">Add title</button>
         </div>
       </div>
@@ -87,8 +87,10 @@
     </aside>
   </main>
 
-  <script src="/static/agent-token.js?v=1"></script>
-  <script src="/static/i18n.js?v=lang2"></script>
-  <script src="/static/editor.js?v=2"></script>
+  <script src="/static/agent-token.js?v=2"></script>
+  <script src="/static/i18n.js?v=lang17"></script>
+  <script src="/static/ui-dialogs.js?v=3"></script>
+  <script src="/static/persistent-file-picker.js?v=3"></script>
+  <script src="/static/editor.js?v=6"></script>
 </body>
 </html>

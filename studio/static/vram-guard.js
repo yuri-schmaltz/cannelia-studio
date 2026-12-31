@@ -6,6 +6,7 @@
   const QUALITIES = ["1088", "768", "736", "608", "480", "352"];
   const REF_IMAGE_SECONDS = 0.1;
   const CONTINUUM_CONTEXT_SECONDS = 22 / 24;
+  let dialogSequence = 0;
 
   function budget(vramGb) {
     return vramGb > 0 ? BUDGET_PER_16GB * (vramGb / 16) : 0;
@@ -60,9 +61,12 @@
     return new Promise((resolve) => {
       const modal = document.createElement("dialog");
       modal.className = "h3-modal-dialog vram-guard-dialog";
+      const titleId = `vram-guard-title-${++dialogSequence}`;
+      modal.setAttribute("aria-labelledby", titleId);
       const form = document.createElement("form");
       form.method = "dialog";
       const title = document.createElement("h3");
+      title.id = titleId;
       title.textContent = t("vram.title");
       const text = document.createElement("p");
       text.textContent = t("vram.body", { q: req.quality, sec: req.duration, vram: Math.round(vramGb), pct: Math.round(result.ratio * 100) });

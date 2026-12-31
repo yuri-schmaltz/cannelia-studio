@@ -17,7 +17,7 @@
   background:var(--bg); border-radius:9px; padding:8px 12px; margin:4px 0;
 }
 .director-tool button:hover,.director-tool .film-import:hover {border-color:var(--accent)}
-.director-tool [data-choice=approved],.director-tool [data-action=apply],.director-tool [data-create] {background:var(--accent);color:white}
+.director-tool [data-choice=approved],.director-tool [data-action=apply],.director-tool [data-create] {background:var(--accent);color:var(--accent-foreground)}
 .director-tool select {width:100%;min-width:0}
 .director-tool .take-content {margin-top:15px}
 .director-tool .take-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
@@ -28,5 +28,10 @@
 .director-tool .film-ref-images {display:flex;flex-wrap:wrap;gap:10px}
 .director-tool .film-ref-images label {width:100px}
 .director-tool .film-ref-images img {display:block;width:100%;height:84px;object-fit:contain}
-.director-tool .film-import input[hidden] {display:none}
+.director-tool .film-import {position:relative}
+.director-tool .film-import:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+.director-tool .director-tool-file-input {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap; border:0;
+}
 body:not(.ws-director) .player-actions [data-tool=review] {display:none}

@@ -121,7 +121,11 @@
   let lyricsJob = null;
   let lyricsTimer;
   let restoringWorkspace = true;
+  let musicWorkspaceInitialized = false;
+  let musicWorkspaceInitialization = null;
   let projectSaveBusy = false;
+  let projectListNeedsRefresh = false;
+  let pendingHubMusicLink = null;
   let projectId = "";
   let workspaceVersion = 0;
   const workspaceRevisions = new Map();
@@ -163,21 +167,6 @@
   }
 
   const labels = {
-    tr: {
-      title: "Müzik Klibi", song: "Şarkı seç", start: "Başlangıç (sn)",
-      development: "Geliştirme aşamasında",
-      timeline: "Çalışma ve üretimler", editTab: "Çalışma", none: "Seçilmedi", noPreview: "Henüz önizleme yok",
-      loadingWave: "Ses dalgası hazırlanıyor…", badWave: "Ses dalgası okunamadı.",
-      listen: "5 saniyeyi dinle", character: "Karakter görseli (isteğe bağlı)", removeCharacter: "Görseli kaldır", direction: "Sahne tarifi",
-      directionHint: "Karanlık sahnede yakın plan, mor ışıklar", quality: "Kalite",
-      medium: "Orta · 736p", high: "Kaliteli · 1088p", generate: "Performans klibi üret",
-      preview: "Performans Önizlemesi", original: "Orijinal şarkıyla dinle",
-      empty: "Şarkını seçip sahneyi anlat. Karakter görseli isteğe bağlıdır.",
-      tooShort: "Şarkı en az 5 saniye olmalı.", tooLarge: "Şarkı en fazla 40 MB olabilir.",
-      badAudio: "Bu ses dosyası tarayıcıda açılamadı.", uploading: "Referanslar hazırlanıyor…",
-      queued: "Üretim sırada…", rendering: "Performans üretiliyor", done: "Klip hazır. Orijinal şarkıyla senkronu kontrol et.",
-      cancelled: "Üretim iptal edildi.", failed: "Üretim tamamlanamadı.",
-    },
     en: {
       title: "Music Video", song: "Choose song", start: "Start (s)",
       development: "In development",
@@ -194,54 +183,11 @@
       cancelled: "Generation cancelled.", failed: "Generation did not complete.",
     },
   };
-  Object.assign(labels.tr, {
-    newRecord: "Yeni kayıt", saveProject: "Çalışmayı kaydet", deleteProject: "Sil", deleteProjectTitle: "Çalışmayı sil",
-    deleteProjectConfirm: "“{name}” çalışması silinsin mi?",
-    projectName: "Çalışma adı",
-    projectSaving: "Çalışma kaydediliyor…", projectSaved: "Çalışma kaydedildi.", projectDeleting: "Çalışma siliniyor…", projectDeleted: "Çalışma silindi.",
-    projectAutosaved: "Son durum otomatik kaydedildi.", projectLoading: "Çalışma yükleniyor…",
-    songTab: "Şarkı", productionQueue: "Üretim kuyruğu", queueEmpty: "Henüz müzik klibi üretimi yok.",
-    queueWaiting: "Bekliyor", queueRunning: "Üretiliyor", queueDone: "Tamamlandı", queueError: "Hata", queueCancelled: "İptal edildi", queueOpen: "Sonucu aç", queueClip: "Performans klibi",
-    extractLyrics: "Otomatik çıkar", lyricsStarting: "Söz çıkarma başlatılıyor…",
-    lyricsModel: "Yerel Whisper modeli hazırlanıyor. İlk kullanımda indirilir…",
-    lyricsTranscribing: "Sözler çıkarılıyor", lyricsDone: "Zamanlı sözler eklendi. Düzenle ile kontrol edebilirsin.",
-    lyricsNone: "Anlaşılabilir söz bulunamadı. Mevcut sözler korundu.",
-    remainingAudio: "İmleçten sonra klip için yeterli ses kalmadı. Daha erken bir konuma geç.",
-    experimental: "Deneysel", singlePrompt: "Tek prompt", perSection: "Bölüm bölüm", sectionCount: "Bölüm sayısı",
-    continuitySettings: "Tutarlılık ayarları", sharedContext: "Ortak karakter ve ortam", transitionContext: "Geçiş bağlamı",
-    balancedContext: "Dengeli · 22 kare", strongContext: "Güçlü · 39 kare (deneysel)", extendable: "Sonradan uzatılabilir kaydet",
-    extendableHint: "Açıkken bu iş Spectrum olmadan üretilir. Kapalıyken mevcut Spectrum ayarı kullanılır.",
-    generate: "Üret", rewriting: "Prompt düzenleniyor…", rewritten: "Prompt düzenlendi.", needPrompt: "Önce bir prompt yaz.",
-    directionHint: "Sahneyi, kamerayı ve performansı anlat… (Ctrl+Enter = sıraya ekle)",
-    workspace: "Çalışma alanı", result: "Sonuç", workspaceEmpty: "Şarkını seçip sahneyi anlat. Karakter görseli isteğe bağlıdır.", resultEmpty: "Henüz üretilmiş klip yok.", resultBusy: "Klip üretiliyor. Hazır olduğunda burada görünecek.",
-    fullscreen: "Tam ekran", exitFullscreen: "Tam ekrandan çık",
-    transportPlay: "Oynat", transportPause: "Duraklat", transportBack: "5 saniye geri", transportForward: "5 saniye ileri",
-    preset: "Kalite ön ayarı", draft: "Taslak", medium: "Orta", high: "Kaliteli",
-    style: "Görsel tarz", duration: "Bölüm süresi", seconds: "saniye", aspect: "Görüntü oranı",
-    advanced: "Üretim ayarları", quality: "Çözünürlük", steps: "Adım", normal: "Normal",
-    addSection: "+ Devam bölümü", removeSection: "Sil", section: "Bölüm",
-    lyrics: "Şarkı sözleri", editLyrics: "Düzenle", saveLyrics: "Sözleri göster",
-    importLyrics: "LRC / TXT aç", stampLyric: "Dinlenen anı ekle",
-    lyricsHint: "Zamanlı sözlere tıklayarak o ana geç. Satır başına [00:12.50] ekleyebilir veya Dinlenen anı ekle düğmesini kullanabilirsin.",
-    lyricsEmpty: "Şarkı sözlerini ekle veya bir LRC dosyası aç.",
-    separate: "Stemleri ayır", stemHint: "Model ilk kullanımda indirilir · en fazla 10 dk",
-    stemDevice: "İşlemci", stemQuality: "Ayrıştırma kalitesi", stemFast: "Hızlı", stemHigh: "Kaliteli",
-    stemChannels: "Kanallar", stemFour: "4 kanal", stemSix: "6 kanal", guitar: "Gitar", piano: "Piyano",
-    stemSixFastInfo: "HTDemucs 6s · tek geçiş", stemSixHighInfo: "HTDemucs 6s · iki geçiş · daha fazla örtüşme",
-    stemSixHint: "Piyano ayrıştırması deneysel, diğer enstrümanlardan sızıntı olabilir.",
-    stemFastInfo: "HDemucs MUSDB · tek geçiş", stemHighInfo: "HDemucs MUSDB+ · iki geçiş · daha fazla örtüşme",
-    separating: "Stemler ayrıştırılıyor", loading_model: "Yerel model hazırlanıyor / ilk kullanımda indiriliyor…",
-    starting: "Stem işlemi başlatılıyor…", stemDone: "Ayrı ses kanalları hazır.",
-    mix: "Şarkı", vocals: "Vokal", drums: "Davul", bass: "Bas", other: "Diğer",
-    normalHint: "Klip, bu zaman aralığındaki şarkıyı performans referansı olarak kullanır.",
-    continuumHint: "Bölümler tek bir Continuum videosu oluşturur. Şarkı önizlemede eşlenir. Bu modda şarkıya bağlı dudak senkronu desteklenmiyor.",
-    tooShort: "Şarkı klip süresinden kısa.",
-    listenSelection: "Seçimi dinle", modeDirection: "Sahne ve kamera tarifi",
-  });
   Object.assign(labels.en, {
     newRecord: "New save", saveProject: "Save workspace", deleteProject: "Delete", deleteProjectTitle: "Delete workspace",
     deleteProjectConfirm: "Delete “{name}”?",
     projectName: "Project name",
+    hubProjectLinkedNew: "A new workspace was created for this Hub project because multiple saves had the same name.",
     projectSaving: "Saving workspace…", projectSaved: "Workspace saved.", projectDeleting: "Deleting workspace…", projectDeleted: "Workspace deleted.",
     projectAutosaved: "Latest state saved automatically.", projectLoading: "Loading workspace…",
     songTab: "Song", productionQueue: "Production queue", queueEmpty: "No music video jobs yet.",
@@ -258,6 +204,7 @@
     generate: "Generate", rewriting: "Rewriting prompt…", rewritten: "Prompt rewritten.", needPrompt: "Write a prompt first.",
     directionHint: "Describe the scene, camera and performance… (Ctrl+Enter = queue)",
     workspace: "Workspace", result: "Result", workspaceEmpty: "Choose a song and describe the scene. A character image is optional.", resultEmpty: "No generated clip yet.", resultBusy: "Your clip is being generated. It will appear here when ready.",
+    workspaceConflict: "This workspace changed in another page. The newer save was preserved, and generation was not started. Reload the page to continue.",
     fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
     transportPlay: "Play", transportPause: "Pause", transportBack: "Back 5 seconds", transportForward: "Forward 5 seconds",
     preset: "Quality preset", draft: "Draft", medium: "Medium", high: "Quality",
@@ -282,7 +229,7 @@
     tooShort: "The song is shorter than the clip duration.",
     listenSelection: "Play selection", modeDirection: "Scene and camera direction",
   });
-  const strings = () => labels[document.documentElement.lang] || labels.en;
+  const strings = () => labels.en;
   let status = "empty";
   let statusDetail = "";
   let busy = false;
@@ -402,7 +349,7 @@
       $("progress-fill").style.width = '0%';
       $("progress-pct").textContent = '0%';
       $("progress-track").setAttribute('aria-valuenow', '0');
-      $("progress-label").textContent = window.h3Lang?.() === 'tr' ? 'Hazır' : 'Ready';
+      $("progress-label").textContent = 'Ready';
       box.dataset.status = 'idle';
       return;
     }
@@ -417,9 +364,8 @@
 
   function translate() {
     const copy = strings();
-    $("lyrics-overlay-label").textContent = document.documentElement.lang === 'tr' ? 'Sözleri videoda göster' : 'Show lyrics on video';
-    $("sing-label").textContent = document.documentElement.lang === 'tr' ? 'Şarkıyı söyle · Deneysel' : 'Sing the song · Experimental';
-    document.getElementById("ws-music").textContent = copy.title;
+    $("lyrics-overlay-label").textContent = 'Show lyrics on video';
+    $("sing-label").textContent = 'Sing the song · Experimental';
     form.closest("main").querySelectorAll("[data-music-text]").forEach((node) => {
       node.textContent = copy[node.dataset.musicText];
     });
@@ -462,7 +408,7 @@
     $("song").disabled = locked || Boolean(decoding);
     for (const id of ["character", "direction", "sing"]) $(id).disabled = locked;
     $("sing").disabled ||= productionMode === 'continuum' && !continuumSongAudio;
-    $("sing").title = productionMode === 'continuum' && !continuumSongAudio ? 'Şarkı desteği için kuyruk bittikten sonra Studio yeniden başlatılmalı.' : '';
+    $("sing").title = productionMode === 'continuum' && !continuumSongAudio ? 'Restart Studio after the queue finishes to enable song audio.' : '';
     $("remove-character").disabled = locked || !$("character").files.length;
     for (const node of form.querySelectorAll("#music-video-presets button, #music-video-styles button, #music-video-aspects button, #music-video-continuum, #music-video-layout button, #music-video-count, #music-video-context, #music-video-continuity, #music-video-extendable, #music-video-rewrite, #music-video-sections textarea, #music-video-sections button, #music-video-add-section, #music-video-duration, #music-video-quality, #music-video-steps, #music-video-seed")) node.disabled = locked;
     $("separate").disabled = stemBusy || !sourceUrl || busy;
@@ -494,6 +440,7 @@
       tab.classList.toggle("on", selected);
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
+      if (selected) $("stage").setAttribute("aria-labelledby", tab.id);
     }
     $("stage").classList.toggle("has-video", !preview.hidden || !video.hidden);
     paintFullscreen();
@@ -781,6 +728,61 @@
     return data;
   }
 
+  let hubMusicLinkSaveQueue = Promise.resolve();
+  async function writeHubMusicLink(hubProject, musicProjectId) {
+    if (!hubProject?.id) throw Error("The active Hub project is unavailable.");
+    const patch = musicProjectId
+      ? { data_patch: { music_workspace_id: musicProjectId } }
+      : { data_remove: ["music_workspace_id"] };
+    const saved = await request(`/api/projects-hub/${encodeURIComponent(hubProject.id)}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
+    });
+    if (saved.data && typeof saved.data === "object" && !Array.isArray(saved.data)) hubProject.data = saved.data;
+    else {
+      const data = hubProject.data && typeof hubProject.data === "object" && !Array.isArray(hubProject.data)
+        ? { ...hubProject.data } : {};
+      if (musicProjectId) data.music_workspace_id = musicProjectId;
+      else delete data.music_workspace_id;
+      hubProject.data = data;
+    }
+    if (window.h3ActiveProject?.id === hubProject.id) window.h3ActiveProject.data = hubProject.data;
+    return hubProject.data;
+  }
+
+  function saveHubMusicLink(hubProject, musicProjectId) {
+    const write = () => writeHubMusicLink(hubProject, musicProjectId);
+    const queued = hubMusicLinkSaveQueue.then(write, write);
+    hubMusicLinkSaveQueue = queued.catch(() => {});
+    return queued;
+  }
+
+  async function syncActiveHubMusicLink(musicProjectId) {
+    const project = window.h3ActiveProject;
+    if (project?.type !== "music") return;
+    const nextId = String(musicProjectId || "");
+    const currentId = String(project.data?.music_workspace_id || "");
+    const projectHasPendingLink = pendingHubMusicLink?.project?.id === project.id;
+    if (currentId === nextId && (!projectHasPendingLink || pendingHubMusicLink.musicProjectId === nextId)) {
+      if (projectHasPendingLink) pendingHubMusicLink = null;
+      return;
+    }
+    const pending = { project, musicProjectId: nextId };
+    pendingHubMusicLink = pending;
+    await saveHubMusicLink(project, nextId);
+    if (pendingHubMusicLink === pending) pendingHubMusicLink = null;
+  }
+
+  async function flushPendingHubMusicLink() {
+    const pending = pendingHubMusicLink;
+    if (!pending) return;
+    try {
+      await saveHubMusicLink(pending.project, pending.musicProjectId);
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+    if (pendingHubMusicLink === pending) pendingHubMusicLink = null;
+  }
+
   function upload(url, file, fields = {}) {
     const body = new FormData();
     body.append("file", file);
@@ -849,7 +851,6 @@
     event?.preventDefault();
     if (busy || rewriting || !hasAudio() || !form.reportValidity()) return;
     const song = $("song").files[0];
-    const character = $("character").files[0];
     if (!song) return;
     const offset = nextStart();
     if (!Number.isFinite(offset) || offset < 0 || offset + duration > source.duration + 0.001) {
@@ -872,7 +873,7 @@
     try {
       const lora = await musicPresetLora();
       const singing = $("sing").checked;
-      if (singing && productionMode === 'continuum' && !continuumSongAudio) throw Error('Şarkı desteği için kuyruk bittikten sonra Studio yeniden başlatılmalı.');
+      if (singing && productionMode === 'continuum' && !continuumSongAudio) throw Error('Restart Studio after the queue finishes to enable song audio.');
       const guidedAudio = productionMode === "normal" || singing;
       const audio = await upload("/api/refs/upload-audio", song,
         guidedAudio ? { start: offset, end: offset + duration } : {});
@@ -953,7 +954,7 @@
     scheduleWorkspaceSave();
   };
   window.H3MusicProduction.applyDirector = async (prompts, { queue = false } = {}) => {
-    if (busy || rewriting) throw Error(document.documentElement.lang === "tr" ? "Müzik klibi işlemi devam ediyor." : "A music video operation is already running.");
+    if (busy || rewriting) throw Error("A music video operation is already running.");
     if (!prompts.length || prompts.length > 16) throw Error("Continuum: 1–16");
     $("direction").value = prompts[0];
     if (prompts.length > 1) {
@@ -1015,9 +1016,18 @@
   }
 
   async function persistWorkspace(id, state, name) {
-    const record = await request(`/api/music-workspace/projects/${id}`, {
-      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, state, expected_revision: workspaceRevisions.get(id) ?? null }),
-    });
+    const expectedRevision = workspaceRevisions.get(id) ?? null;
+    let record;
+    try {
+      record = await request(`/api/music-workspace/projects/${id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, state, expected_revision: expectedRevision }),
+      });
+    } catch (error) {
+      if (error.status !== 409 || expectedRevision !== null) throw error;
+      const existing = await request(`/api/music-workspace/projects/${id}`);
+      if (existing.name !== name || JSON.stringify(existing.state) !== JSON.stringify(state)) throw error;
+      record = existing;
+    }
     workspaceRevisions.set(id, record.revision || 0);
     return record;
   }
@@ -1027,13 +1037,14 @@
     if (!projectId) return;
     const record = await request(`/api/music-workspace/projects/${projectId}`);
     if ((record.revision || 0) !== workspaceRevisions.get(projectId)) {
-      throw Error('Çalışma başka bir sayfada değişti. Yeni kaydı korumak için üretim başlatılmadı; sayfayı yenile.');
+      throw Error(strings().workspaceConflict);
     }
   }
 
-  async function saveWorkspaceDraft(version) {
+  async function saveWorkspaceDraft(version, { throwOnError = false } = {}) {
     if (restoringWorkspace || version !== workspaceVersion) return;
     try {
+      await flushPendingHubMusicLink();
       const state = await captureWorkspace();
       if (restoringWorkspace || version !== workspaceVersion) return;
       if (state.song || state.character || state.direction || projectId) {
@@ -1042,15 +1053,31 @@
         const name = $("project-name").value.trim() || await nextFilmName();
         if (restoringWorkspace || version !== workspaceVersion) return;
         state.project_id = id; state.project_name = name;
+        if (created) {
+          projectId = id;
+          projectListNeedsRefresh = true;
+        }
+        $("project-name").value = name;
         await persistWorkspace(id, state, name);
-        projectId = id; $("project-name").value = name;
-        if (created) await loadProjectList();
+        const activeHubData = window.h3ActiveProject?.data;
+        if (window.h3ActiveProject?.type === "music" && activeHubData?.music_workspace_id !== id) {
+          await syncActiveHubMusicLink(id);
+        }
       }
-      await persistWorkspace("draft", state, state.project_name || "Yeni kayıt");
+      if (projectListNeedsRefresh) await loadProjectList();
+      await persistWorkspace("draft", state, state.project_name || strings().newRecord);
       if (version === workspaceVersion) $("project-status").textContent = strings().projectAutosaved;
     } catch (error) {
       $("project-status").textContent = error.message;
+      if (throwOnError) throw error;
     }
+  }
+
+  async function flushMusicWorkspace() {
+    clearTimeout(draftTimer);
+    const version = ++workspaceVersion;
+    saveChain = saveChain.catch(() => {}).then(() => saveWorkspaceDraft(version, { throwOnError: true }));
+    await saveChain;
   }
 
   function scheduleWorkspaceSave() {
@@ -1064,12 +1091,16 @@
 
   async function loadProjectList() {
     const data = await request("/api/music-workspace/projects");
+    if (!Array.isArray(data?.projects)) throw Error("The Music Video project list response is invalid.");
+    const options = [new Option(strings().newRecord, "")];
+    for (const item of data.projects) {
+      if (!item || typeof item.id !== "string" || typeof item.name !== "string") continue;
+      options.push(new Option(item.name, item.id));
+    }
     const select = $("project-select");
-    select.replaceChildren();
-    const empty = new Option(strings().newRecord, "");
-    select.append(empty);
-    for (const item of data.projects) select.append(new Option(item.name, item.id));
+    select.replaceChildren(...options);
     select.value = projectId;
+    projectListNeedsRefresh = false;
   }
 
   async function restoreProjectAsset(asset, input) {
@@ -1201,6 +1232,11 @@
   async function initializeMusicWorkspace() {
     $("project-status").textContent = strings().projectLoading;
     try {
+      try {
+        const health = await request("/api/health");
+        continuumSongAudio = Boolean(health.continuum_song_audio);
+        editTimeline.render();
+      } catch {}
       await loadProjectList();
       let draft;
       try { draft = await request("/api/music-workspace/projects/draft"); }
@@ -1219,8 +1255,77 @@
         if (lastJob?.id && lastJob.audio) { void watch(lastJob); }
       }
       $("project-status").textContent = draft ? strings().projectAutosaved : "";
-    } catch (error) { $("project-status").textContent = error.message; }
+      return true;
+    } catch (error) {
+      $("project-status").textContent = error.message;
+      return false;
+    }
     finally { restoringWorkspace = false; updateForm(); }
+  }
+  function ensureMusicWorkspaceInitialized() {
+    if (musicWorkspaceInitialized) return Promise.resolve(true);
+    if (musicWorkspaceInitialization) return musicWorkspaceInitialization;
+    musicWorkspaceInitialization = initializeMusicWorkspace().then((ready) => {
+      musicWorkspaceInitialized = ready;
+      return ready;
+    }).finally(() => { musicWorkspaceInitialization = null; });
+    return musicWorkspaceInitialization;
+  }
+
+  async function openHubMusicProject(hubProject) {
+    if (!hubProject?.id || hubProject.type !== "music") throw Error("This is not a Music Video Hub project.");
+    const ready = await ensureMusicWorkspaceInitialized();
+    if (!ready) throw Error($("project-status").textContent || "Music Video could not be initialized.");
+    await flushMusicWorkspace();
+
+    const hubData = hubProject.data && typeof hubProject.data === "object" && !Array.isArray(hubProject.data)
+      ? hubProject.data : {};
+    let musicId = String(hubData.music_workspace_id || "");
+    let record = null;
+    let createdRecord = false;
+    let ambiguousLegacyMatch = false;
+    if (musicId) {
+      if (!/^[0-9a-f]{12}$/.test(musicId)) throw Error("The Hub project has an invalid Music Video link.");
+      try { record = await request(`/api/music-workspace/projects/${musicId}`); }
+      catch (error) { if (error.status !== 404) throw error; musicId = ""; }
+    }
+    if (!musicId) {
+      const projects = (await request("/api/music-workspace/projects")).projects || [];
+      const name = String(hubProject.name || "").trim().toLocaleLowerCase();
+      const matches = projects.filter(item => /^[0-9a-f]{12}$/.test(String(item.id || "")) &&
+        String(item.name || "").trim().toLocaleLowerCase() === name);
+      if (matches.length === 1) {
+        musicId = matches[0].id;
+        record = await request(`/api/music-workspace/projects/${musicId}`);
+      } else if (matches.length > 1) {
+        ambiguousLegacyMatch = true;
+      }
+    }
+    if (!musicId) {
+      musicId = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+      createdRecord = true;
+      const state = blankWorkspaceState();
+      state.project_name = String(hubProject.name || strings().title);
+      record = await request(`/api/music-workspace/projects/${musicId}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: state.project_name, state }),
+      });
+    }
+    if (String(hubData.music_workspace_id || "") !== musicId) {
+      try { await saveHubMusicLink(hubProject, musicId); }
+      catch (error) {
+        if (createdRecord) {
+          await request(`/api/music-workspace/projects/${musicId}`, { method: "DELETE" }).catch(() => {});
+        }
+        throw error;
+      }
+    }
+
+    await restoreWorkspace(record);
+    await loadProjectList();
+    $("project-select").value = musicId;
+    $("project-status").textContent = ambiguousLegacyMatch ? strings().hubProjectLinkedNew : strings().projectSaved;
+    return true;
   }
 
   form.addEventListener("input", scheduleWorkspaceSave);
@@ -1240,10 +1345,12 @@
   }
   $("project-select").addEventListener("change", async () => {
     const id = $("project-select").value;
+    if (restoringWorkspace || projectSaveBusy) return;
     if (!id) {
       restoringWorkspace = true; ++workspaceVersion; clearTimeout(draftTimer); updateForm();
       try {
         await saveChain;
+        await flushPendingHubMusicLink();
         const previous = await captureWorkspace();
         if (previous.song || previous.character || previous.direction || projectId) {
           const previousId = projectId || crypto.randomUUID().replaceAll('-', '').slice(0, 12);
@@ -1253,24 +1360,47 @@
         }
         const state = blankWorkspaceState();
         await restoreWorkspace({ id: 'draft', name: '', state });
-        await persistWorkspace('draft', state, 'Yeni kayıt');
+        await persistWorkspace('draft', state, strings().newRecord);
+        projectListNeedsRefresh = true;
+        await syncActiveHubMusicLink("");
         await loadProjectList();
-      } catch (error) { $("project-status").textContent = error.message; }
+      } catch (error) {
+        $("project-select").value = projectId;
+        $("project-status").textContent = error.message;
+      }
       finally { restoringWorkspace = false; updateForm(); }
       return;
     }
-    restoringWorkspace = true;
-    ++workspaceVersion;
-    clearTimeout(draftTimer);
+    projectSaveBusy = true;
     updateForm();
     $("project-status").textContent = strings().projectLoading;
+    let previousRecord = null;
     try {
-      await saveChain;
+      await flushMusicWorkspace();
+      const previousId = projectId || "draft";
+      previousRecord = {
+        id: previousId,
+        name: $("project-name").value.trim(),
+        revision: workspaceRevisions.get(previousId) || 0,
+        state: await captureWorkspace(),
+      };
       await restoreWorkspace(await request(`/api/music-workspace/projects/${id}`));
+      await syncActiveHubMusicLink(id);
       $("project-status").textContent = strings().projectSaved;
-      scheduleWorkspaceSave();
-    } catch (error) { $("project-status").textContent = error.message; }
-    finally { restoringWorkspace = false; updateForm(); }
+    } catch (error) {
+      if (previousRecord) await restoreWorkspace(previousRecord).catch(() => {});
+      if (previousRecord) {
+        const previousMusicId = previousRecord.id === "draft"
+          ? previousRecord.state.project_id || ""
+          : previousRecord.id;
+        await syncActiveHubMusicLink(previousMusicId).catch(() => {});
+      }
+      $("project-select").value = projectId;
+      $("project-status").textContent = error.message;
+    } finally {
+      projectSaveBusy = false;
+      updateForm();
+    }
   });
   $("project-save").addEventListener("click", async () => {
     if (restoringWorkspace || projectSaveBusy) return;
@@ -1287,10 +1417,15 @@
       const name = $("project-name").value.trim() || await nextFilmName();
       state.project_id = id;
       state.project_name = name;
-      await persistWorkspace(id, state, name);
-      await persistWorkspace("draft", state, name);
       projectId = id;
       $("project-name").value = name;
+      projectListNeedsRefresh = true;
+      await persistWorkspace(id, state, name);
+      await persistWorkspace("draft", state, name);
+      const activeHubData = window.h3ActiveProject?.data;
+      if (window.h3ActiveProject?.type === "music" && activeHubData?.music_workspace_id !== id) {
+        await syncActiveHubMusicLink(id);
+      }
       await loadProjectList();
       $("project-status").textContent = strings().projectSaved;
     } catch (error) { $("project-status").textContent = error.message; }
@@ -1305,23 +1440,47 @@
     if (restoringWorkspace || projectSaveBusy || busy || rewriting || !projectId) return;
     const id = projectId;
     const name = $("project-name").value.trim() || $("project-select").selectedOptions[0]?.textContent?.trim() || strings().deleteProject;
-    if (!window.confirm(strings().deleteProjectConfirm.replaceAll("{name}", name))) return;
     projectSaveBusy = true;
+    updateForm();
+    let accepted = false;
+    try {
+      accepted = await window.h3ConfirmDialog({
+        title: strings().deleteProject,
+        message: strings().deleteProjectConfirm.replaceAll("{name}", name),
+        okLabel: strings().deleteProject,
+      });
+    } catch (error) {
+      projectSaveBusy = false;
+      updateForm();
+      $("project-status").textContent = error.message;
+      return;
+    }
+    if (!accepted) { projectSaveBusy = false; updateForm(); return; }
     clearTimeout(draftTimer);
     ++workspaceVersion;
     pausePreview();
-    updateForm();
     $("project-status").textContent = strings().projectDeleting;
     try {
       await saveChain;
-      await request(`/api/music-workspace/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await flushPendingHubMusicLink();
+      try {
+        await request(`/api/music-workspace/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
+      } catch (error) {
+        if (error.status !== 404) throw error;
+      }
+      projectListNeedsRefresh = true;
       const state = blankWorkspaceState();
       await restoreWorkspace({ id: "draft", name: "", state });
-      await persistWorkspace("draft", state, "Yeni kayıt");
+      await persistWorkspace("draft", state, strings().newRecord);
       projectId = "";
+      await syncActiveHubMusicLink("");
       await loadProjectList();
       $("project-status").textContent = strings().projectDeleted;
-    } catch (error) { $("project-status").textContent = error.message; }
+    } catch (error) {
+      await syncActiveHubMusicLink(projectId).catch(() => {});
+      $("project-select").value = projectId;
+      $("project-status").textContent = error.message;
+    }
     finally { projectSaveBusy = false; updateForm(); }
   });
 
@@ -1430,7 +1589,7 @@
       if (job.status === "done" && job.output?.url) {
         const actions = document.createElement("div"); actions.className = "music-video-queue-actions";
         const add = document.createElement("button"); add.type = "button"; add.className = "btn-secondary";
-        add.textContent = document.documentElement.lang === "tr" ? "Çalışmaya ekle" : "Add to sequence";
+        add.textContent = "Add to sequence";
         add.addEventListener("click", () => {
           if (metadata.song_name && metadata.song_name !== $("song").files[0]?.name) {
             window.h3Toast?.("Choose this clip's song first."); return;
@@ -1469,17 +1628,15 @@
     const profile = sixChannels ? (highQuality ? copy.stemSixHighInfo : copy.stemSixFastInfo)
       : (highQuality ? copy.stemHighInfo : copy.stemFastInfo);
     $("stem-profile").textContent = profile + (sixChannels ? " · " + copy.stemSixHint : "");
-    const tr = document.documentElement.lang === "tr";
-    const transport = tr ? { play: source.paused ? "Oynat" : "Duraklat", stop: "5 saniye geri", restart: "5 saniye ileri" }
-      : { play: source.paused ? "Play" : "Pause", stop: "Back 5 seconds", restart: "Forward 5 seconds" };
+    const transport = { play: source.paused ? "Play" : "Pause", stop: "Back 5 seconds", restart: "Forward 5 seconds" };
     $("play").textContent = source.paused ? "▶" : "Ⅱ"; $("stop").textContent = "≪"; $("restart").textContent = "≫";
     for (const [id, label] of Object.entries(transport)) {
       $(id).title = label;
       $(id).setAttribute("aria-label", label);
     }
-    $("play").parentElement.setAttribute("aria-label", tr ? "Şarkı oynatıcısı" : "Song player");
+    $("play").parentElement.setAttribute("aria-label", "Song player");
     $("mode-hint").textContent = hasAudio() && nextStart() + duration > source.duration + .001
-      ? copy.remainingAudio : `${tr ? "Sonraki sahne" : "Next scene"}: ${timestamp(nextStart())} – ${timestamp(nextStart() + duration)}. ` + ($("sing").checked ? (tr ? 'Bu aralıktaki şarkı sesi üretimi yönlendirir. Dudak senkronu deneysel; sonucu kontrol et.' : 'This song interval drives generation. Lip sync is experimental; review the result.') : productionMode === "normal" ? copy.normalHint : copy.continuumHint);
+      ? copy.remainingAudio : `Next scene: ${timestamp(nextStart())} – ${timestamp(nextStart() + duration)}. ` + ($("sing").checked ? 'This song interval drives generation. Lip sync is experimental; review the result.' : productionMode === "normal" ? copy.normalHint : copy.continuumHint);
     $("preset-summary").textContent = `${$("quality").value}p · ${$("steps").value} ${copy.steps.toLowerCase()}${preset === "draft" ? " · Pika Flex" : " · no LoRA"}`;
     const perSection = productionMode === "continuum" && promptLayout === "sections";
     $("continuum-settings").hidden = productionMode !== "continuum";
@@ -1503,8 +1660,8 @@
     document.dispatchEvent(new Event("h3-music-settings"));
   }
 
-  // Use the main workspace's style choices and its actual prompt descriptions.
-  for (const original of document.querySelectorAll("#scene-style-chips [data-style]")) {
+  // Copy the Director workspace's current style choices into the music workflow.
+  for (const original of document.querySelectorAll("#director-chips [data-style]")) {
     const button = original.cloneNode(true);
     button.removeAttribute("data-group");
     button.addEventListener("click", () => {
@@ -1952,7 +2109,8 @@
   });
 
   document.addEventListener("h3-workspace", (event) => {
-    if (event.detail.workspace !== "music") pausePreview();
+    if (event.detail.workspace === "music") void ensureMusicWorkspaceInitialized();
+    else pausePreview();
   });
   new MutationObserver(translate).observe(document.documentElement, { attributeFilter: ["lang"] });
   new MutationObserver(drawWave).observe(document.documentElement, { attributeFilter: ["data-theme"] });
@@ -1979,15 +2137,14 @@
     productionLabel() {
       const plan = musicRegeneratePlan(preset, $("steps").value);
       const quality = $("quality").value;
-      const tr = document.documentElement.lang === "tr";
-      if (plan.speedLora) return tr ? `${quality}p · Pika Flex · ${plan.steps} adım` : `${quality}p · Pika Flex · ${plan.steps} steps`;
-      return tr ? `${quality}p · ${plan.steps} adım · Spectrum, Sol, Sage` : `${quality}p · ${plan.steps} steps · Spectrum, Sol, Sage`;
+      if (plan.speedLora) return `${quality}p · Pika Flex · ${plan.steps} steps`;
+      return `${quality}p · ${plan.steps} steps · Spectrum, Sol, Sage`;
     },
     productionTarget() {
       return { quality: $("quality").value, steps: musicRegeneratePlan(preset, $("steps").value).steps };
     },
     async prepareQuality() {
-      if (!$("song").files[0]) throw Error(document.documentElement.lang === "tr" ? "Önce şarkıyı seç." : "Choose the original song first.");
+      if (!$("song").files[0]) throw Error("Choose the original song first.");
       clearTimeout(draftTimer);
       ++workspaceVersion;
       await saveChain;
@@ -2000,7 +2157,7 @@
       const song = $("song").files[0]; if (!song) throw Error("Choose the original song first.");
       const payload = JSON.parse(JSON.stringify(scene.request));
       const isContinuum = payload.continuation_method === "continuum";
-      if (isContinuum && singing && !continuumSongAudio) throw Error('Şarkı desteği için kuyruk bittikten sonra Studio yeniden başlatılmalı.');
+      if (isContinuum && singing && !continuumSongAudio) throw Error('Restart Studio after the queue finishes to enable song audio.');
       const guidedAudio = !isContinuum || singing || Boolean(payload.scene_audio_file);
       const renderDuration = payload.duration * (isContinuum ? (payload.continuum_chunks || 1) : 1);
       const audioWindow = musicAudioWindow(source.duration, scene.start, renderDuration, singing);
@@ -2070,9 +2227,9 @@
   $("song").addEventListener('change', refreshUploads); $("character").addEventListener('change', refreshUploads); refreshUploads();
   translate();
   updateForm();
-  request('/api/health').then(health => {
-    continuumSongAudio = Boolean(health.continuum_song_audio);
-    updateForm(); editTimeline.render();
-  }).catch(() => {});
-  void initializeMusicWorkspace();
+  if (document.body.classList.contains("ws-music")) void ensureMusicWorkspaceInitialized();
+  window.h3EnsureMusicWorkspaceInitialized = ensureMusicWorkspaceInitialized;
+  window.h3FlushMusicWorkspace = flushMusicWorkspace;
+  window.H3MusicWorkspaceOpenHubProject = openHubMusicProject;
+  window.H3MusicWorkspaceReady = true;
 })();

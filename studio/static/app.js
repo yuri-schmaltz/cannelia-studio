@@ -1,34 +1,22 @@
 (() => {
-  const ASPECT_BASE = {
-    "16:9": [1920, 1080],
-    "9:16": [1080, 1920],
-    "1:1": [1080, 1080],
-    "21:9": [2560, 1080],
-    "4:3": [1440, 1080],
-  };
+  const { ASPECTS, normalizeQuality, resolveSize, qualityChipLabel, aspectFromClip } = window.H3VideoFormat;
 
   const state = {
     duration: 5,
     quality: "736",
     aspect: "16:9",
-    produceMode: "t2v", // t2v | continue | ref | face | cinema
-    newVideoInput: "t2v", // t2v | i2v (both use the FL2VA graph)
+    produceMode: "t2v", // t2v | continue
     selectedJobId: null,
     clipPrompt: "",
     clipSeed: "",
     continueFrom: null,
-    continueSourceManual: false,
+    continuePreparation: Promise.resolve(true),
     pendingContinueChild: null,
     playerCleared: true,
     jobStatusSnapshot: {},
     jobs: [],
-    queueItems: [],
-    cinemaShotOpen: {},
+    queueItems: [], // Persisted prompt bridge consumed by the AkiFactory production endpoint.
     cinemaChapterOpen: {},
-    refImages: [], // { name, url }
-    continueImages: [],
-    faceImages: [],
-    storyboardImages: [],
     cinema: { title: "", script: "", characters: [], locations: [], creatures: [], vehicles: [] },
     cinemaLibrary: { characters: [], locations: [], creatures: [], vehicles: [] },
     cinemaLibraryView: false,
@@ -47,9 +35,6 @@
     cinemaStudioMode: "seamless",
     filmMode: true,
     filmPlanBusy: false,
-    firstFrameName: null,
-    lastFrameName: null,
-    refImageSize: "match",
     directorSessionId: null,
     directorReady: false,
     directorBrief: null,
@@ -87,6 +72,8 @@
     lmstudioModels: [],
     llamacppModels: [],
   };
+  window.h3GetContinueSourceId = () => state.produceMode === "continue" ? state.continueFrom : null;
+  const notifyContinueSourceChange = () => document.dispatchEvent(new Event("h3-continue-source"));
 
   let h3AccelerationSaveQueue = Promise.resolve();
   let h3AccelerationLatestSave = Promise.resolve();
@@ -118,28 +105,21 @@
     pendingDraftLoraApply = (async () => {
       if (!state.loraCatalog.length) await loadLoras();
       const spec = state.loraCatalog.find(item => item.id === DRAFT_LORA_ID || item.file === DRAFT_LORA_FILE);
-      const en = true;
-      if (!spec) throw Error(en
-        ? "Draft LoRA not found. Update Studio and try again."
-        : "Draft LoRA not found. Update Studio and try again.");
+      if (!spec) throw Error("Draft LoRA not found. Update Studio and try again.");
       const companion = state.loraCatalog.find(item => item.id === DRAFT_LORA_COMPANION_ID);
       const [ready] = await Promise.all([
         downloadCatalogLora(spec, false),
         companion ? downloadCatalogLora(companion, false).catch(() => null) : Promise.resolve(null),
       ]);
       if (request !== draftLoraRequest) return true;
-      if (!ready?.ready) throw Error(en
-        ? "Could not download the Draft LoRA."
-        : "Taslak LoRA indirilemedi.");
+      if (!ready?.ready) throw Error("Could not download the Draft LoRA.");
       const ids = selectedLoraIds().filter(id => {
         const item = state.loraCatalog.find(row => row.id === id);
         return item && item.file !== DRAFT_LORA_FILE && id !== DRAFT_LORA_COMPANION_ID &&
           !item.preset && item.category !== "speed";
       });
       // Keep character/style adapters; replace other acceleration adapters.
-      if (ids.length >= 5) throw Error(en
-        ? "Free one LoRA slot for the Draft LoRA."
-        : "Free a LoRA selection slot for the Draft LoRA.");
+      if (ids.length >= 5) throw Error("Free one LoRA slot for the Draft LoRA.");
       syncLoraSelection([...ids, ready.id], false);
       for (const key of ["sampler", "scheduler"]) {
         const select = $(key);
@@ -159,10 +139,7 @@
 
   async function waitForDraftLora() {
     if (!await pendingDraftLoraApply) {
-      const en = true;
-      throw Error(en
-        ? "Draft LoRA is not ready; try selecting Draft again."
-        : "The Draft LoRA is not ready. Try selecting Draft again.");
+      throw Error("Draft LoRA is not ready; try selecting Draft again.");
     }
   }
 
@@ -214,27 +191,11 @@
   function styleLabel(k) {
     return (typeof window.t === "function" ? window.t("style." + k) : k) || k;
   }
-  const PURPOSE_KEYS = [
-    "short_film",
-    "music_video",
-    "ad",
-    "trailer",
-    "social",
-    "documentary",
-    "explainer",
-    "handmade",
-    "intro",
-    "outro",
-  ];
   const CINEMA_PURPOSE_KEYS = ["short_film", "music_video", "ad", "explainer", "handmade", "intro", "outro"];
   // Kept as inert compatibility values while old saved settings are loaded.
   // The public UI no longer exposes this mode.
   const ADULT_LORA_ID = "erosmax-4step";
   const ADULT_PURPOSE = "adult";
-  function purposeKeysForUi() {
-    return PURPOSE_KEYS.slice();
-  }
-
   function cinemaPurposeLabel(id) {
     const labels = {
       short_film: tt("cinema.production.filmTrailer"),
@@ -246,7 +207,6 @@
     return labels[id] || purposeLabel(id);
   }
 
-  function isAdultLoraSpec() { return false; }
   function visibleLoraCatalog() { return state.loraCatalog || []; }
   function isStillLoraSpec(spec) { return !!(spec && (spec.graphs || []).includes("still")); }
   function videoLoraCatalog() { return visibleLoraCatalog().filter((spec) => !isStillLoraSpec(spec)); }
@@ -274,97 +234,24 @@
     if (!on && state.postPass === "vfi") setPostPass("");
   }
 
-  function syncAdultContentUi() {
-    const on = !!state.adultContentEnabled;
-    document.querySelectorAll(".adult-only").forEach((el) => {
-      el.classList.toggle("hidden", !on);
-    });
-    $("settings-adult-on")?.classList.toggle("hidden", !on);
-    $("settings-adult-off")?.classList.toggle("hidden", on);
-    const status = $("settings-adult-status");
-    if (status) status.textContent = on ? tt("settings.adultOn") : "";
-    if (!on) {
-      if (state.projectPurpose === ADULT_PURPOSE) {
-        state.projectPurpose = null;
-        syncProjectChips();
-      }
-      if (state.loraApplied && (state.loraId === ADULT_LORA_ID || isAdultLoraSpec(appliedLoraSpec()))) {
-        if ($("lora-select")) $("lora-select").value = "";
-        if ($("cinema-lora-select")) $("cinema-lora-select").value = "";
-        state.loraId = "";
-        state.loraApplied = false;
-        if ($("steps")) $("steps").value = "20";
-        if ($("sampler")) $("sampler").value = "res_multistep";
-        updateLoraHint();
-      }
-      const bg = $("bible-genre");
-      if (bg && bg.value === ADULT_PURPOSE) bg.value = "short_film";
+  function normalizeLegacyAdultState() {
+    if (state.projectPurpose === ADULT_PURPOSE) {
+      state.projectPurpose = null;
+      syncProjectChips();
     }
-    fillLoraSelect();
-    fillLoraShop();
-  }
-  window.syncAdultContentUi = syncAdultContentUi;
-
-  async function loadStudioSettings() {
-    try {
-      const data = await fetch("/api/studio/settings").then((r) => r.json());
-      state.adultContentEnabled = !!data.adult_content_enabled;
-    } catch (_) {
-      state.adultContentEnabled = false;
+    if (state.loraApplied && state.loraId === ADULT_LORA_ID) {
+      if ($("lora-select")) $("lora-select").value = "";
+      if ($("cinema-lora-select")) $("cinema-lora-select").value = "";
+      state.loraId = "";
+      state.loraApplied = false;
+      if ($("steps")) $("steps").value = "20";
+      if ($("sampler")) $("sampler").value = "res_multistep";
+      updateLoraHint();
     }
-    syncAdultContentUi();
+    const bg = $("bible-genre");
+    if (bg && bg.value === ADULT_PURPOSE) bg.value = "short_film";
   }
 
-  async function setAdultContentEnabled(enabled) {
-    const on = !!enabled;
-    if (on) {
-      const ok = !!$("settings-adult-confirm")?.checked;
-      if (!ok) {
-        toast(tt("settings.adultNeedConfirm"));
-        return;
-      }
-    }
-    try {
-      const r = await fetch("/api/studio/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ adult_content_enabled: on }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data) || tt("settings.adultSaveFail"));
-      state.adultContentEnabled = !!data.adult_content_enabled;
-      syncAdultContentUi();
-      toast(on ? tt("settings.adultEnabledToast") : tt("settings.adultDisabledToast"));
-    } catch (e) {
-      toast(String(e.message || e));
-    }
-  }
-
-  async function applyAdultProductionPreset() {
-    setProduceMode("t2v");
-    setDuration(5);
-    setQuality("736");
-    if ($("steps")) $("steps").value = "4";
-    const samp = $("sampler");
-    if (samp) {
-      if (![...samp.options].some((o) => o.value === "er_sde")) {
-        const opt = document.createElement("option");
-        opt.value = "er_sde";
-        opt.textContent = "er_sde";
-        samp.appendChild(opt);
-      }
-      samp.value = "er_sde";
-    }
-    if ($("prompt-rewriter-enabled")) $("prompt-rewriter-enabled").checked = false;
-    if (!state.loraCatalog.length) await loadLoras();
-    const sel = $("lora-select");
-    if (sel && [...sel.options].some((o) => o.value === ADULT_LORA_ID)) {
-      sel.value = ADULT_LORA_ID;
-      if ($("cinema-lora-select")) $("cinema-lora-select").value = ADULT_LORA_ID;
-    }
-    await applyLora();
-    toast(tt("toast.adultPreset"));
-  }
   const STYLE_KEYS = [
     "realistic",
     "anime",
@@ -417,7 +304,7 @@
     toast(tf(key, map || {}));
   }
   function tConfirm(key, map) {
-    return confirm(tf(key, map || {}));
+    return window.h3ConfirmDialog({ title: "Confirm", message: tf(key, map || {}) });
   }
   /** Explanations stay out of the layout: hover (1s delay) or click opens, leaving closes. */
   function infoTipHtml(text) {
@@ -436,67 +323,8 @@
     const tip = e.target.closest?.(".info-tip");
     if (tip && !tip.contains(e.relatedTarget)) tip.classList.remove("open");
   });
-  /** Native prompt/confirm garble Turkish on some Windows WebView builds and ignore the app theme. */
-  function askDialog({ title, message = "", label = "", value = null, okLabel = tt("film.ws.ok") }) {
-    return new Promise((resolve) => {
-      const dialog = document.createElement("dialog");
-      dialog.className = "film-import-dialog ui-ask-dialog";
-      const heading = document.createElement("h2");
-      heading.textContent = title;
-      dialog.append(heading);
-      if (message) {
-        const p = document.createElement("p");
-        p.textContent = message;
-        dialog.append(p);
-      }
-      let input = null;
-      if (value !== null) {
-        const field = document.createElement("label");
-        field.textContent = label;
-        input = document.createElement("input");
-        input.type = "text";
-        input.value = value;
-        field.append(input);
-        dialog.append(field);
-      }
-      const actions = document.createElement("div");
-      actions.className = "ui-ask-actions";
-      const cancel = document.createElement("button");
-      cancel.type = "button";
-      cancel.textContent = tt("cinema.sceneCancel");
-      const ok = document.createElement("button");
-      ok.type = "button";
-      ok.className = "ui-ask-ok";
-      ok.textContent = okLabel;
-      actions.append(cancel, ok);
-      dialog.append(actions);
-      let done = false;
-      const finish = (result) => {
-        if (done) return;
-        done = true;
-        dialog.close();
-        dialog.remove();
-        resolve(result);
-      };
-      const accept = () => finish(input ? input.value : true);
-      const reject = () => finish(input ? null : false);
-      dialog.addEventListener("cancel", (ev) => { ev.preventDefault(); reject(); });
-      cancel.addEventListener("click", reject);
-      ok.addEventListener("click", accept);
-      input?.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") { ev.preventDefault(); accept(); }
-      });
-      document.body.append(dialog);
-      dialog.showModal();
-      if (input) { input.focus(); input.select(); } else ok.focus();
-    });
-  }
-  function uiLang() {
-    return "en";
-  }
-  function uiLocale(english) {
-    return { tr: "tr-TR", fr: "fr-FR", es: "es-ES", de: "de-DE" }[uiLang()] || english;
-  }
+  const askDialog = (...args) => window.h3AskDialog(...args);
+  const UI_LANG = "en";
 
   const CINEMA_LOOK_PRESETS = {
     auto: {
@@ -869,11 +697,8 @@
     state.cinema = { ...base, ...(state.cinema || {}) };
     state.cinema.setup = { ...base.setup, ...(state.cinema.setup || {}) };
     state.cinema.audio = { ...base.audio, ...(state.cinema.audio || {}) };
-    // Spoken dialogue defaults to English. EN UI always pins English; TR UI keeps
-    // whatever is set (default English) so users can still get pure English clips.
-    if (typeof window.h3Lang === "function" && window.h3Lang() !== "tr") {
-      state.cinema.audio.voice_lang = "English";
-    }
+    // The Studio UI is English only, so new dialogue prompts default to English.
+    state.cinema.audio.voice_lang = "English";
     if (!Array.isArray(state.cinema.shots)) state.cinema.shots = [];
     if (!Array.isArray(state.cinema.chapters)) state.cinema.chapters = [];
     if (state.cinema.role_script == null) state.cinema.role_script = "";
@@ -941,6 +766,18 @@
   }
 
   const $ = (id) => document.getElementById(id);
+  function safeLocalGet(key, fallback = null) {
+    try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+  }
+  function safeLocalSet(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch { return false; }
+  }
+  function safeLocalRemove(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  }
+
+  const showCinemaModal = (id, initialFocus, onEscape) => window.h3OverlayDialogs.show(id, initialFocus, onEscape);
+  const hideCinemaModal = (id) => window.h3OverlayDialogs.hide(id);
 
   function toast(msg) {
     $("prod-text").textContent = msg;
@@ -1002,58 +839,13 @@
   }
 
   function jobVideoSeconds(job) {
-    if (job.mode === 'continuum' && Number(job.continuum_chunk_seconds) > 0) {
-      const count = job.continuum_prompts?.length || job.native_context_chunks || 1;
-      return Number(job.continuum_chunk_seconds) * count;
-    }
-    return job.duration;
+    return window.H3JobPresentation.videoSeconds(job);
   }
 
   function jobProductionMeta(job) {
-    const en = window.h3Lang?.() !== "tr";
-    const bits = [`${jobVideoSeconds(job) || "?"}${tt("sec")} · ${job.width || "?"}×${job.height || "?"} · ${job.mode || "t2v"}`];
-    if (job.h3_models?.unet) bits.push(`Model: ${job.h3_models.unet}`);
-    if (job.steps != null) bits.push(`Steps: ${job.steps} · ${job.sampler || ""}`);
-    const spectrum = job.effective_spectrum;
-    if (spectrum) bits.push(spectrum.enabled ? `Spectrum: ${spectrum.video_blend_weight != null && Number.isFinite(Number(spectrum.video_blend_weight)) ? Math.round(Number(spectrum.video_blend_weight)*100)+'%' : 'on'}` : `Spectrum: off`);
-    if (job.mode === 'continuum') {
-      const chunks = job.native_context_chunks || job.continuum_prompts?.length || 1;
-      bits.push(`${en ? 'Native sequence' : 'Native sekans'}: ${chunks} × ${job.continuum_chunk_seconds || job.duration || '?'}${tt('sec')}`);
-      if (job.continuity_method === 'native_prefix' || job.continuum_resume) bits.push('Continuation: saved native context');
-      else if (job.continuity_method === 'native_latent_tail') bits.push('Native video/audio tail · 22 frames');
-      else if (job.continue_from) bits.push('Between jobs: previous last frame');
-      const storage = job.continuum_storage;
-      if (storage?.state === 'verified') {
-        bits.push(en
-          ? `Run storage (current): ${storage.saved_chunks} chunks · ${storage.reused_chunks} reused · ${storage.generated_chunks} generated`
-          : `Current run record: ${storage.saved_chunks} sections · ${storage.reused_chunks} reused · ${storage.generated_chunks} generated`);
-      } else if (storage?.state === 'native') {
-        bits.push(en
-          ? `Native tail state: ${storage.saved_chunks} sections`
-          : `Native tail durumu: ${storage.saved_chunks} bölüm`);
-      } else if (storage?.state === 'prefix_verified') {
-        bits.push(en
-          ? `Saved prefix verified: ${storage.saved_chunks} sections`
-          : `Saved prefix verified: ${storage.saved_chunks} sections`);
-      } else if (storage && ['missing', 'unverified'].includes(storage.state)) {
-        bits.push(en
-          ? `Storage not verified: ${storage.reason || 'resume compatibility is unknown'}`
-          : `Record not verified: ${storage.reason || 'continuation compatibility is unknown'}`);
-      } else if (storage?.state === 'saving') {
-        bits.push('Storage verification pending');
-      }
-      if (job.continuum_reference_size) bits.push(`${en ? 'Reference size' : 'Referans boyutu'}: ${job.continuum_reference_size}`);
-      if (job.continuum_grouping === 'chapter') bits.push('One sequence per chapter');
-    }
-    const names = String(job.effective_lora_name ?? job.lora_name ?? "").split("|").filter(Boolean);
-    const strengths = job.effective_lora_strength;
-    if (names.length) bits.push("LoRA: " + names.map(name => {
-      const weight = typeof strengths === "object" && strengths ? strengths[name] : (strengths ?? job.lora_strengths?.[name] ?? job.lora_strength);
-      return name.replace(/\.safetensors$/i, "") + (weight != null ? ` (${weight})` : "");
-    }).join(" + "));
-    else if (job.effective_lora_name !== undefined) bits.push(en ? "LoRA: none" : "LoRA: yok");
-    if (job.character_manifest?.length) bits.push(`${en ? "Cast" : "Oyuncular"}: ` + job.character_manifest.map(actor => actor.name).join(", "));
-    return bits.join(" · ");
+    return window.H3JobPresentation.productionMeta(job, {
+      translate: tt,
+    });
   }
 
   function setClipPrompt(text, meta, seed) {
@@ -1133,17 +925,6 @@
     if (el && "value" in el) el.value = "";
   }
 
-  const FILE_PICK_GRID_INPUT = {
-    "first-frame-thumb": "first-frame-file",
-    "last-frame-thumb": "last-frame-file",
-  };
-
-  function onFilePickListEmpty(gridId, list) {
-    if (list.length) return;
-    const inputId = FILE_PICK_GRID_INPUT[gridId];
-    if (inputId) clearFilePickLabel($(inputId));
-  }
-
   function setProgress(pct, label, show) {
     const wrap = $("progress-wrap");
     const fill = $("progress-fill");
@@ -1217,20 +998,7 @@
     }, ms);
   }
 
-  function syncDirectorDockHeight() {
-    const dock = document.getElementById("director-dock");
-    if (!dock) return;
-    const root = document.documentElement;
-    root.style.removeProperty("--director-h");
-    // Dock is in document flow — workspace no longer needs a fake bottom pad
-    root.style.setProperty("--director-pad", "0px");
-  }
-
   function setDirectorOpen(open) {
-    setDirectorModal(!!open);
-  }
-
-  function setDirectorLlmOpen(open) {
     setDirectorModal(!!open);
   }
 
@@ -1251,10 +1019,7 @@
 
   function syncDirectorTarget() {
     const workspace = directorTarget();
-    const tr = document.documentElement.lang === "tr";
-    const names = tr
-      ? { scene: "Sahne", director: "Direktör", music: "Müzik Klibi" }
-      : { scene: "Scene", director: "Director", music: "Music Video" };
+    const names = { scene: "Scene", director: "Director", music: "Music Video" };
     $("director-dock").dataset.workspace = workspace;
     $("director-target").textContent = "Working in · " + names[workspace];
     const label = document.querySelector('[data-director-text="llmSettings"]');
@@ -1279,12 +1044,15 @@
     const backdrop = $("director-backdrop");
     if (!dock) return;
     const on = !!open;
+    const wasOpen = dock.classList.contains("modal-open");
     if (on) syncDirectorTarget();
     dock.classList.toggle("modal-open", on);
     dock.setAttribute("aria-hidden", on ? "false" : "true");
+    dock.setAttribute("aria-modal", on ? "true" : "false");
     backdrop?.classList.toggle("hidden", !on);
     document.body.classList.toggle("director-modal-open", on);
-    $("btn-director-llm-tab")?.setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) window.h3OverlayDialogs?.activate(dock, () => setDirectorModal(false));
+    else if (wasOpen) window.h3OverlayDialogs?.deactivate(dock, "ws-director");
     if (!on) {
       dock.style.removeProperty("left");
       dock.style.removeProperty("right");
@@ -1293,7 +1061,6 @@
       dock.style.removeProperty("height");
       dock.style.removeProperty("width");
     }
-    syncDirectorDockHeight();
     const log = $("director-log");
     if (log) log.scrollTop = log.scrollHeight;
     if (on) $("director-msg")?.focus();
@@ -1301,20 +1068,6 @@
 
   $("btn-dir-collapse")?.addEventListener("click", () => setDirectorModal(false));
   $("director-backdrop")?.addEventListener("click", () => setDirectorModal(false));
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if ($("director-dock")?.classList.contains("modal-open")) {
-      e.preventDefault();
-      setDirectorModal(false);
-    }
-  });
-
-  (() => {
-    const dock = $("director-dock");
-    if (!dock) return;
-    dock.style.height = "";
-    dock.style.removeProperty("--director-h");
-  })();
 
   function setDuration(sec) {
     const n = Number(sec);
@@ -1324,100 +1077,10 @@
     if (typeof syncProjectChips === "function") syncProjectChips();
   }
 
-  // Official H3 sizes (ResolutionSelector, multiple of 32). Six practical MP tiers.
-  // Legacy UI keys 720/1080 alias to 736/1088.
-  const H3_QUALITY_ALIASES = { 720: "736", 1080: "1088", "720": "736", "1080": "1088" };
-  const H3_QUALITY_KEYS = ["352", "480", "608", "736", "768", "1088"];
-  const H3_QUALITY_SIZES = {
-    "16:9": {
-      352: [608, 352],
-      480: [864, 480],
-      608: [1056, 608],
-      736: [1280, 736],
-      768: [1344, 768],
-      1088: [1920, 1088],
-    },
-    "9:16": {
-      352: [352, 608],
-      480: [480, 864],
-      608: [608, 1056],
-      736: [736, 1280],
-      768: [768, 1344],
-      1088: [1088, 1920],
-    },
-    "1:1": {
-      352: [448, 448],
-      480: [640, 640],
-      608: [800, 800],
-      736: [960, 960],
-      768: [1024, 1024],
-      1088: [1440, 1440],
-    },
-    "21:9": {
-      352: [704, 288],
-      480: [992, 416],
-      608: [1216, 512],
-      736: [1472, 640],
-      768: [1536, 672],
-      1088: [2208, 960],
-    },
-    "4:3": {
-      352: [544, 384],
-      480: [736, 576],
-      608: [928, 672],
-      736: [1120, 832],
-      768: [1184, 864],
-      1088: [1664, 1248],
-    },
-  };
-
-  function normalizeQuality(quality) {
-    let q = String(quality == null ? "736" : quality);
-    q = H3_QUALITY_ALIASES[q] || q;
-    return H3_QUALITY_KEYS.includes(q) ? q : "736";
-  }
-
-  function resolveSize(aspect, quality) {
-    const q = normalizeQuality(quality);
-    const preset = H3_QUALITY_SIZES[aspect] && H3_QUALITY_SIZES[aspect][q];
-    if (preset) return preset;
-    const base = ASPECT_BASE[aspect] || ASPECT_BASE["16:9"];
-    const shortTarget = { 352: 352, 480: 480, 608: 608, 736: 736, 768: 768, 1088: 1088 }[q] || 736;
-    const short = Math.min(base[0], base[1]) || 1;
-    const scale = shortTarget / short;
-    const snap32 = (v) => Math.max(32, Math.round(v / 32) * 32);
-    return [snap32(base[0] * scale), snap32(base[1] * scale)];
-  }
-
-  function qualityChipLabel(quality, aspect) {
-    const [w, h] = resolveSize(aspect, quality);
-    const short = Math.min(w, h);
-    return `${short}p`;
-  }
-
   function setAspect(a) {
-    const allowed = ["16:9", "9:16", "1:1", "21:9", "4:3"];
-    const v = allowed.includes(a) ? a : "16:9";
+    const v = ASPECTS.includes(a) ? a : "16:9";
     state.aspect = v;
     setQuality(state.quality);
-  }
-
-  function aspectFromClip(job) {
-    const allowed = ["16:9", "9:16", "1:1", "21:9", "4:3"];
-    const saved = String(job?.aspect || "").trim();
-    if (allowed.includes(saved)) return saved;
-
-    const width = Number(job?.width);
-    const height = Number(job?.height);
-    if (!(width > 0 && height > 0)) return "";
-
-    const ratio = width / height;
-    return allowed.reduce((closest, candidate) => {
-      const [w, h] = candidate.split(":").map(Number);
-      return Math.abs(ratio - w / h) < Math.abs(ratio - closest[0] / closest[1])
-        ? [w, h, candidate]
-        : closest;
-    }, [16, 9, "16:9"])[2];
   }
 
   function syncContinueAspect(job) {
@@ -1428,31 +1091,14 @@
   function setQuality(q) {
     const v = normalizeQuality(q);
     state.quality = v;
-    const aspect = state.aspect || "16:9";
-    const [w, h] = resolveSize(aspect, v);
-    const hintTxt = `${w}×${h} · H3 (×32)`;
-    const hint = $("quality-hint");
-    if (hint) hint.textContent = hintTxt;
-    const hintCont = $("quality-hint-cont");
-    if (hintCont) hintCont.textContent = hintTxt;
     if (typeof keepLoraApplied === "function") keepLoraApplied();
   }
 
   function refreshModeHints() {
     const m = state.produceMode || "t2v";
-    const hintNew = $("mode-hint-new");
-    if (hintNew) {
-      const key =
-        m === "ref"
-          ? "hint.ref"
-          : m === "face"
-            ? "hint.face"
-            : "hint.t2v";
-      hintNew.textContent = tt(key);
-    }
     const hint = $("gen-hint");
     if (!hint) return;
-    let text = tt("hint.mode." + (m === "storyboard" ? "cinema" : m));
+    let text = tt("hint.mode." + m);
     if (!text || text.indexOf("hint.mode.") === 0) text = tt("hint.mode.t2v");
     if (state.projectPurpose === "music_video" || state.projectSilent) {
       text += tt("hint.silent");
@@ -1463,93 +1109,15 @@
   }
 
   function setProduceMode(mode) {
-    const allowed = ["t2v", "continue", "ref", "face", "cinema", "storyboard"];
-    const m = allowed.includes(mode) ? (mode === "storyboard" ? "cinema" : mode) : "t2v";
+    const m = mode === "continue" ? "continue" : "t2v";
     state.produceMode = m;
-    const showSettings = m === "t2v" || m === "ref" || m === "face";
-    $("panel-mode-new")?.classList.toggle("hidden", !showSettings);
-    $("fl2va-frames")?.classList.toggle("hidden", m !== "t2v" || state.newVideoInput !== "i2v");
-    $("panel-mode-continue")?.classList.toggle("hidden", m !== "continue");
-    $("panel-mode-ref")?.classList.toggle("hidden", m !== "ref");
-    $("panel-mode-face")?.classList.toggle("hidden", m !== "face");
-    $("panel-mode-cinema")?.classList.toggle("hidden", m !== "cinema");
-    $("panel-mode-storyboard")?.classList.toggle("hidden", true);
     refreshModeHints();
-    if (m === "continue") {
-      void fillContinueSource();
-    } else {
+    if (m !== "continue" && state.continueFrom) {
       state.continueFrom = null;
-      state.continueSourceManual = false;
-      $("continue-box")?.classList.add("hidden");
+      state.continuePreparation = Promise.resolve(true);
+      notifyContinueSourceChange();
     }
-    if (m === "cinema") void openCinemaStudio();
     if (typeof keepLoraApplied === "function") keepLoraApplied();
-  }
-
-  function setNewVideoInput(mode) {
-    const input = mode === "i2v" ? "i2v" : "t2v";
-    state.newVideoInput = input;
-    document.querySelectorAll("#new-video-input-chips .chip").forEach((btn) => {
-      btn.classList.toggle("on", btn.dataset.newinput === input);
-    });
-    $("fl2va-frames")?.classList.toggle(
-      "hidden",
-      state.produceMode !== "t2v" || input !== "i2v"
-    );
-  }
-
-  function renderRefThumbs(kind) {
-    const isFace = kind === "face";
-    const isContinue = kind === "continue";
-    const list = isContinue ? state.continueImages : isFace ? state.faceImages : state.refImages;
-    const grid = $(isContinue ? "continue-ref-thumbs" : isFace ? "face-thumbs" : "ref-thumbs");
-    if (!grid) return;
-    grid.innerHTML = "";
-    list.forEach((item, i) => {
-      const card = document.createElement("div");
-      card.className = "ref-thumb";
-      card.innerHTML = `<span class="ref-ord">&lt;Picture ${i + 1}&gt;</span><img src="${item.url}" alt="ref ${i + 1}" /><button type="button" title="${tt("pick.remove")}">×</button>`;
-      card.querySelector("img").onclick = () => openCinemaStill(item.url, item.name || `Picture ${i + 1}`);
-      card.querySelector("button").onclick = async () => {
-        if (!(await deleteUploadedMedia(item))) return;
-        list.splice(i, 1);
-        renderRefThumbs(kind);
-        if (!list.length) {
-          clearFilePickLabel($(isContinue ? "continue-ref-files" : isFace ? "face-files" : "ref-files"));
-        }
-      };
-      grid.appendChild(card);
-    });
-  }
-
-  async function refreshImageStudioQueue() {
-    try {
-      const r = await fetch("/api/image-studio/status");
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || !data.available) return;
-      const label = tf("imageStudio.queue", {
-        running: String(data.running || 0),
-        queued: String(data.queued || 0),
-      });
-      ["image-studio-ref-status", "first-frame-generate-status"].forEach((id) => {
-        const el = $(id);
-        if (el) el.textContent = label;
-      });
-    } catch (_) {
-      // The generation request below gives the actionable error if unavailable.
-    }
-  }
-
-  let imageStudioQueuePoll = null;
-
-  function startImageStudioQueuePoll() {
-    void refreshImageStudioQueue();
-    if (!imageStudioQueuePoll) imageStudioQueuePoll = setInterval(() => void refreshImageStudioQueue(), 2500);
-  }
-
-  function stopImageStudioQueuePoll() {
-    if (imageStudioQueuePoll) clearInterval(imageStudioQueuePoll);
-    imageStudioQueuePoll = null;
   }
 
   async function deleteUploadedMedia(item) {
@@ -1567,182 +1135,102 @@
     }
   }
 
-  function renderNamedThumbs(list, gridId, labelFn, onListChange) {
-    const grid = $(gridId);
-    if (!grid) return;
-    grid.innerHTML = "";
-    list.forEach((item, i) => {
-      const card = document.createElement("div");
-      card.className = "ref-thumb";
-      const label = labelFn ? labelFn(i, item) : `#${i + 1}`;
-      card.innerHTML = `<span class="ref-ord">${label}</span><img src="${item.url}" alt="${label}" /><button type="button" title="${tt("pick.remove")}">×</button>`;
-      const image = card.querySelector("img");
-      if (image) image.onclick = () => openCinemaStill(item.url, item.name || label);
-      card.querySelector("button").onclick = async () => {
-        if (!(await deleteUploadedMedia(item))) return;
-        list.splice(i, 1);
-        if (typeof onListChange === "function") onListChange(list);
-        renderNamedThumbs(list, gridId, labelFn, onListChange);
-      };
-      grid.appendChild(card);
-    });
-  }
+  let hubCinemaSaveQueue = Promise.resolve();
 
-
-
-  async function uploadImageToList(fileList, targetList, gridId, max, labelFn) {
-    const files = Array.from(fileList || []);
-    for (const file of files) {
-      if (targetList.length >= max) {
-        tToast("toast.imageMax", { n: String(max) });
-        break;
-      }
-      const fd = new FormData();
-      fd.append("file", file);
-      toast(tf("toast.uploading", { name: file.name }));
-      try {
-        const r = await fetch("/api/refs/upload", { method: "POST", body: fd });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(errDetail(data));
-        targetList.push({ name: data.name, filename: data.filename, url: data.url || "#" });
-        renderNamedThumbs(targetList, gridId, labelFn, (list) => onFilePickListEmpty(gridId, list));
-      } catch (e) {
-        toast(String(e.message || e));
-      }
-    }
-    renderNamedThumbs(targetList, gridId, labelFn, (list) => onFilePickListEmpty(gridId, list));
-  }
-
-  function setFrameSource(which, source) {
-    const kind = source === "generate" ? "generate" : "upload";
-    document.querySelectorAll(`.ios-segment [data-frame="${which}"]`).forEach((btn) => {
-      btn.classList.toggle("on", btn.dataset.frameSource === kind);
-    });
-    $(`${which}-frame-upload-pane`)?.classList.toggle("hidden", kind !== "upload");
-    $(`${which}-frame-generate-pane`)?.classList.toggle("hidden", kind !== "generate");
-  }
-
-  function applySingleFrame(data, which) {
-    const gridId = which === "first" ? "first-frame-thumb" : "last-frame-thumb";
-    const onFrameListChange = (list) => {
-      if (list.length) return;
-      if (which === "first") state.firstFrameName = null;
-      else state.lastFrameName = null;
-      onFilePickListEmpty(gridId, list);
-    };
-    if (which === "first") state.firstFrameName = data.name;
-    else state.lastFrameName = data.name;
-    renderNamedThumbs(
-      [{ name: data.name, filename: data.filename, url: data.url }],
-      gridId,
-      () => (which === "first" ? "First" : "Last"),
-      onFrameListChange
-    );
-  }
-
-  async function uploadSingleFrame(file, which) {
-    if (!file) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    tToast("toast.frameUploading", { which });
-    try {
-      const r = await fetch("/api/refs/upload", { method: "POST", body: fd });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      applySingleFrame(data, which);
-      tToast("toast.frameReady", { which });
-    } catch (e) {
-      toast(String(e.message || e));
-    }
-  }
-
-  async function generateSingleFrame(which) {
-    // A dedicated frame prompt is optional: re-use the scene prompt so that
-    // pressing the H3-Image button always has an intuitive result.
-    const prompt = ($(`${which}-frame-prompt`)?.value || $("prompt")?.value || "").trim();
-    const button = $(`btn-${which}-frame-generate`);
-    const status = $(`${which}-frame-generate-status`);
-    if (!prompt) {
-      toast(tt("frame.promptPh"));
-      return;
-    }
-    if (button) {
-      button.disabled = true;
-      button.textContent = tt("imageStudio.working");
-    }
-    if (status) status.textContent = tt("imageStudio.working");
-    startImageStudioQueuePoll();
-    try {
-      const r = await fetch("/api/image-studio/reference", {
-        method: "POST",
+  function persistHubCinema(project, cinemaData) {
+    const projectId = String(project?.id || "");
+    if (!projectId) return Promise.resolve(project);
+    const write = async () => {
+      const response = await fetch("/api/projects-hub/" + encodeURIComponent(projectId), {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, aspect: state.aspect || "16:9" }),
+        body: JSON.stringify({ data_patch: { cinema: cinemaData } }),
       });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      applySingleFrame(data, which);
-      tToast("frame.generated");
-    } catch (e) {
-      toast(String(e.message || e));
-    } finally {
-      stopImageStudioQueuePoll();
-      if (button) {
-        button.disabled = false;
-        button.textContent = tt("frame.generateWithStudio");
-      }
-      if (status) status.textContent = "";
-    }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || "Could not save the project film data");
+      project.data = result.data || { ...(project.data && typeof project.data === "object" ? project.data : {}), cinema: cinemaData };
+      return project;
+    };
+    const queued = hubCinemaSaveQueue.then(write, write);
+    hubCinemaSaveQueue = queued.catch(() => {});
+    return queued;
   }
 
   async function loadCinema() {
+    const previousCinema = state.cinema;
+    const previouslyLoaded = state.cinemaLoaded;
+    const wasHydrating = cinemaHydrating;
+    cinemaHydrating = true;
     try {
-      const data = await fetch("/api/cinema").then((r) => r.json());
-      const base = emptyCinema();
-      state.cinema = {
-        ...base,
-        film_id: data.film_id || "",
-        title: data.title || "",
-        script: data.script || "",
-        role_script: data.role_script || "",
-        shots: Array.isArray(data.shots) ? data.shots : [],
-        chapters: Array.isArray(data.chapters) ? data.chapters : [],
-        setup: { ...base.setup, ...(data.setup || {}) },
-        audio: { ...base.audio, ...(data.audio || {}) },
-        duration: data.duration || 5,
-        variable_duration: data.variable_duration === true,
-        continuum_grouping: data.continuum_grouping === 'chapter' ? 'chapter' : 'cuts',
-        quality: normalizeQuality(data.quality || "736"),
-        steps: data.steps || 20,
-        seed: data.seed != null ? data.seed : -1,
-        seed_lock: !!data.seed_lock,
-        lora_selection: Array.isArray(data.lora_selection) ? data.lora_selection : [],
-        lora_weights: data.lora_weights || {},
-        image_provider: normalizeCinemaImageProvider(data.image_provider),
-        characters: Array.isArray(data.characters) ? data.characters : [],
-        locations: Array.isArray(data.locations) ? data.locations : [],
-        creatures: Array.isArray(data.creatures) ? data.creatures : [],
-        vehicles: Array.isArray(data.vehicles) ? data.vehicles : [],
-        studio_mode: data.studio_mode || "",
-      };
-      state.cinemaLoaded = true;
-      cinemaChapterList();
-      directorTools.sync();
-      if (data.studio_mode === "seamless" || data.studio_mode === "assets") {
-        setCinemaStudioMode(data.studio_mode, { persist: true });
+      const activeProject = window.h3ActiveProject;
+      try {
+        let response;
+        if (activeProject?.id) {
+          const savedCinema = activeProject.data?.cinema;
+          const projectCinema = savedCinema && typeof savedCinema === "object" ? savedCinema : emptyCinema();
+          response = await fetch("/api/cinema", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(projectCinema),
+          });
+        } else {
+          response = await fetch("/api/cinema");
+        }
+        const data = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(errDetail(data));
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid film data response.");
+        if (!["shots", "characters", "locations", "creatures", "vehicles"].every((key) => Array.isArray(data[key]))) {
+          throw new Error("The film data response is incomplete.");
+        }
+        const base = emptyCinema();
+        state.cinema = {
+          ...base,
+          film_id: data.film_id || "",
+          title: data.title || "",
+          script: data.script || "",
+          role_script: data.role_script || "",
+          shots: Array.isArray(data.shots) ? data.shots : [],
+          chapters: Array.isArray(data.chapters) ? data.chapters : [],
+          setup: { ...base.setup, ...(data.setup || {}) },
+          audio: { ...base.audio, ...(data.audio || {}) },
+          duration: data.duration || 5,
+          variable_duration: data.variable_duration === true,
+          continuum_grouping: data.continuum_grouping === 'chapter' ? 'chapter' : 'cuts',
+          quality: normalizeQuality(data.quality || "736"),
+          steps: data.steps || 20,
+          seed: data.seed != null ? data.seed : -1,
+          seed_lock: !!data.seed_lock,
+          lora_selection: Array.isArray(data.lora_selection) ? data.lora_selection : [],
+          lora_weights: data.lora_weights || {},
+          image_provider: normalizeCinemaImageProvider(data.image_provider),
+          characters: Array.isArray(data.characters) ? data.characters : [],
+          locations: Array.isArray(data.locations) ? data.locations : [],
+          creatures: Array.isArray(data.creatures) ? data.creatures : [],
+          vehicles: Array.isArray(data.vehicles) ? data.vehicles : [],
+          studio_mode: data.studio_mode || "",
+        };
+        state.cinemaLoaded = true;
+        cinemaChapterList();
+        directorTools.sync();
+        if (data.studio_mode === "seamless" || data.studio_mode === "assets") {
+          setCinemaStudioMode(data.studio_mode, { persist: true });
+        }
+      } catch (error) {
+        state.cinema = previousCinema;
+        state.cinemaLoaded = previouslyLoaded;
+        if (activeProject?.id) tToast("cinema.projectLoadFailed", { name: activeProject.name || "project", error: error.message || String(error) });
+        return false;
       }
-    } catch {
-      state.cinema = ensureCinema();
-      state.cinemaLoaded = true;
+      renderCinema();
+      document.dispatchEvent(new CustomEvent("h3-cinema-loaded", { detail: { filmId: state.cinema.film_id || "" } }));
+      if(state.loraCatalog?.length) fillLoraSelect();
+      cinemaSavedSignature = cinemaDataSignature(cinemaPayload());
+      void fillCinemaFilms();
+      void refreshCinemaPreview();
+      return true;
+    } finally {
+      cinemaHydrating = wasHydrating;
     }
-    renderCinema();
-    if(state.loraCatalog?.length) fillLoraSelect();
-    void fillCinemaFilms();
-    void refreshCinemaPreview();
-    syncFilmModeSummary();
-    fetch("/api/cinema/film-plan")
-      .then((r) => r.json())
-      .then((st) => syncFilmStillsWarn(st.missing_stills))
-      .catch(() => {});
   }
 
   function flushCinemaFields() {
@@ -1772,7 +1260,6 @@
         const ta = card.querySelector("[data-field='text']");
         if (ta) shot.text = ta.value;
       });
-    if ($("cinema-role-script")) c.role_script = $("cinema-role-script").value || "";
     if ($("cinema-duration")) c.duration = Number($("cinema-duration").value) || 5;
     if ($("cinema-steps")) c.steps = Number($("cinema-steps").value) || 20;
     if ($("cinema-seed")) c.seed = Number($("cinema-seed").value);
@@ -1791,7 +1278,7 @@
         .map((s) => (s.text || "").trim())
         .filter(Boolean)
         .join("\n\n---\n\n"),
-      role_script: $("cinema-role-script")?.value || c.role_script || "",
+      role_script: c.role_script || "",
       shots: c.shots || [],
       chapters,
       setup: c.setup || {},
@@ -1816,11 +1303,28 @@
   }
 
   let cinemaSaveGen = 0;
+  let cinemaHydrating = false;
+  let cinemaSavedSignature = "";
   let cinemaForceLocalShots = false;
   let cinemaForceLocalChapters = false;
   const cinemaSaveRequests = new Set();
   const cinemaSaveControllers = new Map();
   const cinemaAssetVersions = new Map();
+
+  function cinemaDataSignature(value) {
+    const normalize = (item) => {
+      if (Array.isArray(item)) return item.map(normalize);
+      if (item && typeof item === "object") {
+        return Object.fromEntries(
+          Object.keys(item).sort()
+            .filter((key) => item[key] !== undefined)
+            .map((key) => [key, normalize(item[key])])
+        );
+      }
+      return item;
+    };
+    return JSON.stringify(normalize(value));
+  }
 
   function nextCinemaAssetVersion(kind, id) {
     const key = `${kind}:${String(id || "")}`;
@@ -1870,12 +1374,16 @@
   }
 
   async function saveCinema(quiet) {
+    if (cinemaHydrating) return true;
     if (!state.cinemaLoaded && !(state.cinema && (state.cinema.shots || []).length)) {
       return false;
     }
+    const activeProject = window.h3ActiveProject;
+    const payload = cinemaPayload();
+    const signature = cinemaDataSignature(payload);
+    if (signature === cinemaSavedSignature) return true;
     const gen = ++cinemaSaveGen;
     cinemaSaveStatus("cinema.savingStatus");
-    const payload = cinemaPayload();
     try {
       const latest = await fetch("/api/cinema").then((r) => r.json());
       mergeCinemaStillsFromServer(payload, latest);
@@ -1906,6 +1414,11 @@
       const data = await r.json().catch(() => payload);
       if (!r.ok) throw new Error(errDetail(data));
       if (gen !== cinemaSaveGen) return false;
+      if (
+        activeProject?.id &&
+        cinemaDataSignature(activeProject.data?.cinema) !== cinemaDataSignature(data)
+      ) await persistHubCinema(activeProject, data);
+      if (gen !== cinemaSaveGen) return false;
       const base = emptyCinema();
       // Prefer what we just sent for characters/locations so a racing DELETE/PATCH
       // cannot resurrect cards that the UI already removed.
@@ -1926,9 +1439,7 @@
         film_id: data.film_id || payload.film_id,
         title: data.title || payload.title,
         script: data.script || payload.script,
-        role_script: cinemaTypingIn("cinema-role-script")
-          ? ensureCinema().role_script
-          : data.role_script || payload.role_script,
+        role_script: data.role_script || payload.role_script || ensureCinema().role_script || "",
         shots:
           cinemaTypingShots() || cinemaForceLocalShots
             ? ensureCinema().shots
@@ -1972,7 +1483,7 @@
         cinemaForceLocalShots = false;
         cinemaForceLocalChapters = false;
       }
-      directorTools.saved();
+      cinemaSavedSignature = cinemaDataSignature(cinemaPayload());
       cinemaSaveStatus("cinema.savedStatus");
       if (!quiet) toast(tt("cinema.saved"));
       return true;
@@ -2055,16 +1566,14 @@
       dl.href = src;
       dl.setAttribute("download", name || "still.png");
     }
-    modal?.classList.remove("hidden");
-    if (modal) modal.setAttribute("aria-hidden", "false");
+    window.h3OverlayDialogs.show(modal, $("cinema-still-modal-close"), closeCinemaStill);
   }
 
   function closeCinemaStill() {
     const modal = $("cinema-still-modal");
     const img = $("cinema-still-modal-img");
-    modal?.classList.add("hidden");
-    if (modal) modal.setAttribute("aria-hidden", "true");
     if (img) img.removeAttribute("src");
+    window.h3OverlayDialogs.hide(modal);
   }
 
   function cinemaFolderHtml(item, kind) {
@@ -2088,9 +1597,7 @@
             const src = htmlEsc(im.url || "/api/refs/" + im.file);
             const file = htmlEsc(im.file || "");
             const vehicleAngle = kind === "vehicle" && /_(front|rear|right|left)\.png$/i.exec(im.file || "");
-            const angleLabels = document.documentElement.lang === "tr"
-              ? {front: "Front", rear: "Back", right: "Right side", left: "Left side"}
-              : {front: "Front", rear: "Rear", right: "Right side", left: "Left side"};
+            const angleLabels = {front: "Front", rear: "Rear", right: "Right side", left: "Left side"};
             return (
               '<figure class="cinema-asset">' +
               '<img src="' +
@@ -2192,12 +1699,16 @@
     }
   }
 
-  function cinemaCardHtml(item, kind) {
+  function cinemaCardHtml(item, kind, index) {
     const isChar = kind === "character";
     const nameLabel = isChar ? tt("cinema.charName") : tt("cinema.locName");
     const descLabel = tt("cinema.desc");
     const namePh = isChar ? "Ada" : "Rooftop";
     const descPh = isChar ? tt("cinema.charDescPh") : tt("cinema.locDescPh");
+    const fieldPrefix = `cinema-${kind}-${index}`;
+    const nameId = `${fieldPrefix}-name`;
+    const notesId = `${fieldPrefix}-notes`;
+    const voiceId = `${fieldPrefix}-voice`;
     return (
       '<div class="cinema-card" data-id="' +
       htmlEsc(item.id) +
@@ -2206,27 +1717,27 @@
       '">' +
       cinemaFolderHtml(item, kind) +
       '<div class="fields">' +
-      '<label class="cinema-field-label">' +
+      '<label class="cinema-field-label" for="' + nameId + '">' +
       nameLabel +
       "</label>" +
-      '<input data-field="name" placeholder="' +
+      '<input id="' + nameId + '" data-field="name" placeholder="' +
       namePh +
       '" value="' +
       htmlEsc(item.name) +
       '" />' +
-      '<label class="cinema-field-label">' +
+      '<label class="cinema-field-label" for="' + notesId + '">' +
       descLabel +
       "</label>" +
-      '<textarea data-field="notes" rows="3" placeholder="' +
+      '<textarea id="' + notesId + '" data-field="notes" rows="3" placeholder="' +
       descPh +
       '">' +
       htmlEsc(item.notes) +
       "</textarea>" +
       (isChar
-        ? '<label class="cinema-field-label">' +
+        ? '<label class="cinema-field-label" for="' + voiceId + '">' +
           htmlEsc(tt("cinema.voice")) +
           "</label>" +
-          '<textarea data-field="voice" rows="2" placeholder="' +
+          '<textarea id="' + voiceId + '" data-field="voice" rows="2" placeholder="' +
           htmlEsc(tt("cinema.voicePh")) +
           '">' +
           htmlEsc(item.voice) +
@@ -2264,8 +1775,7 @@
         ? item.voice_audio
         : tt("pick.none");
     }
-    modal.classList.remove("hidden");
-    modal.setAttribute("aria-hidden", "false");
+    showCinemaModal("cinema-character-modal", "cinema-character-name", closeCinemaCharacterModal);
   }
 
   async function uploadCinemaVoiceClip(file) {
@@ -2292,10 +1802,8 @@
   }
 
   function closeCinemaCharacterModal() {
-    const modal = $("cinema-character-modal");
     state.selectedCharacter = null;
-    modal?.classList.add("hidden");
-    modal?.setAttribute("aria-hidden", "true");
+    hideCinemaModal("cinema-character-modal");
   }
 
   async function saveCinemaCharacterModal() {
@@ -2453,7 +1961,7 @@
           shot_id: shot.id,
           text: shot.text,
           structured: shot.structured || null,
-          title: cinemaShotStructured(shot).title || "",
+          title: H3CinemaPrompt.shot(shot).title || "",
           aspect: state.aspect || "16:9",
         }),
       });
@@ -2485,7 +1993,7 @@
   }
 
   function cinemaTypingShots() {
-    return cinemaTypingIn("cinema-shots") || cinemaTypingIn("cinema-shot-draft");
+    return cinemaTypingIn("cinema-shots");
   }
 
   function cinemaShotJobMeta(shotId, index) {
@@ -2503,401 +2011,8 @@
     };
   }
 
-  function emptyCinemaStructured() {
-    return {
-      title: "",
-      location: "",
-      character: "",
-      action: "",
-      dialogue: "",
-      dialogue_lang: "auto",
-      camera: "",
-      visual_style: "",
-      audio: "",
-      music: "",
-      important: "",
-      reference_subjects: "",
-      reference_environment: "",
-      opening_frame: "",
-      ending_frame: "",
-      camera_framing: "",
-      camera_angle: "",
-      camera_movement: "",
-      camera_amplitude: "",
-      camera_speed: "",
-      camera_target: "",
-      transition: "",
-      beats: "",
-      backdrop: "",
-    };
-  }
-
-  const GENRE_CRAFT = {
-    sci_fi_hard: {
-      visual_style: "Live-action, cinematic, hard-science deep-space realism",
-      craft: "maintainable aerospace structures, practical cabin point lights, worn titanium, reflective spacesuits, instrument displays, cold controlled contrast, physically plausible floating dust",
-      avoid: "neon cyberpunk pollution, holographic UI clutter, cybernetic bodies, rain-soaked neon streets",
-      camera_bias: "Favor medium, close, and close-up. Use wide only for true scale of space architecture.",
-      soundscape: "mechanical cabin hum, soft suit fabric, distant instrument beeps, controlled air recirculation",
-      music: "N/A",
-    },
-    sci_fi_opera: {
-      visual_style: "Live-action, cinematic, epic space-opera scale",
-      craft: "monumental minimalist brutalist architecture, vast negative space, solemn natural light, weathered stone, heavy matte metal, protective fabrics, dry drifting dust",
-      avoid: "cheap neon cyberpunk shorthand, cluttered holograms, cartoon proportions",
-      camera_bias: "Wide only when monumental architecture or fleet scale is the story; otherwise medium and close for faces.",
-      soundscape: "vast hall reverb, distant boots on stone, low wind across plaza, solemn quiet between lines",
-      music: "N/A",
-    },
-    sci_fi_wasteland: {
-      visual_style: "Live-action, cinematic, wasteland relic science fiction",
-      craft: "eroded technological ruins, harsh daylight, sand-scattered particles, rusted steel, weathered armor, worn leather, cracked surfaces, restrained dusty earth tones",
-      avoid: "clean chrome utopia, neon cyberpunk nights, glossy VFX-first look",
-      camera_bias: "Eye-level and low angles emphasizing isolation; wide for ruin scale when needed.",
-      soundscape: "wind over sand, metal creak, distant debris, dry fabric and boot grit",
-      music: "N/A",
-    },
-    sci_fi_alien: {
-      visual_style: "Live-action, cinematic, alien organic ecology",
-      craft: "internally consistent organic architecture, plants and fungi, wet surfaces, translucent veins, water droplets, keratin scales, refraction, localized soft biological light only on living organisms",
-      avoid: "city neon cyberpunk, generic green goo tropes, overlit bioluminescence flooding the frame",
-      camera_bias: "Push-ins and tracking through wet organic corridors; macro for texture, medium for characters.",
-      soundscape: "wet drip, soft organic membrane stretch, distant creature breath, humid air",
-      music: "N/A",
-    },
-    micro_expression: {
-      visual_style: "Live-action, cinematic, intimate micro-expression study",
-      craft: "tight facial close-up, readable eye/brow/mouth micro-changes, shallow depth of field, skin texture retained, performance-first framing",
-      avoid: "wide establishing unless briefly motivated, busy background action stealing focus, over-smoothed plastic skin",
-      camera_bias: "Close-up and extreme close-up; subtle push-in on emotional beats.",
-      soundscape: "quiet room tone, breath, subtle fabric, clear dialogue when present",
-      music: "N/A",
-    },
-    product_minimal: {
-      visual_style: "Live-action, cinematic, minimalist product hero",
-      craft: "clean negative space, precise product silhouette, controlled studio key and soft rim, material truth (metal, glass, fabric), slow confident camera",
-      avoid: "busy lifestyle clutter, neon cyberpunk, cartoon CGI look, unreadable logo distortion",
-      camera_bias: "Macro and medium hero angles; slow orbit or push-in.",
-      soundscape: "soft studio hush, tactile material SFX on contact, no busy street bed",
-      music: "N/A",
-    },
-    title_sequence: {
-      visual_style: "Live-action, cinematic title-sequence energy",
-      craft: "graphic composition, timed title reveals, strong silhouettes, editorial pacing",
-      avoid: "random watermark text, unreadable typography, slideshow of unrelated shots",
-      camera_bias: "Motivated moves that land on title cards or iconic objects.",
-      soundscape: "stylized impacts synced to cuts, sparse atmosphere",
-      music: "N/A",
-    },
-    handdrawn_live: {
-      visual_style: "Hand-drawn live hybrid, ink and paper texture over photographic staging",
-      craft: "visible line work, paper grain, controlled color fill, live-action blocking translated into drawn performance",
-      avoid: "pure photoreal skin lock, generic anime sakuga unless requested, plastic 3D CGI",
-      camera_bias: "Medium and close with drawn parallax; keep motion readable.",
-      soundscape: "paper rustle accents optional, clear dialogue, light ambient",
-      music: "N/A",
-    },
-    cgi_short: {
-      visual_style: "Premium 3D CGI cinematic short",
-      craft: "PBR materials, coherent lighting, appealing proportions, clear silhouette animation",
-      avoid: "live-action skin claims, low-poly game leftovers, noisy cyberpunk neon default",
-      camera_bias: "Cinematic lenses with motivated moves; hold hero poses.",
-      soundscape: "designed Foley matching CGI materials, clear dialogue if any",
-      music: "N/A",
-    },
-    music_video_cool: {
-      visual_style: "Live-action music-video cool, rhythmic graphic frames",
-      craft: "bold lighting accents, rhythmic camera energy, stylized wardrobe, graphic negative space",
-      avoid: "forced dialogue lip-sync unless requested, random cyberpunk clutter without beat motivation",
-      camera_bias: "Tracking and handheld pulses timed to imagined beat; punch-ins on peaks.",
-      soundscape: "diegetic room / crowd only if needed; primary song muxed later",
-      music: "N/A",
-    },
-    technical_cutaway: {
-      visual_style: "Premium 3D technical cutaway visualization",
-      craft: "precise sectioned mechanism with internal parts exposed along a clean cut plane, distinct materials per part (machined steel, brass, rubber, glass), one mechanism moving at a slow readable pace, clean neutral studio backdrop, short on-screen labels spelled exactly as quoted in a bold clean sans-serif, held steady on clean space",
-      avoid: "misspelled, flickering or morphing label text, long sentences on screen, cluttered background, fast chaotic motion, parts merging into each other",
-      camera_bias: "Slow orbit or push-in toward the active part; keep the whole mechanism readable before going close.",
-      soundscape: "mechanical clicks, gears and airflow matching the visible motion, quiet studio room tone",
-      music: "N/A",
-    },
-    xray: {
-      visual_style: "3D x-ray see-through visualization",
-      craft: "translucent outer shell revealing the glowing internal structure, internal parts clearly separated by brightness, dark backdrop, clinical clarity, steady slow motion of the inner mechanism, short on-screen labels spelled exactly as quoted in a bold clean sans-serif, held steady on clean space",
-      avoid: "misspelled or flickering label text, noisy glow flooding the frame, horror tone, fast camera moves",
-      camera_bias: "Steady medium framing with a gentle orbit; slow push-in on the active inner part.",
-      soundscape: "soft low hum, subtle internal mechanical or fluid sounds matching the motion",
-      music: "N/A",
-    },
-    blueprint: {
-      visual_style: "Animated engineering blueprint look",
-      craft: "crisp white line work on deep blue, isometric technical space, parts sliding into place and assembling step by step, clean geometric motion, short on-screen labels spelled exactly as quoted in a bold clean sans-serif, held steady on clean space",
-      avoid: "photoreal clutter, misspelled labels or random dimension numbers, messy hand-sketched lines",
-      camera_bias: "Locked isometric or slow drift; parts move, camera stays calm.",
-      soundscape: "soft drafting and click sounds as parts lock together",
-      music: "N/A",
-    },
-  };
-
-  function enrichStructuredFromLook(structured) {
-    const s = cleanCinemaStructured(structured);
-    const look = String((ensureCinema().setup || {}).look || "").trim();
-    const pack = GENRE_CRAFT[look];
-    if (!pack) return s;
-    if (!s.visual_style && pack.visual_style) s.visual_style = pack.visual_style;
-    if (!s.important) {
-      const bits = [pack.camera_bias, pack.avoid ? "Avoid: " + pack.avoid : ""].filter(Boolean);
-      if (bits.length) s.important = bits.join(" ");
-    }
-    if (!s.audio && pack.soundscape) s.audio = pack.soundscape;
-    if (!s.music && pack.music) s.music = pack.music;
-    if (!s.camera && pack.camera_bias) s.camera = pack.camera_bias;
-    return s;
-  }
-
-  function cleanCinemaStructured(raw) {
-    const src = raw && typeof raw === "object" ? raw : {};
-    const out = emptyCinemaStructured();
-    Object.keys(out).forEach((k) => {
-      out[k] = String(src[k] || "").trim();
-    });
-    if (!out.dialogue_lang) out.dialogue_lang = "auto";
-    if (out.backdrop !== "green" && out.backdrop !== "blue") out.backdrop = "";
-    return out;
-  }
-
-  function cinemaHasAuthorFields(s) {
-    return Object.keys(s || {}).some((k) => k !== "dialogue_lang" && String(s[k] || "").trim());
-  }
-
-  function parseH3Prompt(text) {
-    const raw = String(text || "").trim();
-    const out = emptyCinemaStructured();
-    if (!raw) return out;
-    const packed = raw.replace(/\s+/g, " ").trim();
-    const blocks = packed.match(
-      /integrated[_\s]+multimodal[_\s]+description\s*[?:]\s*(.*?)(?:\s+overall_soundscape\s*[?:]\s*(.*?))?(?:\s+non_diegetic_music\s*[?:]\s*(.*?))?$/i
-    );
-    let body = packed;
-    if (blocks) {
-      body = String(blocks[1] || "").trim();
-      out.audio = String(blocks[2] || "").trim();
-      out.music = String(blocks[3] || "").trim();
-    }
-    const markers = [
-      ["location", /\bLocation:\s*/i],
-      ["character", /\bMain character:\s*/i],
-      ["reference_subjects", /\bSubject references:\s*/i],
-      ["reference_environment", /\bEnvironment reference:\s*/i],
-      ["opening_frame", /\bOpening composition:\s*/i],
-      ["transition", /\bTransition from previous clip:\s*/i],
-      ["action", /\bAction:\s*/i],
-      ["beats", /\bChronological action beats:\s*/i],
-      ["camera_framing", /\bFraming:\s*/i],
-      ["camera_angle", /\bViewpoint:\s*/i],
-      ["camera", /\bCamera:\s*/i],
-      ["ending_frame", /\bEnd composition:\s*/i],
-      ["important", /\bConstraints:\s*/i],
-    ];
-    const hits = [];
-    markers.forEach(([key, rx]) => {
-      const m = rx.exec(body);
-      if (m) hits.push({ key, start: m.index, end: m.index + m[0].length });
-    });
-    if (!hits.length && !blocks) return emptyCinemaStructured();
-    hits.sort((a, b) => a.start - b.start);
-    const head = (hits.length ? body.slice(0, hits[0].start) : body).trim();
-    const hm = head.match(
-      /^(?:SCENE\s*[–—-]\s*(.+?)\.\s+)?\[Shot\s*\d+\]\s*(.*?)\s*$/i
-    );
-    if (hm) {
-      out.title = String(hm[1] || "").trim();
-      out.visual_style = String(hm[2] || "").trim();
-    } else if (/^scene/i.test(head)) {
-      out.title = head.replace(/^SCENE\s*[–—-]\s*/i, "").replace(/[. ]+$/, "");
-    }
-    hits.forEach((hit, i) => {
-      const stop = i + 1 < hits.length ? hits[i + 1].start : body.length;
-      out[hit.key] = body.slice(hit.end, stop).trim();
-    });
-    const dialogueField = ["ending_frame", "camera", "action", "important"].find(key => /\(S\d+\)\s+says:.*<\/d>\s*$/i.test(out[key] || "")) || "camera";
-    const cam = String(out[dialogueField] || "");
-    const dm = cam.match(
-      /\s+\(S\d+\)\s+says:\s*(?:<d>\[([^\]]+)\]\s*)?(.*?)<\/d>\s*$/i
-    );
-    if (dm) {
-      const before = cam.slice(0, dm.index).trim();
-      const who = String(out.character || "").trim();
-      if (who && before.endsWith(who)) {
-        out[dialogueField] = before.slice(0, -who.length).trim();
-      } else {
-        const wm = before.match(/^(.+)\s+([A-Z][^()]+)$/);
-        if (wm) {
-          out[dialogueField] = String(wm[1] || "").trim();
-          if (!who) out.character = String(wm[2] || "").trim();
-        } else {
-          out[dialogueField] = before;
-        }
-      }
-      const line = String(dm[2] || "").trim();
-      if (line) {
-        out.dialogue = line;
-        if (dm[1]) out.dialogue_lang = String(dm[1]).trim();
-      }
-    }
-    if (out.music && /^(n\/a|na|none|no|yok|off)$/i.test(out.music)) out.music = "N/A";
-    return out;
-  }
-
-  function cinemaShotStructured(shot) {
-    const s = cleanCinemaStructured(shot && shot.structured);
-    const blob = String((shot && shot.text) || s.action || "").trim();
-    const onlyBlob =
-      /integrated[_\s]+multimodal[_\s]+description/i.test(blob) &&
-      !Object.keys(s).some((k) => k !== "action" && k !== "dialogue_lang" && s[k]);
-    if (cinemaHasAuthorFields(s) && !onlyBlob) return s;
-    const parsed = parseH3Prompt(blob);
-    return cinemaHasAuthorFields(parsed) ? parsed : s;
-  }
-
-  function hydrateCinemaStructuredShots(c) {
-    const film = c || ensureCinema();
-    (film.shots || []).forEach((shot) => {
-      const recovered = cinemaShotStructured(shot);
-      if (!cinemaHasAuthorFields(recovered)) return;
-      const rawS = cleanCinemaStructured(shot.structured);
-      const dumped =
-        /integrated[_\s]+multimodal[_\s]+description/i.test(rawS.action || shot.text || "") &&
-        !Object.keys(rawS).some((k) => k !== "action" && k !== "dialogue_lang" && rawS[k]);
-      if (!cinemaHasAuthorFields(rawS) || dumped) shot.structured = recovered;
-    });
-    return film;
-  }
-
-  const CINEMA_DIALOGUE_LANG_CODES = {
-    tr: "Turkish", en: "English", ar: "Arabic", ru: "Russian", ja: "Japanese",
-    zh: "Chinese", ko: "Korean", de: "German", fr: "French", es: "Spanish",
-    it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish", hi: "Hindi",
-  };
-
-  function cinemaDialogueLangLabel(structured) {
-    const explicit = String(structured.dialogue_lang || "").trim();
-    if (explicit && explicit.toLowerCase() !== "auto") {
-      return CINEMA_DIALOGUE_LANG_CODES[explicit.toLowerCase()] || explicit;
-    }
-    const dialogue = structured.dialogue || "";
-    if (/[\u0600-\u06FF]/.test(dialogue)) return "Arabic";
-    if (/[\u0400-\u04FF]/.test(dialogue)) return "Russian";
-    if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(dialogue)) {
-      return /[\u3040-\u30FF]/.test(dialogue) ? "Japanese" : "Chinese";
-    }
-    if (/[\uAC00-\uD7AF]/.test(dialogue)) return "Korean";
-    if (/[ğüşıöçĞÜŞİÖÇ]/.test(dialogue)) return "Turkish";
-    return "English";
-  }
-
-  function wrapCinemaDialogue(dialogue, lang) {
-    const text = String(dialogue || "").trim();
-    if (!text) return "";
-    if (/<d>/i.test(text)) return text;
-    const label = String(lang || "English").trim() || "English";
-    return "says: <d>[" + label + "] " + text + "</d>";
-  }
-
-  const CINEMATIC_VIEWPOINTS = [
-    "three-quarter from the subject's front-left, camera just below the eye line, subject on the left third, a soft foreground edge, never a flat side-on profile",
-    "three-quarter from the subject's front-right, camera slightly above the eye line, subject on the right third, a near object framing one edge",
-    "over the near shoulder, the far face readable across the frame, shallow depth, camera close but not in a flat profile",
-    "low three-quarter at chest height, looking slightly up, space visible behind the subject, never square to a wall",
-    "gentle high angle looking along the room, subject off-center, the floor and nearby props giving depth",
-    "through a doorway or foreground edge, camera just off the axis, subject in the middle distance",
-    "close three-quarter with a longer-lens feel, eyes sharp, background soft, camera a little beside the nose",
-    "wide three-quarter from a corner, looking along the depth of the space, subject not centered on a flat wall",
-  ];
-
-  function cinematicAngleToken(value) {
-    const text = String(value || "").trim().replace(/\.+$/, "").replace(/\s+/g, " ").toLowerCase().replace(/ı/g, "i").replace(/ç/g, "c");
-    return /^(?:sinematik|cinematic)(?:\s+(?:aci|angle|viewpoint))?$/.test(text);
-  }
-
-  function cinematicFnv(text) {
-    let h = 2166136261;
-    for (const b of new TextEncoder().encode(String(text || ""))) {
-      h ^= b;
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    return h;
-  }
-
-  function cinematicViewpointForShot(s) {
-    const seed = ["title", "location", "character", "action"].map((k) => String((s && s[k]) || "").trim()).join("|");
-    return CINEMATIC_VIEWPOINTS[cinematicFnv(seed || "cinematic") % CINEMATIC_VIEWPOINTS.length];
-  }
-
-  function composeH3Prompt(structuredRaw) {
-    const s = enrichStructuredFromLook(structuredRaw);
-    const hasBody = Object.keys(s).some(
-      (k) => k !== "dialogue_lang" && String(s[k] || "").trim()
-    );
-    if (!hasBody) return "";
-    const style = s.visual_style || "Live-action, cinematic";
-    const parts = ["[Shot 1] " + style];
-    const keyed = !!s.backdrop;
-    if (s.location && !keyed) parts.push("Location: " + s.location);
-    if (s.character) parts.push("Main character: " + s.character);
-    if (s.reference_subjects) parts.push("Subject references: " + s.reference_subjects + ". Keep each subject's identity and costume separate.");
-    if (s.reference_environment && !keyed) parts.push("Environment reference: " + s.reference_environment + ". Preserve its layout and lighting.");
-    if (s.opening_frame) parts.push("Opening composition: " + s.opening_frame);
-    if (s.transition) parts.push("Transition from previous clip: " + s.transition + ".");
-    if (s.action) parts.push("Action: " + s.action);
-    if (s.beats) parts.push("Chronological action beats: " + s.beats.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).join("; ") + ".");
-    if (s.camera_framing) parts.push("Framing: " + s.camera_framing + ".");
-    let angle = s.camera_angle;
-    let cameraNote = s.camera;
-    if (cinematicAngleToken(cameraNote)) {
-      cameraNote = "";
-      if (!String(angle || "").trim()) angle = "Cinematic";
-    }
-    if (cinematicAngleToken(angle)) angle = cinematicViewpointForShot(s);
-    if (angle) parts.push("Viewpoint: " + angle + ".");
-    if (s.camera_movement) {
-      const motion = s.camera_movement === "static" ? "The camera holds a static shot" : "The camera " + ({"push in":"pushes in","pull out":"pulls out","zoom in":"zooms in","zoom out":"zooms out","pan left":"pans left","pan right":"pans right","tilt up":"tilts up","tilt down":"tilts down","truck left":"trucks left","truck right":"trucks right","pedestal up":"pedestals up","pedestal down":"pedestals down","arc":"arcs","tracking":"tracks","handheld":"moves with a slight handheld shake"}[s.camera_movement] || s.camera_movement);
-      parts.push(motion + (s.camera_amplitude ? " with " + s.camera_amplitude + " amplitude" : "") + (s.camera_speed ? " at " + s.camera_speed + " speed" : "") + (s.camera_target ? " toward " + s.camera_target : "") + ".");
-    }
-    if (cameraNote) parts.push("Camera: " + cameraNote);
-    if (s.ending_frame) parts.push("End composition: " + s.ending_frame);
-    if (s.dialogue) {
-      const lang = cinemaDialogueLangLabel(s);
-      const who = s.character || "The speaker (S1)";
-      if (/\(S[12]\)/.test(who)) {
-        parts.push(who + " " + wrapCinemaDialogue(s.dialogue, lang));
-      } else {
-        parts.push(who + " (S1) " + wrapCinemaDialogue(s.dialogue, lang));
-      }
-    }
-    if (s.important) parts.push("Constraints: " + s.important);
-    let multimodal = parts.map((p) => p.trim()).filter(Boolean).join(" ");
-    if (s.title) multimodal = "SCENE – " + s.title + ". " + multimodal;
-    const soundscape =
-      s.audio ||
-      "Natural ambient sound matching the scene, with clear dialogue when present.";
-    const musicRaw = String(s.music || "").trim();
-    const music =
-      !musicRaw || /^(n\/a|na|none|no|yok|off)$/i.test(musicRaw)
-        ? "N/A"
-        : musicRaw;
-    return (
-      "integrated_multimodal_description: " +
-      multimodal +
-      "\n\noverall_soundscape: " +
-      soundscape +
-      "\n\nnon_diegetic_music: " +
-      music
-    );
-  }
-
   function cinemaShotSummary(shot) {
-    const s = cinemaShotStructured(shot);
+    const s = H3CinemaPrompt.shot(shot);
     if (s.title) return s.title;
     const bits = [s.location, s.character, s.action, s.dialogue].filter(Boolean);
     if (bits.length) return bits.join(" · ");
@@ -2981,7 +2096,7 @@
     const jobBusy = existingJob && (existingJob.status === "queued" || existingJob.status === "running");
     const jobCls = jobMeta.cls;
     const jobLabel = jobMeta.label;
-    const structured = cinemaShotStructured(shot);
+    const structured = H3CinemaPrompt.shot(shot);
     const title = structured.title;
     const summary = cinemaShotSummary(shot) || tt("cinema.sectionEmpty");
     const modeHtml =
@@ -3092,7 +2207,9 @@
       '<button type="button" class="btn-ghost cinema-chapter-json">' +
       htmlEsc(tt("cinema.json")) +
       "</button></div>";
+    const displayName = cinemaChapterDisplayName(chapterName);
     return (
+      '<div class="cinema-chapter-wrap">' +
       '<details class="cinema-chapter"' +
       (open ? " open" : "") +
       ' data-chapter="' +
@@ -3100,21 +2217,22 @@
       '"><summary class="cinema-chapter-sum">' +
       '<span class="cinema-chapter-arrow" aria-hidden="true"></span>' +
       '<span class="cinema-chapter-title">' +
-      htmlEsc(cinemaChapterDisplayName(chapterName)) +
+      htmlEsc(displayName) +
       "</span>" +
       '<span class="cinema-chapter-meta muted">' +
       htmlEsc(tf("cinema.chapterSceneCount", { n: String(n) })) +
       (total ? ' · ' + htmlEsc(String(total) + tt('sec')) : '') +
-      "</span>" +
-      '<button type="button" class="btn-ghost cinema-chapter-del" title="' +
-      htmlEsc(tt("cinema.chapterDelete")) +
-      '">' +
-      htmlEsc(tt("cinema.del")) +
-      "</button></summary>" +
+      "</span></summary>" +
       '<div class="cinema-chapter-body">' +
       tools +
       body +
-      "</div></details>"
+      "</div></details>" +
+      '<button type="button" class="btn-ghost cinema-chapter-del" data-chapter="' +
+      htmlEsc(chapterName) +
+      '" aria-label="' + htmlEsc(tt("cinema.chapterDelete") + ": " + displayName) +
+      '" title="' + htmlEsc(tt("cinema.chapterDelete")) + '">' +
+      htmlEsc(tt("cinema.del")) +
+      "</button></div>"
     );
   }
 
@@ -3147,7 +2265,7 @@
   let cinemaSceneEditChapter = null;
 
   function readCinemaSceneForm() {
-    const out = emptyCinemaStructured();
+    const out = H3CinemaPrompt.empty();
     $("cinema-scene-modal")
       ?.querySelectorAll("[data-scene-field]")
       .forEach((el) => {
@@ -3159,7 +2277,7 @@
   }
 
   function fillCinemaSceneForm(structured) {
-    const s = cleanCinemaStructured(structured);
+    const s = H3CinemaPrompt.clean(structured);
     $("cinema-scene-modal")
       ?.querySelectorAll("[data-scene-field]")
       .forEach((el) => {
@@ -3183,7 +2301,7 @@
 
   function refreshCinemaScenePreview() {
     const preview = $("cinema-scene-preview");
-    if (preview) preview.textContent = composeH3Prompt(readCinemaSceneForm());
+    if (preview) preview.textContent = H3CinemaPrompt.compose(readCinemaSceneForm(), (ensureCinema().setup || {}).look);
   }
 
   function renderSceneAssetSuggestions() {
@@ -3232,32 +2350,30 @@
     const shot = shotId ? cinemaShotById(shotId) : null;
     if (shot) {
       cinemaSceneEditMode = shot.mode === "continue" ? "continue" : "t2v";
-      const structured = cinemaShotStructured(shot);
-      if (cinemaHasAuthorFields(structured)) {
+      const structured = H3CinemaPrompt.shot(shot);
+      if (H3CinemaPrompt.hasAuthorFields(structured)) {
         if (!structured.character) {
           structured.character = cinemaShotCalls(shot.text || structured.action).join(", ");
         }
         fillCinemaSceneForm(structured);
-        const rawS = cleanCinemaStructured(shot.structured);
+        const rawS = H3CinemaPrompt.clean(shot.structured);
         const dumped =
           /integrated[_\s]+multimodal[_\s]+description/i.test(rawS.action || shot.text || "") &&
           !Object.keys(rawS).some((k) => k !== "action" && k !== "dialogue_lang" && rawS[k]);
-        if (!cinemaHasAuthorFields(rawS) || dumped) shot.structured = structured;
+        if (!H3CinemaPrompt.hasAuthorFields(rawS) || dumped) shot.structured = structured;
       } else if (shot.text) {
-        const seeded = emptyCinemaStructured();
+        const seeded = H3CinemaPrompt.empty();
         seeded.action = shot.text;
         fillCinemaSceneForm(seeded);
       } else {
-        fillCinemaSceneForm(emptyCinemaStructured());
+        fillCinemaSceneForm(H3CinemaPrompt.empty());
       }
       const type = $("cinema-scene-type");
       if (type) type.value = cinemaSceneEditMode;
       const duration = $("cinema-scene-duration");
       if (duration) duration.value = String(Math.max(1, Number(shot.durationSec || shot.duration || ensureCinema().duration || 5)));
     } else {
-      const draft = ($("cinema-shot-draft")?.value || "").trim();
-      const seeded = emptyCinemaStructured();
-      if (draft) seeded.action = draft;
+      const seeded = H3CinemaPrompt.empty();
       fillCinemaSceneForm(seeded);
       const type = $("cinema-scene-type");
       if (type) type.value = cinemaSceneEditMode;
@@ -3266,21 +2382,17 @@
     }
     refreshCinemaScenePreview();
     renderSceneAssetSuggestions();
-    modal.classList.remove("hidden");
-    modal.setAttribute("aria-hidden", "false");
-    $("cinema-scene-title")?.focus();
+    showCinemaModal("cinema-scene-modal", "cinema-scene-title", closeCinemaSceneModal);
   }
 
   function closeCinemaSceneModal() {
-    const modal = $("cinema-scene-modal");
     cinemaSceneEditId = null;
-    modal?.classList.add("hidden");
-    modal?.setAttribute("aria-hidden", "true");
+    hideCinemaModal("cinema-scene-modal");
   }
 
   function saveCinemaSceneModal() {
     const structured = readCinemaSceneForm();
-    const composed = composeH3Prompt(structured);
+    const composed = H3CinemaPrompt.compose(structured, (ensureCinema().setup || {}).look);
     const hasBody = Object.keys(structured).some(
       (k) => k !== "dialogue_lang" && structured[k]
     );
@@ -3318,8 +2430,6 @@
         chapter,
       });
       setCinemaChapterOpen(chapter, true);
-      const draft = $("cinema-shot-draft");
-      if (draft) draft.value = "";
     }
     closeCinemaSceneModal();
     renderCinemaShots();
@@ -3346,7 +2456,7 @@
       text: "",
       mode: "t2v",
       chapter: name,
-      structured: emptyCinemaStructured(),
+      structured: H3CinemaPrompt.empty(),
       enabled: true,
     });
     c.chapters = list.concat([name]);
@@ -3374,36 +2484,10 @@
     });
   }
 
-  /** Add an empty scene into the active (open) chapter. */
-  function addEmptyCinemaScene(mode) {
-    const c = ensureCinema();
-    cinemaForceLocalShots = true;
-    const chapter = cinemaActiveChapter();
-    const id = cinemaId();
-    c.shots = c.shots || [];
-    c.shots.push({
-      id,
-      text: "",
-      mode: mode === "continue" ? "continue" : "t2v",
-      chapter,
-      structured: emptyCinemaStructured(),
-    });
-    c.chapters = cinemaChapterList();
-    setCinemaChapterOpen(chapter, true);
-    renderCinemaShots();
-    renderCinema();
-    void saveCinema(true);
-    const card = document.querySelector(
-      `#cinema-shots .cinema-shot[data-id="${CSS.escape(id)}"]`
-    );
-    card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    toast(tt("cinema.sceneAdded"));
-  }
-
-  function deleteCinemaChapter(chapterName) {
+  async function deleteCinemaChapter(chapterName) {
     const name = String(chapterName || "").trim();
     if (!name) return;
-    if (!tConfirm("cinema.chapterDeleteConfirm")) return;
+    if (!await tConfirm("cinema.chapterDeleteConfirm")) return;
     const c = ensureCinema();
     cinemaForceLocalShots = true;
     c.shots = (c.shots || []).filter((s) => cinemaChapterOf(s) !== name);
@@ -3464,15 +2548,11 @@
 
   function renderCinemaKnobs() {
     const c = ensureCinema();
-    const grouping = $('cinema-continuum-grouping');
-    if (grouping && document.activeElement !== grouping) grouping.value = c.continuum_grouping || 'cuts';
-    $('cinema-continuum-grouping-wrap')?.classList.toggle('hidden', cinemaStudioMode() !== 'seamless');
     const dur = $("cinema-duration");
     const variable = $("cinema-variable-duration");
     if (variable) variable.checked = !!c.variable_duration;
     if (dur) dur.disabled = !!c.variable_duration;
     if (dur && document.activeElement !== dur) dur.value = String(c.duration || 5);
-    syncFilmModeSummary();
     const steps = $("cinema-steps");
     if (steps && document.activeElement !== steps) steps.value = String(c.steps || 20);
     const seed = $("cinema-seed");
@@ -3540,52 +2620,6 @@
     return c.audio;
   }
 
-  function renderCinemaAudio() {
-    const audio = cinemaAudio();
-    const host = $("cinema-audio-mode");
-    if (host) {
-      host.querySelectorAll("[data-audio]").forEach((btn) => {
-        btn.classList.toggle("on", btn.dataset.audio === audio.mode);
-      });
-    }
-    const name = $("cinema-score-name");
-    if (name) {
-      name.textContent = audio.score_name
-        ? audio.score_name
-        : tt("cinema.scoreNone");
-    }
-      const remove = $("btn-cinema-score-remove");
-      if (remove) remove.classList.toggle("hidden", !audio.score_id);
-    const concat = $("btn-cinema-concat");
-    if (concat) {
-      const n = finishedClipsForMerge().length;
-      concat.classList.remove("hidden");
-      concat.disabled = n < 2;
-      concat.title = n < 2 ? tt("merge.needTwo") : tt("merge.openPicker");
-    }
-    syncMergeToolbar();
-    const mux = $("btn-cinema-mux");
-    if (mux) {
-      const ready = Boolean(audio.score_id && audio.last_batch);
-      mux.classList.toggle("hidden", !audio.score_id);
-      mux.disabled = !ready;
-      mux.textContent = ready
-        ? tt("cinema.mux")
-        : audio.score_id
-          ? tt("cinema.muxWait")
-          : tt("cinema.mux");
-    }
-    const final = $("cinema-final-link");
-    if (final) {
-      if (audio.last_batch) {
-        final.href = "/api/cinema/final/" + encodeURIComponent(audio.last_batch);
-        final.classList.remove("hidden");
-      } else {
-        final.classList.add("hidden");
-      }
-    }
-  }
-
   function renderCinemaShots() {
     const host = $("cinema-shots");
     if (!host) return;
@@ -3627,7 +2661,8 @@
     const response = await fetch("/api/gallery");
     if (!response.ok) throw Error("Could not load takes.");
     const data = await response.json();
-    return [...(state.jobs || []), ...(data.items || [])];
+    if (!Array.isArray(data.items)) throw Error("Invalid video gallery response");
+    return [...(state.jobs || []), ...data.items];
   }
 
   const directorTools = window.createDirectorTools({
@@ -3635,7 +2670,7 @@
     render: renderCinema, gallery: directorGallery,
     library: openCinemaAssetLibrary,
     saveLibrary: async () => {
-      if (confirm("Copiar as referências deste filme para a biblioteca local?")) await saveAllCinemaAssetsToLibrary();
+      if (await window.h3ConfirmDialog({ title: tt("cinema.copyLibraryConfirmTitle"), message: tt("cinema.copyLibraryConfirmMessage"), okLabel: tt("cinema.copyLibraryConfirmAction") })) await saveAllCinemaAssetsToLibrary();
     },
     approveTake: async (shotId, jobId) => {
       const r = await fetch("/api/cinema/takes/approve", {
@@ -3745,17 +2780,14 @@
     const items = ensureCinema()[key] || [];
     const domCount = root.querySelectorAll(".cinema-card").length;
     if (!force && cinemaAssetCardsTyping(kind) && domCount === items.length) return;
-    root.innerHTML = items.map((x) => cinemaCardHtml(x, kind)).join("");
+    root.innerHTML = items.map((x, index) => cinemaCardHtml(x, kind, index)).join("");
   }
 
   function renderCinema() {
-    const c = hydrateCinemaStructuredShots(ensureCinema());
-    if ($("cinema-role-script") && document.activeElement !== $("cinema-role-script")) {
-      $("cinema-role-script").value = c.role_script || "";
-    }
+    const c = H3CinemaPrompt.hydrate(ensureCinema());
     renderCinemaPills();
     renderCinemaKnobs();
-    renderCinemaAudio();
+    syncMergeToolbar();
     renderCinemaAssetCards("character");
     renderCinemaAssetCards("creature");
     renderCinemaAssetCards("vehicle");
@@ -3794,6 +2826,14 @@
   }
 
   let cinemaPreviewTimer = 0;
+  let cinemaPreviewSequence = 0;
+  let cinemaFilmListSequence = 0;
+  function cinemaInlineStatus(id, message = "") {
+    const node = $(id);
+    if (!node) return;
+    node.textContent = message;
+    node.hidden = !message;
+  }
   function scheduleCinemaPreview() {
     clearTimeout(cinemaPreviewTimer);
     cinemaPreviewTimer = setTimeout(() => void refreshCinemaPreview(), 450);
@@ -3802,43 +2842,49 @@
   async function fillCinemaFilms() {
     const sel = $("cinema-film-select");
     if (!sel) return;
+    const sequence = ++cinemaFilmListSequence;
     try {
-      const data = await fetch("/api/cinema/films").then((r) => r.json());
-      const films = data.films || [];
+      const response = await fetch("/api/cinema/films", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.films) || data.films.some((film) =>
+        !film || typeof film.id !== "string" || typeof film.title !== "string"
+      )) throw new Error("Invalid film list response");
+      if (sequence !== cinemaFilmListSequence) return;
+      const films = data.films;
       const active = ensureCinema().film_id || data.active || "";
-      sel.innerHTML = films
-        .map((f) => {
-          const on = f.id === active ? " selected" : "";
-          return (
-            '<option value="' +
-            htmlEsc(f.id) +
-            '"' +
-            on +
-            ">" +
-            htmlEsc(f.title || f.id) +
-            "</option>"
-          );
-        })
-        .join("");
+      sel.replaceChildren(...films.map((film) => new Option(film.title || film.id, film.id, false, film.id === active)));
       if (!films.length) {
-        sel.innerHTML = '<option value="">—</option>';
+        sel.append(new Option("—", ""));
       }
+      cinemaInlineStatus("cinema-film-select-status");
       if (planReview) renderPlanReview();
-    } catch {
-      /* ignore */
+    } catch (error) {
+      if (sequence !== cinemaFilmListSequence) return;
+      cinemaInlineStatus("cinema-film-select-status", `Film list unavailable; current selection kept. ${error.message}`);
     }
   }
 
   async function refreshCinemaPreview() {
+    const sequence = ++cinemaPreviewSequence;
     const pre = $("cinema-preview-text");
     if (!pre) return;
-    if (cinemaTypingShots() || cinemaTypingIn("cinema-role-script")) return;
+    if (cinemaTypingShots()) return;
     try {
-      await saveCinema(true);
-      const data = await fetch("/api/cinema/preview").then((r) => r.json());
+      if (!await saveCinema(true)) throw new Error("Film save failed");
+      if (sequence !== cinemaPreviewSequence) return;
+      const response = await fetch("/api/cinema/preview", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data || typeof data.look !== "string" || !Array.isArray(data.shots) || data.shots.some((shot) =>
+        !shot || typeof shot.prompt !== "string" || !Array.isArray(shot.calls) ||
+        shot.calls.some((call) => typeof call !== "string") || !Number.isFinite(shot.refs)
+      )) throw new Error("Invalid preview response");
+      if (sequence !== cinemaPreviewSequence) return;
       const shots = data.shots || [];
       if (!shots.length) {
         pre.textContent = tt("cinema.previewEmpty");
+        cinemaInlineStatus("cinema-preview-status");
         return;
       }
       const bits = [];
@@ -3855,8 +2901,10 @@
         );
       });
       pre.textContent = bits.join("\n\n---\n\n");
-    } catch {
-      /* ignore */
+      cinemaInlineStatus("cinema-preview-status");
+    } catch (error) {
+      if (sequence !== cinemaPreviewSequence) return;
+      cinemaInlineStatus("cinema-preview-status", `Preview unavailable; previous preview kept. ${error.message}`);
     }
   }
 
@@ -3895,6 +2943,7 @@
     };
     renderCinema();
     directorTools.sync(true);
+    document.dispatchEvent(new CustomEvent("h3-cinema-loaded", { detail: { filmId: state.cinema.film_id || "" } }));
     await fillCinemaFilms();
     if(state.loraCatalog?.length) fillLoraSelect();
     void refreshCinemaPreview();
@@ -3992,7 +3041,7 @@
   async function deleteCinemaAsset(kind, id) {
     const aid = String(id || "").trim();
     if (!aid) return;
-    if (!tConfirm("confirm.deleteCard")) return;
+    if (!await tConfirm("confirm.deleteCard")) return;
     clearTimeout(cinemaPreviewTimer);
     cinemaSaveGen += 1;
     abortCinemaSaves();
@@ -4020,7 +3069,7 @@
       const r = await fetch(path, { method: "DELETE" });
       const data = await r.json().catch(() => ({}));
       // 404 = already gone on disk; still lock the filtered local list via PUT
-      if (!r.ok && r.status !== 404) throw new Error(errDetail(data) || (window.h3Lang?.() !== "tr" ? "Could not delete" : "silinemedi"));
+      if (!r.ok && r.status !== 404) throw new Error(errDetail(data) || "Could not delete");
       // Persist filtered cards so a late saveCinema/PATCH cannot resurrect them
       await saveCinema(true);
       if ((cinemaAssetVersions.get(assetKey) || 0) > 0) {
@@ -4097,8 +3146,6 @@
     if (hint) {
       hint.textContent = mode === "seamless" ? tt("cinema.hintSeamless") : tt("cinema.hintAssets");
     }
-    const addCont = $("btn-cinema-add-cont");
-    if (addCont) addCont.classList.toggle("hidden", mode === "seamless");
     const addT2v = $("btn-cinema-add-t2v");
     if (addT2v) addT2v.textContent = mode === "seamless" ? tt("cinema.addShot") : tt("cinema.addT2v");
   }
@@ -4118,21 +3165,16 @@
     $("cinema-ai-count").textContent = tf(cinemaStudioMode() === "seamless" ? "aiDirector.countContinuum" : "aiDirector.count", {count, clip, total:count * clip});
   }
   async function planCinemaWithDirector() {
-    const modal = $("cinema-ai-modal");
-    modal.classList.remove("hidden");
-    modal.setAttribute("aria-hidden", "false");
     const story = $("cinema-ai-story");
     if (!story.value.trim()) story.value = ensureCinema().role_script || "";
     if (ensureCinema().setup?.purpose === "handmade") $("cinema-ai-total").value = "30";
     $("cinema-ai-status").textContent = "";
     syncCinemaAiCount();
-    story.focus();
+    showCinemaModal("cinema-ai-modal", story, closeCinemaAiDirector);
   }
   function closeCinemaAiDirector() {
     if (cinemaAiBusy) return;
-    $("cinema-ai-modal").classList.add("hidden");
-    $("cinema-ai-modal").setAttribute("aria-hidden", "true");
-    $("btn-cinema-plan")?.focus();
+    hideCinemaModal("cinema-ai-modal");
   }
   async function generateCinemaAiPlan() {
     if (cinemaAiBusy) return;
@@ -4153,7 +3195,7 @@
       if (!await saveCinema(true)) throw Error(tt("ui.saveFailed"));
       const filmId = ensureCinema().film_id;
       const response = await fetch("/api/cinema/ai-plan", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({story, shot_count:count, target_seconds:ensureCinema().variable_duration ? total : undefined, film_id:filmId, continuum:cinemaStudioMode() === "seamless", ui_lang:window.h3Lang?.() || "tr", model:$("director-model")?.value || null})});
+        body:JSON.stringify({story, shot_count:count, target_seconds:ensureCinema().variable_duration ? total : undefined, film_id:filmId, continuum:cinemaStudioMode() === "seamless", ui_lang:UI_LANG, model:$("director-model")?.value || null})});
       const plan = await response.json();
       if (!response.ok) throw Error(tt(errDetail(plan)));
       if (ensureCinema().film_id !== filmId) throw Error(tt("aiDirector.filmChanged"));
@@ -4217,24 +3259,10 @@ function cinemaKindMeta(kind) {
     };
   }
 
-function filmHasStillCards() {
-    const c = ensureCinema();
-    return ["characters", "creatures", "vehicles", "locations"].some((key) =>
-      (c[key] || []).some((a) => cinemaAssetImages(a).length || (a.name || "").trim())
-    );
+function setCinemaAssetTab(kind, tab, skipLibraryLoad = false, keepTabsOpen = false) {
+    window.H3CinemaAssetTabs?.select(kind, tab, { skipLibraryLoad, keepTabsOpen });
   }
 
-function setCinemaAssetTab(kind, tab, skipLibraryLoad = false) {
-    const k = cinemaKindMeta(kind).kind;
-    const t = tab === "create" ? "create" : tab === "library" ? "library" : "list";
-    document.querySelectorAll(`.cinema-asset-tabs[data-asset-kind="${k}"] .chip`).forEach((btn) => {
-      btn.classList.toggle("on", btn.dataset.assetTab === t);
-    });
-    document.querySelectorAll(`.cinema-asset-tab-panel[data-asset-kind="${k}"]`).forEach((panel) => {
-      panel.classList.toggle("hidden", panel.dataset.assetPanel !== t);
-    });
-    if (t === "library" && !skipLibraryLoad) void loadCinemaLibrary();
-  }
 
   let cinemaLibraryModal = null;
   let cinemaLibraryDetail = null;
@@ -4286,11 +3314,6 @@ function setCinemaLibraryView(open) {
 
     state.cinemaLibraryView = !!open;
     document.querySelector("#view-cinema .cinema-panel")?.classList.toggle("is-library-view", !!open);
-    const btn = $("btn-cinema-library-toggle");
-    const label = $("cinema-library-toggle-label");
-    btn?.setAttribute("aria-pressed", open ? "true" : "false");
-    btn?.classList.toggle("is-open", !!open);
-    if (label) label.textContent = tt(open ? "cinema.backToFilmCards" : "cinema.tabLibrary");
     if (open) void loadCinemaLibrary();
   }
 
@@ -4305,7 +3328,7 @@ function setCinemaLibraryView(open) {
     const query = cinemaLibraryQuery.trim().toLocaleLowerCase();
     const items = cinemaLibraryEntries(cinemaLibraryKind)
       .filter(item => !query || String(item.name || "").toLocaleLowerCase().includes(query))
-      .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), uiLang(), {numeric:true}));
+      .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), UI_LANG, {numeric:true}));
     cinemaLibraryModal.querySelector(".cinema-library-gallery").innerHTML = items.length
       ? items.map(item => cinemaLibraryCardHtml(item, cinemaLibraryKind)).join("")
       : '<p class="muted cinema-library-empty">' + htmlEsc(tt(query ? "cinema.libraryNoMatch" : "cinema.libEmpty")) + '</p>';
@@ -4318,12 +3341,15 @@ function setCinemaLibraryView(open) {
       cinemaLibraryDetail = document.createElement("dialog");
       cinemaLibraryDetail.className = "cinema-library-detail";
       document.body.append(cinemaLibraryDetail);
-      cinemaLibraryDetail.addEventListener("click", event => {
+      cinemaLibraryDetail.addEventListener("click", async event => {
         if (event.target.closest(".cinema-library-detail-close")) {cinemaLibraryDetail.close();return;}
         const action = event.target.closest(".cinema-lib-pull, .cinema-lib-save, .cinema-lib-del");
         if (!action) return;
-        if (action.classList.contains("cinema-lib-del") && !tConfirm("confirm.deleteCard")) return;
         action.disabled = true;
+        if (action.classList.contains("cinema-lib-del") && !await tConfirm("confirm.deleteCard")) {
+          action.disabled = false;
+          return;
+        }
         const {kind, id} = cinemaLibraryDetail.dataset;
         void (async () => {
           try {
@@ -4502,7 +3528,6 @@ async function clearCinemaSheetRef(kind) {
       return;
     }
     if (btn) btn.disabled = true;
-    startImageStudioQueuePoll();
     if (statusEl) statusEl.textContent = tt("cinema.sheetQueuing");
     try {
       const cine = ensureCinema();
@@ -4571,7 +3596,6 @@ async function clearCinemaSheetRef(kind) {
       if (statusEl) statusEl.textContent = String(e.message || e);
       toast(String(e.message || e));
     } finally {
-      stopImageStudioQueuePoll();
       if (btn) btn.disabled = false;
     }
   }
@@ -4671,7 +3695,9 @@ async function saveAllCinemaAssetsToLibrary() {
       }
     }
     await loadCinemaLibrary();
-    toast(failed.length ? `${n} referências salvas. Failures: ${failed.join(", ")}` : tf("cinema.savedAllLib", { n: String(n) }));
+    toast(failed.length
+      ? tf("cinema.savedAllLibPartial", { saved: String(n), failed: String(failed.length) })
+      : tf("cinema.savedAllLib", { n: String(n) }));
     return n;
   }
 
@@ -4737,7 +3763,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       };
       state.cinemaLoaded = true;
     } else {
-      await loadCinema();
+      if (!await loadCinema()) {
+        if (!window.h3ActiveProject?.id) tToast("cinema.reloadFilmFailed");
+        return;
+      }
     }
     if (!state.cinemaLibraryView) {
       setCinemaAssetTab(meta.kind, "library");
@@ -4769,13 +3798,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         btn.classList.toggle("on", on);
         btn.setAttribute("aria-selected", on ? "true" : "false");
       });
-      $("panel-workspace-director")?.classList.add("hidden");
       setProdLane("director");
     }
     $("view-gallery")?.classList.add("hidden");
     $("view-settings")?.classList.add("hidden");
     $("view-support")?.classList.add("hidden");
-    setDirectorLlmOpen(false);
     setDirectorOpen(false);
     state.cinemaDirector = true;
     state.cinemaStudioMode = readCinemaStudioMode();
@@ -4789,20 +3816,24 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         /* ignore */
       }
     }
-    await loadCinema();
-    void loadCinemaLibrary();
+    if (!await loadCinema()) {
+      closeCinemaStudio({ save: false });
+      if (!window.h3ActiveProject?.id) tToast("cinema.reloadFilmFailed");
+      return false;
+    }
     syncCinemaStudioMode();
     renderPlanReview();
+    return true;
   }
 
-  function closeCinemaStudio() {
+  function closeCinemaStudio({ save = true } = {}) {
     studioHome.after($("view-studio"));
     if(state.cinemaLibraryView)setCinemaLibraryView(false);
     $("view-cinema")?.classList.add("hidden");
     document.body.classList.remove("cinema-dock-open");
     state.cinemaDirector = false;
     syncCinemaMusicWorkflow();
-    void saveCinema(true);
+    if (save) void saveCinema(true);
   }
 
   async function addCinemaAsset(kind, fields = {}) {
@@ -5025,200 +4056,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     toast(tt("cinema.deleteImage"));
   }
 
-  async function ingestCinemaRole() {
-    const text = ($("cinema-role-script")?.value || "").trim();
-    ensureCinema().role_script = text;
-    const c = ensureCinema();
-    if (c.duration) setDuration(Number(c.duration) || state.duration || 5);
-    const purpose = c.setup && c.setup.purpose && c.setup.purpose !== "auto" ? c.setup.purpose : "";
-    if (purpose) {
-      state.projectPurpose = purpose;
-      state.projectSilent = purpose === "music_video" || cinemaAudio().mode === "silent";
-    }
-    const style = c.setup && c.setup.style && c.setup.style !== "auto" ? c.setup.style : "";
-    if (style) state.projectStyle = style;
-    syncProjectChips();
-    state.cinemaDirector = true;
-    await saveCinema(true);
-    setDirectorModal(true);
-    appendDirectorMsg(
-      "assistant",
-      tt("cinema.directorOpen")
-    );
-    const msg = text
-      ? tt("cinema.directorBuild") + "\n\n" + text
-      : tt("cinema.directorAsk");
-    await directorSend(msg);
-  }
-
-  async function generateCinemaShots() {
-    const btn = $("btn-cinema-generate-shots");
-    if (btn) btn.disabled = true;
-    try {
-      await saveCinema(true);
-      const c = ensureCinema();
-      const chars = (c.characters || []).filter((x) => String(x.name || "").trim());
-      const locs = (c.locations || []).filter((x) => String(x.name || "").trim());
-      if (!chars.length && !locs.length) {
-        toast(tt("cinema.needCast"));
-        return;
-      }
-      toast(tt("cinema.writingShots"));
-      const r = await fetch("/api/cinema/generate-shots", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          duration: Number($("cinema-duration")?.value) || c.duration || state.duration || 5,
-          logline: (c.title || "").trim() || null,
-          prompt_rewriter_enabled: !!$("prompt-rewriter-enabled")?.checked,
-        }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      if (data.cinema) {
-        const base = emptyCinema();
-        state.cinema = {
-          ...base,
-          ...data.cinema,
-          setup: { ...base.setup, ...(data.cinema.setup || {}) },
-          audio: { ...base.audio, ...(data.cinema.audio || {}) },
-        };
-        renderCinema();
-      }
-      toast(tf("cinema.shotsWritten", { n: data.shot_count || 0 }));
-    } catch (e) {
-      toast(String(e.message || e));
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  async function runCinemaDirector() {
-    const btn = $("btn-cinema-director");
-    if (btn) btn.disabled = true;
-    try {
-      await saveCinema(true);
-      const c = ensureCinema();
-      const chars = (c.characters || []).filter((x) => String(x.name || "").trim());
-      const locs = (c.locations || []).filter((x) => String(x.name || "").trim());
-      const role = String(c.role_script || $("cinema-role-script")?.value || "").trim();
-      if (!chars.length && !locs.length && role.length < 40) {
-        toast(tt("cinema.needCastOrRole"));
-        return;
-      }
-      toast(tt("cinema.directorRunning"));
-      const clip = Number($("cinema-duration")?.value) || c.duration || state.duration || 5;
-      const r = await fetch("/api/cinema/director", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-        body: JSON.stringify({
-          stream: true,
-          duration: clip,
-          lora_names: (collectLoraPayload().lora_name || "").split("|").filter(Boolean),
-          logline: (c.title || "").trim() || null,
-          prompt_rewriter_enabled: !!$("prompt-rewriter-enabled")?.checked,
-        }),
-      });
-      if (!r.ok) {
-        const data = await r.json().catch(() => ({}));
-        throw new Error(errDetail(data) || tt("err.directorStream"));
-      }
-      const reader = r.body?.getReader();
-      if (!reader) throw new Error(tt("err.directorStream"));
-      const dec = new TextDecoder();
-      let buf = "";
-      let result = null;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const parts = buf.split("\n\n");
-        buf = parts.pop() || "";
-        for (const block of parts) {
-          const line = block.split("\n").find((l) => l.startsWith("data: "));
-          if (!line) continue;
-          let ev;
-          try {
-            ev = JSON.parse(line.slice(6));
-          } catch {
-            continue;
-          }
-          if (ev.type === "status" && ev.text) {
-            toast(localizeSystemLabel(ev.text));
-          } else if (ev.type === "error") {
-            throw new Error(ev.detail || tt("err.directorStream"));
-          } else if (ev.type === "result" && ev.data) {
-            result = ev.data;
-          }
-        }
-      }
-      if (!result || !result.cinema) {
-        throw new Error(tt("cinema.directorFailed"));
-      }
-      const base = emptyCinema();
-      state.cinema = {
-        ...base,
-        ...result.cinema,
-        setup: { ...base.setup, ...(result.cinema.setup || {}) },
-        audio: { ...base.audio, ...(result.cinema.audio || {}) },
-      };
-      renderCinema();
-      toast(tf("cinema.directorDone", { n: result.shot_count || 0 }));
-    } catch (e) {
-      toast(String(e.message || e));
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  function syncFilmModeSummary() {
-    const total = Number($("cinema-film-total")?.value) || 60;
-    const clip = Number($("cinema-duration")?.value) || Number(ensureCinema().duration) || 10;
-    const seg = Number($("cinema-film-segment")?.value) || 6;
-    const shots = Math.max(1, Math.ceil(total / clip));
-    const segs = Math.max(1, Math.ceil(shots / seg));
-    const el = $("cinema-film-summary");
-    if (el) {
-      el.textContent = tf("filmMode.summary", {
-        total: String(total),
-        clip: String(clip),
-        sec: tt("sec"),
-        shots: String(shots),
-        segs: String(segs),
-        segSize: String(seg),
-      });
-    }
-  }
-
-  function syncFilmStillsWarn(names) {
-    const el = $("cinema-film-stills-warn");
-    if (!el) return;
-    const list = Array.isArray(names) ? names.filter(Boolean) : [];
-    if (!list.length) {
-      el.classList.add("hidden");
-      el.textContent = "";
-      return;
-    }
-    el.classList.remove("hidden");
-    el.textContent = tf("filmMode.missingStills", { names: list.join(", ") });
-  }
-
-  async function produceCinemaFilm(opts) {
-    opts = opts || {};
-    const btn = $("btn-cinema-produce-film");
-    if (btn) btn.disabled = true;
+  async function advanceCinemaFilmPlan(plan) {
     state.filmPlanBusy = true;
     try {
       await waitForDraftLora();
       await saveCinema(true);
       const cine = ensureCinema();
-      const shots = (cine.shots || []).filter(
-        (s) => (s.text || "").trim() && s.enabled !== false
-      );
-      if (!shots.length) {
-        toast(tt("filmMode.needShots"));
-        return;
-      }
       const audio = cinemaAudio();
       const filmMode = audio.mode !== "silent";
       const purpose =
@@ -5232,14 +4075,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          total_sec: Number($("cinema-film-total")?.value) || 60,
-          clip_sec: Number($("cinema-duration")?.value) || cine.duration || 10,
-          segment_size: Number($("cinema-film-segment")?.value) || 6,
-          auto_concat: !!$("cinema-film-auto-concat")?.checked,
-          reset_plan: opts.reset_plan !== false && !opts.advance,
-          advance: !!opts.advance,
-          segment_index: opts.segment_index,
-          shots,
+          total_sec: Number(plan.total_sec) || 60,
+          clip_sec: Number(plan.clip_sec) || Number($("cinema-duration")?.value) || cine.duration || 10,
+          segment_size: Number(plan.segment_size) || 6,
+          auto_concat: !!plan.auto_concat,
+          reset_plan: false,
+          advance: true,
+          shots: (cine.shots || []).filter((s) => (s.text || "").trim() && s.enabled !== false),
           setup: cine.setup || {},
           aspect: state.aspect || "16:9",
           quality: normalizeQuality(cine.quality || state.quality || "736"),
@@ -5257,31 +4099,21 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (data.cinema_batch) {
         audio.last_batch = data.cinema_batch;
         await saveCinema(true);
-        renderCinemaAudio();
+        syncMergeToolbar();
       }
-      syncFilmStillsWarn(data.missing_stills);
       if (Array.isArray(data.missing_stills) && data.missing_stills.length) {
         toast(tf("filmMode.missingStillsToast", { names: data.missing_stills.join(", ") }));
       }
-      toast(
-        opts.advance
-          ? tf("filmMode.segmentQueued", {
-              seg: String((data.segment_index || 0) + 1),
-              total: String(data.segment_count || 1),
-            })
-          : tf("filmMode.started", {
-              seg: String((data.segment_index || 0) + 1),
-              total: String(data.segment_count || 1),
-              n: String(data.count || 0),
-            })
-      );
+      toast(tf("filmMode.segmentQueued", {
+        seg: String((data.segment_index || 0) + 1),
+        total: String(data.segment_count || 1),
+      }));
       setProdLane("director");
       await refreshJobs();
     } catch (e) {
       toast(String(e.message || e));
     } finally {
       state.filmPlanBusy = false;
-      if (btn) btn.disabled = false;
     }
   }
 
@@ -5290,30 +4122,48 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     try {
       const st = await fetch("/api/cinema/film-plan").then((r) => r.json());
       const plan = st.plan;
-      if (!plan || plan.status === "concat" || plan.concat_done) return;
-      syncFilmStillsWarn(st.missing_stills);
-      const autoConcat = !!$("cinema-film-auto-concat")?.checked;
+      if (!plan || plan.status === "concat" || plan.concat_done) {
+        state._filmConcatAsked = false;
+        state._filmConcatApproved = false;
+        state._filmConcatPlanKey = "";
+        return;
+      }
+      const planKey = JSON.stringify([
+        plan.total_sec,
+        plan.clip_sec,
+        plan.segment_size,
+        (plan.segments || []).map((segment) => segment.map((shot) => [shot.id, shot.text])),
+        plan.segment_batches || [],
+      ]);
+      if (state._filmConcatPlanKey !== planKey) {
+        state._filmConcatPlanKey = planKey;
+        state._filmConcatAsked = false;
+        state._filmConcatApproved = false;
+      }
+      const autoConcat = !!plan.auto_concat;
       const segCount = Number(plan.segment_count) || 1;
       const cur = Number(plan.current_segment) || 0;
       if (st.segment_complete && cur < segCount - 1) {
         state.filmPlanBusy = true;
-        await produceCinemaFilm({ advance: true, reset_plan: false });
+        await advanceCinemaFilmPlan(plan);
         state.filmPlanBusy = false;
         return;
       }
       if (st.all_complete && autoConcat && !plan.concat_done) {
         if (!state._filmConcatAsked) {
           state._filmConcatAsked = true;
-          const ok = tConfirm("confirm.filmConcat");
+          const ok = await tConfirm("confirm.filmConcat");
           if (!ok) return;
+          state._filmConcatApproved = true;
         }
+        if (!state._filmConcatApproved) return;
         state.filmPlanBusy = true;
         const r = await fetch("/api/cinema/film-plan/concat", { method: "POST" });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(errDetail(data));
         toast(tt("filmMode.concatOk"));
         if (data.final_url) window.open(data.final_url, "_blank");
-        renderCinemaAudio();
+        syncMergeToolbar();
         state.filmPlanBusy = false;
       }
     } catch {
@@ -5345,7 +4195,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       return `${mark} ${tf("lint.scene", { n: i.index })}: ${tf("lint." + i.code, params)}`;
     });
     if (issues.length > 12) lines.push(tf("lint.more", { n: issues.length - 12 }));
-    return tConfirm("lint.confirm", {
+    return await tConfirm("lint.confirm", {
       e: (data.counts && data.counts.error) || 0,
       w: (data.counts && data.counts.warn) || 0,
       list: lines.join("\n"),
@@ -5385,23 +4235,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     opts = opts && typeof opts === "object" ? opts : {};
     const btn = $("btn-cinema-produce");
     if (btn) btn.disabled = true;
-    startImageStudioQueuePoll();
     try {
       await waitForDraftLora();
       const c = ensureCinema();
       flushCinemaFields();
-      const draft = $("cinema-shot-draft");
-      const leftover = (draft?.value || "").trim();
-      if (leftover) {
-        c.shots = c.shots || [];
-        c.shots.push({
-          id: cinemaId(),
-          text: leftover,
-          mode: "t2v",
-          chapter: cinemaActiveChapter(),
-        });
-        if (draft) draft.value = "";
-      }
       await saveCinema(true);
       const chapterScope =
         opts.chapter != null
@@ -5513,7 +4350,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (data.cinema_batch) {
         audio.last_batch = data.cinema_batch;
         await saveCinema(true);
-        renderCinemaAudio();
+        syncMergeToolbar();
       }
       const chapterLabel =
         chapterScope ||
@@ -5572,7 +4409,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     } catch (e) {
       toast(String(e.message || e));
     } finally {
-      stopImageStudioQueuePoll();
       if (btn) btn.disabled = !(ensureCinema().shots || []).some((s) => s.enabled !== false && String(s.text || "").trim());
     }
   }
@@ -5584,7 +4420,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       sheetOptions = { ...sheetOptions, ref_image: item.source_ref, ref_images: [item.source_ref] };
     }
     if (button) button.disabled = true;
-    startImageStudioQueuePoll();
     try {
       const cine = ensureCinema();
       await saveCinema(true);
@@ -5612,7 +4447,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       toast(String(e.message || e));
       return false;
     } finally {
-      stopImageStudioQueuePoll();
       if (button?.isConnected) button.disabled = false;
     }
   }
@@ -5676,7 +4510,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       return false;
     }
     if (button) button.disabled = true;
-    startImageStudioQueuePoll();
     try {
       await waitForDraftLora();
       flushCinemaFields();
@@ -5713,35 +4546,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       toast(String(e.message || e));
       return false;
     } finally {
-      stopImageStudioQueuePoll();
       if (button?.isConnected) button.disabled = false;
-    }
-  }
-
-  async function uploadCinemaScore(file) {
-    if (!file) return;
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const r = await fetch("/api/music/upload", { method: "POST", body: fd });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      const audio = cinemaAudio();
-      audio.score_id = (data.music && data.music.id) || "";
-      audio.score_name = (data.music && data.music.filename) || file.name;
-      renderCinemaAudio();
-      await saveCinema(true);
-      toast(tt("cinema.scoreLocked"));
-      return true;
-    } catch (e) {
-      toast(String(e.message || e));
-      return false;
     }
   }
 
   async function deleteUploadedMusic(id, kind) {
     const musicId = String(id || "").trim();
-    if (!musicId || !tConfirm("confirm.removeSong")) return;
+    if (!musicId || !await tConfirm("confirm.removeSong")) return;
     try {
       const r = await fetch(`/api/music/${encodeURIComponent(musicId)}`, { method: "DELETE" });
       const data = await r.json().catch(() => ({}));
@@ -5755,7 +4566,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (audio.score_id === musicId) {
         audio.score_id = "";
         audio.score_name = "";
-        renderCinemaAudio();
+        syncMergeToolbar();
         await saveCinema(true);
       }
       tToast(kind === "cinema" ? "toast.musicRemovedFilm" : "toast.musicRemovedSong");
@@ -5764,43 +4575,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
   }
 
-  async function muxCinemaScore() {
-    const audio = cinemaAudio();
-    if (!audio.score_id) {
-      toast(tt("cinema.needScore"));
-      return;
-    }
-    const btn = $("btn-cinema-mux");
-    if (btn) btn.disabled = true;
-    try {
-      const r = await fetch("/api/cinema/mux", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          batch_id: audio.last_batch || "",
-          score_id: audio.score_id,
-        }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      if (data.batch_id) audio.last_batch = data.batch_id;
-      renderCinemaAudio();
-      toast(tf("toast.filmClipsReady", { n: String(data.clips || 0) }) + polishNote(data.polish));
-      if (data.final_url) window.open(data.final_url, "_blank");
-    } catch (e) {
-      toast(String(e.message || e));
-    } finally {
-      renderCinemaAudio();
-    }
-  }
-
   function syncMergeToolbar() {
     const n = finishedClipsForMerge().length;
-    const mergeBtn = $("btn-merge-clips");
-    if (mergeBtn) {
-      mergeBtn.disabled = n < 2;
-      mergeBtn.title = n < 2 ? tt("merge.needTwo") : tt("merge.openPicker");
-    }
     if (!state.galleryMergeMode) {
       const galleryConcat = $("btn-gallery-concat");
       if (galleryConcat) {
@@ -5932,12 +4708,17 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   async function enterGalleryMergeMode(opts) {
     opts = opts || {};
-    if (!state.galleryItems.length) {
+    if (!state.galleryLoaded) {
       try {
-        const data = await fetch("/api/gallery").then((r) => r.json());
-        state.galleryItems = data.items || [];
-      } catch {
-        state.galleryItems = [];
+        const response = await fetch("/api/gallery");
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(errDetail(data));
+        if (!Array.isArray(data.items)) throw new Error("Invalid video gallery response");
+        state.galleryItems = data.items;
+        state.galleryLoaded = true;
+      } catch (error) {
+        toast(String(error.message || tt("gallery.fail")));
+        return;
       }
     }
     state.galleryMergeMode = true;
@@ -5952,7 +4733,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         toast(tf("merge.preselected", { n: String(batchClips.length) }));
       }
     }
-    setDirectorLlmOpen(false);
+    setDirectorOpen(false);
     $("view-settings")?.classList.add("hidden");
     $("view-support")?.classList.add("hidden");
     $("view-gallery")?.classList.remove("hidden");
@@ -5989,7 +4770,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         try {
           const audio = cinemaAudio();
           audio.last_batch = data.batch_id;
-          renderCinemaAudio();
+          syncMergeToolbar();
         } catch {
           /* gallery-only merge */
         }
@@ -6003,16 +4784,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     } finally {
       syncGalleryMergeHeader();
     }
-  }
-
-  async function concatCinemaFilm() {
-    let batchId = "";
-    try {
-      batchId = cinemaAudio().last_batch || "";
-    } catch {
-      batchId = "";
-    }
-    await enterGalleryMergeMode({ batchId });
   }
 
   function onGalleryConcatClick() {
@@ -6040,7 +4811,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       return;
     }
     const lines = chars.map((c, i) => i + 1 + ") " + (c.name || tt("cinema.untitled")));
-    const pick = window.prompt(tt("cinema.stillPick") + "\n" + lines.join("\n"), "1");
+    const pick = await askDialog({
+      title: tt("cinema.stillPick"),
+      message: lines.join("\n"),
+      label: "Character number",
+      value: "1",
+    });
     const idx = Number(pick) - 1;
     const asset = chars[idx];
     if (!asset) return;
@@ -6059,68 +4835,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       toast(tf("cinema.stillSaved", { name: asset.name || "asset" }));
     } catch (e) {
       toast(String(e.message || e));
-    }
-  }
-
-  async function fillContinueSource() {
-    const sel = $("continue-source");
-    if (!sel) return;
-    if (document.activeElement === sel) return;
-    if (!state.galleryItems.length) {
-      try {
-        const data = await fetch("/api/gallery").then((r) => r.json());
-        state.galleryItems = data.items || [];
-      } catch {
-        state.galleryItems = [];
-      }
-    }
-    const prev = state.continueSourceManual ? (state.continueFrom || sel.value || "") : "";
-    const seen = new Set();
-    const pool = [];
-    const add = (j, tag) => {
-      if (!j || !j.id || seen.has(j.id)) return;
-      seen.add(j.id);
-      pool.push({ job: j, tag });
-    };
-    state.jobs
-      .filter((j) => ["done", "running", "queued"].includes(j.status))
-      .sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0))
-      .forEach((j) => {
-        const tag =
-          j.status === "done" ? tt("job.continueTagDone") : j.status === "running" ? tt("job.continueTagRunning") : tt("job.continueTagQueued");
-        add(j, tag);
-      });
-    (state.galleryItems || []).forEach((g) => add(g, tt("job.continueTagGallery")));
-    const sig = pool.map((x) => x.job.id + ":" + x.tag).join("|");
-    if (sig !== state._continueSourceSig || sel.options.length !== pool.length) {
-      state._continueSourceSig = sig;
-      sel.replaceChildren();
-      pool.forEach((x, i) => {
-        const j = x.job;
-        const opt = document.createElement("option");
-        opt.value = j.id;
-        const label = (j.prompt || "").slice(0, 42).replace(/\s+/g, " ");
-        opt.textContent = tf("cont.sourceOption", {
-          i: String(i + 1),
-          tag: x.tag,
-          dur: String(jobVideoSeconds(j) || "?"),
-          sec: tt("sec"),
-          label: label || j.id.slice(0, 8),
-        });
-        sel.appendChild(opt);
-      });
-    }
-    const selected = prev && pool.some((x) => x.job.id === prev) ? prev : (pool[0]?.job.id || "");
-    const changed = selected !== state.continueFrom;
-    if (selected) {
-      sel.value = selected;
-      if (changed) {
-        state.continueFrom = selected;
-        if (state.produceMode === "continue") void setContinueMode(selected, { silent: true });
-      }
-    } else {
-      sel.value = "";
-      clearContinueMode();
     }
   }
 
@@ -6233,7 +4947,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const response = await fetch("/api/gallery");
       if (!response.ok) throw new Error("gallery unavailable");
       const data = await response.json();
-      state.galleryItems = Array.isArray(data.items) ? data.items : [];
+      if (!Array.isArray(data.items)) throw new Error("Invalid video gallery response");
+      state.galleryItems = data.items;
       state.galleryLoaded = true;
     } catch {
       // Keep in-memory jobs as a fallback while the gallery is unavailable.
@@ -6380,7 +5095,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     _dirThinkStarted = Date.now();
     _dirThinkFull = "";
     const body = div.querySelector(".think-body");
-    const elapsed = div.querySelector(".think-elapsed");
     if (label) body.textContent = label;
     else body.textContent = "";
     _dirThinkTimer = setInterval(() => {
@@ -6419,23 +5133,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (!_dirThinkFull) body.textContent = localizeSystemLabel(ev.text);
     }
     $("director-log").scrollTop = $("director-log").scrollHeight;
-  }
-
-  function renderDirectorMessages(messages) {
-    const log = $("director-log");
-    if (!log) return;
-    const panelWasOpen = !!$("director-shot-panel")?.open;
-    log.innerHTML = "";
-    for (const m of messages || []) {
-      if (m.role === "system") continue;
-      const body = m.content;
-      if (body == null || String(body).trim() === "") continue;
-      appendDirectorMsg(m.role === "user" ? "user" : "assistant", body);
-    }
-    if (state.directorBrief) {
-      renderDirectorShotPanel(state.directorBrief, { open: panelWasOpen });
-    }
-    log.scrollTop = log.scrollHeight;
   }
 
   function _shotPromptText(shot) {
@@ -6633,7 +5330,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       logline: c.title || "",
       clipDurationSec: clip,
       expectedShotCount: shots.length,
-      shots: shots.map((s, i) => ({
+      shots: shots.map((s) => ({
         durationSec: cinemaClipSeconds(s, c),
         camera: "",
         action: "",
@@ -7386,7 +6083,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   async function refreshDirectorStatus() {
     try {
-      const s = await fetch("/api/director/status?lang=" + encodeURIComponent(uiLang())).then((r) => r.json());
+      const s = await fetch("/api/director/status?lang=" + encodeURIComponent(UI_LANG)).then((r) => r.json());
       const provider = s.provider || (s.llm && s.llm.provider) || "ollama";
       state.llmProvider = provider;
       state.directorOfflineDetail = s.detail || "";
@@ -7502,25 +6199,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     return String(detail);
   }
 
-  function updateProjectAudioHint() {
-    const el = $("project-audio-hint");
-    if (!el) return;
+  function updateProjectPromptContext() {
     const silent = state.projectSilent || state.projectPurpose === "music_video";
-    if (state.projectPurpose === "music_video") {
-      el.textContent = tt("project.mvHint");
-    } else if (state.projectPurpose) {
-      const label = purposeLabel(state.projectPurpose) || state.projectPurpose;
-      const style = state.projectStyle
-        ? ` · ${styleLabel(state.projectStyle) || state.projectStyle}`
-        : "";
-      el.textContent = tf("project.typeHint", { label, style });
-    } else if (state.projectStyle) {
-      el.textContent = tf("project.styleHint", {
-        style: styleLabel(state.projectStyle) || state.projectStyle,
-      });
-    } else {
-      el.textContent = tt("project.pickHint");
-    }
     const ta = $("prompt");
     if (ta) {
       ta.placeholder = silent ? tt("prompt.phSilent") : tt("prompt.ph");
@@ -7558,7 +6238,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       bits.push(`${musicContext?.clip_duration || state.duration} ${tt("sec")}`);
       badge.textContent = bits.length ? tf("project.badge", { bits: bits.join(" · ") }) : tt("project.pick");
     }
-    updateProjectAudioHint();
+    updateProjectPromptContext();
     const bg = $("bible-genre");
     if (bg && state.projectPurpose) bg.value = state.projectPurpose;
     const bs = $("bible-style");
@@ -7663,7 +6343,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       silent_audio: targetContext.workspace === "music" || state.projectSilent || state.projectPurpose === "music_video",
       clip_duration: targetContext.clip_duration || state.duration || 5,
       cinema_studio: targetContext.workspace === "director",
-      prompt_rewriter_enabled: !!$("prompt-rewriter-enabled")?.checked,
     };
     // Prefer SSE stream so thinking shows in the same assistant row
     try {
@@ -7959,7 +6638,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       return row;
     });
     renderMusicLyricTimeline();
-    persistProductionLocal(collectProductionState());
+    markProductionConfigured();
   }
 
   function renderMusicLyricTimeline() {
@@ -8202,39 +6881,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
   }
 
-  function renderQueue() {
-    const ol = $("batch-list");
-    if (!ol) return;
-    ol.innerHTML = "";
-    state.queueItems.forEach((item, i) => {
-      const li = document.createElement("li");
-      li.className = "batch-item";
-      li.dataset.id = item.id;
-      const num = document.createElement("span");
-      num.className = "batch-num";
-      num.textContent = String(i + 1);
-      const ta = document.createElement("textarea");
-      ta.value = item.text;
-      ta.rows = 2;
-      ta.oninput = () => {
-        item.text = ta.value;
-      };
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "btn-ghost job-action-delete";
-      rm.textContent = tt("job.del");
-      rm.onclick = () => {
-        state.queueItems = state.queueItems.filter((x) => x.id !== item.id);
-        renderQueue();
-      };
-      li.appendChild(num);
-      li.appendChild(ta);
-      li.appendChild(rm);
-      ol.appendChild(li);
-    });
-    $("batch-empty")?.classList.toggle("hidden", state.queueItems.length > 0);
-  }
-
   const PRODUCTION_LS_KEY = "h3_production_v1";
 
   function collectProductionState() {
@@ -8248,9 +6894,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       sampler: $("sampler")?.value || "res_multistep",
       scheduler: $("scheduler")?.value || "simple",
       loraId: $("lora-select") ? $("lora-select").value : (state.loraId || ""),
-      promptRewriterEnabled: !!$("prompt-rewriter-enabled")?.checked,
-      produceMode: state.produceMode || "t2v",
-      batchContinue: true,
       projectPurpose: state.projectPurpose,
       projectStyle: state.projectStyle,
       projectSilent: !!state.projectSilent,
@@ -8263,153 +6906,15 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         id: x.id,
         text: (x.text || "").trim(),
       })),
-      refImageSize: state.refImageSize || "match",
     };
   }
 
-  function applyProductionState(snap, opts) {
-    if (!snap || typeof snap !== "object") return false;
-    const quiet = !!(opts && opts.quiet);
-    if (snap.duration != null) setDuration(snap.duration);
-    if (snap.quality != null) setQuality(snap.quality);
-    if (snap.aspect) setAspect(snap.aspect);
-    if ($("seed") && snap.seed != null) $("seed").value = String(snap.seed);
-    if ($("steps") && snap.steps != null) $("steps").value = String(snap.steps);
-    if ($("sampler") && snap.sampler) $("sampler").value = snap.sampler;
-    if ($("scheduler") && snap.scheduler) $("scheduler").value = snap.scheduler;
-    if ($("prompt-rewriter-enabled") && snap.promptRewriterEnabled !== undefined) {
-      $("prompt-rewriter-enabled").checked = !!snap.promptRewriterEnabled;
-    }
-    if (snap.loraId !== undefined && $("lora-select")) {
-      $("lora-select").value = snap.loraId || "";
-      state.loraId = snap.loraId || "";
-      state.loraApplied = !!(snap.loraId && snap.loraApplied !== false);
-      keepLoraApplied();
-    }
-    if (snap.projectPurpose !== undefined) state.projectPurpose = snap.projectPurpose;
-    if (snap.projectStyle !== undefined) state.projectStyle = snap.projectStyle;
-    if (snap.projectSilent !== undefined) {
-      state.projectSilent = !!snap.projectSilent;
-    } else {
-      state.projectSilent = state.projectPurpose === "music_video";
-    }
-    if (snap.musicId !== undefined) state.musicId = snap.musicId;
-    if (snap.musicConcept !== undefined) state.musicConcept = String(snap.musicConcept || "");
-    if (snap.musicLyrics !== undefined) state.musicLyrics = String(snap.musicLyrics || "");
-    if (Array.isArray(snap.musicLyricTimeline)) state.musicLyricTimeline = snap.musicLyricTimeline;
-    if ($("music-concept")) $("music-concept").value = state.musicConcept;
-    if ($("music-lyrics")) $("music-lyrics").value = state.musicLyrics;
-    if (typeof snap.prompt === "string" && $("prompt")) $("prompt").value = snap.prompt;
-    if (Array.isArray(snap.queueItems)) {
-      state.queueItems = snap.queueItems
-        .map((x, i) => ({
-          id: (x && x.id) || `restored-${i}`,
-          text: ((x && x.text) || "").trim(),
-        }))
-        .filter((x) => x.text);
-      renderQueue();
-    }
-    state.continueFrom = null;
-    state.continueSourceManual = false;
-    if (snap.produceMode) setProduceMode(snap.produceMode);
-    if (snap.refImageSize) state.refImageSize = snap.refImageSize;
-    syncProjectChips();
-    setQuality(state.quality);
-    if (!quiet) {
-      const n = state.queueItems.length;
-      tToast(n ? "toast.prodLoaded" : "toast.prodSettingsLoaded", n ? { n: String(n) } : {});
-    }
-    return true;
-  }
-
-  function persistProductionLocal(snap) {
+  function markProductionConfigured() {
     try {
-      const copy = { ...(snap || {}), saved_at: (snap && snap.saved_at) || Date.now() / 1000 };
-      localStorage.setItem(PRODUCTION_LS_KEY, JSON.stringify(copy));
+      localStorage.setItem(PRODUCTION_LS_KEY, "1");
     } catch {
-      /* ignore quota */
+      /* The marker only suppresses the first-run setup prompt. */
     }
-  }
-
-  async function saveProduction(opts) {
-    const quiet = !!(opts && opts.quiet);
-    const snap = collectProductionState();
-    snap.saved_at = Date.now() / 1000;
-    persistProductionLocal(snap);
-    try {
-      const r = await fetch("/api/production", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(snap),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      if (data.production) applyProductionState({ ...snap, ...data.production }, { quiet: true });
-      if (!quiet) {
-        tToast("toast.prodSaved", { n: String(snap.queueItems.length) });
-      }
-      return true;
-    } catch (e) {
-      if (!quiet) toast(`Yerel kaydedildi; sunucu: ${e.message || e}`);
-      return false;
-    }
-  }
-
-  async function loadProduction(opts) {
-    const quiet = !!(opts && opts.quiet);
-    const force = !!(opts && opts.force);
-    let localSnap = null;
-    try {
-      const raw = localStorage.getItem(PRODUCTION_LS_KEY);
-      if (raw) localSnap = JSON.parse(raw);
-    } catch {
-      localSnap = null;
-    }
-    try {
-      const r = await fetch("/api/production");
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      let snap = data.saved && data.production ? data.production : null;
-      // Prefer whichever snapshot is newer (local draft vs server)
-      const localAt = Number(localSnap && localSnap.saved_at) || 0;
-      const serverAt = Number(snap && snap.saved_at) || 0;
-      if (localSnap && (!snap || localAt > serverAt)) snap = localSnap;
-      if (!snap) {
-        if (!quiet) tToast("toast.noSavedProd");
-        return false;
-      }
-      if (
-        force ||
-        !state.queueItems.length ||
-        tConfirm("confirm.loadSavedProd")
-      ) {
-        applyProductionState(snap, { quiet });
-        return true;
-      }
-      return false;
-    } catch (e) {
-      if (localSnap && (force || !state.queueItems.length)) {
-        applyProductionState(localSnap, { quiet });
-        return true;
-      }
-      if (!quiet) toast(String(e.message || e));
-      return false;
-    }
-  }
-
-  function addQueuePrompt(text) {
-    const t = (text || "").trim();
-    if (!t) {
-      tToast("toast.emptyPromptNoAdd");
-      return false;
-    }
-    state.queueItems.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      text: t,
-    });
-    renderQueue();
-    toast(tf("toast.promptAdded", { n: String(state.queueItems.length) }));
-    return true;
   }
 
   function setQueueFromTexts(texts) {
@@ -8420,7 +6925,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         id: `q-${Date.now()}-${i}`,
         text,
       }));
-    renderQueue();
   }
 
   /** Show shot package in Prompt / Sahne so director → produce is visible there too. */
@@ -8459,7 +6963,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         if (target === "music") {
           applied = await window.H3MusicProduction?.applyDirector?.(texts, { queue });
         } else {
-          toast("This workspace is in development.");
+          tToast("toast.workspaceUnavailable");
         }
         if (applied) {
           if (queue) setDirectorOpen(false);
@@ -8503,8 +7007,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
     try {
       const knobs = collectGenerateKnobs();
-      // Don't block commit on per-shot LLM polish — that can take minutes
-      delete knobs.prompt_rewriter_enabled;
       const r = await fetch("/api/director/commit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -8518,7 +7020,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           purpose: state.projectPurpose,
           silent_audio: state.projectSilent || state.projectPurpose === "music_video",
           clip_duration: state.duration || 5,
-          prompt_rewriter_enabled: false,
           ...knobs,
         }),
       });
@@ -8527,11 +7028,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const a = data.applied || {};
       if (data.brief) state.directorBrief = data.brief;
       if (Array.isArray(data.missing_stills) && data.missing_stills.length) {
-        syncFilmStillsWarn(data.missing_stills);
         toast(tf("filmMode.missingStillsToast", { names: data.missing_stills.join(", ") }));
       }
       if (data.cinema_studio && queue && data.queued) {
-        await loadCinema();
+        if (!await loadCinema()) {
+          if (!window.h3ActiveProject?.id) tToast("cinema.reloadFilmFailed");
+          return;
+        }
         renderCinemaShots();
       }
       let prompts = Array.isArray(a.prompts)
@@ -8550,7 +7053,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         fillPromptFromShots([a.prompt]);
       }
       const n = a.shot_count || prompts.length || (data.queued && data.queued.count) || 0;
-      const total = a.total_duration_sec ? ` · ${a.total_duration_sec}sn` : "";
       const lane = a.lane || (inCinema ? "director" : "scene");
       if (queue) setProdLane(lane === "director" ? "director" : "scene");
       toast(
@@ -8573,72 +7075,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
   }
 
-  async function refreshHealth() {
-    try {
-      const h = await fetch("/api/health").then((r) => r.json());
-      const pill = $("comfy-pill");
-      pill.textContent = h.comfy ? tt("comfy.online") : tt("comfy.offline");
-      pill.classList.toggle("on", !!h.comfy);
-      pill.classList.toggle("off", !h.comfy);
-    } catch {
-      $("comfy-pill").textContent = tt("comfy.unknown");
-    }
-  }
-
-  async function pollSystem() {
-    try {
-      const s = await fetch("/api/system").then((r) => r.json());
-      for (const [id, percent] of [
-        ["cpu", s.cpu_percent], ["ram", s.ram_percent],
-        ["gpu", s.gpu_util], ["vram", s.vram_percent],
-      ]) {
-        const meter = $(`sys-${id}-meter`);
-        if (!meter) continue;
-        meter.hidden = !Number.isFinite(percent);
-        if (!meter.hidden) meter.value = Math.min(100, Math.max(0, percent));
-      }
-      $("sys-cpu").textContent = `${s.cpu_percent ?? "—"}%`;
-      $("sys-ram").textContent =
-        s.ram_used_gb != null
-          ? `${s.ram_used_gb}/${s.ram_total_gb}G`
-          : "—";
-      if ($("sys-ram")) {
-        $("sys-ram").title =
-          s.ram_percent != null
-            ? `${s.ram_used_gb} / ${s.ram_total_gb} GB (${s.ram_percent}%)`
-            : "";
-      }
-      {
-        const raw = String(s.gpu_name || "GPU");
-        const short = raw.replace(/^NVIDIA GeForce\s+/i, "").replace(/^NVIDIA\s+/i, "");
-        const util = s.gpu_util != null ? ` ${Math.round(s.gpu_util)}%` : "";
-        $("sys-gpu").textContent = `${short}${util}`;
-        $("sys-gpu").title = raw + (s.gpu_util != null ? ` · ${Math.round(s.gpu_util)}%` : "");
-      }
-      window.h3VramTotalGb = s.vram_total_gb;
-      $("sys-vram").textContent =
-        s.vram_total_gb != null
-          ? `${s.vram_used_gb}/${s.vram_total_gb}G`
-          : "—";
-      if ($("sys-vram") && s.vram_percent != null) {
-        $("sys-vram").title = `${s.vram_used_gb} / ${s.vram_total_gb} GB (${s.vram_percent}%) · nvidia-smi`;
-      }
-      $("sys-disk").textContent =
-        s.disk_free_gb != null ? `${s.disk_free_gb}G` : "—";
-      if ($("sys-disk") && s.disk_free_gb != null) {
-        $("sys-disk").title = tf("sys.diskFree", { gb: String(s.disk_free_gb) });
-      }
-      $("sys-comfy").textContent = s.comfy_online ? "on" : "off";
-      $("sys-comfy-item")?.classList.toggle("comfy-on", !!s.comfy_online);
-      $("sys-comfy-item")?.classList.toggle("comfy-off", !s.comfy_online);
-      state.multishot = !!s.multishot;
-      state.vfiModel = s.vfi_model || "";
-      syncVfiChips();
-      syncCinemaStudioMode();
-    } catch {
-      /* ignore */
-    }
-  }
+  document.addEventListener("h3-system-status", (event) => {
+    const system = event.detail || {};
+    state.multishot = !!system.multishot;
+    state.vfiModel = system.vfi_model || "";
+    syncVfiChips();
+    syncCinemaStudioMode();
+  });
 
   function selectJob(job, { play = true, quiet = false, autoplay = false } = {}) {
     state.selectedJobId = job.id;
@@ -8649,8 +7092,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       showPlayerVideo(job.output.url, job.id, job.prompt || "", undefined, { autoplay });
     }
     if (state.produceMode === "continue") {
-      const sel = $("continue-source");
-      if (sel) sel.value = job.id;
       void setContinueMode(job.id, { silent: true });
     }
     if (!quiet) {
@@ -8704,36 +7145,185 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const next = normLane(lane);
     state.prodLane = next;
     document.querySelectorAll("#prod-lane-tabs .chip").forEach((btn) => {
-      btn.classList.toggle("on", btn.dataset.lane === next);
+      const selected = btn.dataset.lane === next;
+      btn.classList.toggle("on", selected);
+      btn.setAttribute("aria-selected", String(selected));
+      btn.tabIndex = selected ? 0 : -1;
     });
+    const panel = $("prod-lane-panel");
+    if (panel) panel.setAttribute("aria-labelledby", `prod-lane-${next}`);
     renderJobs();
   }
 
-  function setStudioWorkspace(ws) {
-    const next = ws === "music" ? "music" : "director";
-    const changed = state.studioWorkspace !== next;
+  function setTopbarCurrent(id) {
+    document.querySelectorAll("#workspace-switch .chip").forEach((button) => {
+      const active = button.id === id;
+      button.classList.toggle("on", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+  }
+
+  let galleryReturnToHub = false;
+  function closeGalleryView({ restoreHub = false } = {}) {
+    $("view-gallery")?.classList.add("hidden");
+    const showHub = restoreHub && galleryReturnToHub && typeof window.h3ShowProjectsHub === "function";
+    if (showHub) window.h3ShowProjectsHub();
+    else setTopbarCurrent(document.body.classList.contains("ws-music") ? "btn-projects" : "ws-director");
+    galleryReturnToHub = false;
+  }
+
+  let musicWorkspaceAssetsPromise = null;
+  function ensureMusicWorkspaceAssets() {
+    if (window.H3MusicWorkspaceReady && window.H3MusicTimeline) return Promise.resolve();
+    if (musicWorkspaceAssetsPromise) return musicWorkspaceAssetsPromise;
+    const loadStylesheet = () => {
+      const href = "/static/music-video.css?v=mv-full11";
+      let link = document.querySelector('link[data-music-workspace-style="true"]');
+      if (link?.sheet) return Promise.resolve();
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.dataset.musicWorkspaceStyle = "true";
+      }
+      return new Promise((resolve, reject) => {
+        link.onload = () => resolve();
+        link.onerror = () => {
+          link.remove();
+          reject(new Error("Could not load the Music Video styles."));
+        };
+        if (!link.isConnected) document.head.append(link);
+      });
+    };
+    const loadScript = (src, key, ready) => {
+      if (ready()) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = false;
+        script.dataset.musicWorkspaceModule = key;
+        script.onload = () => {
+          if (ready()) resolve();
+          else {
+            script.remove();
+            reject(new Error("The Music Video module did not initialize."));
+          }
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error("Could not load a Music Video module."));
+        };
+        document.body.append(script);
+      });
+    };
+    musicWorkspaceAssetsPromise = Promise.all([
+      loadStylesheet(),
+      loadScript("/static/music-timeline.js?v=18", "timeline", () => !!window.H3MusicTimeline),
+    ]).then(() => loadScript("/static/music-video.js?v=mv-tail21", "workspace", () => !!window.H3MusicWorkspaceReady))
+      .catch((error) => {
+        musicWorkspaceAssetsPromise = null;
+        throw error;
+      });
+    return musicWorkspaceAssetsPromise;
+  }
+
+  function setStudioWorkspaceView(next) {
     state.studioWorkspace = next;
     document.body.classList.toggle("ws-director", next === "director");
     document.body.classList.toggle("ws-music", next === "music");
     $("view-studio")?.classList.toggle("hidden", next === "music");
     $("view-music-video")?.classList.toggle("hidden", next !== "music");
+    $("view-gallery")?.classList.add("hidden");
+    $("view-settings")?.classList.add("hidden");
+    $("view-support")?.classList.add("hidden");
+    setTopbarCurrent(next === "director" ? "ws-director" : "btn-projects");
     document.dispatchEvent(new CustomEvent("h3-workspace", { detail: { workspace: next } }));
-    document.querySelectorAll("#workspace-switch .chip[data-ws]").forEach((btn) => {
-      const on = btn.dataset.ws === next;
-      btn.classList.toggle("on", on);
-      btn.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    // Landing unused — Direktör opens cinema dock directly
-    $("panel-workspace-director")?.classList.add("hidden");
-    if (changed) {
+  }
+
+  async function applyStudioWorkspace(next, { forceOpen = false } = {}) {
+    const previousWorkspace = state.studioWorkspace;
+    const changed = state.studioWorkspace !== next;
+    const leavingCinema = changed && next === "music" && !$("view-cinema")?.classList.contains("hidden");
+    if (leavingCinema && state.cinemaLoaded && !(await saveCinema(true))) {
+      throw new Error(tt("cinema.failedStatus"));
+    }
+    if (next === "music") {
+      const initialize = window.h3EnsureMusicWorkspaceInitialized;
+      if (typeof initialize !== "function") throw new Error("Music Video initialization is unavailable.");
+      const ready = await initialize();
+      if (!ready) {
+        const status = $("music-video-project-status")?.textContent?.trim();
+        throw new Error(status || "Music Video could not be initialized.");
+      }
+    }
+    setStudioWorkspaceView(next);
+    if (changed || forceOpen) {
       setProdLane(next === "music" ? "scene" : next);
       if (next === "director") {
-        void openCinemaStudio();
-      } else if (!$("view-cinema")?.classList.contains("hidden")) {
-        closeCinemaStudio();
+        const rollback = () => {
+          try { closeCinemaStudio({ save: false }); } catch { /* preserve the original workspace state */ }
+          setStudioWorkspaceView(previousWorkspace);
+          setProdLane(previousWorkspace === "music" ? "scene" : previousWorkspace);
+        };
+        try {
+          const opened = await openCinemaStudio();
+          if (opened === false) {
+            rollback();
+            return false;
+          }
+        } catch (error) {
+          rollback();
+          throw error;
+        }
+      } else if (changed && !$("view-cinema")?.classList.contains("hidden")) {
+        closeCinemaStudio({ save: false });
       }
     }
   }
+  function setStudioWorkspace(ws, options = {}) {
+    const next = ws === "music" ? "music" : "director";
+    if (next === "music") {
+      return ensureMusicWorkspaceAssets().then(() => applyStudioWorkspace(next, options));
+    }
+    return applyStudioWorkspace(next, options);
+  }
+  window.h3SetStudioWorkspace = (workspace, options) => setStudioWorkspace(workspace, options);
+  window.h3SetTopbarCurrent = setTopbarCurrent;
+  window.h3SetActiveHubProject = async (project, { flushMusic = true } = {}) => {
+    if (
+      project?.id && project.id !== window.h3ActiveProject?.id && state.studioWorkspace === "music" &&
+      flushMusic && typeof window.h3FlushMusicWorkspace === "function"
+    ) {
+      await window.h3FlushMusicWorkspace();
+    }
+    if (
+      project?.id && project.id !== window.h3ActiveProject?.id && state.cinemaLoaded &&
+      state.studioWorkspace === "director" && window.h3ActiveProject?.type !== "music"
+    ) {
+      if (!(await saveCinema(true))) throw new Error(tt("cinema.failedStatus"));
+    }
+    if (project?.id) window.h3ActiveProject = project;
+  };
+  window.h3OpenMusicProject = async (project) => {
+    await setStudioWorkspace("music");
+    const openMusicProject = window.H3MusicWorkspaceOpenHubProject;
+    if (typeof openMusicProject !== "function") throw new Error("Music Video project loading is unavailable.");
+    await openMusicProject(project);
+    await window.h3SetActiveHubProject(project, { flushMusic: false });
+  };
+  window.h3OpenCinemaProject = async (project) => {
+    const previousProject = window.h3ActiveProject;
+    try {
+      await window.h3SetActiveHubProject(project);
+      const opened = await setStudioWorkspace("director", { forceOpen: true });
+      if (opened === false) throw new Error("The project film data could not be loaded. Try opening the project again.");
+      return opened;
+    } catch (error) {
+      window.h3ActiveProject = previousProject;
+      throw error;
+    }
+  };
 
   (() => {
     const ul = $("job-list");
@@ -8987,21 +7577,21 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (j.status === "done") {
         if (j.mode === "continuum" && j.continuum_output_revision_id && Array.isArray(j.continuum_prompts) && j.continuum_prompts.length) {
           const reroll = document.createElement("button");
-          reroll.textContent = uiLang() === "en" ? "Regenerate from…" : "Bölümden yeniden üret…";
+          reroll.textContent = "Regenerate from…";
           reroll.className = "btn-ghost";
-          reroll.title = uiLang() === "en"
-            ? "Keep earlier saved chunks and regenerate this chunk and everything after it"
-            : "Keeps earlier sections and regenerates the selected section and everything after it";
+          reroll.title = "Keep earlier saved chunks and regenerate this chunk and everything after it";
           reroll.onclick = async (e) => {
             e.stopPropagation();
-            const raw = window.prompt(
-              `Regenerate from chunk (1–${j.continuum_prompts.length}):`,
-              String(j.continuum_prompts.length)
-            );
+            const raw = await askDialog({
+              title: "Regenerate from a chunk",
+              message: `Enter a chunk number from 1 to ${j.continuum_prompts.length}.`,
+              label: "Chunk number",
+              value: String(j.continuum_prompts.length),
+            });
             if (raw == null) return;
             const chunk = Number(raw);
             if (!Number.isInteger(chunk) || chunk < 1 || chunk > j.continuum_prompts.length) {
-              toast("Enter a valid chunk number.");
+              tToast("toast.invalidChunkNumber");
               return;
             }
             reroll.disabled = true;
@@ -9012,7 +7602,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
               });
               const data = await response.json().catch(() => ({}));
               if (!response.ok) throw new Error(errDetail(data));
-              toast("Continuum regeneration queued as a new take.");
+              tToast("toast.continuumRerollQueued");
               await refreshJobs();
             } catch (error) {
               toast(String(error.message || error));
@@ -9076,7 +7666,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           e.stopPropagation();
           // The list re-renders and shifts while rendering; a stray click must not discard work.
           const confirmKey = j.status === "running" ? "job.stopConfirmRunning" : "job.stopConfirmQueued";
-          if (!tConfirm(confirmKey, { title: (j.scene_title || j.prompt || "").slice(0, 80) })) return;
+          if (!await tConfirm(confirmKey, { title: (j.scene_title || j.prompt || "").slice(0, 80) })) return;
           stop.disabled = true;
           try {
             const r = await fetch(`/api/jobs/${j.id}/cancel`, { method: "POST" });
@@ -9206,7 +7796,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           if (j.output?.url) {
             selectJob(j, { play: true, quiet: true });
           }
-          fillContinueSource();
         } else if (j?.status === "cancelled") {
           tToast("toast.stopped");
           setProgress(0, tt("job.cancelled"), true);
@@ -9237,7 +7826,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   function setGalleryKind(kind) {
     state.galleryKind = kind === "photo" ? "photo" : "video";
     document.querySelectorAll("#gallery-kind-switch [data-gallery-kind]").forEach((button) => {
-      button.classList.toggle("on", button.dataset.galleryKind === state.galleryKind);
+      const selected = button.dataset.galleryKind === state.galleryKind;
+      button.classList.toggle("on", selected);
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
     });
     $("gallery-edit-video")?.classList.toggle("hidden", state.galleryKind !== "video");
     $("btn-gallery-concat")?.classList.toggle("hidden", state.galleryKind !== "video");
@@ -9258,10 +7849,18 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   async function renderGalleryPhotos() {
     const grid = $("gallery-grid");
     if (!grid) return;
+    const token = ++galleryRenderToken;
+    grid.setAttribute("aria-busy", "true");
     grid.innerHTML = `<p class="muted">${tt("gallery.loading")}</p>`;
     try {
-      const data = await fetch("/api/refs").then((r) => r.json());
-      const photos = data.items || [];
+      const response = await fetch("/api/refs");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(errDetail(data));
+      if (!Array.isArray(data.items) || data.items.some((photo) => (
+        !photo || typeof photo !== "object" || typeof photo.name !== "string" || !photo.name.trim()
+      ))) throw new Error("Invalid photo gallery response");
+      if (token !== galleryRenderToken || state.galleryKind !== "photo") return;
+      const photos = data.items;
       if (!photos.length) {
         grid.innerHTML = `<p class="muted">${tt("gallery.photosEmpty")}</p>`;
         syncGalleryPhotoToolbar();
@@ -9273,7 +7872,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         card.className = "gallery-card gallery-photo-card";
         card.dataset.photoName = photo.name || "";
         const when = photo.created_at
-          ? new Date(Number(photo.created_at) * 1000).toLocaleString(uiLocale("en-US"), {
+          ? new Date(Number(photo.created_at) * 1000).toLocaleString("en-US", {
               day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
             })
           : "";
@@ -9282,9 +7881,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
           : bytes ? `${Math.max(1, Math.round(bytes / 1024))} KB` : "";
         const format = String(photo.name || "").split(".").pop()?.toUpperCase() || "IMAGE";
+        const photoUrl = "/api/refs/" + encodeURIComponent(photo.name);
         const picked = state.galleryPhotoPickNames.includes(photo.name);
         card.classList.toggle("is-merge-picked", state.galleryPhotoSelectMode && picked);
-        card.innerHTML = `<div class="gallery-ord">#${photos.length - i}</div><div class="gallery-thumb"><img class="gallery-photo" src="${photo.url}" alt="${photo.name || tt("gallery.photo")}" />${state.galleryPhotoSelectMode ? `<button type="button" class="gallery-merge-pick"><span class="gallery-merge-ring${picked ? " is-on" : ""}"></span><span class="gallery-merge-badge${picked ? " is-on" : ""}">${picked ? "✓" : ""}</span></button>` : ""}${photo.prompt ? `<button type="button" class="gallery-prompt" title="${tt("gallery.promptTitle")}">P</button>` : ""}<button type="button" class="gallery-del" title="${tt("gallery.deleteTitle")}" aria-label="${tt("gallery.deleteAria")}">×</button></div><div class="meta"><span class="gallery-photo-meta">${format}${size ? " · " + size : ""}${when ? " · " + when : ""}</span></div>`;
+        card.innerHTML = `<div class="gallery-ord">#${photos.length - i}</div><div class="gallery-thumb"><img class="gallery-photo" src="${htmlEsc(photoUrl)}" alt="${htmlEsc(photo.name || tt("gallery.photo"))}" />${state.galleryPhotoSelectMode ? `<button type="button" class="gallery-merge-pick"><span class="gallery-merge-ring${picked ? " is-on" : ""}"></span><span class="gallery-merge-badge${picked ? " is-on" : ""}">${picked ? "✓" : ""}</span></button>` : ""}${photo.prompt ? `<button type="button" class="gallery-prompt" title="${htmlEsc(tt("gallery.promptTitle"))}">P</button>` : ""}<button type="button" class="gallery-del" title="${htmlEsc(tt("gallery.deleteTitle"))}" aria-label="${htmlEsc(tt("gallery.deleteAria"))}">×</button></div><div class="meta"><span class="gallery-photo-meta">${htmlEsc(format)}${size ? " · " + size : ""}${when ? " · " + htmlEsc(when) : ""}</span></div>`;
         const image = card.querySelector(".gallery-photo");
         image.onload = () => {
           const meta = card.querySelector(".gallery-photo-meta");
@@ -9298,24 +7898,30 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         const deleteButton = card.querySelector(".gallery-del");
         if (deleteButton) deleteButton.onclick = async (event) => {
           event.stopPropagation();
-          if (!tConfirm("confirm.deleteCard")) return;
+          if (deleteButton.disabled || !await tConfirm("confirm.deleteCard")) return;
+          deleteButton.disabled = true;
           try {
             const response = await fetch(`/api/refs/${encodeURIComponent(photo.name)}`, { method: "DELETE" });
             const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(errDetail(data));
+            if (!response.ok && response.status !== 404) throw new Error(errDetail(data));
             await renderGalleryPhotos();
           } catch (error) {
+            deleteButton.disabled = false;
             toast(String(error.message || error));
           }
         };
         const pickButton = card.querySelector(".gallery-merge-pick");
         if (pickButton) pickButton.onclick = (event) => { event.stopPropagation(); toggleGalleryPhotoPick(photo.name); };
-        card.onclick = () => state.galleryPhotoSelectMode ? toggleGalleryPhotoPick(photo.name) : openCinemaStill(photo.url, photo.name || tt("gallery.photo"));
+        card.onclick = () => state.galleryPhotoSelectMode ? toggleGalleryPhotoPick(photo.name) : openCinemaStill(photoUrl, photo.name || tt("gallery.photo"));
         grid.appendChild(card);
       });
       syncGalleryPhotoToolbar();
     } catch {
-      grid.innerHTML = `<p class="muted">${tt("gallery.fail")}</p>`;
+      if (token === galleryRenderToken && state.galleryKind === "photo") {
+        grid.innerHTML = `<p class="muted" role="status" aria-live="polite">${tt("gallery.fail")}</p>`;
+      }
+    } finally {
+      if (token === galleryRenderToken) grid.setAttribute("aria-busy", "false");
     }
   }
 
@@ -9355,17 +7961,28 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   async function deletePickedGalleryPhotos() {
     const names = [...state.galleryPhotoPickNames];
-    if (!names.length || !confirm(tf("ui.deletePhotosConfirm", { n: names.length }))) return;
+    const button = $("btn-gallery-photo-delete");
+    if (!names.length || button?.disabled) return;
+    if (button) button.disabled = true;
     try {
-      await Promise.all(names.map(async (name) => {
-        const response = await fetch(`/api/refs/${encodeURIComponent(name)}`, { method: "DELETE" });
-        if (!response.ok) throw new Error(name);
+      if (!await window.h3ConfirmDialog({ title: "Delete photos", message: tf("ui.deletePhotosConfirm", { n: names.length }), okLabel: "Delete" })) return;
+      const results = await Promise.all(names.map(async (name) => {
+        try {
+          const response = await fetch(`/api/refs/${encodeURIComponent(name)}`, { method: "DELETE" });
+          if (!response.ok && response.status !== 404) throw new Error(String(response.status));
+          return { name, ok: true };
+        } catch { return { name, ok: false }; }
       }));
-      state.galleryPhotoPickNames = [];
-      state.galleryPhotoSelectMode = false;
-      syncGalleryPhotoToolbar();
+      state.galleryPhotoPickNames = results.filter((result) => !result.ok).map((result) => result.name);
+      if (!state.galleryPhotoPickNames.length) state.galleryPhotoSelectMode = false;
       await renderGalleryPhotos();
-    } catch (error) { toast(String(error.message || error)); }
+      if (state.galleryPhotoPickNames.length) toast(tf("gallery.partialDelete", { n: state.galleryPhotoPickNames.length }));
+      else tToast("toast.galleryDeleted");
+    } catch (error) {
+      toast(String(error.message || error));
+    } finally {
+      syncGalleryPhotoToolbar();
+    }
   }
 
   const galleryPosters = new Map();
@@ -9404,19 +8021,39 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (state.galleryKind === "photo") return renderGalleryPhotos();
     const token = ++galleryRenderToken;
     const hadCards = !!grid.querySelector(".gallery-card");
+    grid.setAttribute("aria-busy", "true");
     if (!hadCards) grid.innerHTML = `<p class="muted">${tt("gallery.loading")}</p>`;
     let done = [];
     try {
-      const data = await fetch("/api/gallery").then((r) => r.json());
+      const response = await fetch("/api/gallery");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(errDetail(data));
+      if (!Array.isArray(data.items) || data.items.some((item) => (
+        !item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim()
+      ))) throw new Error("Invalid video gallery response");
       if (token !== galleryRenderToken) return;
-      done = (data.items || []).slice();
+      done = data.items.slice();
       state.galleryItems = done;
       state.galleryLoaded = true;
     } catch {
       if (token !== galleryRenderToken) return;
-      if (!hadCards) grid.innerHTML = `<p class="muted">${tt("gallery.fail")}</p>`;
+      if (!hadCards) grid.innerHTML = `<p class="muted" role="status" aria-live="polite">${tt("gallery.fail")}</p>`;
+      else {
+        let notice = grid.querySelector(".gallery-load-status");
+        if (!notice) {
+          notice = document.createElement("p");
+          notice.className = "muted gallery-load-status";
+          notice.setAttribute("role", "status");
+          notice.setAttribute("aria-live", "polite");
+          grid.prepend(notice);
+        }
+        notice.textContent = tt("gallery.fail");
+      }
+      grid.setAttribute("aria-busy", "false");
       return;
     }
+    grid.setAttribute("aria-busy", "false");
+    grid.querySelector(".gallery-load-status")?.remove();
     // Newest finished first (left) → oldest right
     done.sort((a, b) => {
       const ta = Number(a.done_at || a.created_at || 0);
@@ -9457,14 +8094,14 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const pickOrder = picked.indexOf(j.id);
       const videoPick = videoPicked.includes(j.id);
       if (pickOrder >= 0 || (videoSelectOn && videoPick)) card.classList.add("is-merge-picked");
-      const url = j.url || `/api/gallery/${j.id}/video`;
+      const url = `/api/gallery/${encodeURIComponent(j.id)}/video`;
       const ord =
         j.batch_index && j.batch_total
           ? `${j.batch_index}/${j.batch_total}`
           : `#${done.length - i}`;
       const when = j.done_at || j.created_at;
       const clock = when
-        ? new Date(Number(when) * 1000).toLocaleString(uiLocale("en-US"), {
+        ? new Date(Number(when) * 1000).toLocaleString("en-US", {
             day: "2-digit",
             month: "2-digit",
             hour: "2-digit",
@@ -9488,7 +8125,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         }
       }
       card.innerHTML = `
-        <div class="gallery-ord">${i === 0 ? tt("gallery.newPrefix") : ""}${ord}</div>
+        <div class="gallery-ord"></div>
         <button type="button" class="gallery-del" title="${tt("gallery.deleteTitle")}" aria-label="${tt("gallery.deleteAria")}">×</button>
         <a class="gallery-download" href="/api/gallery/${encodeURIComponent(j.id)}/video?dl=1" download title="${tt('gallery.download')}" aria-label="${tt('gallery.download')}">↓</a>
         <div class="gallery-thumb">
@@ -9501,7 +8138,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           <button type="button" class="gallery-cont" title="${tt("gallery.contTitle")}">${tt("gallery.contBtn")}</button>
           <button type="button" class="gallery-still btn-ghost" title="${tt("gallery.stillTitle")}">${tt("gallery.stillBtn")}</button>
         </div>
-        <div class="meta">${j.duration != null ? jobVideoSeconds(j) + tt("sec") + " · " : ""}${j.width || "?"}×${j.height || "?"} · ${j.mode || "t2v"}${renderLabel ? " · " + renderLabel : ""}${clock ? " · " + clock : ""}</div>`;
+        <div class="meta"></div>`;
+      card.querySelector(".gallery-ord").textContent = `${i === 0 ? tt("gallery.newPrefix") : ""}${ord}`;
+      card.querySelector(".meta").textContent = `${j.duration != null ? jobVideoSeconds(j) + tt("sec") + " · " : ""}${j.width || "?"}×${j.height || "?"} · ${j.mode || "t2v"}${renderLabel ? " · " + renderLabel : ""}${clock ? " · " + clock : ""}`;
       const repeat = document.createElement("button");
       repeat.type = "button";
       repeat.className = "btn-secondary gallery-reproduce";
@@ -9536,7 +8175,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         delBtn.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          void deleteGalleryItem(j.id);
+          void deleteGalleryItem(j.id, delBtn);
         };
       }
       const pBtn = card.querySelector(".gallery-prompt");
@@ -9585,7 +8224,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           setClipPrompt(j.prompt || "", meta, j.seed);
           toast(tf("gallery.archiveMeta", { meta }));
         }
-        $("view-gallery").classList.add("hidden");
+        closeGalleryView();
         closePromptView();
       };
       fragment.appendChild(card);
@@ -9680,57 +8319,63 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   async function deletePickedGalleryVideos() {
     const ids = [...state.galleryVideoPickIds];
-    if (!ids.length || !confirm(tf("ui.deleteVideosConfirm", { n: ids.length }))) return;
+    const button = $("btn-gallery-video-delete");
+    if (!ids.length || button?.disabled) return;
+    if (button) button.disabled = true;
     try {
-      const before = await refreshPlayerNavigation(state.selectedJobId);
+      if (!await window.h3ConfirmDialog({ title: "Delete videos", message: tf("ui.deleteVideosConfirm", { n: ids.length }), okLabel: "Delete" })) return;
       const selectedId = state.selectedJobId;
-      const replacement = ids.includes(selectedId)
-        ? adjacentVideoAfterDeletion(before, selectedId, ids)
-        : null;
-      await Promise.all(ids.map(async (id) => {
-        const response = await fetch(`/api/gallery/${encodeURIComponent(id)}`, { method: "DELETE" });
-        if (!response.ok) throw new Error(id);
+      const before = await refreshPlayerNavigation(selectedId);
+      const results = await Promise.all(ids.map(async (id) => {
+        try {
+          const response = await fetch(`/api/gallery/${encodeURIComponent(id)}`, { method: "DELETE" });
+          if (!response.ok && response.status !== 404) throw new Error(String(response.status));
+          return { id, ok: true };
+        } catch { return { id, ok: false }; }
       }));
+      const deletedIds = results.filter((result) => result.ok).map((result) => result.id);
+      state.galleryVideoPickIds = results.filter((result) => !result.ok).map((result) => result.id);
+      if (!state.galleryVideoPickIds.length) state.galleryVideoSelectMode = false;
+      const replacement = deletedIds.includes(selectedId)
+        ? adjacentVideoAfterDeletion(before, selectedId, deletedIds)
+        : null;
       await refreshPlayerNavigation(selectedId);
-      if (ids.includes(selectedId)) {
+      if (deletedIds.includes(selectedId)) {
         const target = replacement && playerVideoItems().find((item) => item.id === replacement.id);
         if (target) showPlayerVideo(target.url, target.id, target.prompt || "", target.download_name || "");
         else clearPlayer({ quiet: true });
       }
-      state.galleryVideoPickIds = [];
-      state.galleryVideoSelectMode = false;
-      syncGalleryVideoToolbar();
       await renderGallery();
-      tToast("toast.galleryDeleted");
+      if (state.galleryVideoPickIds.length) toast(tf("gallery.partialDelete", { n: state.galleryVideoPickIds.length }));
+      else tToast("toast.galleryDeleted");
     } catch (error) { toast(String(error.message || error)); }
+    finally { syncGalleryVideoToolbar(); }
   }
 
-  async function deleteGalleryItem(itemId) {
-    if (!itemId) return;
-    if (!tConfirm("confirm.deleteGalleryVideo")) return;
-    const before = await refreshPlayerNavigation(state.selectedJobId);
-    const selectedId = state.selectedJobId;
-    const replacement = selectedId === itemId
-      ? adjacentVideoAfterDeletion(before, selectedId, [itemId])
-      : null;
-    document.querySelectorAll("#gallery-grid video").forEach((v) => {
-      const src = v.getAttribute("src") || v.src || "";
-      if (!src.includes(itemId)) return;
-      try {
-        v.pause();
-      } catch {
-        /* ignore */
-      }
-      v.removeAttribute("src");
-      v.load();
-    });
+  async function deleteGalleryItem(itemId, trigger = null) {
+    if (!itemId || trigger?.disabled) return;
+    if (trigger) trigger.disabled = true;
     try {
-      const r = await fetch(`/api/gallery/${encodeURIComponent(itemId)}`, {
-        method: "DELETE",
+      if (!await tConfirm("confirm.deleteGalleryVideo")) {
+        if (trigger) trigger.disabled = false;
+        return;
+      }
+      const selectedId = state.selectedJobId;
+      const before = await refreshPlayerNavigation(selectedId);
+      const replacement = selectedId === itemId
+        ? adjacentVideoAfterDeletion(before, selectedId, [itemId])
+        : null;
+      document.querySelectorAll("#gallery-grid video").forEach((v) => {
+        const src = v.getAttribute("src") || v.src || "";
+        if (!src.includes(itemId)) return;
+        try { v.pause(); } catch { /* ignore */ }
+        v.dataset.src = src;
+        v.removeAttribute("src");
+        v.load();
       });
+      const r = await fetch(`/api/gallery/${encodeURIComponent(itemId)}`, { method: "DELETE" });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      tToast("toast.galleryDeleted");
+      if (!r.ok && r.status !== 404) throw new Error(errDetail(data));
       await refreshPlayerNavigation(selectedId);
       if (selectedId === itemId) {
         const target = replacement && playerVideoItems().find((item) => item.id === replacement.id);
@@ -9738,25 +8383,54 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         else clearPlayer({ quiet: true });
       }
       await renderGallery();
-    } catch (e) {
-      toast(String(e.message || e));
+      tToast("toast.galleryDeleted");
+    } catch (error) {
+      await renderGallery();
+      pumpGalleryThumbs();
+      if (trigger?.isConnected) trigger.disabled = false;
+      toast(String(error.message || error));
     }
   }
 
   let jobsRefreshBusy = false;
   let jobsRefreshWait = Promise.resolve();
+  function setQueueRefreshStatus(error) {
+    const status = $("prod-strip-state");
+    if (!status) return;
+    if (error) {
+      status.dataset.refreshError = tt("prod.queueUnavailable");
+      status.classList.add("is-error");
+      status.textContent = status.dataset.refreshError;
+      status.title = String(error);
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      return;
+    }
+    delete status.dataset.refreshError;
+    status.classList.remove("is-error");
+    status.removeAttribute("role");
+    status.removeAttribute("aria-live");
+    status.title = "";
+    status.textContent = $("prod-text")?.textContent || "";
+  }
   async function refreshJobs(force) {
     if (jobsRefreshBusy) {
       await jobsRefreshWait;
       if (!force || jobsRefreshBusy) return;
     }
     jobsRefreshBusy = true;
+    let jobsLoaded = false;
     let release = () => {};
     jobsRefreshWait = new Promise((resolve) => { release = resolve; });
     try {
-      const data = await fetch("/api/jobs").then((r) => r.json());
+      const response = await fetch("/api/jobs");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(errDetail(data) || "HTTP " + response.status);
+      if (!Array.isArray(data.jobs)) throw new Error("Invalid queue response");
+      jobsLoaded = true;
+      setQueueRefreshStatus("");
       const prevStatus = state.jobStatusSnapshot || {};
-      state.jobs = data.jobs || [];
+      state.jobs = data.jobs;
       const produceError = data.pending_produce_error;
       if (produceError && produceError.id !== state.pendingProduceErrorSeen
           && Date.now() / 1000 - Number(produceError.at || 0) < 1800) {
@@ -9780,9 +8454,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const pending=state.jobs.some(job=>job.status==='queued');
       $('btn-stop')?.classList.toggle?.('hidden',!running);
       pauseButton?.classList.toggle?.('hidden',!running && !pending && !state.queuePaused);
-      state.jobStatusSnapshot = Object.fromEntries(
-        (state.jobs || []).map((j) => [j.id, j.status])
-      );
       const sheetJustDone = (state.jobs || []).some(
         (j) =>
           j.sheet_attached &&
@@ -9800,17 +8471,18 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           cinemaAssetCardsTyping("vehicle") ||
           cinemaAssetCardsTyping("location");
         if (!typing) {
-          await loadCinema();
-          state.cinemaSheetReloadPending = false;
+          if (await loadCinema()) state.cinemaSheetReloadPending = false;
         }
       }
       renderJobs();
       document.dispatchEvent(new CustomEvent("h3-jobs", { detail: { jobs: state.jobs } }));
       autoPlayNewestFinished(prevStatus);
-      fillContinueSource();
+      state.jobStatusSnapshot = Object.fromEntries(
+        (state.jobs || []).map((j) => [j.id, j.status])
+      );
       if (!$("view-cinema")?.classList.contains("hidden")) {
         syncCinemaShotJobs();
-        if (!cinemaTypingShots()) renderCinemaAudio();
+        if (!cinemaTypingShots()) syncMergeToolbar();
       }
       if (!state.playerCleared && state.selectedJobId) {
         const j = state.jobs.find((x) => x.id === state.selectedJobId);
@@ -9821,8 +8493,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       }
       syncMergeToolbar();
       void pollFilmPlan();
-    } catch {
-      /* ignore */
+    } catch (error) {
+      if (!jobsLoaded) setQueueRefreshStatus(error.message || "Queue status unavailable");
+      else console.warn("Queue data loaded, but a follow-up update failed", error);
     } finally {
       jobsRefreshBusy = false;
       release();
@@ -9835,33 +8508,22 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   }
 
   function clearContinueMode() {
+    if (!state.continueFrom) return;
     state.continueFrom = null;
-    state.continueSourceManual = false;
-    $("continue-box")?.classList.add("hidden");
+    state.continuePreparation = Promise.resolve(true);
+    notifyContinueSourceChange();
   }
 
   async function ensureLastFrame(jobId) {
-    const thumb = $("continue-thumb");
-    const url = `/api/clips/${jobId}/last-frame?t=${Date.now()}`;
     try {
       const r = await fetch(`/api/jobs/${jobId}/prepare-last-frame`, { method: "POST" });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errDetail(data) || "last frame yok");
+      return true;
     } catch (e) {
-      $("continue-box")?.classList.add("hidden");
       toast(String(e.message || e));
-      return "";
+      return false;
     }
-    if (thumb) {
-      thumb.onload = () => $("continue-box")?.classList.remove("hidden");
-      thumb.onerror = () => {
-        $("continue-box")?.classList.add("hidden");
-        tToast("toast.lastFrameFail");
-      };
-      thumb.src = url;
-      thumb.alt = "last frame";
-    }
-    return url;
   }
 
   function findContinueJob(jobId) {
@@ -9872,19 +8534,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     );
   }
 
-  function chainTipJob() {
-    const active = state.jobs
-      .filter((j) => j.status === "queued" || j.status === "running")
-      .sort((a, b) => (Number(a.created_at) || 0) - (Number(b.created_at) || 0));
-    if (active.length) return active[active.length - 1];
-    const done = state.jobs
-      .filter((j) => j.status === "done")
-      .sort((a, b) => (Number(a.created_at) || 0) - (Number(b.created_at) || 0));
-    if (done.length) return done[done.length - 1];
-    const gal = state.galleryItems || [];
-    return gal.length ? gal[0] : null;
-  }
-
   async function useClipAsContinue(clip) {
     const jobId = typeof clip === "string" ? clip : clip && clip.id;
     if (!jobId) {
@@ -9893,8 +8542,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
     if (!(state.galleryItems || []).length) {
       try {
-        const data = await fetch("/api/gallery").then((r) => r.json());
-        state.galleryItems = data.items || [];
+        const response = await fetch("/api/gallery");
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(errDetail(data));
+        if (!Array.isArray(data.items)) throw new Error("Invalid video gallery response");
+        state.galleryItems = data.items;
+        state.galleryLoaded = true;
       } catch {
         /* ignore */
       }
@@ -9905,8 +8558,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       { id: jobId, status: "done", url: `/api/gallery/${jobId}/video` };
     state.selectedJobId = jobId;
     state.continueFrom = jobId;
-    state.continueSourceManual = true;
-    $("view-gallery")?.classList.add("hidden");
+    closeGalleryView();
     $("view-support")?.classList.add("hidden");
     const url =
       job.url ||
@@ -9915,17 +8567,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     showPlayerVideo(url, jobId, job.prompt || "");
     if (job.prompt) setClipPrompt(job.prompt, undefined, job.seed);
     setProduceMode("continue");
-    await fillContinueSource();
-    const sel = $("continue-source");
-    if (sel) {
-      if (![...sel.options].some((o) => o.value === jobId)) {
-        const opt = document.createElement("option");
-        opt.value = jobId;
-        opt.textContent = tf("cont.galleryOption", { label: (job.prompt || jobId).slice(0, 42) });
-        sel.appendChild(opt);
-      }
-      sel.value = jobId;
-    }
     const ok = await setContinueMode(jobId);
     if (ok) $("prompt")?.focus();
     return ok;
@@ -9946,25 +8587,17 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     }
     state.continueFrom = jobId;
     state.selectedJobId = jobId;
+    notifyContinueSourceChange();
     // A continuation begins from this clip's last frame, so preserve its canvas.
     // Older gallery entries may lack `aspect`; derive it from their saved dimensions.
     syncContinueAspect(job);
-    const sel = $("continue-source");
-    if (sel) sel.value = jobId;
-    const lab = $("continue-label");
-    if (lab) {
-      lab.textContent =
-        status === "done" || status === "archive"
-          ? `Son kare · ${(job.prompt || "").slice(0, 40)}`
-          : tf("toast.continueAfterJob", { status, preview: (job.prompt || "").slice(0, 32) });
-    }
     if (status === "done" || status === "archive") {
-      $("continue-box")?.classList.remove("hidden");
       if (!silent) tToast("toast.continueFramePrep");
-      await ensureLastFrame(jobId);
+      state.continuePreparation = ensureLastFrame(jobId);
+      if (!(await state.continuePreparation) || state.continueFrom !== jobId) return false;
       if (!silent) tToast("toast.continueSourceReady");
     } else {
-      $("continue-box")?.classList.add("hidden");
+      state.continuePreparation = Promise.resolve(true);
       if (!silent) tToast("toast.continueWillQueue");
     }
     return true;
@@ -9984,107 +8617,43 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       noteGenerate(tf("toast.writePrompt"));
       return false;
     }
-    let mode = state.produceMode;
-    if ((mode === "cinema" || mode === "storyboard") && state.studioWorkspace !== "director") {
-      mode = "t2v";
-      state.produceMode = "t2v";
-    }
-    if (mode === "cinema" || mode === "storyboard") {
-      openCinemaStudio();
-      noteGenerate(tf("toast.cinemaQueueFromStudio"));
-      return false;
-    }
-    const isContinue = mode === "continue";
-    const isRef = mode === "ref";
-    const isFace = mode === "face";
-    const isI2v = mode === "t2v" && state.newVideoInput === "i2v";
+    const isContinue = state.produceMode === "continue";
     if (isContinue) {
-      await fillContinueSource();
-      const pick = $("continue-source")?.value || "";
-      if (pick) await setContinueMode(pick, { silent: true });
       if (!state.continueFrom) {
         noteGenerate(tf("toast.continueNoSource"));
-        fillContinueSource();
         return false;
       }
+      if (!(await state.continuePreparation)) return false;
     }
-    if (isRef && !state.refImages.length) {
-      noteGenerate(tf("toast.refNeedImage"));
-      return false;
-    }
-    if (isFace && !state.faceImages.length) {
-      noteGenerate(tf("toast.faceNeedPortrait"));
-      return false;
-    }
-    if (isI2v && !state.firstFrameName) {
-      noteGenerate(tt("scene.firstFrame"));
-      return false;
-    }
-
     const btn = $("btn-generate");
     if (btn) btn.disabled = true;
     try {
       const speedSettingsApplied = await pendingSpeedSpectrumApply;
       await waitForDraftLora();
-      if (!speedSettingsApplied) throw Error(window.h3Lang?.() !== "tr"
-        ? "Acceleration settings could not be saved; retry before generating."
-        : "Could not save acceleration settings. Try again before generating.");
+      if (!speedSettingsApplied) throw Error("Acceleration settings could not be saved; retry before generating.");
       await h3AccelerationLatestSave;
-      const faceLockOn = !!$("face-lock-chain")?.checked && state.faceImages.length > 0;
       const body = {
-        project_id: localStorage.getItem("h3.activeProject") || null,
-        scene_id: localStorage.getItem("h3.activeScene") || null,
+        project_id: safeLocalGet("h3.activeProject") || null,
+        scene_id: safeLocalGet("h3.activeScene") || null,
         prompt: withStyleLock(prompt),
         duration: state.duration,
         aspect: state.aspect || "16:9",
         quality: state.quality,
         seed: numOr("seed", -1),
         ...collectGenerateKnobs(),
-        // The switch lives only on the New video and Continue panels.
-        backdrop: mode === "t2v" || isContinue ? state.backdrop || null : null,
-        mode: isContinue
-          ? "continue"
-          : isFace
-            ? "face"
-            : isRef
-              ? "ref"
-              : isI2v
-                ? "i2v"
-                : "t2v",
+        backdrop: state.backdrop || null,
+        mode: isContinue ? "continue" : "t2v",
         continue_from_job_id: isContinue ? state.continueFrom : null,
-        audio_continuity: isContinue && !!$("continue-audio-continuity")?.checked,
         ...window.getVideoWorkflowPayload?.(),
         purpose: state.projectPurpose || null,
         silent_audio: state.projectSilent || state.projectPurpose === "music_video",
       };
-      if (isRef) {
-        body.ref_images = state.refImages.map((x) => x.name);
-        body.ref_image_size = state.refImageSize || "match";
-      }
-      if (isFace) {
-        body.ref_images = state.faceImages.map((x) => x.name);
-        body.ref_image_size = "max";
-      }
-      if (isI2v) {
-        if (state.firstFrameName) body.first_frame_name = state.firstFrameName;
-      }
-      // Continue + yüz kilidi → portreleri de gönder (sunucu last frame ile birleştirir)
-      if (isContinue && faceLockOn) {
-        body.ref_images = state.faceImages.map((x) => x.name);
-        body.ref_image_size = "max";
-        body.ref_role = "face";
-      }
-      if (isContinue && state.continueImages.length && window.canSetContinueReferences?.() !== false) {
-        body.ref_images = state.continueImages.map((x) => x.name);
-        body.ref_image_size = "max";
-        body.ref_role = "face";
-      }
       const vramPatch = await window.h3VramGuard?.confirm({
         quality: normalizeQuality(body.quality),
         duration: Number(body.duration) || 5,
         continuum: body.continuation_method === "continuum",
-        refImages: (body.ref_images || []).length,
-        canSplit: mode === "t2v" && !isI2v && !body.scene_audio_file && window.isDirectorContinuumReady?.() === true,
+        refImages: 0,
+        canSplit: !isContinue && !body.scene_audio_file && window.isDirectorContinuumReady?.() === true,
       }, (q) => resolveSize(body.aspect, q), window.h3VramTotalGb);
       if (vramPatch === "cancel") {
         noteGenerate(tt("vram.cancelled"));
@@ -10105,7 +8674,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errDetail(data));
-      if (data.prompt && (data.prompt_rewritten || !!$("prompt-rewriter-enabled")?.checked)) {
+      if (data.prompt && data.prompt_rewritten) {
         $("prompt").value = data.prompt;
       }
       state.selectedJobId = data.id;
@@ -10113,16 +8682,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       state.pendingContinueChild = isContinue ? data.id : null;
       setProdLane("scene");
       const queuedLabel = isContinue
-        ? faceLockOn
-          ? tt("toast.continueFaceQueued")
-          : tt("toast.continueQueued")
-        : isFace
-          ? tt("toast.faceRefQueued")
-          : isRef
-            ? tt("toast.refQueued")
-            : data.prompt_rewritten
-              ? tt("toast.newVideoQueuedRewrite")
-              : tt("toast.newVideoQueued");
+        ? tt("toast.continueQueued")
+        : data.prompt_rewritten
+          ? tt("toast.newVideoQueuedRewrite")
+          : tt("toast.newVideoQueued");
       noteGenerate(queuedLabel);
       setDirectorOpen(false);
       await refreshJobs(true);
@@ -10244,18 +8807,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     return (state.loraCatalog || []).find((spec) => spec.id === id && spec.file && spec.ready) || null;
   }
 
-  function addLoraToBody(body, spec) {
-    const names = String(body.lora_name || "").split("|").filter(Boolean);
-    if (names.includes(spec.file)) return;
-    const weight = loraWeight(spec);
-    body.lora_name = [...names, spec.file].join("|");
-    body.lora_strengths = { ...(body.lora_strengths || {}), [spec.file]: weight };
-    if (!body.lora_id) {
-      body.lora_id = spec.id;
-      body.lora_strength = weight;
-    }
-  }
-
   function collectLoraPayload() {
     const selectId = !$("view-cinema")?.classList.contains("hidden") ? "cinema-lora-select" : "lora-select";
     const picked = selectedLoraIds(selectId)
@@ -10277,9 +8828,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     async speedLora() {
       if (!state.loraCatalog.length) await loadLoras();
       const spec = readyLora(DRAFT_LORA_ID);
-      if (!spec) throw Error(document.documentElement.lang === "tr"
-        ? "Download the Pika H3 Flex LoRA from Settings for the Draft and Medium presets."
-        : "Download the Pika H3 Flex LoRA in Settings for Draft and Medium.");
+      if (!spec) throw Error("Download the Pika H3 Flex LoRA in Settings for Draft and Medium.");
       return { lora_id: spec.id, lora_name: spec.file, lora_strength: 1,
         lora_strengths: { [spec.file]: 1 }, steps: DRAFT_LORA_STEPS,
         sampler: spec.sampler || "lcm", scheduler: spec.scheduler || "simple" };
@@ -10292,9 +8841,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       sampler: $("sampler")?.value || "res_multistep",
       scheduler: $("scheduler")?.value || "simple",
       sage_attention: "disabled",
-      prompt_rewriter_enabled: !!$("prompt-rewriter-enabled")?.checked,
       post_pass: state.postPass || "",
-      fast_preview: !!$("fast-tae-preview")?.checked,
       ...collectLoraPayload(),
     };
   }
@@ -10361,7 +8908,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           let weights = {};
           try { weights = JSON.parse(localStorage.getItem("h3-lora-weights") || "{}"); } catch {}
           weights[box.dataset.loraWeight] = value;
-          localStorage.setItem("h3-lora-weights", JSON.stringify(weights));
+          safeLocalSet("h3-lora-weights", JSON.stringify(weights));
           if(state.cinemaLoaded) { const c=ensureCinema(); c.lora_weights={...(c.lora_weights || {}),[box.dataset.loraWeight]:value}; }
           document.querySelectorAll('[data-lora-weight]').forEach(input => {
             if (input.dataset.loraWeight === box.dataset.loraWeight) input.value = value;
@@ -10500,7 +9047,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         let saved = {};
         try { saved = JSON.parse(localStorage.getItem("h3-lora-categories") || "{}"); } catch {}
         saved[spec.file] = categorySelect.value;
-        localStorage.setItem("h3-lora-categories", JSON.stringify(saved));
+        safeLocalSet("h3-lora-categories", JSON.stringify(saved));
         fillLoraSelect();
       };
       card.appendChild(categorySelect);
@@ -10547,8 +9094,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   function renderH3Engine(engine) {
     const host = $("h3-engine-control");
     if (!host) return;
-    const en = window.h3Lang?.() !== "tr";
-    host.innerHTML = `<h3>${en ? "Video engine" : "Video motoru"}</h3><div class="h3-engine-switch" role="group" aria-label="Video engine">${[["minimax", "MiniMax H3"], ["singularity", "H3 Singularity"]].map(([id, label]) => `<button type="button" data-engine="${id}" aria-pressed="${engine.active === id}" ${id === "singularity" && !engine.singularity_ready ? "disabled" : ""}>${label}</button>`).join("")}</div><p class="muted">"Active": <strong>${engine.active === "singularity" ? "H3 Singularity" : engine.active === "minimax" ? "MiniMax H3" : "Custom models"}</strong> · "Applies to new Scene and Director jobs."</p><p class="muted">${engine.singularity_ready ? "Singularity installed; no download needed." : "Download Singularity below to enable it."}</p>`;
+    host.innerHTML = `<h3>Video engine</h3><div class="h3-engine-switch" role="group" aria-label="Video engine">${[["minimax", "MiniMax H3"], ["singularity", "H3 Singularity"]].map(([id, label]) => `<button type="button" data-engine="${id}" aria-pressed="${engine.active === id}" ${id === "singularity" && !engine.singularity_ready ? "disabled" : ""}>${label}</button>`).join("")}</div><p class="muted">"Active": <strong>${engine.active === "singularity" ? "H3 Singularity" : engine.active === "minimax" ? "MiniMax H3" : "Custom models"}</strong> · "Applies to new Scene and Director jobs."</p><p class="muted">${engine.singularity_ready ? "Singularity installed; no download needed." : "Download Singularity below to enable it."}</p>`;
     host.onclick = async event => {
       const button = event.target.closest("button[data-engine]");
       if (!button || button.disabled) return;
@@ -10568,7 +9114,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const response = await fetch("/api/h3-acceleration");
       if (!response.ok || !host.isConnected) return;
       const data = await response.json();
-      const en = window.h3Lang?.() !== "tr";
       let panel = document.getElementById("h3-acceleration-settings");
       if (!panel) {
         panel = document.createElement("div");
@@ -10577,22 +9122,17 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       }
       panel.className = "h3-spectrum-control";
       let current = data;
-      const labels = en ? {light:"Light", balanced:"Balanced", strong:"Strong", custom:"Custom"} : {light:"Hafif", balanced:"Dengeli", strong:"Güçlü", custom:"Özel"};
-      const tips = en ? {
+      const labels = {light:"Light", balanced:"Balanced", strong:"Strong", custom:"Custom"};
+      const tips = {
         spectrum: "Speeds up the render. Instead of computing every step from scratch, it predicts part of the step from the one before. A higher blend is faster and can change motion and the mouth a little. Extendable Continuum runs leave it off.",
         blend: "How much of each step is predicted. 0 computes the step fully. 1 predicts almost the whole step. The audio blend stays at 0. Applies to new jobs.",
         sparse: "Speeds up attention. The first steps look at the whole frame. Later steps look only at the parts that matter and skip the rest. The picture does the same job with less work.",
         sage: "Runs the attention math by a shorter path. Same job, less time and memory. Turn it off if this GPU does not support it or the picture comes out wrong.",
-      } : {
-        spectrum: "Speeds up generation by predicting part of each step from the previous one. Higher values are faster but may slightly change motion and mouths. Not used for extendable Continuum jobs.",
-        blend: "How much of each step to predict. 0 computes the full step; 1 predicts almost all of it. Audio blend stays at 0. Applies to new jobs.",
-        sparse: "Speeds up attention. Early steps look at the full frame; later steps focus on important regions and skip the rest.",
-        sage: "Uses a faster attention calculation with less time and memory. Turn it off if the GPU does not support it or image quality suffers.",
       };
       const paint = () => {
         const weight = Number(current.spectrum_blend_weight ?? 0.5);
         const presets = current.spectrum_presets || [{id:"light",blend_weight:0.25},{id:"balanced",blend_weight:0.5},{id:"strong",blend_weight:0.75}];
-        panel.innerHTML = `<label class="h3-spectrum-row"><span class="h3-spectrum-name">Spectrum</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Spectrum" id="h3-spectrum-enabled" data-acceleration="spectrum" ${current.spectrum_enabled ? "checked" : ""} ${current.spectrum_installed ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.spectrum)}</label><fieldset class="h3-spectrum-blend" ${current.spectrum_installed ? "" : "disabled"}><legend>"Video prediction blend"</legend>${infoTipHtml(tips.blend)}<div class="h3-spectrum-presets">${[...presets,{id:"custom"}].map(p => `<button type="button" data-spectrum-preset="${p.id}" aria-pressed="${(current.spectrum_preset || "balanced") === p.id}">${labels[p.id]}${p.blend_weight == null ? "" : `<span>${Number(p.blend_weight).toFixed(2)}</span>`}</button>`).join("")}</div><div class="h3-spectrum-value"><input type="range" min="0" max="1" step="0.01" value="${weight}" data-spectrum-range aria-label=""Video prediction blend""><input type="number" min="0" max="1" step="0.01" value="${weight}" data-spectrum-weight aria-label=""Custom prediction blend""></div></fieldset><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sol Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sol Attention" id="h3-sparse-enabled" data-acceleration="sparse" ${current.sparse_enabled ? "checked" : ""}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sparse)}</label><p class="muted">${en ? "After the first steps it looks only at the parts that matter." : "After the first steps it looks only at the parts that matter."}</p><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sage Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sage Attention" id="h3-sage-enabled" data-acceleration="sage" ${current.sage_enabled && current.sage_available ? "checked" : ""} ${current.sage_available ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sage)}</label><p class="muted">${current.sage_available ? "Shortens the attention math on this GPU." : "Not installed or not supported by this GPU."}</p>`;
+        panel.innerHTML = `<label class="h3-spectrum-row"><span class="h3-spectrum-name">Spectrum</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Spectrum" id="h3-spectrum-enabled" data-acceleration="spectrum" ${current.spectrum_enabled ? "checked" : ""} ${current.spectrum_installed ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.spectrum)}</label><fieldset class="h3-spectrum-blend" ${current.spectrum_installed ? "" : "disabled"}><legend>Video prediction blend</legend>${infoTipHtml(tips.blend)}<div class="h3-spectrum-presets">${[...presets,{id:"custom"}].map(p => `<button type="button" data-spectrum-preset="${p.id}" aria-pressed="${(current.spectrum_preset || "balanced") === p.id}">${labels[p.id]}${p.blend_weight == null ? "" : `<span>${Number(p.blend_weight).toFixed(2)}</span>`}</button>`).join("")}</div><div class="h3-spectrum-value"><input type="range" min="0" max="1" step="0.01" value="${weight}" data-spectrum-range aria-label="Video prediction blend"><input type="number" min="0" max="1" step="0.01" value="${weight}" data-spectrum-weight aria-label="Custom prediction blend"></div></fieldset><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sol Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sol Attention" id="h3-sparse-enabled" data-acceleration="sparse" ${current.sparse_enabled ? "checked" : ""}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sparse)}</label><p class="muted">After the first steps it looks only at the parts that matter.</p><label class="h3-spectrum-row"><span class="h3-spectrum-name">Sage Attention</span><span class="h3-spectrum-toggle"><input type="checkbox" role="switch" aria-label="Sage Attention" id="h3-sage-enabled" data-acceleration="sage" ${current.sage_enabled && current.sage_available ? "checked" : ""} ${current.sage_available ? "" : "disabled"}><span class="h3-spectrum-track" aria-hidden="true"><span class="h3-spectrum-knob"></span></span><span class="h3-spectrum-state" aria-hidden="true"></span></span>${infoTipHtml(tips.sage)}</label><p class="muted">${current.sage_available ? "Shortens the attention math on this GPU." : "Not installed or not supported by this GPU."}</p>`;
       };
       const save = async changes => {
         panel.querySelectorAll("button, input").forEach(control => control.disabled = true);
@@ -10617,7 +9157,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         if (!target.matches("[data-spectrum-range], [data-spectrum-weight]")) return;
         const value = Number(target.value);
         if (!target.value.trim() || !target.validity.valid || !Number.isFinite(value) || value < 0 || value > 1) {
-          toast("Enter a value between 0 and 1.");
+          tToast("toast.valueBetweenZeroOne");
           paint(); return;
         }
         await save({spectrum_preset:"custom", spectrum_blend_weight:value});
@@ -10631,7 +9171,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const host = $("optional-h3-models");
     if (!host) return;
     clearTimeout(optionalModelTimer);
-    const english = window.h3Lang?.() !== "tr";
     try {
       const response = await fetch("/api/h3-models/optional");
       if (!response.ok) return;
@@ -10958,15 +9497,14 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("steps")?.addEventListener("input", () => updateLoraHint());
   $("sampler")?.addEventListener("change", () => updateLoraHint());
 
-  // AkiFactory koprusu uretim baslarken /api/production'i okur; secimler sunucuya da yazilsin.
-  // saveProduction() kullanilmaz: o, ekrani yeniden doldurup continueFrom'u sifirlar.
+  // Persist production settings without hydrating the form and resetting the active continuation.
   let productionSettingsTimer = null;
   function autosaveProductionSettings() {
     clearTimeout(productionSettingsTimer);
     productionSettingsTimer = setTimeout(() => {
       const snap = collectProductionState();
       snap.saved_at = Date.now() / 1000;
-      persistProductionLocal(snap);
+      markProductionConfigured();
       fetch("/api/production", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -11073,7 +9611,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-prompt-rewrite")?.addEventListener("click", async () => {
     const prompt = $("prompt")?.value?.trim();
     if (!prompt) {
-      toast("Prompt yaz");
+      tToast("toast.writePrompt");
       return;
     }
     const btn = $("btn-prompt-rewrite");
@@ -11184,30 +9722,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (f) void uploadCinemaVoiceClip(f);
     e.target.value = "";
   });
-  async function refreshPromptRewriterStatus() {
-    const status = $("prompt-rewriter-status");
-    if (!status) return;
-    try {
-      const data = await fetch("/api/prompt-rewriter/status").then((r) => r.json());
-      status.textContent = data.available ? tt("prompt.optimizeReady") : tt("prompt.optimizeOffline");
-      const toggle = $("prompt-rewriter-enabled");
-      if (toggle) toggle.disabled = !data.available;
-    } catch {
-      status.textContent = tt("prompt.optimizeStatusFail");
-    }
-  }
-
-  
-  document.querySelectorAll(".cinema-asset-tabs").forEach((tabs) => {
-    tabs.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-asset-tab]");
-      if (!btn) return;
-      setCinemaAssetTab(tabs.dataset.assetKind, btn.dataset.assetTab);
-    });
-  });
+  window.H3CinemaAssetTabs?.bindAll({ loadLibrary: () => loadCinemaLibrary() });
   
   document.querySelectorAll("#cinema-char-library, #cinema-loc-library, #cinema-creature-library, #cinema-vehicle-library").forEach((root) => {
-    root.addEventListener("click", (e) => {
+    root.addEventListener("click", async (e) => {
       const kind = root.id.includes("creature")
         ? "creature"
         : root.id.includes("vehicle")
@@ -11252,7 +9770,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         e.preventDefault();
         const card = del.closest(".cinema-lib-card");
         if (!card) return;
-        if (!confirm(tt("confirm.deleteCard") || "Sil?")) return;
+        del.disabled = true;
+        if (!await tConfirm("confirm.deleteCard")) { del.disabled = false; return; }
         void fetch(
           "/api/cinema/library/" +
             encodeURIComponent(kind) +
@@ -11262,8 +9781,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         )
           .then(async (r) => {
             const data = await r.json().catch(() => ({}));
-            if (!r.ok) throw new Error(data.detail || (window.h3Lang?.() !== "tr" ? "Could not delete" : "silinemedi"));
-            toast(tt("cinema.libDeleted") || (window.h3Lang?.() !== "tr" ? "Deleted" : "Silindi"));
+            if (!r.ok) throw new Error(data.detail || "Could not delete");
+            toast(tt("cinema.libDeleted"));
             await loadCinemaLibrary();
           })
           .catch((err) => toast(String(err.message || err)));
@@ -11275,12 +9794,19 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-cinema-create-loc")?.addEventListener("click", () => void generateCinemaSheet("location"));
   $("btn-cinema-create-creature")?.addEventListener("click", () => void generateCinemaSheet("creature"));
   $("btn-cinema-create-vehicle")?.addEventListener("click", () => void generateCinemaSheet("vehicle"));
-  $("btn-cinema-save-char-lib")?.addEventListener("click", () => void saveCinemaAssetToLibrary("character"));
-  $("btn-cinema-save-loc-lib")?.addEventListener("click", () => void saveCinemaAssetToLibrary("location"));
-  $("btn-cinema-save-creature-lib")?.addEventListener("click", () => void saveCinemaAssetToLibrary("creature"));
-  $("btn-cinema-save-vehicle-lib")?.addEventListener("click", () => void saveCinemaAssetToLibrary("vehicle"));
   $("btn-cinema-add-creature")?.addEventListener("click", () => void addCinemaAsset("creature"));
   $("btn-cinema-add-vehicle")?.addEventListener("click", () => void addCinemaAsset("vehicle"));
+  const stripCharBgSetting = $("settings-strip-char-bg");
+  try {
+    window.h3StripCharBg = localStorage.getItem("h3-strip-char-bg") === "1";
+    if (stripCharBgSetting) stripCharBgSetting.checked = window.h3StripCharBg;
+  } catch {
+    window.h3StripCharBg = false;
+  }
+  stripCharBgSetting?.addEventListener("change", () => {
+    window.h3StripCharBg = stripCharBgSetting.checked;
+    try { localStorage.setItem("h3-strip-char-bg", stripCharBgSetting.checked ? "1" : "0"); } catch {}
+  });
   ["cinema-char-face-file", "cinema-loc-ref-file", "cinema-creature-ref-file", "cinema-vehicle-ref-file"].forEach((id) => {
     $(id)?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
@@ -11294,8 +9820,20 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
             : "character";
       const ui = cinemaSheetRefUi(kind);
       try {
+        let uploadFile = file;
+        if (kind === "character" && window.h3StripCharBg) {
+          const stripForm = new FormData();
+          stripForm.append("file", file);
+          const stripped = await fetch("/api/cinema/strip-bg", { method: "POST", body: stripForm });
+          if (!stripped.ok) {
+            const error = await stripped.json().catch(() => ({}));
+            throw new Error(error.detail || "Could not remove the character reference background.");
+          }
+          const stem = file.name.replace(/\.[^.]+$/, "") || "character-reference";
+          uploadFile = new File([await stripped.blob()], `${stem}.png`, { type: "image/png" });
+        }
         const fd = new FormData();
-        fd.append("file", file);
+        fd.append("file", uploadFile);
         const r = await fetch("/api/refs/upload", { method: "POST", body: fd });
         const body = await r.json();
         if (!r.ok) throw new Error(body.detail || "upload failed");
@@ -11323,43 +9861,31 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-cinema-creature-ref-clear")?.addEventListener("click", () => clearCinemaSheetRef("creature"));
   $("btn-cinema-vehicle-ref-clear")?.addEventListener("click", () => clearCinemaSheetRef("vehicle"));
 
-  $("btn-open-cinema")?.addEventListener("click", () => void openCinemaStudio());
-  $("btn-open-cinema-landing")?.addEventListener("click", () => void openCinemaStudio());
+  $("btn-cinema-close")?.addEventListener("click", () => closeCinemaStudio());
   $("workspace-switch")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-ws]");
     if (!btn) return;
     e.preventDefault();
-    setStudioWorkspace(btn.dataset.ws);
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    Promise.resolve().then(() => setStudioWorkspace(btn.dataset.ws))
+      .catch((error) => toast(String(error.message || error)))
+      .finally(() => {
+        btn.disabled = false;
+        btn.removeAttribute("aria-busy");
+      });
   });
-  $("btn-cinema")?.addEventListener("click", () => {
-    setStudioWorkspace("director");
-    void openCinemaStudio();
-  });
-  $("btn-cinema-library-toggle")?.addEventListener("click", () => {
-    setCinemaLibraryView(!state.cinemaLibraryView);
-  });
-  $("btn-cinema-close")?.addEventListener("click", () => closeCinemaStudio());
   $("btn-cinema-plan")?.addEventListener("click", () => void planCinemaWithDirector());
+  $("btn-director-chat")?.addEventListener("click", () => setDirectorOpen(true));
   $("btn-cinema-ai-close")?.addEventListener("click", closeCinemaAiDirector);
   $("btn-cinema-ai-generate")?.addEventListener("click", () => void generateCinemaAiPlan());
   $("cinema-ai-total")?.addEventListener("input", syncCinemaAiCount);
   $("cinema-ai-modal")?.addEventListener("click", event => { if (event.target.id === "cinema-ai-modal") closeCinemaAiDirector(); });
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("cinema-ai-modal")?.classList.contains("hidden")) closeCinemaAiDirector(); });
   $("cinema-seamless-toggle")?.addEventListener("change", () => {
     setCinemaStudioMode($("cinema-seamless-toggle").checked ? "seamless" : "assets");
     renderCinemaKnobs();
   });
-  $('cinema-continuum-grouping')?.addEventListener('change', event => {
-    ensureCinema().continuum_grouping = event.target.value === 'chapter' ? 'chapter' : 'cuts';
-    renderCinemaShots();
-    void saveCinema(true);
-  });
-  $("prompt-rewriter-enabled")?.addEventListener("change", () => {
-    void saveProduction({ quiet: true });
-  });
-  (async () => {
-    await refreshPromptRewriterStatus();
-  })();
   $("btn-cinema-add-char")?.addEventListener("click", () => void addCinemaAsset("character"));
   $("btn-cinema-add-loc")?.addEventListener("click", () => void addCinemaAsset("location"));
   $("view-cinema")?.addEventListener("click", (e) => {
@@ -11372,7 +9898,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
   $("btn-cinema-add-scene")?.addEventListener("click", () => addCinemaShot("t2v"));
   $("btn-cinema-add-t2v")?.addEventListener("click", () => addEmptyCinemaChapter());
-  $("btn-cinema-add-cont")?.addEventListener("click", () => addEmptyCinemaScene("continue"));
   $("btn-cinema-save")?.addEventListener("click", () => void saveCinema(false));
   $("btn-cinema-produce")?.addEventListener("click", () => void produceCinema({ all: true }));
   $("btn-cinema-redo-failed")?.addEventListener("click", () => void redoFailedCinemaShots());
@@ -11443,26 +9968,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       el.querySelector(".res-drop-toggle")?.setAttribute("aria-expanded", "false");
     });
   });
-  $("cinema-audio-mode")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-audio]");
-    if (!btn) return;
-    cinemaAudio().mode = btn.dataset.audio === "silent" ? "silent" : "film";
-    renderCinemaAudio();
-    void saveCinema(true);
-  });
-  $("cinema-score-file")?.addEventListener("change", (e) => {
-    const f = e.target.files && e.target.files[0];
-    e.target.value = "";
-    void uploadCinemaScore(f);
-  });
-  $("btn-cinema-mux")?.addEventListener("click", () => void muxCinemaScore());
-  $("btn-cinema-score-remove")?.addEventListener("click", () => {
-    void deleteUploadedMusic(cinemaAudio().score_id, "cinema");
-  });
-  $("btn-cinema-concat")?.addEventListener("click", () => void concatCinemaFilm());
   $("btn-gallery-concat")?.addEventListener("click", () => onGalleryConcatClick());
   $("btn-gallery-merge-cancel")?.addEventListener("click", () => exitGalleryMergeMode());
-  $("btn-merge-clips")?.addEventListener("click", () => void enterGalleryMergeMode({}));
   $("btn-cinema-film-new")?.addEventListener("click", () => {
     void cinemaFilmAction("new")
       .then(() => toast(tt("cinema.filmNew")))
@@ -11471,7 +9978,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-cinema-film-delete")?.addEventListener("click", async () => {
     const id = ($("cinema-film-select")?.value || ensureCinema().film_id || "").trim();
     if (!id) return;
-    if (!confirm(tt("ui.deleteFilm"))) return;
+    if (!await tConfirm("ui.deleteFilm")) return;
     try {
       const r = await fetch("/api/cinema/films", {
         method: "POST",
@@ -11483,7 +9990,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       state.cinema = { ...emptyCinema(), ...data };
       renderCinema();
       await fillCinemaFilms();
-      toast("Film silindi");
+      toast(tt("cinema.filmDeleted"));
     } catch (e) {
       toast(String(e.message || e));
     }
@@ -11509,15 +10016,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (title && cinemaJsonTargetChapter) {
       title.textContent = tt("cinema.jsonTitle") + " · " + cinemaJsonTargetChapter;
     }
-    modal.classList.remove("hidden");
-    modal.setAttribute("aria-hidden", "false");
-    $("cinema-json-text")?.focus();
+    showCinemaModal("cinema-json-modal", "cinema-json-text", closeCinemaJsonModal);
   }
 
   function closeCinemaJsonModal() {
-    const modal = $("cinema-json-modal");
-    modal?.classList.add("hidden");
-    modal?.setAttribute("aria-hidden", "true");
+    hideCinemaModal("cinema-json-modal");
     cinemaJsonTargetChapter = "";
     const title = $("cinema-json-dialog-title");
     if (title) title.textContent = tt("cinema.jsonTitle");
@@ -11546,7 +10049,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         (cinemaData.shots || []).length ||
         0
     );
-    const shots = state.cinema.shots || [];
     state.cinema.chapters = cinemaChapterList();
     const targetChapter =
       String((data && data.chapter) || cinemaJsonTargetChapter || "").trim() ||
@@ -11631,11 +10133,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("cinema-still-modal")?.addEventListener("click", (e) => {
     if (e.target === $("cinema-still-modal")) closeCinemaStill();
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("cinema-still-modal")?.classList.contains("hidden")) {
-      closeCinemaStill();
-    }
-  });
   $("btn-cinema-json-cancel")?.addEventListener("click", () => closeCinemaJsonModal());
   $("cinema-json-modal")?.addEventListener("click", (e) => {
     if (e.target === $("cinema-json-modal")) closeCinemaJsonModal();
@@ -11708,6 +10205,39 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   $("cinema-import-btn")?.addEventListener("click", () => {
     $("cinema-import-file")?.click();
+  });
+
+  $("btn-project-setup-toggle")?.addEventListener("click", (event) => {
+    const details = $("view-cinema")?.querySelector(".project-setup-card");
+    if (!details) return;
+    details.open = !details.open;
+    event.currentTarget.setAttribute("aria-expanded", String(details.open));
+  });
+  document.addEventListener("click", (event) => {
+    const importButton = event.target?.closest?.(".cinema-import-btn[data-import-tab]");
+    if (!importButton) return;
+    $(importButton.dataset.importTab)?.click();
+  });
+  document.addEventListener("click", (event) => {
+    const createButton = event.target?.closest?.(".cinema-create-tab-btn[data-asset-kind]");
+    if (!createButton) return;
+    const kind = createButton.dataset.assetKind;
+    setCinemaAssetTab(kind, "create");
+    document.querySelector(`.cinema-asset-tab-panel[data-asset-kind="${kind}"][data-asset-panel="create"] input:not([type="file"])`)?.focus();
+  });
+  $("btn-cinema-json-zip")?.addEventListener("click", () => {
+    closeCinemaJsonModal();
+    $("cinema-import-file")?.click();
+  });
+  $("btn-copy-install-cmd")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText("./install_comfy.sh");
+      button.textContent = "Copied!";
+      window.setTimeout(() => { button.textContent = "Copy install cmd"; }, 1600);
+    } catch {
+      tToast("toast.copyInstallCommandFailed");
+    }
   });
 
   $("cinema-import-file")?.addEventListener("change", (e) => {
@@ -11786,7 +10316,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         applyCinemaLookPreset(id);
         pill.classList.remove("open");
         renderCinemaPills();
-        renderCinemaAudio();
+        syncMergeToolbar();
         toast(tt("cinema.presetApplied"));
         void saveCinema(true);
         return;
@@ -11840,7 +10370,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       scheduleCinemaPreview();
     }
   });
-  $("cinema-shots")?.addEventListener("click", (e) => {
+  $("cinema-shots")?.addEventListener("click", async (e) => {
     const chapterAdd = e.target.closest(".cinema-chapter-add-scene");
     if (chapterAdd) {
       e.preventDefault();
@@ -11872,8 +10402,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (chapterDel) {
       e.preventDefault();
       e.stopPropagation();
-      const chapter = chapterDel.closest(".cinema-chapter")?.dataset.chapter;
-      if (chapter) deleteCinemaChapter(chapter);
+      const chapter = chapterDel.dataset.chapter;
+      if (chapter) {
+        chapterDel.disabled = true;
+        try { await deleteCinemaChapter(chapter); }
+        finally { if (chapterDel.isConnected) chapterDel.disabled = false; }
+      }
       return;
     }
     const frameBtn = e.target.closest(".cinema-shot-frame");
@@ -12108,23 +10642,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("cinema-character-modal")?.addEventListener("click", (e) => {
     if (e.target === $("cinema-character-modal")) closeCinemaCharacterModal();
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!$("cinema-scene-modal")?.classList.contains("hidden")) {
-      closeCinemaSceneModal();
-      e.preventDefault();
-    }
-  });
-  $("first-frame-file")?.addEventListener("change", (e) => {
-    syncFilePickName(e.target);
-    const f = e.target.files && e.target.files[0];
-    void uploadSingleFrame(f, "first");
-    e.target.value = "";
-  });
-  document.querySelectorAll(".ios-segment [data-frame-source]").forEach((btn) => {
-    btn.addEventListener("click", () => setFrameSource(btn.dataset.frame, btn.dataset.frameSource));
-  });
-  $("btn-first-frame-generate")?.addEventListener("click", () => void generateSingleFrame("first"));
   $("cinema-image-provider")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-image-provider]");
     if (!btn) return;
@@ -12159,7 +10676,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     tToast("toast.promptToScene");
   });
   $("btn-use-in-continue")?.addEventListener("click", async () => {
-    const id = state.selectedJobId || $("continue-source")?.value || "";
+    const id = state.selectedJobId || "";
     if (!id) {
       tToast("toast.pickFromGallery");
       return;
@@ -12190,7 +10707,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   };
 
   $("btn-cancel-queue")?.addEventListener("click", async () => {
-    if (!tConfirm("confirm.cancelQueue")) return;
+    if (!await tConfirm("confirm.cancelQueue")) return;
     try {
       const r = await fetch("/api/interrupt?cancel_queued=true", { method: "POST" });
       const data = await r.json().catch(() => ({}));
@@ -12220,7 +10737,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     for (const s of saves) {
       const li = document.createElement("li");
       const left = document.createElement("div");
-      const when = s.created_at ? new Date(s.created_at * 1000).toLocaleString(uiLocale("en-GB"),
+      const when = s.created_at ? new Date(s.created_at * 1000).toLocaleString("en-GB",
         { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
       left.innerHTML = `<strong>${htmlEsc(s.name || "")}</strong> · ${tf("queue.saveCount", { n: s.count })}${when ? ` · ${when}` : ""}`;
       const right = document.createElement("div");
@@ -12278,7 +10795,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const lane = normLane(state.prodLane);
     const active = state.jobs.filter((j) => jobLane(j) === lane && (j.status === "queued" || j.status === "running"));
     if (!active.length) return tToast("queue.saveNothing");
-    const when = new Date().toLocaleString(uiLocale("en-GB"),
+    const when = new Date().toLocaleString("en-GB",
       { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     const button = e.currentTarget;
     const name = await askDialog({
@@ -12329,7 +10846,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       finished: tt("clearScope.finished"),
       done: tt("clearScope.done"),
     };
-    if (!tConfirm("confirm.clearScope", { lane: laneLabel(lane), scope: labels[scope] || scope })) return;
+    if (!await tConfirm("confirm.clearScope", { lane: laneLabel(lane), scope: labels[scope] || scope })) return;
     try {
       const r = await fetch("/api/jobs/clear", {
         method: "POST",
@@ -12350,55 +10867,37 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   $("btn-clear-errors").onclick = () => clearJobs("errors");
   $("btn-clear-finished").onclick = () => clearJobs("finished");
-  document.querySelectorAll("#prod-lane-tabs .chip").forEach((btn) => {
-    btn.addEventListener("click", () => setProdLane(btn.dataset.lane));
+  const prodLaneTabs = [...document.querySelectorAll("#prod-lane-tabs [role=tab]")];
+  prodLaneTabs.forEach((btn) => btn.addEventListener("click", () => setProdLane(btn.dataset.lane)));
+  $("prod-lane-tabs")?.addEventListener("keydown", (event) => {
+    const current = event.target.closest('[role="tab"]');
+    if (!current || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const index = prodLaneTabs.indexOf(current);
+    if (index < 0 || !prodLaneTabs.length) return;
+    const targetIndex = event.key === "Home" ? 0 : event.key === "End" ? prodLaneTabs.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : prodLaneTabs.length - 1)) % prodLaneTabs.length;
+    event.preventDefault();
+    const target = prodLaneTabs[targetIndex];
+    setProdLane(target.dataset.lane);
+    target.focus();
   });
 
 
-  $("btn-reset-production")?.addEventListener("click", async () => {
-    if (
-      !confirm(
-        tt("confirm.resetProd")
-      )
-    ) {
-      return;
-    }
-    try {
-      const r = await fetch("/api/reset-production", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wipe_logs: false }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(errDetail(data));
-      state.queueItems = [];
-      renderQueue();
-      clearPlayer();
-      hideProgressNow();
-      tToast("toast.resetDone");
-      await refreshJobs();
-    } catch (e) {
-      toast(String(e.message || e));
-    }
-  });
-
-  $("btn-open-logs")?.addEventListener("click", async () => {
+  $("btn-open-logs")?.addEventListener("click", async (event) => {
+    const opener = event.currentTarget;
     try {
       const r = await fetch("/api/logs?which=errors&lines=180");
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errDetail(data));
       $("error-logs-meta").textContent = tf("logs.header", { file: data.file, lines: String(data.lines) });
       $("error-logs-text").textContent = data.text || tt("logs.empty");
-      $("view-error-logs")?.classList.remove("hidden");
-      $("view-error-logs")?.setAttribute("aria-hidden", "false");
-      $("btn-copy-error-logs")?.focus();
+      window.h3OverlayDialogs.show("view-error-logs", "btn-copy-error-logs", closeErrorLogs, opener);
     } catch (e) {
       toast(String(e.message || e));
     }
   });
   const closeErrorLogs = () => {
-    $("view-error-logs")?.classList.add("hidden");
-    $("view-error-logs")?.setAttribute("aria-hidden", "true");
+    window.h3OverlayDialogs.hide("view-error-logs");
   };
   $("btn-error-logs-close")?.addEventListener("click", closeErrorLogs);
   $("view-error-logs")?.addEventListener("click", (e) => {
@@ -12407,13 +10906,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   $("btn-copy-error-logs")?.addEventListener("click", () =>
     void copyText($("error-logs-text")?.textContent, tt("ui.logsCopied"))
   );
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("view-error-logs")?.classList.contains("hidden")) {
-      closeErrorLogs();
-      e.preventDefault();
-    }
-  });
-
   $("btn-director-send").onclick = () => directorSend($("director-msg").value);
   $("director-msg").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -12476,55 +10968,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   }
   $("btn-llm-save")?.addEventListener("click", () => saveLlmSettings());
   $("btn-llm-provider-save")?.addEventListener("click", () => saveLlmProviderOnly());
-  const directorTab = $("btn-director-llm-tab");
-  if (directorTab) {
-    const positionKey = "h3-director-tab-top";
-    const clampTabTop = (top) => {
-      const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 48;
-      return Math.min(Math.max(top, topbar + 8), Math.max(topbar + 8, window.innerHeight - directorTab.offsetHeight - 8));
-    };
-    try {
-      const saved = localStorage.getItem(positionKey);
-      if (saved !== null && Number.isFinite(Number(saved))) directorTab.style.top = `${clampTabTop(Number(saved))}px`;
-    } catch (_) { /* Storage may be unavailable in a private window. */ }
-    let drag = null;
-    let suppressClickUntil = 0;
-    directorTab.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
-      drag = { pointerId: event.pointerId, y: event.clientY, top: directorTab.getBoundingClientRect().top, moved: false };
-      directorTab.setPointerCapture(event.pointerId);
-    });
-    directorTab.addEventListener("pointermove", (event) => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      const delta = event.clientY - drag.y;
-      if (Math.abs(delta) > 4) drag.moved = true;
-      if (drag.moved) directorTab.style.top = `${clampTabTop(drag.top + delta)}px`;
-    });
-    const finishTabDrag = (event) => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      if (drag.moved) {
-        suppressClickUntil = Date.now() + 350;
-        try { localStorage.setItem(positionKey, String(clampTabTop(parseFloat(directorTab.style.top)))); } catch (_) { /* Keep the position for this session. */ }
-      }
-      drag = null;
-      if (directorTab.hasPointerCapture(event.pointerId)) directorTab.releasePointerCapture(event.pointerId);
-    };
-    directorTab.addEventListener("pointerup", finishTabDrag);
-    directorTab.addEventListener("pointercancel", finishTabDrag);
-    directorTab.addEventListener("click", (event) => {
-      if (Date.now() >= suppressClickUntil) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      suppressClickUntil = 0;
-    }, true);
-    window.addEventListener("resize", () => {
-      if (directorTab.style.top) directorTab.style.top = `${clampTabTop(parseFloat(directorTab.style.top))}px`;
-    });
-  }
-  directorTab?.addEventListener("click", () => {
-    setDirectorModal(!$("director-dock")?.classList.contains("modal-open"));
-  });
-
   function syncNotifyProviderUi() {
     const prov = ($("notify-provider")?.value || "telegram").toLowerCase();
     $("notify-telegram-wrap")?.classList.toggle("hidden", prov !== "telegram");
@@ -12684,13 +11127,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
   $("music-concept")?.addEventListener("input", (e) => {
     state.musicConcept = e.target.value || "";
-    persistProductionLocal(collectProductionState());
+    markProductionConfigured();
   });
   $("music-lyrics")?.addEventListener("input", (e) => {
     state.musicLyrics = e.target.value || "";
     state.musicLyricTimeline = [];
     renderMusicLyricTimeline();
-    persistProductionLocal(collectProductionState());
+    markProductionConfigured();
   });
   $("btn-music-timeline")?.addEventListener("click", () => buildMusicLyricTimeline());
   $("music-lyric-timeline")?.addEventListener("input", (e) => {
@@ -12699,7 +11142,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const index = Number(row?.dataset?.index);
     if (!field || !Number.isInteger(index) || !state.musicLyricTimeline[index]) return;
     state.musicLyricTimeline[index][field] = field === "text" ? e.target.value : Number(e.target.value || 0);
-    persistProductionLocal(collectProductionState());
+    markProductionConfigured();
   });
   $("btn-music-analyze")?.addEventListener("click", () => analyzeMusic());
   $("btn-music-remove")?.addEventListener("click", () => {
@@ -12707,7 +11150,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
   $("btn-music-mux")?.addEventListener("click", () => muxMusicFinal());
   $("btn-gallery")?.addEventListener("click", () => {
-    setDirectorLlmOpen(false);
+    const projectsHub = $("view-projects");
+    galleryReturnToHub = !!projectsHub && !projectsHub.classList.contains("hidden");
+    window.h3HideProjectsHub?.();
+    setTopbarCurrent("btn-gallery");
+    setDirectorOpen(false);
     $("view-settings")?.classList.add("hidden");
     $("view-support")?.classList.add("hidden");
     $("view-gallery")?.classList.remove("hidden");
@@ -12769,220 +11216,16 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   document.addEventListener("h3-lang", syncGallerySelectAll);
   $("btn-gallery-close")?.addEventListener("click", () => {
     exitGalleryMergeMode();
-    $("view-gallery")?.classList.add("hidden");
+    closeGalleryView({ restoreHub: true });
   });
-  const settingsTabs = [...document.querySelectorAll("#view-settings [role=tab]")];
-  function selectSettingsTab(tab, focus = false) {
-    for (const item of settingsTabs) {
-      const selected = item === tab;
-      item.setAttribute("aria-selected", String(selected));
-      item.tabIndex = selected ? 0 : -1;
-      $(item.getAttribute("aria-controls")).hidden = !selected;
-    }
-    if (focus) tab.focus();
-  }
-  settingsTabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => selectSettingsTab(tab));
-    tab.addEventListener("keydown", event => {
-      const last = settingsTabs.length - 1;
-      const target = { ArrowLeft: index ? index - 1 : last,
-        ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last }[event.key];
-      if (target === undefined) return;
-      event.preventDefault();
-      selectSettingsTab(settingsTabs[target], true);
-    });
+  window.H3HardwareSetup.init({
+    $, tt, tf, safeLocalGet, safeLocalSet, safeLocalRemove,
+    productionLsKey: PRODUCTION_LS_KEY, setDuration, setQuality,
+    autosaveProductionSettings, loadH3Models,
   });
-
-  const hardwareForm = $("hardware-profile");
-  const hardwareSummary = $("hardware-summary");
-  function hardwareRecommendation() {
-    const ram = Number($("hardware-ram").value);
-    const vram = Number($("hardware-vram").value);
-    if (!$("hardware-gpu").value || !(ram > 0 && vram > 0)) return null;
-    // lowMemory drives INT4 + Comfy Low-VRAM MLP chunking (no separate UI switch).
-    if (vram < 12 || ram < 24) return { quality: "480", lowMemory: true };
-    if (vram < 20 || ram < 40) return { quality: "736", lowMemory: false };
-    return { quality: "768", lowMemory: false };
-  }
-
-  function showHardwareRecommendation() {
-    const profile = hardwareRecommendation();
-    hardwareSummary.textContent = profile
-      ? tf("settings.hardwareRecommendation", { quality: profile.quality }) +
-        (profile.lowMemory ? " " + tt("settings.hardwareLowVram") : "")
-      : tt("settings.hardwareEnter");
-  }
-
-  async function applyHardwareLowVram(enabled) {
-    const response = await fetch("/api/h3-acceleration", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        enabled
-          ? { low_vram_enabled: true, low_vram_profile: "low_vram", low_vram_prefetch: "keep" }
-          : { low_vram_enabled: false }
-      ),
-    });
-    if (response.ok) return { ok: true };
-    let detail = "";
-    try {
-      const body = await response.json();
-      detail = String(body?.detail || "");
-    } catch {
-      /* ignore */
-    }
-    return { ok: false, status: response.status, detail };
-  }
-
-  hardwareForm.addEventListener("input", showHardwareRecommendation);
-  document.addEventListener("h3-lang", showHardwareRecommendation);
-  showHardwareRecommendation();
-  function selectHardwareCapacity(select, measuredGb) {
-    if (!(measuredGb > 0)) return;
-    // Drivers can report a little less than the advertised capacity.
-    const size = [...select.options].reverse().find(option =>
-      Number(option.value) > 0 && Number(option.value) <= measuredGb + 0.5);
-    select.value = size?.value || "";
-  }
-
-  $("hardware-detect").addEventListener("click", async event => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    try {
-      const response = await fetch("/api/system", { cache: "no-store" });
-      if (!response.ok) throw Error(tt("settings.hardwareDetectFail"));
-      const system = await response.json();
-      const gpu = $("hardware-gpu");
-      const name = String(system.gpu_name || "").toUpperCase().replace(/\s+/g, " ").trim();
-      const detected = [...gpu.options]
-        .map(option => option.value)
-        .filter(value => value.startsWith("RTX "))
-        .sort((a, b) => b.length - a.length)
-        .find(value => {
-          const label = value.toUpperCase();
-          return (" " + name + " ").includes(" " + label + " ");
-        });
-      if (name) gpu.value = detected || "other";
-      selectHardwareCapacity($("hardware-ram"), system.ram_total_gb);
-      selectHardwareCapacity($("hardware-vram"), system.vram_total_gb);
-      showHardwareRecommendation();
-      if (!(system.vram_total_gb > 0)) hardwareSummary.textContent = tt("settings.hardwareDetectFail");
-    } catch {
-      hardwareSummary.textContent = tt("settings.hardwareDetectFail");
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  const hardwareSetup = $("hardware-onboarding");
-  const hardwarePendingKey = "h3.hardwarePendingModel";
-  async function activateHardwareModel() {
-    const filename = localStorage.getItem(hardwarePendingKey);
-    if (!filename) return false;
-    const catalog = await fetch("/api/h3-models");
-    if (!catalog.ok) throw Error(tt("settings.h3Fail"));
-    const { options } = await catalog.json();
-    if (!options?.unet?.includes(filename)) return false;
-    const downloads = await fetch("/api/models/downloads");
-    if (!downloads.ok) throw Error(tt("settings.h3Fail"));
-    if (!(await downloads.json()).items.some(item => item.id === "shared" && item.installed)) return false;
-    if (localStorage.getItem(hardwarePendingKey) !== filename) return false;
-    const response = await fetch("/api/h3-models", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ unet: filename }),
-    });
-    const result = await response.json();
-    if (!response.ok || result.resolved?.fl2va?.unet !== filename) throw Error(tt("settings.h3Fail"));
-    if (localStorage.getItem(hardwarePendingKey) === filename) localStorage.removeItem(hardwarePendingKey);
-    void loadH3Models();
-    window.dispatchEvent(new Event("h3-model-selection-changed"));
-    return true;
-  }
-
-  let hardwareActivation;
-  function syncHardwareModel() {
-    if (hardwareActivation) return hardwareActivation;
-    hardwareActivation = activateHardwareModel().finally(() => { hardwareActivation = null; });
-    return hardwareActivation;
-  }
-  window.addEventListener("h3-model-files-changed", () => {
-    void syncHardwareModel().catch(error => { hardwareSummary.textContent = error.message; });
-  });
-
-  hardwareSetup.addEventListener("close", () => {
-    $("settings-profiles").append(hardwareForm);
-    localStorage.setItem("h3.hardwareSetupSeen", "1");
-  });
-  $("hardware-later").addEventListener("click", () => hardwareSetup.close());
-
-  hardwareForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    const profile = hardwareRecommendation();
-    if (!profile) return;
-    const button = event.submitter;
-    if (button) button.disabled = true;
-    try {
-      const introspection = await fetch("/api/models/downloads");
-      if (!introspection.ok) throw Error(tt("settings.h3Fail"));
-      const downloads = await introspection.json();
-      const id = profile.lowMemory ? "fl2va-int4" : "fl2va";
-      const filename = profile.lowMemory ? "minimax_h3_fl2va_pruned_int4_convrot.safetensors"
-        : "minimax_h3_fl2va_pruned_int8_convrot.safetensors";
-      const ids = ["shared", id];
-      if (!ids.every(key => downloads.items.some(item => item.id === key))) {
-        throw Error(tt("settings.hardwareCatalogMissing"));
-      }
-      const missing = downloads.items.filter(item => ids.includes(item.id) && !item.installed);
-      const response = await fetch("/api/models/downloads/install", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: missing.map(item => item.id) }),
-      });
-      if (!response.ok) throw Error(tt("settings.h3Fail"));
-      localStorage.setItem(hardwarePendingKey, filename);
-      if (!missing.some(item => item.id === "shared")) await syncHardwareModel();
-      window.dispatchEvent(new Event("h3-model-files-changed"));
-      const modelNote = missing.length ? tt("settings.hardwareQueued") : tt("settings.hardwareModelReady");
-      const lowVram = await applyHardwareLowVram(!!profile.lowMemory);
-      const lowVramNote = profile.lowMemory
-        ? (lowVram.ok ? tt("settings.hardwareLowVramApplied") : tt("settings.hardwareLowVramMissing"))
-        : (lowVram.ok ? "" : "");
-      setDuration(5);
-      setQuality(profile.quality);
-      $("steps").value = "20";
-      document.querySelectorAll("#speed-chips [data-speed]").forEach(chip => {
-        chip.classList.remove("on");
-        chip.setAttribute("aria-pressed", "false");
-      });
-      autosaveProductionSettings();
-      hardwareSummary.textContent = [
-        tf("settings.hardwareApplied", { quality: profile.quality }),
-        modelNote,
-        lowVramNote,
-      ].filter(Boolean).join(" ");
-      if (hardwareSetup.open) {
-        hardwareSetup.close();
-        $("btn-settings").click();
-        selectSettingsTab($("settings-tab-weights"));
-      }
-    } catch (error) {
-      hardwareSummary.textContent = error.message;
-    } finally {
-      if (button) button.disabled = false;
-    }
-  });
-
-  async function offerHardwareSetup() {
-    if (localStorage.getItem("h3.hardwareSetupSeen") || localStorage.getItem(PRODUCTION_LS_KEY)) return;
-    const response = await fetch("/api/production");
-    if (!response.ok || (await response.json()).saved || localStorage.getItem("h3.hardwareSetupSeen")) return;
-    $("hardware-onboarding-fields").append(hardwareForm);
-    hardwareSetup.showModal();
-  }
-  void offerHardwareSetup().catch(() => {});
-  void syncHardwareModel().catch(() => {});
-  void loadH3Models();
   $("btn-settings")?.addEventListener("click", () => {
-    setDirectorLlmOpen(false);
+    window.h3HideProjectsHub?.();
+    setDirectorOpen(false);
     $("view-gallery")?.classList.add("hidden");
     $("view-support")?.classList.add("hidden");
     $("view-settings")?.classList.remove("hidden");
@@ -13003,7 +11246,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
   const SUPPORT_REPO = "https://github.com/erdinoral/minimax-h3-studio";
   $("btn-support")?.addEventListener("click", () => {
-    setDirectorLlmOpen(false);
+    window.h3HideProjectsHub?.();
+    setDirectorOpen(false);
     $("view-gallery")?.classList.add("hidden");
     $("view-settings")?.classList.add("hidden");
     $("view-support")?.classList.remove("hidden");
@@ -13046,8 +11290,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   })();
 
   function setDonorRoll(names, update = null) {
-    const bar = $("donor-ticker");
-    const track = $("donor-ticker-track");
     const list = $("support-donors-list");
     const empty = $("support-donors-empty");
     const clean = [];
@@ -13059,18 +11301,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       seen.add(key);
       clean.push(name);
     }
-    const notice = update?.update_available
-      ? (window.h3Lang?.() === "tr"
-        ? (update.label_tr || "Güncelleme var")
-        : (update.label_en || "Update available"))
-      : "";
+    const notice = update?.update_available ? (update.label_en || "Update available") : "";
     const scrollNames = notice ? [...clean, notice] : clean;
     document.dispatchEvent(new CustomEvent("h3-donors", { detail: { names: clean, update } }));
     if (!scrollNames.length) {
-      document.body.classList.remove("has-donors");
-      bar?.classList.add("hidden");
-      if (bar) bar.hidden = true;
-      if (track) track.innerHTML = "";
       if (list) {
         list.textContent = "";
         list.classList.add("hidden");
@@ -13079,16 +11313,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       empty?.classList.remove("hidden");
       return;
     }
-    if (bar) {
-      bar.classList.remove("hidden");
-      bar.hidden = false;
-    }
-    document.body.classList.add("has-donors");
-    const chips = scrollNames.map((n) => {
-      const isUpdate = notice && n === notice;
-      return `<span${isUpdate ? ' class="donor-update-notice"' : ""}>${htmlEsc(n)}</span>`;
-    }).join("");
-    if (track) track.innerHTML = chips + chips;
     if (list) {
       list.textContent = clean.join(" · ");
       list.classList.remove("hidden");
@@ -13129,8 +11353,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     setDonorRoll(["Diamond204a", "Corey", "Jürgen", ...names], update);
   }
 
-  $("btn-donor-ticker")?.addEventListener("click", () => $("btn-support")?.click());
-  $("btn-donor-join")?.addEventListener("click", () => $("btn-support")?.click());
   void loadDonorRoll();
 
   // Director tabs: per-session chat state and tab UI
@@ -13187,42 +11409,64 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (!wrap) return;
     wrap.innerHTML = "";
     state.directorSessions.forEach((s, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "dir-tab";
-      if (state.directorSessionId === s.id) btn.classList.add("on");
+      const savedTitle = String(s.title || "").trim();
+      const genericTitle = /^(?:sohbet|chat)(?:\s+\d+)?$/i.test(savedTitle);
+      const title = !savedTitle || genericTitle ? tf("dir.session", { n: i + 1 }) : savedTitle;
+      const group = document.createElement("div");
+      group.className = "dir-tab";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", title);
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "dir-tab-select";
+      const active = state.directorSessionId === s.id;
+      select.setAttribute("aria-pressed", String(active));
+      if (active) group.classList.add("on");
       const label = document.createElement("span");
-      label.textContent = s.title || `Sohbet ${i + 1}`;
-      btn.appendChild(label);
+      label.textContent = title;
+      select.appendChild(label);
+      select.onclick = () => switchDirectorTab(s.id);
       const close = document.createElement("button");
       close.type = "button";
       close.className = "dir-tab-close";
       close.textContent = "✕";
-      close.title = "Sekmeyi kapat";
+      close.setAttribute("aria-label", `Close ${title}`);
+      close.title = `Close ${title}`;
       close.onclick = (e) => {
         e.stopPropagation();
         void closeDirectorTab(s.id);
       };
-      btn.onclick = () => switchDirectorTab(s.id);
-      btn.appendChild(close);
-      wrap.appendChild(btn);
+      group.append(select, close);
+      wrap.appendChild(group);
     });
   }
 
   function renderDirectorMessages(messages) {
     const log = $("director-log");
     if (!log) return;
+    const panelWasOpen = !!$("director-shot-panel")?.open;
     log.innerHTML = "";
     const arr = Array.isArray(messages) ? messages : [];
     const session = findSession(state.directorSessionId);
     if (session) session.messages = arr.slice();
     arr.forEach((m) => {
+      if (m.role === "system") return;
       const role = m.role === "user" ? "user" : "assistant";
       const text = (m.content == null ? "" : String(m.content)).trimEnd();
       if (!text && role === "assistant") return;
       log.appendChild(createDirectorMessage(role, text));
     });
+    const brief = session?.brief || state.directorBrief;
+    if (brief) renderDirectorShotPanel(brief, { open: panelWasOpen });
+    else $("director-shot-panel")?.remove();
     log.scrollTop = log.scrollHeight;
+  }
+
+  async function deleteDirectorSession(sid) {
+    const response = await fetch(`/api/director/session/${encodeURIComponent(sid)}`, { method: "DELETE" });
+    if (response.ok || response.status === 404) return;
+    const data = await response.json().catch(() => ({}));
+    throw new Error(errDetail(data));
   }
 
   async function newDirectorSession() {
@@ -13231,7 +11475,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       return;
     }
     try {
-      const r = await fetch("/api/director/session?lang=" + encodeURIComponent(uiLang()), { method: "POST" });
+      const r = await fetch("/api/director/session?lang=" + encodeURIComponent(UI_LANG), { method: "POST" });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errDetail(data));
       const sid = directorSessionIdFrom(data);
@@ -13282,9 +11526,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const idx = state.directorSessions.findIndex((s) => s.id === sid);
     if (idx === -1) return;
     try {
-      await fetch(`/api/director/session/${sid}`, { method: "DELETE" });
-    } catch {
-      /* local close even if server miss */
+      await deleteDirectorSession(sid);
+    } catch (e) {
+      toast(String(e.message || e));
+      return;
     }
     const wasActive = state.directorSessionId === sid;
     state.directorSessions.splice(idx, 1);
@@ -13306,11 +11551,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       tToast("toast.directorBusyReset");
       return;
     }
-    if (
-      !confirm(
-        tt("ui.resetChat")
-      )
-    ) {
+    if (!await tConfirm("ui.resetChat")) {
       return;
     }
     const oldSid = state.directorSessionId;
@@ -13319,11 +11560,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       `Sohbet ${state.directorSessionCounter + 1}`;
     try {
       if (oldSid) {
-        await fetch(`/api/director/session/${oldSid}`, { method: "DELETE" }).catch(() => {});
+        await deleteDirectorSession(oldSid);
         const idx = state.directorSessions.findIndex((s) => s.id === oldSid);
         if (idx !== -1) state.directorSessions.splice(idx, 1);
       }
-      const r = await fetch("/api/director/session?lang=" + encodeURIComponent(uiLang()), { method: "POST" });
+      const r = await fetch("/api/director/session?lang=" + encodeURIComponent(UI_LANG), { method: "POST" });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(errDetail(data));
       const sid = directorSessionIdFrom(data);
@@ -13394,13 +11635,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     ensureCinema();
     syncProjectChips();
     refreshModeHints();
-    updateProjectAudioHint();
+    updateProjectPromptContext();
     fillLoraSelect();
     fillLoraShop();
     updateLoraHint();
     renderJobs();
     renderQueueSaves();
-    renderQueue();
     if (state.directorBrief?.shots?.length) {
       renderDirectorShotPanel(state.directorBrief, { open: !!$("director-shot-panel")?.open });
     }
@@ -13408,7 +11648,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       setDirectorReadyUi(true, state.directorBrief?.shots?.length || 0);
     }
     if (state.musicMeta) updateMusicMetaUi();
-    void refreshPromptRewriterStatus();
     if ($("gallery-grid")) void renderGallery();
     if (typeof syncLlmSettingsUi === "function") {
       const prov = _selectedLlmProvider();
@@ -13451,246 +11690,36 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   // Startup / refresh resets the player state without touching the Comfy queue
   clearPlayer({ quiet: true });
   setDirectorOpen(false);
-  syncDirectorDockHeight();
-  renderQueue();
   syncProjectChips();
-  refreshHealth();
-  pollSystem();
   refreshJobs();
   void loadDirectorSessions().then(() => refreshDirectorStatus());
   // LoRAs are independent from optional Studio settings. Do not make their
   // picker wait for that request: a missing/older settings endpoint used to
   // leave the otherwise healthy local LoRA list permanently blank.
-  void loadStudioSettings();
+  // The advanced content toggle is no longer exposed; clean up legacy state
+  // using the safe disabled default without requesting a removed API route.
+  normalizeLegacyAdultState();
   void loadLoras();
   setTimeout(() => void loadLoras(), 1200);
-  syncDirectorDockHeight();
-  window.addEventListener("resize", syncDirectorDockHeight);
-  setInterval(syncDirectorDockHeight, 2000);
-  setInterval(refreshHealth, 5000);
-  setInterval(pollSystem, 2000);
   setInterval(refreshJobs, 2000);
   setInterval(refreshDirectorStatus, 10000);
 
-  // Persistent project switcher. Creative work is scoped to an explicit project;
-  // the rest of the workspaces can adopt state.projectId incrementally.
+  // Keep a valid generation project selected for render history metadata.
   const PROJECT_KEY = "h3.activeProject";
-  let projectMenuOpen = false;
-  const projectMenu = $("project-menu");
-  const projectList = $("project-list");
-  const projectName = $("active-project-name");
-  const projectRequest = async (url, options) => {
-    const response = await fetch(url, options);
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Could not access projects");
-    return data;
-  };
-  const renderProjectList = (projects) => {
-    const active = localStorage.getItem(PROJECT_KEY) || "";
-    projectList.innerHTML = "";
-    if (!projects.length) {
-      projectList.innerHTML = '<span class="muted">No projects yet.</span>';
-      return;
-    }
-    projects.forEach((project) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `project-item${project.id === active ? " active" : ""}`;
-      button.setAttribute("role", "menuitem");
-      button.innerHTML = `<span>${escapeHtml(project.name)}</span><small>${project.status === "active" ? "Active" : "Archived"}</small>`;
-      button.addEventListener("click", () => {
-        localStorage.setItem(PROJECT_KEY, project.id);
-        projectName.textContent = project.name;
-        projectMenu.classList.add("hidden");
-        projectMenuOpen = false;
-        $("btn-projects")?.setAttribute("aria-expanded", "false");
-        renderProjectList(projects);
-        document.dispatchEvent(new CustomEvent("h3-project-changed", { detail: project }));
-      });
-      projectList.appendChild(button);
-    });
-  };
   const refreshProjects = async () => {
     try {
-      const data = await projectRequest("/api/projects");
+      const response = await fetch("/api/projects");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Could not access generation projects");
       const active = localStorage.getItem(PROJECT_KEY);
       const current = data.projects.find((p) => p.id === active) || data.projects[0];
       if (current) {
         localStorage.setItem(PROJECT_KEY, current.id);
-        projectName.textContent = current.name;
       }
-      renderProjectList(data.projects);
     } catch (error) {
-      projectList.innerHTML = `<span class="muted">${escapeHtml(error.message)}</span>`;
+      console.warn("Could not refresh generation projects", error);
     }
   };
-  let focusProjectId = "";
-  let focusScene = null;
-  let focusTake = null;
-  let focusCompareTakes = [];
-  const refreshFocusTakes = async (projectId, sceneId) => {
-    const data = await projectRequest(`/api/projects/${encodeURIComponent(projectId)}/scenes/${encodeURIComponent(sceneId)}/takes`);
-    renderFocusTakes(data.takes);
-    return data.takes;
-  };
-  const openFocusScene = async (projectId, scene) => {
-    focusProjectId = projectId; focusScene = scene;
-    focusTake = null;
-    focusCompareTakes = [];
-    ["btn-focus-use", "btn-focus-regenerate", "btn-focus-continue", "btn-focus-compare"].forEach((id) => { if ($(id)) $(id).disabled = true; });
-    localStorage.setItem("h3.activeScene", scene.id);
-    $("focus-scene-title").textContent = scene.title;
-    $("focus-prompt").value = scene.prompt || "";
-    $("focus-compare").classList.add("hidden");
-    $("focus-video").hidden = true;
-    $("focus-video").removeAttribute("src");
-    $("focus-empty").hidden = false;
-    $("focus-empty").innerHTML = "Scene preview<br><small>Create a take to see the result here.</small>";
-    $("creative-focus").classList.remove("hidden");
-    $("project-menu").classList.add("hidden");
-    try {
-      await refreshFocusTakes(projectId, scene.id);
-    } catch (error) { $("focus-takes").textContent = error.message; }
-  };
-  const renderFocusTakes = (takes) => {
-    const list = $("focus-takes");
-    list.innerHTML = "";
-    if (!takes.length) { list.textContent = "No takes created."; return; }
-    takes.forEach((take) => {
-      const item = document.createElement("div");
-      item.className = "focus-take-item";
-      item.innerHTML = `<span>Take v${take.version}</span><small>${escapeHtml(take.status)}</small>`;
-      item.addEventListener("click", (event) => {
-        focusTake = take;
-        if (event.ctrlKey || event.metaKey) {
-          focusCompareTakes = focusCompareTakes.some((row) => row.id === take.id)
-            ? focusCompareTakes.filter((row) => row.id !== take.id)
-            : [...focusCompareTakes, take].slice(-2);
-        } else focusCompareTakes = [take];
-        ["btn-focus-use", "btn-focus-regenerate", "btn-focus-continue"].forEach((id) => { if ($(id)) $(id).disabled = false; });
-        $("btn-focus-compare").disabled = focusCompareTakes.length !== 2;
-        list.querySelectorAll(".focus-take-item").forEach((row) => row.classList.toggle("selected", focusCompareTakes.some((row) => row.id === take.id)));
-        $("focus-compare").classList.add("hidden");
-        const video = $("focus-video");
-        if (take.job_id && take.status === "done") {
-          video.src = `/api/clips/${encodeURIComponent(take.job_id)}/video`;
-          video.hidden = false; $("focus-empty").hidden = true; video.load();
-        } else {
-          video.removeAttribute("src"); video.hidden = true; $("focus-empty").hidden = false;
-          $("focus-empty").innerHTML = `Take v${take.version}: ${escapeHtml(take.status)}<br><small>The preview will be available when generation finishes.</small>`;
-        }
-      });
-      list.appendChild(item);
-    });
-  };
-  $("btn-focus-close")?.addEventListener("click", () => $("creative-focus").classList.add("hidden"));
-  $("btn-focus-save")?.addEventListener("click", async () => {
-    if (!focusScene) return;
-    try {
-      await projectRequest(`/api/projects/${encodeURIComponent(focusProjectId)}/scenes/${encodeURIComponent(focusScene.id)}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: $("focus-prompt").value })
-      });
-      focusScene.prompt = $("focus-prompt").value; toast("Scene saved");
-    } catch (error) { toast(error.message); }
-  });
-  $("btn-focus-generate")?.addEventListener("click", async () => {
-    if (!focusScene) return;
-    try {
-      await projectRequest(`/api/projects/${encodeURIComponent(focusProjectId)}/scenes/${encodeURIComponent(focusScene.id)}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: $("focus-prompt").value })
-      });
-      $("prompt").value = $("focus-prompt").value;
-      localStorage.setItem("h3.activeProject", focusProjectId);
-      localStorage.setItem("h3.activeScene", focusScene.id);
-      $("creative-focus").classList.add("hidden");
-      $("btn-generate")?.click();
-      window.setTimeout(() => { void refreshFocusTakes(focusProjectId, focusScene.id).catch(() => {}); }, 1500);
-    } catch (error) { toast(error.message); }
-  });
-  const runFocusAction = async (mode) => {
-    if (!focusScene || !focusTake) return;
-    if (mode === "use") {
-      localStorage.setItem("h3.selectedTake", focusTake.id);
-      toast(`Take v${focusTake.version} selecionado`);
-      return;
-    }
-    $("prompt").value = $("focus-prompt").value;
-    localStorage.setItem("h3.activeProject", focusProjectId);
-    localStorage.setItem("h3.activeScene", focusScene.id);
-    if (mode === "continue" && focusTake.job_id) {
-      $("creative-focus").classList.add("hidden");
-      await setContinueMode(focusTake.job_id, { silent: true });
-      $("btn-generate")?.click();
-      return;
-    }
-    state.continueFrom = null;
-    $("creative-focus").classList.add("hidden");
-    $("btn-generate")?.click();
-  };
-  $("btn-focus-use")?.addEventListener("click", () => void runFocusAction("use"));
-  $("btn-focus-regenerate")?.addEventListener("click", () => void runFocusAction("regenerate"));
-  $("btn-focus-continue")?.addEventListener("click", () => void runFocusAction("continue"));
-  $("btn-focus-compare")?.addEventListener("click", () => {
-    if (focusCompareTakes.length !== 2) return;
-    const [a, b] = focusCompareTakes;
-    if (a.status !== "done" || b.status !== "done" || !a.job_id || !b.job_id) return toast("Both takes must be complete.");
-    $("focus-video").hidden = true; $("focus-empty").hidden = true;
-    $("focus-compare").classList.remove("hidden");
-    $("focus-video-a").src = `/api/clips/${encodeURIComponent(a.job_id)}/video`;
-    $("focus-video-b").src = `/api/clips/${encodeURIComponent(b.job_id)}/video`;
-  });
-  function closeProjectMenu() {
-    if (!projectMenuOpen) return;
-    projectMenuOpen = false;
-    projectMenu.classList.add("hidden");
-    $("btn-projects").setAttribute("aria-expanded", "false");
-  }
-  document.addEventListener("pointerdown", e => {
-    if (!e.target.closest("#project-menu, #btn-projects")) closeProjectMenu();
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && projectMenuOpen) {
-      closeProjectMenu();
-      $("btn-projects").focus();
-    }
-  });
-  $("btn-projects")?.addEventListener("click", () => {
-    projectMenuOpen = !projectMenuOpen;
-    projectMenu.classList.toggle("hidden", !projectMenuOpen);
-    $("btn-projects")?.setAttribute("aria-expanded", projectMenuOpen ? "true" : "false");
-    if (projectMenuOpen) void refreshProjects();
-  });
-  $("btn-project-new")?.addEventListener("click", async () => {
-    const name = window.prompt("Project name:");
-    if (!name?.trim()) return;
-    try {
-      const project = await projectRequest("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim() }) });
-      localStorage.setItem(PROJECT_KEY, project.id);
-      projectName.textContent = project.name;
-      document.dispatchEvent(new CustomEvent("h3-project-changed", { detail: project }));
-      await refreshProjects();
-    } catch (error) { toast(error.message); }
-  });
-  document.addEventListener("click", (ev) => {
-    const arrow = ev.target && ev.target.closest ? ev.target.closest(".cinema-chapter-arrow") : null;
-    if (arrow) {
-      const details = arrow.closest("details.cinema-chapter");
-      if (details) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        details.open = !details.open;
-        setCinemaChapterOpen(details.dataset.chapter, details.open);
-      }
-      return;
-    }
-    const sum = ev.target && ev.target.closest ? ev.target.closest("summary.cinema-chapter-sum") : null;
-    if (!sum) return;
-    if (ev.target.closest && ev.target.closest("button")) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-  }, true);
   void refreshProjects();
-  setStudioWorkspace("director");
+  // page-ui.js chooses Projects or restores the last project after startup.
 })();

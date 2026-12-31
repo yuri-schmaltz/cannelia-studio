@@ -17,31 +17,30 @@
       } catch (e) {}
     })();
   </script>
-  <script src="/static/agent-token.js?v=1"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio90" />
-  <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema112" />
+  <script src="/static/agent-token.js?v=2"></script>
+  <link rel="stylesheet" href="/static/app.css?v=studio155" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio87" />
+  <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
+  <link rel="stylesheet" href="/static/ace-step-panel.css?v=6">
+  <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/director-tools.css?v=1" />
+  <link rel="stylesheet" href="/static/director-tools.css?v=3" />
   <link rel="stylesheet" href="/static/storyboard-grid.css?v=1" />
-  <link rel="stylesheet" href="/static/music-video.css?v=mv-full2" />
   <link rel="stylesheet" href="/static/prompt-library.css?v=4" />
-  <link rel="stylesheet" href="/static/autotune.css?v=3" />
+  <link rel="stylesheet" href="/static/autotune.css?v=4" />
 </head>
 <body>
   <header class="topbar">
     <nav class="workspace-switch" id="workspace-switch" aria-label="Workspace" data-i18n-aria-label="ui.workspace-switch.aria-label">
-      <div class="workspace-tabs" role="tablist">
-      <button type="button" class="chip chip-director on" data-ws="director" id="ws-director" role="tab" aria-selected="true">Director</button>
-      <button type="button" class="chip" data-ws="music" id="ws-music" role="tab" aria-selected="false" aria-controls="view-music-video">Music Video</button>
-      </div>
-      <button type="button" class="chip project-switcher" aria-controls="project-menu" id="btn-projects" aria-haspopup="true" aria-expanded="false">
+      <button type="button" class="chip project-switcher" aria-controls="view-projects" id="btn-projects" aria-expanded="false">
         <span id="active-project-name">Project</span>
       </button>
+      <button type="button" class="chip chip-director on" data-ws="director" id="ws-director" aria-current="page">Director</button>
       <button type="button" id="btn-gallery" class="chip" aria-controls="view-gallery" title="Generated videos">Gallery</button>
     </nav>
     <nav class="menu">
-      <button type="button" id="btn-project-setup-toggle" class="menu-btn" onclick="var d=document.querySelector('#view-cinema .project-setup-card'); if(d){d.open=!d.open; this.setAttribute('aria-expanded', String(d.open));}" aria-expanded="false">Project settings</button>
+      <button type="button" id="btn-project-setup-toggle" class="menu-btn" aria-controls="project-setup-panel" aria-expanded="false">Project settings</button>
       <button type="button" id="btn-settings" class="menu-btn icon-only-btn" aria-label="Settings" title="Settings">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
@@ -50,34 +49,12 @@
       </button>
       <span class="comfy-pill" id="comfy-pill" title="Comfy backend — it stops together with the Studio" data-i18n-title="ui.comfy-pill.title">Comfy …</span>
     </nav>
-    <div class="project-menu hidden" id="project-menu" role="menu" aria-label="Projetos">
-      <div class="project-menu-head"><strong>Projetos</strong><button type="button" class="btn-ghost" id="btn-project-new">Novo projeto</button></div>
-      <div id="project-list" class="project-list"><span class="muted">Carregando…</span></div>
-    </div>
-    <section class="creative-focus hidden" id="creative-focus" aria-label="Workspace criativo">
-      <div class="creative-focus-head"><div><span class="eyebrow">FOCO</span><h2 id="focus-scene-title">Cena</h2></div><button type="button" class="btn-ghost" id="btn-focus-close">Fechar</button></div>
-      <div class="creative-focus-grid">
-        <div class="focus-preview"><video id="focus-video" controls playsinline hidden></video><div class="focus-compare hidden" id="focus-compare"><video id="focus-video-a" controls playsinline></video><video id="focus-video-b" controls playsinline></video></div><div class="focus-empty" id="focus-empty">Scene preview<br><small>Generate a take to view the result here.</small></div></div>
-        <div class="focus-editor"><label for="focus-prompt">Scene prompt</label><textarea id="focus-prompt" rows="10" placeholder="Describe action, camera, atmosphere, style, and sound..."></textarea><div class="focus-actions"><button type="button" class="btn-ghost" id="btn-focus-save">Save scene</button><button type="button" class="cta" id="btn-focus-generate">Create take</button></div><div class="focus-actions focus-take-actions"><button type="button" class="btn-ghost" id="btn-focus-use" disabled>Use take</button><button type="button" class="btn-ghost" id="btn-focus-regenerate" disabled>Regenerate</button><button type="button" class="btn-ghost" id="btn-focus-continue" disabled>Continue</button><button type="button" class="btn-ghost" id="btn-focus-compare" disabled>Compare</button></div><div id="focus-takes" class="focus-takes"></div></div>
-      </div>
-    </section>
+
   </header>
 
   <main class="workspace" id="view-studio">
-    <!-- grid: scene | player | ayar / prompt | prod | ayar -->
+    <!-- Main workspace: scene controls, prompt, media tabs, and utility rail. -->
     <section class="zone zone-scene panel scene">
-
-        <div id="panel-workspace-director" class="panel-workspace-director hidden">
-          <p class="director-landing-kicker" id="director-landing-kicker">Film workspace</p>
-          <h3 id="director-landing-title">Director · Cinema Studio</h3>
-          <p class="muted mode-hint" id="director-landing-hint">Two paths: Continuum (about one minute per take) or face lock with character and location cards.</p>
-          <ol class="director-landing-steps" id="director-landing-steps">
-            <li id="director-landing-step1">Choose Continuum or Character/location mode</li>
-            <li id="director-landing-step2">Turn your story into scenes with the AI Director</li>
-            <li id="director-landing-step3">Queue the film</li>
-          </ol>
-          <button type="button" class="cta" id="btn-open-cinema-landing">Open Cinema Studio</button>
-        </div>
 
         <button type="button" class="adv-toggle" id="btn-adv-open" aria-controls="adv-drawer" aria-expanded="false">
           <span class="adv-toggle-label" data-i18n="adv.open">Advanced</span>
@@ -85,6 +62,13 @@
         </button>
     </section>
 
+    <div class="zone zone-media-hub" id="media-hub">
+      <div class="media-upper-panel">
+      <nav class="media-tabs" role="tablist" aria-orientation="horizontal" aria-label="Media panel">
+        <button type="button" class="media-tab" id="media-tab-queue" role="tab" aria-selected="false" aria-controls="media-panel-queue" tabindex="-1">Queue</button>
+        <button type="button" class="media-tab" id="media-tab-player" role="tab" aria-selected="true" aria-controls="media-panel-player" tabindex="0">Video player</button>
+      </nav>
+      <div class="media-panel" id="media-panel-player" role="tabpanel" aria-labelledby="media-tab-player">
     <section class="zone zone-player panel player">
       <div class="player-stage" id="player-stage">
         <button type="button" class="player-nav player-nav-next hidden" id="btn-player-next" title="Next video" aria-label="Next video" data-i18n-title="ui.btn-player-next.title" data-i18n-aria-label="ui.btn-player-next.aria-label">‹</button>
@@ -105,11 +89,73 @@
         <button type="button" class="btn-secondary" id="btn-video-upscale" data-i18n="upscale.open" disabled>Upscale</button>
       </div>
     </section>
+      </div>
+      <div class="media-panel" id="media-panel-queue" role="tabpanel" aria-labelledby="media-tab-queue" hidden>
+    <section class="zone zone-prod panel drawer-production">
+      <div class="production-heading">
+        <h2 data-i18n="prod.list">Production list</h2>
+      </div>
+      <div class="prod-strip" id="prod-strip">
+        <strong class="prod-strip-title" data-i18n="prod.stripTitle">Queue</strong>
+        <span class="prod-strip-count" id="prod-strip-count">0</span>
+        <span class="progress prod-strip-progress" id="prod-strip-progress" hidden><i id="prod-strip-fill"></i></span>
+        <span class="prod-strip-state muted" id="prod-strip-state"></span>
+        <span class="grow"></span>
+        <button type="button" class="btn-ghost" id="btn-queue-save" data-i18n="queue.save" data-i18n-title="queue.save.title" title="Save queued jobs in order and clear the queue">Save queue</button>
+        <button type="button" class="btn-ghost prod-strip-toggle" id="btn-prod-toggle" aria-expanded="false" aria-controls="prod-body" data-i18n="prod.expand">Expand</button>
+      </div>
+      <div class="drawer-body drawer-body-production" id="prod-body">
+        <div class="chips prod-lane-tabs" id="prod-lane-tabs" role="tablist" aria-orientation="horizontal" aria-label="Production lane" data-i18n-aria-label="ui.prod-lane-tabs.aria-label">
+          <button type="button" class="chip" data-lane="scene" id="prod-lane-scene" role="tab" aria-selected="false" aria-controls="prod-lane-panel" tabindex="-1" data-i18n="prod.laneScene">Scene</button>
+          <button type="button" class="chip on" data-lane="director" id="prod-lane-director" role="tab" aria-selected="true" aria-controls="prod-lane-panel" tabindex="0" data-i18n="prod.laneDirector">Director</button>
+        </div>
+        <div class="job-queue" id="prod-lane-panel" role="tabpanel" aria-labelledby="prod-lane-director" tabindex="0">
+          <div class="job-queue-head">Queue</div>
+          <ul id="job-list" class="job-list"></ul>
+        </div>
+        <div class="batch-add-row queue-toolbar">
+          <button type="button" class="btn-ghost" id="btn-clear-errors">Clear failed</button>
+          <button type="button" class="btn-ghost" id="btn-open-logs" data-i18n="prod.logs" data-i18n-title="prod.logsTitle">Error logs</button>
+          <button type="button" class="btn-ghost" id="btn-cancel-queue" title="Cancel the running job and queued jobs" data-i18n="ui.btn-cancel-queue" data-i18n-title="ui.btn-cancel-queue.title">Cancel queue</button>
+          <button type="button" class="btn-ghost" id="btn-clear-finished">Clear history</button>
+          <button type="button" class="btn-ghost" id="btn-cinema-redo-failed" data-i18n="cinema.redoFailed" data-i18n-title="cinema.redoFailedTitle" title="Queue failed or cancelled shots from this film again with the same settings">Redo failed shots</button>
+          <button type="button" class="btn-secondary" id="btn-produce-selected" title="Render only the selected shots or chapters">Produce selected</button>
+          <button type="button" class="cta" id="btn-cinema-produce" data-i18n="cinema.produceAll" disabled>Produce all</button>
+        </div>
+        <div class="prod-info" id="prod-info">
+          <div class="prod-main">
+            <div class="prod-top">
+              <div id="prod-text">Ready</div>
+              <button type="button" class="btn-ghost hidden" id="btn-render-pause" data-i18n="render.pause">Pause render</button>
+              <button type="button" class="btn-ghost hidden" id="btn-stop" data-i18n="job.stop">Stop</button>
+              <button type="button" class="btn-ghost hidden" id="btn-queue-pause" data-i18n="queue.pauseAfter">Pause after current render</button>
+            </div>
+            <div class="progress-box hidden" id="progress-wrap">
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+                <span id="progress-pct">0%</span>
+              </div>
+              <div class="muted" id="progress-label"></div>
+            </div>
+          </div>
+        </div>
+        <details class="queue-saves hidden" id="queue-saves">
+          <summary id="queue-saves-title">Saved queues</summary>
+          <ul id="queue-save-list" class="job-list queue-save-list"></ul>
+        </details>
+      </div>
+    </section>
+      </div>
+      </div>
+      <div class="media-panel media-music-panel" id="media-panel-music" role="region" aria-label="Music controls">
+        <div id="ace-step-panel-host"></div>
+      </div>
+    </div>
 
     <section class="zone zone-prompt panel prompt">
-      <h2>Prompt</h2>
+      <h2 id="prompt-heading">Prompt</h2>
       <div class="h3-workflow-card" id="video-workflow-controls"></div>
-      <textarea id="prompt" rows="3" placeholder="Describe the scene, camera, dialogue, and sound… (Ctrl+Enter to queue)"></textarea>
+      <textarea id="prompt" rows="3" aria-labelledby="prompt-heading" placeholder="Describe the scene, camera, dialogue, and sound… (Ctrl+Enter to queue)"></textarea>
       <div class="gen-actions">
         <button type="button" class="btn-ghost" id="btn-prompt-rewrite" title="Rewrite the prompt with the LLM without generating" data-i18n-title="ui.btn-prompt-rewrite.title">Rewrite</button>
         <button type="button" class="cta" id="btn-generate">Generate</button>
@@ -157,9 +203,10 @@
           </div>
           <div class="lora-check-list" id="lora-check-list" aria-label="LoRA selection" data-i18n-aria-label="ui.lora-check-list.aria-label"></div>
           <div class="row-btns">
-            <button type="button" class="btn-secondary" id="btn-lora-apply">Uygula</button>
+            <button type="button" class="btn-secondary" id="btn-lora-apply">Apply</button>
             <button type="button" class="btn-ghost" id="btn-lora-refresh" data-i18n="ayar.loraRefresh">Refresh</button>
-            <button type="button" class="btn-ghost" data-lora-guide="lora-select">LoRA rehberi</button>
+            <button type="button" class="btn-ghost" data-lora-guide="lora-select">LoRA guide</button>
+            <button type="button" class="btn-ghost" data-lora-notes="lora-select">Usage notes</button>
           </div>
           <p class="muted mode-hint" id="lora-hint">Download LoRA files from Settings in the upper-right corner. Select one here and click Apply.</p>
         </div>
@@ -178,8 +225,8 @@
           <label><span id="ayar-steps-label">Steps</span> <input type="number" id="steps" value="20" min="1" max="50" /></label>
           <label id="ayar-speed-label">Speed</label>
           <div class="chips wrap" id="speed-chips" role="group" aria-label="Speed" data-i18n-aria-label="ui.speed-chips.aria-label">
-            <button type="button" class="chip" id="btn-fast-preset" data-speed="draft" title="5 s · 480p · 6 steps · Pika Flex · all accelerations" data-i18n-title="ui.btn-fast-preset.title">Taslak</button>
-            <button type="button" class="chip" id="btn-speed-quick" data-speed="quick" title="5 s · 736p · 6 steps · Pika Flex · all accelerations" data-i18n-title="ui.btn-speed-quick.title">Orta</button>
+            <button type="button" class="chip" id="btn-fast-preset" data-speed="draft" title="5 s · 480p · 6 steps · Pika Flex · all accelerations" data-i18n-title="ui.btn-fast-preset.title">Draft</button>
+            <button type="button" class="chip" id="btn-speed-quick" data-speed="quick" title="5 s · 736p · 6 steps · Pika Flex · all accelerations" data-i18n-title="ui.btn-speed-quick.title">Medium</button>
             <button type="button" class="chip" id="btn-speed-quality" data-speed="quality" data-i18n="ayar.qualityPreset" title="1088p · 18 steps · no LoRA · all accelerations" data-i18n-title="ui.btn-speed-quality.title">Quality</button>
           </div>
         </div>
@@ -216,64 +263,13 @@
       </div>
     </div>
 
-    <section class="zone zone-prod panel drawer-production">
-      <div class="production-heading">
-        <h2 data-i18n="prod.list">Production list</h2>
-      </div>
-      <div class="prod-strip" id="prod-strip">
-        <strong class="prod-strip-title" data-i18n="prod.stripTitle">Queue</strong>
-        <span class="prod-strip-count" id="prod-strip-count">0</span>
-        <span class="progress prod-strip-progress" id="prod-strip-progress" hidden><i id="prod-strip-fill"></i></span>
-        <span class="prod-strip-state muted" id="prod-strip-state"></span>
-        <span class="grow"></span>
-        <button type="button" class="btn-ghost" id="btn-queue-save" data-i18n="queue.save" data-i18n-title="queue.save.title" title="Save queued jobs in order and clear the queue">Save queue</button>
-        <button type="button" class="btn-ghost prod-strip-toggle" id="btn-prod-toggle" aria-expanded="false" aria-controls="prod-body" data-i18n="prod.expand">Expand</button>
-      </div>
-      <div class="drawer-body drawer-body-production" id="prod-body">
-        <div class="chips prod-lane-tabs" id="prod-lane-tabs" role="tablist" aria-label="Production lane" data-i18n-aria-label="ui.prod-lane-tabs.aria-label">
-          <button type="button" class="chip" data-lane="director" id="prod-lane-director">Director</button>
-        </div>
-        <div class="job-queue">
-          <div class="job-queue-head">Kuyruk</div>
-          <ul id="job-list" class="job-list"></ul>
-        </div>
-        <div class="batch-add-row queue-toolbar">
-          <button type="button" class="btn-ghost" id="btn-clear-errors">Clear failed</button>
-          <button type="button" class="btn-ghost" id="btn-cancel-queue" title="Cancel the running job and queued jobs" data-i18n="ui.btn-cancel-queue" data-i18n-title="ui.btn-cancel-queue.title">Cancel queue</button>
-          <button type="button" class="btn-ghost" id="btn-clear-finished">Clear history</button>
-          <button type="button" class="btn-ghost" id="btn-cinema-redo-failed" data-i18n="cinema.redoFailed" data-i18n-title="cinema.redoFailedTitle" title="Queue failed or cancelled shots from this film again with the same settings">Redo failed shots</button>
-          <button type="button" class="btn-secondary" id="btn-produce-selected" title="Render only the selected shots or chapters">Produce selected</button>
-          <button type="button" class="cta" id="btn-cinema-produce" data-i18n="cinema.produceAll" disabled>Produce all</button>
-        </div>
-        <div class="prod-info" id="prod-info">
-          <div class="prod-main">
-            <div class="prod-top">
-              <div id="prod-text">Ready</div>
-              <button type="button" class="btn-ghost hidden" id="btn-render-pause" data-i18n="render.pause">Pause render</button>
-              <button type="button" class="btn-ghost hidden" id="btn-stop">Durdur</button>
-              <button type="button" class="btn-ghost hidden" id="btn-queue-pause" data-i18n="queue.pauseAfter">Pause after current render</button>
-            </div>
-            <div class="progress-box hidden" id="progress-wrap">
-              <div class="progress-wrap">
-                <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-                <span id="progress-pct">0%</span>
-              </div>
-              <div class="muted" id="progress-label"></div>
-            </div>
-          </div>
-        </div>
-        <details class="queue-saves hidden" id="queue-saves">
-          <summary id="queue-saves-title">Saved queues</summary>
-          <ul id="queue-save-list" class="job-list queue-save-list"></ul>
-        </details>
-      </div>
-    </section>
+
   </main>
 
   <div class="director-backdrop hidden" id="director-backdrop"></div>
-  <section class="director size-md" id="director-dock" aria-hidden="true">
+  <section class="director size-md" id="director-dock" role="dialog" aria-modal="false" aria-labelledby="director-dock-title" aria-hidden="true">
     <div class="director-head">
-      <h2>H3 Director</h2>
+      <h2 id="director-dock-title">H3 Director</h2>
       <span class="muted director-project" id="director-project">Select project</span>
       <div class="director-tools">
 
@@ -459,17 +455,17 @@
         <span class="muted" id="director-activity-elapsed" aria-hidden="true"></span>
       </div>
       <div class="director-actions" id="director-actions">
-        <label style="display:inline-flex;align-items:center;gap:8px;margin-right:12px;">
+        <label class="director-link-continue">
           <input type="checkbox" id="link-continue" checked />
-          <span id="link-continue-label" style="font-size:12px">Devam zincirine ekle</span>
+          <span id="link-continue-label">Add to continue chain</span>
         </label>
         <button type="button" class="btn-secondary hidden" id="btn-rewrite-brief" title="Edit shot prompts with Rewriter (without generating)">Edit with Rewriter</button>
         <button type="button" class="cta hidden" id="btn-queue-brief" title="Send ready shots to the Comfy queue and start generation">Queue for production</button>
-        <button type="button" class="btn-ghost" id="btn-director-new-session" title="Start a new chat" data-i18n-title="ui.btn-director-new-session.title">Yeni sohbet</button>
+        <button type="button" class="btn-ghost" id="btn-director-new-session" title="Start a new chat" data-i18n-title="ui.btn-director-new-session.title">New chat</button>
         <button type="button" class="btn-ghost" id="btn-director-reset" title="Reset chat and start a new session" data-i18n-title="ui.btn-director-reset.title">Reset</button>
       </div>
       <div class="director-input" id="director-input">
-        <textarea id="director-msg" rows="2" placeholder="Example: a 2:45 music video… (Enter to send · Shift+Enter for a new line)" autocomplete="off"></textarea>
+        <textarea id="director-msg" rows="2" aria-label="Message the AI Director" placeholder="Example: a 2:45 music video… (Enter to send · Shift+Enter for a new line)" autocomplete="off"></textarea>
         <button type="button" class="btn-secondary" id="btn-director-send">Send</button>
       </div>
     </div>
@@ -478,11 +474,11 @@
   <div class="overlay hidden" id="view-clip-prompt">
     <div class="gallery-panel clip-prompt-panel">
       <header>
-        <h2>Videonun prompt’u</h2>
+        <h2>Video prompt</h2>
         <span class="muted gallery-order-hint" id="clip-prompt-meta"></span>
-        <button type="button" class="btn-secondary" id="btn-copy-prompt">Kopyala</button>
+        <button type="button" class="btn-secondary" id="btn-copy-prompt">Copy</button>
         <button type="button" class="btn-secondary" id="btn-save-library-prompt" data-pl="save">Save to library</button>
-        <button type="button" class="btn-secondary" id="btn-use-prompt">Prompt’a al</button>
+        <button type="button" class="btn-secondary" id="btn-use-prompt">Use prompt</button>
           <a class="btn-secondary hidden" id="clip-diagnostics-link" download data-i18n="clip.diagnostics">Diagnostic report</a>
         <button type="button" class="menu-btn" id="btn-clip-prompt-close">Close</button>
       </header>
@@ -537,16 +533,7 @@
       </ul>
     </section>
   </dialog>
-  <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
-    <div class="h3-dialog-form">
-      <h3 id="confirm-delete-title" style="margin:0">Delete project</h3>
-      <p id="confirm-delete-msg" class="muted" style="margin:0;font-size:.86rem;line-height:1.45"></p>
-      <div class="h3-dialog-actions">
-        <button type="button" class="btn-ghost" id="btn-confirm-delete-cancel">Cancel</button>
-        <button type="button" class="btn-danger" id="btn-confirm-delete-ok">Delete</button>
-      </div>
-    </div>
-  </dialog>
+
 
   <dialog id="view-prompt-library" class="panel prompt-library" aria-labelledby="pl-title">
       <header class="prompt-library-header">
@@ -574,16 +561,7 @@
         <div id="pl-cards" class="prompt-library-grid"></div>
       </div>
   </dialog>
-  <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
-    <div class="h3-dialog-form">
-      <h3 id="confirm-delete-title" style="margin:0">Delete project</h3>
-      <p id="confirm-delete-msg" class="muted" style="margin:0;font-size:.86rem;line-height:1.45"></p>
-      <div class="h3-dialog-actions">
-        <button type="button" class="btn-ghost" id="btn-confirm-delete-cancel">Cancel</button>
-        <button type="button" class="btn-danger" id="btn-confirm-delete-ok">Delete</button>
-      </div>
-    </div>
-  </dialog>
+
 
   <dialog id="pl-dialog" class="prompt-library-dialog panel" aria-labelledby="pl-dialog-title">
     <form id="pl-form">
@@ -598,20 +576,11 @@
       </div>
     </form>
   </dialog>
-  <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
-    <div class="h3-dialog-form">
-      <h3 id="confirm-delete-title" style="margin:0">Delete project</h3>
-      <p id="confirm-delete-msg" class="muted" style="margin:0;font-size:.86rem;line-height:1.45"></p>
-      <div class="h3-dialog-actions">
-        <button type="button" class="btn-ghost" id="btn-confirm-delete-cancel">Cancel</button>
-        <button type="button" class="btn-danger" id="btn-confirm-delete-ok">Delete</button>
-      </div>
-    </div>
-  </dialog>
-  <main id="view-music-video" class="workspace music-video hidden" role="tabpanel" aria-labelledby="ws-music">
+
+  <main id="view-music-video" class="workspace music-video hidden" aria-labelledby="music-video-heading">
     <form id="music-video-form">
       <section class="zone zone-scene panel scene">
-        <h2 data-music-text="title">Music Video</h2>
+        <h2 id="music-video-heading" data-music-text="title">Music Video</h2>
         <div class="music-video-preset-panel">
         <label data-music-text="preset">Quality preset</label>
         <div class="chips wrap" id="music-video-presets">
@@ -662,11 +631,11 @@
         <p id="music-video-status" role="status" aria-live="polite"></p>
       </section>
       <section class="zone zone-player panel player">
-        <div class="view-switch" id="music-video-view" role="tablist" data-view="workspace" aria-label="Performance preview">
-          <button type="button" role="tab" class="on" data-music-view="workspace" aria-selected="true" aria-controls="music-video-stage" tabindex="0"><span data-music-text="workspace">Workspace</span></button>
-          <button type="button" role="tab" data-music-view="result" aria-selected="false" aria-controls="music-video-stage" tabindex="-1"><span data-music-text="result">Result</span></button>
+        <div class="view-switch" id="music-video-view" role="tablist" aria-orientation="horizontal" data-view="workspace" aria-label="Performance preview">
+          <button type="button" role="tab" id="music-video-workspace-tab" class="on" data-music-view="workspace" aria-selected="true" aria-controls="music-video-stage" tabindex="0"><span data-music-text="workspace">Workspace</span></button>
+          <button type="button" role="tab" id="music-video-result-tab" data-music-view="result" aria-selected="false" aria-controls="music-video-stage" tabindex="-1"><span data-music-text="result">Result</span></button>
         </div>
-        <div class="player-stage" id="music-video-stage">
+        <div class="player-stage" id="music-video-stage" role="tabpanel" aria-labelledby="music-video-workspace-tab" tabindex="0">
           <span class="player-empty muted" id="music-video-stage-empty">Start by choosing a character image.</span>
           <img id="music-video-character-preview" hidden alt="" />
           <video id="music-video-result" controls playsinline preload="metadata" hidden></video>
@@ -720,10 +689,10 @@
       </section>
       <section class="zone zone-prod panel music-video-timeline">
         <h2 id="music-video-timeline-label" data-music-text="timeline">Workspace and production</h2>
-        <div class="chips music-video-timeline-tabs" role="tablist" aria-label="Song and renders">
-          <button type="button" class="chip on" id="music-video-song-tab" role="tab" aria-selected="true" aria-controls="music-video-song-panel" data-music-text="songTab">Song</button>
-          <button type="button" class="chip" id="music-video-edit-tab" role="tab" aria-selected="false" aria-controls="music-video-edit-panel" data-music-text="editTab">Sequence</button>
-          <button type="button" class="chip" id="music-video-queue-tab" role="tab" aria-selected="false" aria-controls="music-video-queue" data-music-text="productionQueue">Production queue</button>
+        <div class="chips music-video-timeline-tabs" role="tablist" aria-orientation="horizontal" aria-label="Song and renders">
+          <button type="button" class="chip on" id="music-video-song-tab" role="tab" aria-selected="true" aria-controls="music-video-song-panel" tabindex="0" data-music-text="songTab">Song</button>
+          <button type="button" class="chip" id="music-video-edit-tab" role="tab" aria-selected="false" aria-controls="music-video-edit-panel" tabindex="-1" data-music-text="editTab">Sequence</button>
+          <button type="button" class="chip" id="music-video-queue-tab" role="tab" aria-selected="false" aria-controls="music-video-queue" tabindex="-1" data-music-text="productionQueue">Production queue</button>
         </div>
         <div id="music-video-edit-panel" role="tabpanel" aria-labelledby="music-video-edit-tab" hidden>
           <section id="music-video-edit-timeline" class="music-edit-timeline" aria-label="Music video scene timeline"></section>
@@ -751,8 +720,8 @@
         <div class="music-video-playback-row">
           <output id="music-video-clock">0:00.00 / 0:00.00</output>
           <div class="music-video-transport" role="group" aria-label="Song player">
-            <button type="button" id="music-video-play" class="btn-secondary" aria-label="Oynat" title="Oynat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></button>
-            <button type="button" id="music-video-stop" class="btn-secondary" aria-label="Durdur" title="Durdur" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" /></svg></button>
+            <button type="button" id="music-video-play" class="btn-secondary" aria-label="Play" title="Play" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></button>
+            <button type="button" id="music-video-stop" class="btn-secondary" aria-label="Stop" title="Stop" data-i18n-aria-label="job.stop" data-i18n-title="job.stop" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" /></svg></button>
             <button type="button" id="music-video-restart" class="btn-secondary" aria-label="Restart from the beginning" title="Restart from the beginning" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6M4 3v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
           </div>
         </div>
@@ -779,16 +748,20 @@
 
   <div class="overlay cinema-dock hidden" id="view-cinema">
     <div class="gallery-panel cinema-panel is-mode-seamless">
-      <details class="project-setup-card">
+      <details class="project-setup-card" id="project-setup-panel">
       <summary><strong>Project settings</strong>
       </summary>
       <header>
         <div class="cinema-header-left">
-          <span class="setup-caption">Filme</span>
-          <select id="cinema-film-select" title="Film"></select>
+          <label class="setup-caption" for="cinema-film-select">Film</label>
+          <select id="cinema-film-select" title="Film" aria-describedby="cinema-film-select-status"></select>
+          <small id="cinema-film-select-status" class="muted" role="status" aria-live="polite" hidden></small>
           <button type="button" class="btn-ghost" id="btn-cinema-film-new">New film</button>
           <button type="button" class="btn-ghost" id="btn-cinema-film-delete" data-i18n="cinema.deleteFilmButton">Delete film</button>
           <button type="button" class="btn-ghost" id="cinema-import-btn" title="JSON, ZIP, or Markdown script (.md)">Import</button>
+          <button type="button" class="btn-ghost" id="btn-cinema-json" data-i18n="cinema.json">Import JSON</button>
+          <button type="button" class="btn-ghost" id="btn-cinema-export" data-i18n="cinema.export">Export ZIP</button>
+          <button type="button" class="btn-ghost" id="btn-cinema-close" data-i18n="cinema.back">← Studio</button>
         </div>
         <input type="file" id="cinema-import-file" class="hidden" accept=".md,.markdown,.zip,.json,application/zip,application/json" tabindex="-1" aria-hidden="true" />
       </header>
@@ -812,7 +785,7 @@
             <span>Variable</span>
           </label>
           <div class="chips cinema-quality-chips" id="cinema-speed-chips">
-            <button type="button" class="chip" data-speed="draft" id="cinema-speed-draft">Taslak</button>
+            <button type="button" class="chip" data-speed="draft" id="cinema-speed-draft">Draft</button>
             <button type="button" class="chip" data-speed="final" id="cinema-speed-final">Final</button>
           </div>
           <div class="res-drop" id="cinema-quality-drop">
@@ -851,7 +824,7 @@
           </label>
           <label class="cinema-seamless-label" title="Compare looks using the same seed" data-i18n-title="ui.hint76">
             <input type="checkbox" id="cinema-seed-lock" />
-            <span id="cinema-seed-lock-label">Seed kilidi</span>
+            <span id="cinema-seed-lock-label">Seed lock</span>
           </label>
           <div class="cinema-lora-row">
             <div class="res-drop cinema-lora-drop" id="cinema-lora-drop">
@@ -860,8 +833,8 @@
                 <span class="res-drop-chevron" aria-hidden="true"></span>
               </button>
               <dialog class="cinema-lora-modal" id="cinema-lora-panel" aria-labelledby="cinema-lora-modal-title">
-                <header class="cinema-lora-modal-header"><h2 id="cinema-lora-modal-title">LoRA</h2><button type="button" id="cinema-lora-close" aria-label="Close">×</button></header>
-                <select id="cinema-lora-select" class="hidden" multiple>
+                <header class="cinema-lora-modal-header"><h2 id="cinema-lora-modal-title">LoRA</h2><button type="button" id="cinema-lora-close" class="btn-ghost" aria-label="Close">×</button></header>
+                <select id="cinema-lora-select" class="hidden" multiple aria-label="Director LoRA selection">
                   <option value="" data-i18n="ayar.loraNoneOpt">None (default)</option>
                 </select>
                 <div class="lora-tools">
@@ -870,20 +843,12 @@
                 </div>
                 <div class="lora-check-list" id="cinema-lora-check-list" aria-label="Director LoRA selection"></div>
                 <footer class="cinema-lora-modal-footer">
-                <button type="button" class="btn-ghost" data-lora-guide="cinema-lora-select" >LoRA rehberi</button>
-                <button type="button" class="btn-primary" id="btn-cinema-lora-save">Uygula</button>
+                <button type="button" class="btn-ghost" data-lora-guide="cinema-lora-select">LoRA guide</button>
+                <button type="button" class="btn-ghost" data-lora-notes="cinema-lora-select">Usage notes</button>
+                <button type="button" class="btn-primary" id="btn-cinema-lora-save">Apply</button>
                 </footer>
               </dialog>
-  <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
-    <div class="h3-dialog-form">
-      <h3 id="confirm-delete-title" style="margin:0">Delete project</h3>
-      <p id="confirm-delete-msg" class="muted" style="margin:0;font-size:.86rem;line-height:1.45"></p>
-      <div class="h3-dialog-actions">
-        <button type="button" class="btn-ghost" id="btn-confirm-delete-cancel">Cancel</button>
-        <button type="button" class="btn-danger" id="btn-confirm-delete-ok">Delete</button>
-      </div>
-    </div>
-  </dialog>
+
             </div>
           </div>
           <span class="cinema-image-provider" role="group" aria-labelledby="cinema-image-provider-label">
@@ -902,25 +867,19 @@
       </details>
       <div class="cinema-grid">
         <div class="cinema-col cinema-col-stack" id="cinema-asset-stack" aria-label="Library" data-i18n-aria-label="ui.cinema-asset-stack.aria-label">
-          <div class="cinema-workspace-toolbar">
-            <div class="cinema-workspace-tools">
-            <button type="button" class="cinema-library-heading" id="btn-cinema-library-toggle" aria-pressed="false" aria-controls="cinema-asset-stack"><span id="cinema-library-toggle-label" data-i18n="ui.cinema-library-toggle-label">Library</span><span class="cinema-library-chevron" aria-hidden="true">▾</span></button>
-            <button type="button" class="btn-ghost" data-tool="library">Save film references to library</button>
-            </div>
-          </div>
           <section class="cinema-stack" data-fold="characters">
             <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="characters" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-char-title">Karakterler</span>
+              <span class="cinema-fold-title" id="cinema-char-title">Characters</span>
               <span class="cinema-fold-meta"><span id="cinema-char-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
             </button>
             <div class="cinema-fold-summary" id="cinema-char-summary"></div>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="character" role="tablist">
-                <button type="button" class="chip on" data-asset-tab="list" id="cinema-char-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-char-tab-library">Library</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-char-tab-create">Create</button>
+              <div class="chips cinema-asset-tabs" data-asset-kind="character" role="tablist" aria-labelledby="cinema-char-title">
+                <button type="button" class="chip on" data-asset-tab="list" id="cinema-char-tab-list" role="tab" aria-selected="true" aria-controls="cinema-char-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-char-tab-library" role="tab" aria-selected="false" aria-controls="cinema-char-panel-library" tabindex="-1">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-char-tab-create" role="tab" aria-selected="false" aria-controls="cinema-char-panel-create" tabindex="-1">Create</button>
               </div>
-              <div class="cinema-asset-tab-panel" data-asset-kind="character" data-asset-panel="list">
+              <div class="cinema-asset-tab-panel" data-asset-kind="character" data-asset-panel="list" role="tabpanel" id="cinema-char-panel-list" aria-labelledby="cinema-char-tab-list">
                 <p class="muted mode-hint" id="cinema-char-hint">Characters in this film. Mention a character by name in a shot to lock their face. Save a character to add it to the library.</p>
                 <label class="cinema-character-rebuild-toggle" title="When enabled, the next production also regenerates existing character sheets" data-i18n-title="ui.hint77">
                   <span id="cinema-force-sheets-label">Regenerate characters</span>
@@ -929,19 +888,20 @@
                 </label>
                 <div id="cinema-chars" class="cinema-cards"></div>
                 <div class="cinema-add-row">
-                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-char">Karakter ekle+</button>
-                  <button type="button" class="btn-ghost cinema-import-btn" onclick="document.getElementById('cinema-char-tab-library')?.click()">Import character</button>
+                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-char">Add character+</button>
+                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-char-tab-library" aria-controls="cinema-char-panel-library" aria-expanded="false">Import character</button>
+                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="character" aria-controls="cinema-char-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
                 </div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="character" data-asset-panel="library">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="character" data-asset-panel="library" role="tabpanel" id="cinema-char-panel-library" aria-labelledby="cinema-char-tab-library" hidden>
                 <p class="muted mode-hint" id="cinema-char-lib-hint" data-i18n="ui.cinema-char-lib-hint">Saved characters — use Add to film to include them.</p>
                 <div id="cinema-char-library" class="cinema-library-list"></div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="character" data-asset-panel="create">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="character" data-asset-panel="create" role="tabpanel" id="cinema-char-panel-create" aria-labelledby="cinema-char-tab-create" hidden>
                 <p class="muted mode-hint" id="cinema-char-create-hint" data-i18n="ui.cinema-char-create-hint">Made with the selected method (Cannelia Studio or H3-Image) · optional face photo · saved to the library when done.</p>
-                <label class="cinema-field-label" id="cinema-char-create-name-label" data-i18n="ui.cinema-char-create-name-label">Character name</label>
+                <label class="cinema-field-label" id="cinema-char-create-name-label" for="cinema-char-create-name" data-i18n="ui.cinema-char-create-name-label">Character name</label>
                 <input type="text" id="cinema-char-create-name" placeholder="Ada" />
-                <label class="cinema-field-label" id="cinema-char-create-notes-label" data-i18n="ui.cinema-char-create-notes-label">Appearance</label>
+                <label class="cinema-field-label" id="cinema-char-create-notes-label" for="cinema-char-create-notes" data-i18n="ui.cinema-char-create-notes-label">Appearance</label>
                 <textarea id="cinema-char-create-notes" rows="4" placeholder="Age, face, hair, clothing, posture…"></textarea>
                 <label class="cinema-field-label" id="cinema-char-create-face-label" data-i18n="ui.cinema-char-create-face-label">Face reference (optional)</label>
                 <p class="muted mode-hint" id="cinema-char-create-face-hint" data-i18n="ui.cinema-char-create-face-hint">If supplied, the sheet uses this face as a reference.</p>
@@ -956,7 +916,6 @@
                 <div id="cinema-char-face-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
                   <button type="button" class="cta" id="btn-cinema-create-char">Generate image</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-char-lib" data-i18n="ui.btn-cinema-save-char-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-char-create-status"></p>
               </div>
@@ -969,28 +928,29 @@
             </button>
             <div class="cinema-fold-summary" id="cinema-creature-summary"></div>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist">
-                <button type="button" class="chip on" data-asset-tab="list" id="cinema-creature-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library">Library</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create">Create</button>
+              <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist" aria-labelledby="cinema-creature-title">
+                <button type="button" class="chip on" data-asset-tab="list" id="cinema-creature-tab-list" role="tab" aria-selected="true" aria-controls="cinema-creature-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-library" tabindex="-1">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-create" tabindex="-1">Create</button>
               </div>
-              <div class="cinema-asset-tab-panel" data-asset-kind="creature" data-asset-panel="list">
+              <div class="cinema-asset-tab-panel" data-asset-kind="creature" data-asset-panel="list" role="tabpanel" id="cinema-creature-panel-list" aria-labelledby="cinema-creature-tab-list">
                 <p class="muted mode-hint" id="cinema-creature-hint">Monster, ghost, zombie, shadow, or animal… Its appearance follows the description; refer to it by name in a shot.</p>
                 <div id="cinema-creatures" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-creature">Add creature+</button>
-                  <button type="button" class="btn-ghost cinema-import-btn" onclick="document.getElementById('cinema-creature-tab-library')?.click()">Import entity</button>
+                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-creature-tab-library" aria-controls="cinema-creature-panel-library" aria-expanded="false">Import entity</button>
+                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="creature" aria-controls="cinema-creature-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
                 </div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="library">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="library" role="tabpanel" id="cinema-creature-panel-library" aria-labelledby="cinema-creature-tab-library" hidden>
                 <p class="muted mode-hint" id="cinema-creature-lib-hint">Saved creatures — use Add to film to bring one here.</p>
                 <div id="cinema-creature-library" class="cinema-library-list"></div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="create">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="create" role="tabpanel" id="cinema-creature-panel-create" aria-labelledby="cinema-creature-tab-create" hidden>
                 <p class="muted mode-hint" id="cinema-creature-create-hint">Each creature is unique to its name and notes; no stock monster is assumed. Its described form is preserved across views.</p>
-                <label class="cinema-field-label" id="cinema-creature-create-name-label">Creature name</label>
+                <label class="cinema-field-label" id="cinema-creature-create-name-label" for="cinema-creature-create-name">Creature name</label>
                 <input type="text" id="cinema-creature-create-name" placeholder="The Shape" />
-                <label class="cinema-field-label" id="cinema-creature-create-notes-label">Appearance / behavior</label>
+                <label class="cinema-field-label" id="cinema-creature-create-notes-label" for="cinema-creature-create-notes">Appearance / behavior</label>
                 <textarea id="cinema-creature-create-notes" rows="4" placeholder="A tall, humanlike shadow; its face and body are never fully visible…"></textarea>
                 <label class="cinema-field-label" id="cinema-creature-create-ref-label" data-i18n="ui.cinema-creature-create-ref-label">Reference image (optional)</label>
                 <p class="muted mode-hint" id="cinema-creature-create-ref-hint">If provided, the sheet will guide this creature’s appearance.</p>
@@ -1005,7 +965,6 @@
                 <div id="cinema-creature-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
                   <button type="button" class="cta" id="btn-cinema-create-creature">Generate image</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-creature-lib" data-i18n="ui.btn-cinema-save-creature-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-creature-create-status"></p>
               </div>
@@ -1018,31 +977,32 @@
             </button>
             <div class="cinema-fold-summary" id="cinema-vehicle-summary"></div>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="vehicle" role="tablist">
-                <button type="button" class="chip on" data-asset-tab="list" id="cinema-vehicle-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-vehicle-tab-library">Library</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-vehicle-tab-create">Create</button>
+              <div class="chips cinema-asset-tabs" data-asset-kind="vehicle" role="tablist" aria-labelledby="cinema-vehicle-title">
+                <button type="button" class="chip on" data-asset-tab="list" id="cinema-vehicle-tab-list" role="tab" aria-selected="true" aria-controls="cinema-vehicle-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-vehicle-tab-library" role="tab" aria-selected="false" aria-controls="cinema-vehicle-panel-library" tabindex="-1">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-vehicle-tab-create" role="tab" aria-selected="false" aria-controls="cinema-vehicle-panel-create" tabindex="-1">Create</button>
               </div>
-              <div class="cinema-asset-tab-panel" data-asset-kind="vehicle" data-asset-panel="list">
+              <div class="cinema-asset-tab-panel" data-asset-kind="vehicle" data-asset-panel="list" role="tabpanel" id="cinema-vehicle-panel-list" aria-labelledby="cinema-vehicle-tab-list">
                 <p class="muted mode-hint" id="cinema-vehicle-hint">Spaceship, car, mecha… Its appearance follows the description; refer to it by name in a shot. Continue keeps the same vehicle even if it is absent from the last frame.</p>
                 <div id="cinema-vehicles" class="cinema-cards"></div>
                 <div class="cinema-add-row">
                   <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-vehicle">Add vehicle+</button>
-                  <button type="button" class="btn-ghost cinema-import-btn" onclick="document.getElementById('cinema-vehicle-tab-library')?.click()">Import vehicle</button>
+                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-vehicle-tab-library" aria-controls="cinema-vehicle-panel-library" aria-expanded="false">Import vehicle</button>
+                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="vehicle" aria-controls="cinema-vehicle-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
                 </div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="vehicle" data-asset-panel="library">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="vehicle" data-asset-panel="library" role="tabpanel" id="cinema-vehicle-panel-library" aria-labelledby="cinema-vehicle-tab-library" hidden>
                 <p class="muted mode-hint" id="cinema-vehicle-lib-hint">Saved vehicles — use Add to film to bring one here.</p>
                 <div id="cinema-vehicle-library" class="cinema-library-list"></div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="vehicle" data-asset-panel="create">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="vehicle" data-asset-panel="create" role="tabpanel" id="cinema-vehicle-panel-create" aria-labelledby="cinema-vehicle-tab-create" hidden>
                 <p class="muted mode-hint" id="cinema-vehicle-create-hint">Each vehicle is unique to its name and notes; no stock spaceship or car is assumed. Its silhouette and materials are preserved across views.</p>
-                <label class="cinema-field-label" id="cinema-vehicle-create-name-label">Vehicle name</label>
+                <label class="cinema-field-label" id="cinema-vehicle-create-name-label" for="cinema-vehicle-create-name">Vehicle name</label>
                 <input type="text" id="cinema-vehicle-create-name" placeholder="Aurora Drift" />
-                <label class="cinema-field-label" id="cinema-vehicle-create-notes-label">Appearance / silhouette</label>
+                <label class="cinema-field-label" id="cinema-vehicle-create-notes-label" for="cinema-vehicle-create-notes">Appearance / silhouette</label>
                 <textarea id="cinema-vehicle-create-notes" rows="4" placeholder="A long, matte-black spaceship with an asymmetrical wing and orange engine glow…"></textarea>
                 <label class="cinema-field-label" id="cinema-vehicle-create-ref-label" data-i18n="ui.cinema-vehicle-create-ref-label">Reference image (optional)</label>
-                <p class="muted mode-hint" id="cinema-vehicle-create-ref-hint">Varsa sheet bu araca benzeyecek.</p>
+                <p class="muted mode-hint" id="cinema-vehicle-create-ref-hint">If provided, the sheet will resemble this vehicle.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
                     <input type="file" id="cinema-vehicle-ref-file" class="file-pick-input" accept="image/*" />
@@ -1054,7 +1014,6 @@
                 <div id="cinema-vehicle-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
                   <button type="button" class="cta" id="btn-cinema-create-vehicle">Generate image</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-vehicle-lib" data-i18n="ui.btn-cinema-save-vehicle-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-vehicle-create-status"></p>
               </div>
@@ -1062,36 +1021,37 @@
           </section>
           <section class="cinema-stack" data-fold="locations">
             <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="locations" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-loc-title">Mekanlar</span>
+              <span class="cinema-fold-title" id="cinema-loc-title">Locations</span>
               <span class="cinema-fold-meta"><span id="cinema-loc-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
             </button>
             <div class="cinema-fold-summary" id="cinema-loc-summary"></div>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist">
-                <button type="button" class="chip on" data-asset-tab="list" id="cinema-loc-tab-list">Bu film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library">Library</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create">Create</button>
+              <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist" aria-labelledby="cinema-loc-title">
+                <button type="button" class="chip on" data-asset-tab="list" id="cinema-loc-tab-list" role="tab" aria-selected="true" aria-controls="cinema-loc-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-library" tabindex="-1">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-create" tabindex="-1">Create</button>
               </div>
-              <div class="cinema-asset-tab-panel" data-asset-kind="location" data-asset-panel="list">
+              <div class="cinema-asset-tab-panel" data-asset-kind="location" data-asset-panel="list" role="tabpanel" id="cinema-loc-panel-list" aria-labelledby="cinema-loc-tab-list">
                 <p class="muted mode-hint" id="cinema-loc-hint">Locations in this film. Mention a location by name in a shot to lock it.</p>
                 <div id="cinema-locs" class="cinema-cards"></div>
                 <div class="cinema-add-row">
-                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-loc">Mekan ekle+</button>
-                  <button type="button" class="btn-ghost cinema-import-btn" onclick="document.getElementById('cinema-loc-tab-library')?.click()">Import location</button>
+                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-loc">Add location+</button>
+                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-loc-tab-library" aria-controls="cinema-loc-panel-library" aria-expanded="false">Import location</button>
+                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="location" aria-controls="cinema-loc-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
                 </div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="library">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="library" role="tabpanel" id="cinema-loc-panel-library" aria-labelledby="cinema-loc-tab-library" hidden>
                 <p class="muted mode-hint" id="cinema-loc-lib-hint" data-i18n="ui.cinema-loc-lib-hint">Saved locations — use Add to film to include them.</p>
                 <div id="cinema-loc-library" class="cinema-library-list"></div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="create">
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="create" role="tabpanel" id="cinema-loc-panel-create" aria-labelledby="cinema-loc-tab-create" hidden>
                 <p class="muted mode-hint" id="cinema-loc-create-hint" data-i18n="ui.cinema-loc-create-hint">Made with the selected method (Cannelia Studio or H3-Image) · optional location photo · saved to the library.</p>
-                <label class="cinema-field-label" id="cinema-loc-create-name-label" data-i18n="ui.cinema-loc-create-name-label">Location name</label>
+                <label class="cinema-field-label" id="cinema-loc-create-name-label" for="cinema-loc-create-name" data-i18n="ui.cinema-loc-create-name-label">Location name</label>
                 <input type="text" id="cinema-loc-create-name" placeholder="Rooftop" />
-                <label class="cinema-field-label" id="cinema-loc-create-notes-label" data-i18n="ui.cinema-loc-create-notes-label">Description</label>
+                <label class="cinema-field-label" id="cinema-loc-create-notes-label" for="cinema-loc-create-notes" data-i18n="ui.cinema-loc-create-notes-label">Description</label>
                 <textarea id="cinema-loc-create-notes" rows="4" placeholder="Architecture, light, materials, atmosphere…"></textarea>
                 <label class="cinema-field-label" id="cinema-loc-create-ref-label" data-i18n="ui.cinema-loc-create-ref-label">Location reference (optional)</label>
-                <p class="muted mode-hint" id="cinema-loc-create-ref-hint">Varsa sheet bu mekâna benzeyecek.</p>
+                <p class="muted mode-hint" id="cinema-loc-create-ref-hint">If provided, the sheet will resemble this location.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
                     <input type="file" id="cinema-loc-ref-file" class="file-pick-input" accept="image/*" />
@@ -1103,7 +1063,6 @@
                 <div id="cinema-loc-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
                   <button type="button" class="cta" id="btn-cinema-create-loc">Generate image</button>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-save-loc-lib" data-i18n="ui.btn-cinema-save-loc-lib">Save to library</button>
                 </div>
                 <p class="muted" id="cinema-loc-create-status"></p>
               </div>
@@ -1118,6 +1077,7 @@
             <span id="cinema-save-status" class="muted" role="status" aria-live="polite" data-i18n="cinema.saveHint">Changes save automatically when you leave a field</span>
             <button type="button" id="ws-prompts" class="btn-ghost" aria-haspopup="dialog" aria-controls="view-prompt-library" data-pl="title">Prompt Library</button>
             <button type="button" class="cta" id="btn-cinema-plan">AI Director</button>
+            <button type="button" class="btn-ghost" id="btn-director-chat" aria-haspopup="dialog" aria-controls="director-dock" title="Open Director chat" data-i18n="dir.chat" data-i18n-title="ui.openDirectorChat" data-i18n-aria-label="ui.openDirectorChat">Chat</button>
           </div>
         <section class="cinema-music-col hidden" id="cinema-music-slot">
           <div class="cinema-col-head">
@@ -1151,11 +1111,12 @@
           <details class="cinema-preview-fold" id="cinema-preview-fold">
             <summary id="cinema-preview-sum">Prompt to queue</summary>
             <pre id="cinema-preview-text" class="cinema-preview-text"></pre>
+            <small id="cinema-preview-status" class="muted" role="status" aria-live="polite" hidden></small>
           </details>
         </section>
       </div>
       <div class="cinema-character-modal hidden" id="cinema-ai-modal" aria-hidden="true">
-        <div class="cinema-character-dialog cinema-ai-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-ai-title">
+        <div class="cinema-character-dialog cinema-ai-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cinema-ai-title">
           <header>
             <h3 id="cinema-ai-title" data-i18n="aiDirector.title">AI Director</h3>
             <button type="button" class="menu-btn" id="btn-cinema-ai-close" data-i18n="cinema.jsonClose">Close</button>
@@ -1171,13 +1132,13 @@
           <p class="muted" data-i18n="aiDirector.policy">Existing characters and LoRA selections are preserved. The new plan is added as a separate chapter. Use Produce to start video generation.</p>
           <p id="cinema-ai-status" class="muted" role="status" aria-live="polite"></p>
           <div class="row-btns"><button type="button" class="cta" id="btn-cinema-ai-generate" data-i18n="aiDirector.generate">Create screenplay and add to film</button></div>
-          <hr style="margin:14px 0 10px;border:0;border-top:1px solid var(--border)" />
-          <div style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Review &amp; repair existing film</div>
+          <hr class="cinema-ai-review-separator" />
+          <div class="cinema-ai-review-label">Review &amp; repair existing film</div>
           <div id="cinema-plan-review" aria-live="polite"></div>
         </div>
       </div>
       <div class="cinema-character-modal hidden" id="cinema-character-modal" aria-hidden="true">
-        <div class="cinema-character-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-character-dialog-title">
+        <div class="cinema-character-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cinema-character-dialog-title">
           <header>
             <h3 id="cinema-character-dialog-title" data-i18n="ui.cinema-character-dialog-title">Character details</h3>
             <button type="button" class="menu-btn" id="btn-cinema-character-close" data-i18n="cinema.jsonClose">Close</button>
@@ -1187,7 +1148,7 @@
           <label><span id="cinema-character-voice-label" data-i18n="ui.voiceLabel">Voice</span><textarea id="cinema-character-voice" rows="2"></textarea></label>
           <label class="file-pick">
             <input type="file" id="cinema-character-voice-file" class="file-pick-input" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac" />
-            <span class="file-pick-btn" id="cinema-character-voice-file-btn">Ses klibi (v2.7)</span>
+            <span class="file-pick-btn" id="cinema-character-voice-file-btn">Voice clip (v2.7)</span>
             <span class="file-pick-name" id="cinema-character-voice-file-name" data-i18n-empty="pick.none">None selected</span>
           </label>
           <div class="row-btns">
@@ -1197,18 +1158,18 @@
         </div>
       </div>
       <div class="cinema-scene-modal hidden" id="cinema-json-modal" aria-hidden="true">
-        <div class="cinema-scene-dialog cinema-json-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-json-dialog-title">
+        <div class="cinema-scene-dialog cinema-json-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cinema-json-dialog-title">
           <header>
             <h3 id="cinema-json-dialog-title">Film JSON</h3>
             <button type="button" class="menu-btn" id="btn-cinema-json-close">Close</button>
           </header>
           <p class="muted cinema-scene-hint" id="cinema-json-hint">JSON adds the story, characters, locations, creatures, vehicles, and scenes here. Style, duration, and quality remain unchanged. Assets with matching names are not recreated.</p>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <label class="cinema-json-file-label file-pick" style="margin:0">
+          <div class="cinema-json-file-actions">
+            <label class="cinema-json-file-label file-pick">
               <input type="file" id="cinema-json-file" class="file-pick-input" accept=".json,application/json" />
               <span class="file-pick-btn" id="cinema-json-file-btn">Choose JSON file</span>
             </label>
-            <button type="button" class="btn-secondary" id="btn-cinema-json-zip" onclick="document.getElementById('cinema-json-modal')?.classList.add('hidden'); document.getElementById('cinema-import-file')?.click();">Import full film (.zip)</button>
+            <button type="button" class="btn-secondary" id="btn-cinema-json-zip">Import full film (.zip)</button>
           </div>
           <label class="cinema-json-paste-label">
             <span id="cinema-json-lbl-paste">Paste JSON</span>
@@ -1223,7 +1184,7 @@
         </div>
       </div>
       <div class="cinema-scene-modal hidden" id="cinema-scene-modal" aria-hidden="true">
-        <div class="cinema-scene-dialog" role="dialog" aria-modal="true" aria-labelledby="cinema-scene-dialog-title">
+        <div class="cinema-scene-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cinema-scene-dialog-title">
           <header>
             <h3 id="cinema-scene-dialog-title">Edit scene</h3>
             <button type="button" class="menu-btn" id="btn-cinema-scene-close">Close</button>
@@ -1296,8 +1257,8 @@
       <header>
         <h2>Gallery</h2>
         <div class="ios-segment gallery-kind-switch" id="gallery-kind-switch" role="group" aria-label="Gallery type" data-i18n-aria-label="ui.gallery-kind-switch.aria-label">
-          <button type="button" class="on" data-gallery-kind="video" id="gallery-kind-video">Video</button>
-          <button type="button" data-gallery-kind="photo" id="gallery-kind-photo">Photo</button>
+          <button type="button" class="on" data-gallery-kind="video" id="gallery-kind-video" aria-pressed="true">Video</button>
+          <button type="button" data-gallery-kind="photo" id="gallery-kind-photo" aria-pressed="false">Photo</button>
         </div>
         <span class="muted gallery-order-hint" id="gallery-order-hint">All generated clips · newest first</span>
         <span class="muted gallery-merge-hint hidden" id="gallery-merge-hint"></span>
@@ -1313,15 +1274,15 @@
         <a id="gallery-edit-video" class="btn-secondary" href="/editor" target="_blank" rel="noopener">Edit videos ↗</a>
         <button type="button" class="menu-btn" id="btn-gallery-close">← Studio</button>
       </header>
-      <div class="gallery-grid" id="gallery-grid"></div>
+      <div class="gallery-grid" id="gallery-grid" aria-busy="false"></div>
     </div>
   </div>
 
   <div class="overlay hidden" id="view-support">
     <div class="gallery-panel support-panel">
       <header>
-        <h2>Destek</h2>
-        <span class="muted gallery-order-hint">Sorun · fikir</span>
+        <h2>Support</h2>
+        <span class="muted gallery-order-hint">Issue · idea</span>
         <button type="button" class="menu-btn" id="btn-support-close">← Studio</button>
       </header>
       <section class="support-sponsor">
@@ -1361,9 +1322,13 @@
     <div class="gallery-panel settings-panel">
       <header>
         <h2>Settings</h2>
-        <button type="button" class="menu-btn" id="btn-settings-close">← Studio</button>
+        <div class="settings-header-actions">
+          <button type="button" class="btn-secondary" id="btn-roadmap" data-i18n="roadmap.title">Roadmap</button>
+          <button type="button" class="btn-secondary" id="btn-support" data-i18n="nav.support" data-i18n-title="nav.supportTitle" title="Sponsor / report a problem">Support</button>
+          <button type="button" class="menu-btn" id="btn-settings-close">← Studio</button>
+        </div>
       </header>
-      <div class="settings-tabs" role="tablist" aria-label="Settings">
+      <div class="settings-tabs" role="tablist" aria-orientation="horizontal" aria-label="Settings">
         <button type="button" class="chip" role="tab" id="settings-tab-appearance" aria-controls="settings-appearance" aria-selected="true" tabindex="0" data-i18n="settings.tab.appearance">Appearance</button>
         <button type="button" class="chip" role="tab" id="settings-tab-profiles" aria-controls="settings-profiles" aria-selected="false" tabindex="-1" data-i18n="settings.tab.profiles">Presets</button>
         <button type="button" class="chip" role="tab" id="settings-tab-engine" aria-controls="settings-engine" aria-selected="false" tabindex="-1" data-i18n="settings.tab.engine">Engine</button>
@@ -1375,8 +1340,8 @@
       <div class="llm-settings" id="llm-settings">
         <section role="tabpanel" id="settings-appearance" aria-labelledby="settings-tab-appearance">
 <section id="studio-theme-settings"></section>
-<hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--border)" />
-<h3 style="margin:0 0 .75rem">Presets</h3>
+<hr class="settings-divider" />
+<h3 class="settings-section-title">Presets</h3>
 <form id="hardware-profile">
   <div class="hardware-fields">
     <label><span data-i18n="settings.hardwareGpu">Graphics card</span><select id="hardware-gpu" required><option value="" data-i18n="settings.hardwareChoose">Select</option><optgroup label="GeForce RTX 20"><option>RTX 2060</option><option>RTX 2060 SUPER</option><option>RTX 2070</option><option>RTX 2070 SUPER</option><option>RTX 2080</option><option>RTX 2080 SUPER</option><option>RTX 2080 Ti</option></optgroup><optgroup label="GeForce RTX 30"><option>RTX 3050</option><option>RTX 3050 Ti</option><option>RTX 3060</option><option>RTX 3060 Ti</option><option>RTX 3070</option><option>RTX 3070 Ti</option><option>RTX 3080</option><option>RTX 3080 Ti</option><option>RTX 3090</option><option>RTX 3090 Ti</option></optgroup><optgroup label="GeForce RTX 40"><option>RTX 4050</option><option>RTX 4060</option><option>RTX 4060 Ti</option><option>RTX 4070</option><option>RTX 4070 SUPER</option><option>RTX 4070 Ti</option><option>RTX 4070 Ti SUPER</option><option>RTX 4080</option><option>RTX 4080 SUPER</option><option>RTX 4090</option></optgroup><optgroup label="GeForce RTX 50"><option>RTX 5050</option><option>RTX 5060</option><option>RTX 5060 Ti</option><option>RTX 5070</option><option>RTX 5070 Ti</option><option>RTX 5080</option><option>RTX 5090</option></optgroup><optgroup label="RTX PRO"><option>RTX PRO 6000 Blackwell</option></optgroup><option value="other" data-i18n="settings.hardwareOther">Other</option></select></label>
@@ -1389,7 +1354,7 @@
   </div>
   <p class="muted mode-hint" id="hardware-summary" aria-live="polite"></p>
 </form>
-<label class="check" style="margin-top:1rem">
+<label class="check settings-chrome-fit">
           <input type="checkbox" id="settings-chrome-fit" checked />
           <span id="settings-chrome-fit-label">Professional chrome (Scene/Director · chips · square cards)</span>
         </label>
@@ -1398,81 +1363,49 @@
         </section>
         <section role="tabpanel" id="settings-engine" aria-labelledby="settings-tab-engine" hidden>
 <section id="h3-engine-control" class="h3-engine-card"></section>
-        <div id="comfy-standalone-setup" style="margin-top:0.75rem;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--bg) 45%,transparent)">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div id="comfy-standalone-setup" class="settings-card">
+          <div class="settings-card-heading">
             <div>
               <strong>ComfyUI (standalone)</strong>
-              <div class="muted" style="font-size:12px">Install and link ComfyUI directly in <code>app/ComfyUI</code> without relying on Pinokio.</div>
+              <div class="muted settings-description">Install and link ComfyUI directly in <code>app/ComfyUI</code> without relying on Pinokio.</div>
             </div>
-            <button type="button" class="btn-secondary" onclick="navigator.clipboard?.writeText('./install_comfy.sh'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy install cmd',1600)">Copy install cmd</button>
+            <button type="button" class="btn-secondary" id="btn-copy-install-cmd">Copy install cmd</button>
           </div>
         </div>
-        <div id="projects-dir-setting" style="margin-top:0.75rem;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--bg) 45%,transparent)">
-          <strong style="display:block;margin-bottom:4px">Projects storage folder</strong>
-          <div class="muted" style="font-size:12px;margin-bottom:8px">Default: current user's Videos folder (<code>H3StudioProjects</code>).</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <input type="text" id="settings-projects-dir" placeholder="~/Videos/H3StudioProjects" style="flex:1 1 240px;height:32px;padding:0 10px" />
+        <div id="projects-dir-setting" class="settings-card">
+          <strong class="settings-card-title">Projects storage folder</strong>
+          <div class="muted settings-description">Default: current user's Videos folder (<code>H3StudioProjects</code>).</div>
+          <div class="settings-card-actions">
+            <input type="text" id="settings-projects-dir" class="settings-path-input" aria-label="Projects storage folder" placeholder="~/Videos/H3StudioProjects" />
             <button type="button" class="btn-secondary" id="btn-save-projects-dir">Save</button>
             <button type="button" class="btn-ghost" id="btn-reset-projects-dir">Default</button>
           </div>
-          <div class="muted" id="projects-dir-status" style="font-size:12px;margin-top:6px" aria-live="polite"></div>
+          <div class="muted settings-status" id="projects-dir-status" aria-live="polite"></div>
         </div>
         <div id="optional-h3-models"></div>
-        <div class="cinema-limit-setting" style="margin-top: 1rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <label for="settings-cinema-max-shots" style="display: flex; align-items: center; gap: 8px; margin: 0;">
+        <div class="cinema-limit-setting settings-limit-row">
+          <label for="settings-cinema-max-shots" class="settings-limit-label">
             <span>Max shots per batch (Director Produce All)</span>
-            <input type="number" id="settings-cinema-max-shots" min="1" max="2000" value="500" style="width: 90px;" />
+            <input type="number" id="settings-cinema-max-shots" class="settings-limit-input" min="1" max="2000" value="500" />
           </label>
           <button type="button" class="btn-secondary" id="btn-save-cinema-max-shots">Save</button>
           <span class="muted" id="cinema-max-shots-status" aria-live="polite"></span>
         </div>
-        <div class="cinema-limit-setting" style="margin-top: 0.75rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <label for="settings-auto-save-refs" style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
-            <input type="checkbox" id="settings-auto-save-refs" checked />
-            <span>Auto-save film references to library</span>
-          </label>
-        </div>
-        <div class="cinema-limit-setting" style="margin-top: 0.5rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <label for="settings-strip-char-bg" style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+        <div class="cinema-limit-setting settings-limit-row is-compact">
+          <label for="settings-strip-char-bg" class="settings-limit-label">
             <input type="checkbox" id="settings-strip-char-bg" />
-            <span>Remove background from character reference images before generation</span>
+            <span>Remove background from uploaded character references</span>
           </label>
         </div>
-        <script>
-          (function () {
-            var el = document.getElementById("settings-auto-save-refs");
-            if (!el) return;
-            try {
-              var saved = localStorage.getItem("h3-auto-save-refs");
-              el.checked = saved === null ? true : saved === "1";
-              window.h3AutoSaveRefs = el.checked;
-              el.addEventListener("change", function () {
-                localStorage.setItem("h3-auto-save-refs", el.checked ? "1" : "0");
-                window.h3AutoSaveRefs = el.checked;
-              });
-            } catch (e) { window.h3AutoSaveRefs = true; }
-            var bgEl = document.getElementById("settings-strip-char-bg");
-            if (bgEl) {
-              try {
-                bgEl.checked = localStorage.getItem("h3-strip-char-bg") === "1";
-                window.h3StripCharBg = bgEl.checked;
-                bgEl.addEventListener("change", function () {
-                  localStorage.setItem("h3-strip-char-bg", bgEl.checked ? "1" : "0");
-                  window.h3StripCharBg = bgEl.checked;
-                });
-              } catch (e) { window.h3StripCharBg = false; }
-            }
-          })();
-        </script>
-        <div id="h3x-settings-actions" class="chips wrap" style="margin-top: 1rem;"></div>
+        <div id="h3x-settings-actions" class="chips wrap settings-spaced-actions"></div>
         </section>
         <section role="tabpanel" id="settings-weights" aria-labelledby="settings-tab-weights" hidden>
 <section id="model-downloads"></section>
 <section id="model-storage"></section>
-<details class="h3-models-advanced" id="h3-models-advanced" style="margin-top:1.25rem">
+<details class="h3-models-advanced settings-advanced-models" id="h3-models-advanced">
           <summary id="h3-models-summary">Advanced · H3 models</summary>
           <p class="muted mode-hint" id="h3-models-hint">Load Diffusion / CLIP / VAE selections in Comfy. The wrong file can break generation. Blank = Studio default.</p>
-          <label><span id="h3-unet-label">Diffusion · FL2VA (Yeni video / Continue)</span>
+          <label><span id="h3-unet-label">Diffusion · FL2VA (New video / Continue)</span>
             <select id="h3-unet"></select>
           </label>
           <label><span id="h3-unet-ref-label">Diffusion · Ref2VA (Reference / Face)</span>
@@ -1491,7 +1424,7 @@
             <select id="h3-video-decoder"></select>
             <small class="muted" id="h3-video-decoder-hint">Blank = current VAE. This only decodes the output video; reference encoding is unchanged.</small>
           </label>
-          <div class="chips wrap" style="margin-top:8px;gap:8px">
+          <div class="chips wrap settings-model-actions">
             <button type="button" class="btn-secondary" id="btn-h3-models-save">Save model selection</button>
             <button type="button" class="btn-ghost" id="btn-h3-models-reset">Reset to default</button>
           </div>
@@ -1500,7 +1433,7 @@
         </details>
         </section>
         <section role="tabpanel" id="settings-loras" aria-labelledby="settings-tab-loras" hidden>
-<h3 class="llm-settings-title" id="settings-lora-title" style="margin-top:1.25rem">H3 LoRA’lar</h3>
+<h3 class="llm-settings-title settings-section-title" id="settings-lora-title">H3 LoRAs</h3>
         <label><span data-i18n="lora.civitaiKey">Civitai API key (optional)</span><input type="password" id="lora-civitai-key" autocomplete="off" /></label>
         <button type="button" class="btn-ghost" id="btn-lora-civitai-key" data-i18n="lora.saveKey">Save Civitai key</button>
         <p class="muted mode-hint" id="lora-access-status" aria-live="polite"></p>
@@ -1512,13 +1445,13 @@
 
         <label class="file-pick">
           <input type="file" id="lora-file" class="file-pick-input" accept=".safetensors" />
-          <span class="file-pick-btn" id="lora-file-btn">LoRA ekle</span>
+          <span class="file-pick-btn" id="lora-file-btn">Add LoRA</span>
           <span class="file-pick-name">.safetensors</span>
         </label>
         <label class="lora-url-row">
           <span class="muted" id="lora-url-span">URL</span>
           <input type="url" id="lora-url" placeholder="https://huggingface.co/.../foo.safetensors" />
-          <button type="button" class="btn-ghost" id="btn-lora-url">URL’den al</button>
+          <button type="button" class="btn-ghost" id="btn-lora-url">Import from URL</button>
         </label>
         <p class="muted mode-hint" id="settings-lora-hint">If a LoRA is not installed, click once to download it from Hugging Face. Installed LoRAs are green. Select one and click Apply in Production Settings. SDXL, Pony, Wan, and Flux are not listed.</p>
         </section>
@@ -1527,9 +1460,9 @@
         <p class="muted mode-hint" id="llm-settings-intro">1) Choose a provider (Gemini) · 2) Paste the key · 3) <strong>Save API settings</strong>. Saving the key alone is not enough; Gemini must also be selected. Video generation (Comfy/H3) is unchanged.</p>
         <label><span id="llm-active-label">Active provider</span>
           <select id="llm-provider-settings">
-            <option value="ollama">Ollama (yerel)</option>
-            <option value="lmstudio">LM Studio (yerel)</option>
-            <option value="llamacpp">llama.cpp (yerel)</option>
+            <option value="ollama">Ollama (local)</option>
+            <option value="lmstudio">LM Studio (local)</option>
+            <option value="llamacpp">llama.cpp (local)</option>
             <option value="openai">OpenAI</option>
             <option value="nvidia">NVIDIA NIM</option>
             <option value="gemini">Gemini (Google)</option>
@@ -1550,7 +1483,7 @@
             </label>
             <label id="llm-llamacpp-url-wrap" class="hidden"><span id="settings-llamacpp-url-label">llama.cpp URL</span>
               <input type="text" id="llm-llamacpp-url" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
-              <small class="muted" id="settings-llamacpp-url-hint">llama-server --port 8080 · API key gerekmez</small>
+              <small class="muted" id="settings-llamacpp-url-hint">llama-server --port 8080 · no API key required</small>
             </label>
             <label><span id="llm-default-model-label">Default model</span>
               <select id="director-model-settings"><option value="">—</option></select>
@@ -1581,45 +1514,45 @@
         <p class="muted mode-hint" id="llm-settings-hint">Provider + key → Save. Cloud LLMs do not use VRAM.</p>
         </section>
         <section role="tabpanel" id="settings-notifications" aria-labelledby="settings-tab-notifications" hidden>
-<h3 class="llm-settings-title" id="notify-enable-title" style="margin-top:1.25rem">Telefon bildirimi (Telegram)</h3>
+<h3 class="llm-settings-title settings-section-title" id="notify-enable-title">Phone notifications (Telegram)</h3>
         <p class="muted mode-hint" id="notify-intro">
           Uses the same channel as the AkiFactory bot. Telegram sends a message when a render or sequence finishes or fails.
           You must send <code>/start</code> to the bot once.
         </p>
         <label class="check"><input type="checkbox" id="notify-enabled" /> <span id="notify-enable-label">Enable notifications</span></label>
-        <label><span id="notify-channel-label">Kanal</span>
+        <label><span id="notify-channel-label">Channel</span>
           <select id="notify-provider">
             <option value="telegram">Telegram (AkiFactory bot)</option>
-            <option value="ntfy">ntfy (opsiyonel)</option>
+            <option value="ntfy">ntfy (optional)</option>
           </select>
         </label>
         <div id="notify-telegram-wrap">
           <label><span id="notify-bot-token-label">Bot token</span>
-            <input type="password" id="notify-tg-token" placeholder="Import from AkiFactory or paste here" autocomplete="off" / data-i18n-placeholder="ui.notify-tg-token.placeholder">
+            <input type="password" id="notify-tg-token" placeholder="Import from AkiFactory or paste here" autocomplete="off" data-i18n-placeholder="ui.notify-tg-token.placeholder" />
             <small class="muted" id="notify-tg-token-hint">Leave blank to keep the saved token</small>
           </label>
           <label><span id="notify-chat-label">Chat ID</span>
             <input type="text" id="notify-tg-chat" placeholder="8196…" autocomplete="off" />
           </label>
-          <button type="button" class="btn-ghost" id="btn-notify-import-aki">AkiFactory’den aktar</button>
+          <button type="button" class="btn-ghost" id="btn-notify-import-aki">Import from AkiFactory</button>
         </div>
         <div id="notify-ntfy-wrap" class="hidden">
-          <label><span id="notify-ntfy-server-label">ntfy sunucu</span>
+          <label><span id="notify-ntfy-server-label">ntfy server</span>
             <input type="text" id="notify-server" placeholder="https://ntfy.sh" autocomplete="off" />
           </label>
-          <label><span id="notify-topic-label">Konu (topic)</span>
+          <label><span id="notify-topic-label">Topic</span>
             <input type="text" id="notify-topic" placeholder="h3-xxxxx" autocomplete="off" />
             <small class="muted" id="notify-subscribe-hint" data-i18n="ui.notify-subscribe-hint">Subscription URL appears after saving</small>
           </label>
         </div>
-        <label class="check"><input type="checkbox" id="notify-batch-done" checked /> <span id="notify-on-batch-label">Seri / kuyruk bitince bildir</span></label>
-        <label class="check"><input type="checkbox" id="notify-each-clip" /> <span id="notify-on-each-label">Her klip bitince bildir (30 shot = 30 bildirim)</span></label>
-        <label class="check"><input type="checkbox" id="notify-error" checked /> <span id="notify-on-error-label">Hata olunca bildir</span></label>
+        <label class="check"><input type="checkbox" id="notify-batch-done" checked /> <span id="notify-on-batch-label">Notify when a batch / queue finishes</span></label>
+        <label class="check"><input type="checkbox" id="notify-each-clip" /> <span id="notify-on-each-label">Notify when each clip finishes (30 shots = 30 notifications)</span></label>
+        <label class="check"><input type="checkbox" id="notify-error" checked /> <span id="notify-on-error-label">Notify on error</span></label>
         <div class="batch-add-row">
           <button type="button" class="btn-secondary" id="btn-notify-save">Save notification settings</button>
           <button type="button" class="btn-ghost" id="btn-notify-test">Send test message</button>
         </div>
-        <p class="muted mode-hint" id="notify-settings-hint">Tik’ler otomatik kaydolur · AkiFactory aktar → Test → Telegram’a bak.</p>
+        <p class="muted mode-hint" id="notify-settings-hint">Checkboxes save automatically · Import from AkiFactory → Test → check Telegram.</p>
         </section>
       </div>
     </div>
@@ -1631,19 +1564,10 @@
     <div id="hardware-onboarding-fields"></div>
     <button type="button" class="btn-ghost" id="hardware-later" data-i18n="settings.hardwareLater">Later</button>
   </dialog>
-  <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
-    <div class="h3-dialog-form">
-      <h3 id="confirm-delete-title" style="margin:0">Delete project</h3>
-      <p id="confirm-delete-msg" class="muted" style="margin:0;font-size:.86rem;line-height:1.45"></p>
-      <div class="h3-dialog-actions">
-        <button type="button" class="btn-ghost" id="btn-confirm-delete-cancel">Cancel</button>
-        <button type="button" class="btn-danger" id="btn-confirm-delete-ok">Delete</button>
-      </div>
-    </div>
-  </dialog>
+
 
   <div class="cinema-still-modal hidden" id="cinema-still-modal" aria-hidden="true">
-    <div class="cinema-still-dialog" role="dialog" aria-modal="true">
+    <div class="cinema-still-dialog" role="dialog" aria-modal="true" tabindex="-1" data-i18n-aria-label="gallery.photoPreview" aria-label="Photo preview">
       <img id="cinema-still-modal-img" alt="" />
       <div class="row-btns">
         <a class="btn-secondary" id="cinema-still-modal-dl" href="#" download>Download</a>
@@ -1652,67 +1576,74 @@
     </div>
   </div>
 
-  <script src="/static/i18n.js?v=studio22" charset="utf-8"></script>
-  <script src="/static/director-tools.js?v=3" charset="utf-8"></script>
+  <script src="/static/i18n.js?v=studio67" charset="utf-8"></script>
+  <script src="/static/ui-dialogs.js?v=3" charset="utf-8"></script>
+  <script src="/static/director-tools.js?v=12" charset="utf-8"></script>
   <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>
-  <script src="/static/plan-review.js?v=1" charset="utf-8"></script>
-  <script src="/static/media-trim.js?v=2" charset="utf-8"></script>
-  <script src="/static/lora-guidance.js?v=6" charset="utf-8"></script>
-  <script src="/static/asset-references.js?v=ref-roles1" charset="utf-8"></script>
+  <script src="/static/plan-review.js?v=3" charset="utf-8"></script>
+  <script src="/static/media-trim.js?v=3" charset="utf-8"></script>
+  <script src="/static/lora-guidance.js?v=10" charset="utf-8"></script>
+  <script src="/static/asset-references.js?v=ref-roles5" charset="utf-8"></script>
   <script src="/static/director-chains.js?v=sequences294-1" charset="utf-8"></script>
-  <script src="/static/vram-guard.js?v=2" charset="utf-8"></script>
-  <script src="/static/prompt-library.js?v=4" charset="utf-8"></script>
+  <script src="/static/vram-guard.js?v=3" charset="utf-8"></script>
+  <script src="/static/prompt-library.js?v=6" charset="utf-8"></script>
   <script src="/static/roadmap-map.js?v=3" charset="utf-8"></script>
-  <script src="/static/app.js?v=studio38" charset="utf-8"></script>
-  <script src="/static/music-timeline.js?v=16" charset="utf-8"></script>
-  <script src="/static/music-video.js?v=mv-tail2" charset="utf-8"></script>
+  <script src="/static/persistent-file-picker.js?v=3" charset="utf-8"></script>
+  <script src="/static/cinema-prompt.js?v=1" charset="utf-8"></script>
+  <script src="/static/video-format.js?v=2" charset="utf-8"></script>
+  <script src="/static/job-presentation.js?v=2" charset="utf-8"></script>
+  <script src="/static/settings-tabs.js?v=1" charset="utf-8"></script>
+  <script src="/static/cinema-asset-tabs.js?v=2" charset="utf-8"></script>
+  <script src="/static/hardware-setup.js?v=2" charset="utf-8"></script>
+  <script src="/static/app.js?v=studio135" charset="utf-8"></script>
   <script src="/static/lora-access.js?v=film1" charset="utf-8"></script>
-  <script src="/static/model-storage.js?v=hardware3" charset="utf-8"></script>
-  <script src="/static/model-downloads.js?v=4" charset="utf-8"></script>
-  <script src="/static/studio-guide.js?v=8" charset="utf-8"></script>
-  <script src="/static/workflow-access.js?v=director7" charset="utf-8"></script>
-<script src="/static/h3-enhancements.js?v=4"></script>
-  <script src="/static/video-workflows.js?v=18"></script>
-  <script src="/static/build-planner.js?v=director7"></script>
-  <script src="/static/video-labels.js?v=1"></script>
-  <script src="/static/video-upscale.js?v=3"></script>
-  <script src="/static/scene-selectors.js?v=director7"></script>
+  <script src="/static/model-storage.js?v=hardware7" charset="utf-8"></script>
+  <script src="/static/model-downloads.js?v=8" charset="utf-8"></script>
+  <script src="/static/studio-guide.js?v=9" charset="utf-8"></script>
+  <script src="/static/workflow-access.js?v=director11" charset="utf-8"></script>
+  <script src="/static/h3-enhancements.js?v=8"></script>
+  <script src="/static/video-workflows.js?v=20"></script>
+  <script src="/static/build-planner.js?v=director13"></script>
+  <script src="/static/video-labels.js?v=4"></script>
+  <script src="/static/video-upscale.js?v=8"></script>
+  <script src="/static/scene-selectors.js?v=director8"></script>
   <script src="/static/scene-settings.js?v=3"></script>
   <script src="/static/autotune.js?v=4"></script>
-  <script src="/static/layout-focus.js?v=2"></script>
+  <script src="/static/layout-focus.js?v=5"></script>
   <section id="view-projects" class="projects-hub" aria-label="Projects">
     <div class="projects-hub-inner">
       <div class="projects-hub-head">
         <div>
-          <h2 style="display:flex;align-items:center;gap:8px">Projects <span id="projects-hub-count" class="prod-strip-count">0</span></h2>
-          <p class="muted" style="margin:2px 0 0;font-size:.82rem">Folder: <code id="projects-hub-dir">loading…</code></p>
+          <h2 class="projects-hub-title">Projects <span id="projects-hub-count" class="prod-strip-count">0</span></h2>
+          <p class="muted projects-hub-folder-label">Folder: <code id="projects-hub-dir">loading…</code></p>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <input type="search" id="projects-hub-search" placeholder="Search projects…" style="height:32px;padding:0 10px;min-width:180px" />
+        <div class="projects-hub-tools">
+          <input type="search" id="projects-hub-search" aria-label="Search projects" placeholder="Search projects…" />
           <button type="button" class="btn-ghost" id="btn-hub-refresh">Refresh</button>
           <button type="button" class="cta" id="btn-hub-new-project">+ New project</button>
         </div>
       </div>
-      <div class="projects-hub-grid" id="projects-hub-grid"></div>
+      <div class="projects-hub-grid" id="projects-hub-grid" aria-busy="false"></div>
+      <p id="projects-hub-status" class="projects-hub-status" role="status" aria-live="polite"></p>
     </div>
   </section>
   <dialog id="new-project-dialog" class="h3-dialog" aria-labelledby="new-project-dialog-title">
     <form method="dialog" id="new-project-form" class="h3-dialog-form">
-      <h3 id="new-project-dialog-title" style="margin:0">New project</h3>
-      <div class="wiz-steps" role="tablist" aria-label="Project creation steps">
-        <div class="wiz-step is-active" data-wiz-ind="1">1. Identity</div>
-        <div class="wiz-step" data-wiz-ind="2">2. Generation</div>
-        <div class="wiz-step" data-wiz-ind="3">3. Content</div>
+      <h3 id="new-project-dialog-title" class="dialog-title">New project</h3>
+      <div class="wiz-steps" role="group" aria-label="Project creation progress">
+        <div class="wiz-step is-active" id="wiz-step-ind-1" data-wiz-ind="1" aria-current="step">1. Identity</div>
+        <div class="wiz-step" id="wiz-step-ind-2" data-wiz-ind="2">2. Generation</div>
+        <div class="wiz-step" id="wiz-step-ind-3" data-wiz-ind="3">3. Content</div>
       </div>
       <!-- Step 1: Identity & Preset -->
-      <div class="wiz-pane" data-wiz-pane="1">
+      <div class="wiz-pane" data-wiz-pane="1" role="group" aria-labelledby="wiz-step-ind-1">
         <div class="h3-dialog-field">
           <span>Quick preset</span>
-          <div class="wiz-presets" id="wiz-presets">
-            <button type="button" class="wiz-preset-btn is-active" data-preset="short_film"><strong>Short Film</strong><small>Director · 736p · 24fps · 5s · Continuum</small></button>
-            <button type="button" class="wiz-preset-btn" data-preset="music_video"><strong>Music Video</strong><small>Music Video · 736p · 24fps · Variable</small></button>
-            <button type="button" class="wiz-preset-btn" data-preset="reels"><strong>Short / Reels</strong><small>Director · 768p · 24fps · 4s</small></button>
-            <button type="button" class="wiz-preset-btn" data-preset="blank"><strong>Blank</strong><small>Director · Custom defaults</small></button>
+          <div class="wiz-presets" id="wiz-presets" role="group" aria-label="Quick preset">
+            <button type="button" class="wiz-preset-btn is-active" data-preset="short_film" aria-pressed="true"><strong>Short Film</strong><small>Director · 736p · 24fps · 5s · Continuum</small></button>
+            <button type="button" class="wiz-preset-btn" data-preset="music_video" aria-pressed="false"><strong>Music Video</strong><small>Music Video · 736p · 24fps · Variable</small></button>
+            <button type="button" class="wiz-preset-btn" data-preset="reels" aria-pressed="false"><strong>Short / Reels</strong><small>Director · 768p · 24fps · 4s</small></button>
+            <button type="button" class="wiz-preset-btn" data-preset="blank" aria-pressed="false"><strong>Blank</strong><small>Director · Custom defaults</small></button>
           </div>
         </div>
         <div class="wiz-grid-2">
@@ -1739,7 +1670,7 @@
         </label>
       </div>
       <!-- Step 2: Generation & LLM -->
-      <div class="wiz-pane hidden" data-wiz-pane="2">
+      <div class="wiz-pane hidden" data-wiz-pane="2" role="group" aria-labelledby="wiz-step-ind-2">
         <div class="wiz-grid-2">
           <label class="h3-dialog-field">
             <span>Resolution</span>
@@ -1803,28 +1734,29 @@
         </div>
       </div>
       <!-- Step 3: Initial Content -->
-      <div class="wiz-pane hidden" data-wiz-pane="3">
+      <div class="wiz-pane hidden" data-wiz-pane="3" role="group" aria-labelledby="wiz-step-ind-3">
         <label class="h3-dialog-field">
           <span>Import film package on creation (optional: .zip / .json / .md)</span>
           <input type="file" id="wiz-import-file" accept=".zip,.json,.md,.markdown,application/zip,application/json" />
         </label>
-        <div class="muted" style="font-size:.76rem;line-height:1.45">
+        <div class="muted project-import-note">
           The project folder will be created with isolated subfolders: <code>assets/</code>, <code>imports/</code>, <code>scenes/</code>, and <code>exports/</code>.
         </div>
       </div>
+      <p class="wiz-status muted" id="wiz-status" role="status" aria-live="polite" tabindex="-1"></p>
       <div class="h3-dialog-actions">
         <button type="button" class="btn-ghost" id="btn-new-project-cancel">Cancel</button>
         <span class="wiz-spacer"></span>
         <button type="button" class="btn-ghost hidden" id="btn-wiz-back">Back</button>
         <button type="button" class="btn-secondary" id="btn-wiz-next">Next</button>
-        <button type="submit" class="cta hidden" id="btn-new-project-submit">Create project</button>
+        <button type="submit" class="cta hidden" id="btn-new-project-submit" aria-describedby="wiz-status">Create project</button>
       </div>
     </form>
   </dialog>
   <dialog id="confirm-delete-dialog" class="h3-dialog" aria-labelledby="confirm-delete-title">
     <div class="h3-dialog-form">
-      <h3 id="confirm-delete-title" style="margin:0">Delete project</h3>
-      <p id="confirm-delete-msg" class="muted" style="margin:0;font-size:.86rem;line-height:1.45"></p>
+      <h3 id="confirm-delete-title" class="dialog-title">Delete project</h3>
+      <p id="confirm-delete-msg" class="muted confirm-delete-message"></p>
       <div class="h3-dialog-actions">
         <button type="button" class="btn-ghost" id="btn-confirm-delete-cancel">Cancel</button>
         <button type="button" class="btn-danger" id="btn-confirm-delete-ok">Delete</button>
@@ -1832,9 +1764,9 @@
     </div>
   </dialog>
 
-  <footer id="app-statusbar" class="app-statusbar" role="status" aria-live="polite">
+  <footer id="app-statusbar" class="app-statusbar">
     <span class="sb-dot" aria-hidden="true"></span>
-    <span id="sb-status-text">Ready</span>
+    <span id="sb-status-text" role="status" aria-live="polite" aria-atomic="true">Ready</span>
     <span class="sb-sep" aria-hidden="true">·</span>
     <span id="sb-workspace">Director</span>
     <span class="sb-sep" aria-hidden="true">·</span>
@@ -1852,445 +1784,14 @@
           <div class="sys-item"><span>GPU</span><b id="sys-gpu">—</b><meter id="sys-gpu-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
           <div class="sys-item"><span>VRAM</span><b id="sys-vram">—</b><meter id="sys-vram-meter" max="100" value="0" aria-hidden="true" hidden></meter></div>
           <div class="sys-item"><span>Disk</span><b id="sys-disk">—</b></div>
-          <div class="sys-item" id="sys-comfy-item"><span>Comfy</span><b id="sys-comfy">—</b><button type="button" id="btn-start-comfy" style="height:18px;line-height:1;padding:0 7px;font-size:10px;font-weight:600;letter-spacing:0.02em;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#e6e8ee;cursor:pointer;vertical-align:middle;margin-left:6px;white-space:nowrap" title="Start local ComfyUI backend">Start</button></div>
+          <div class="sys-item" id="sys-comfy-item"><span>Comfy</span><b id="sys-comfy" role="status" aria-live="polite" aria-atomic="true" aria-label="ComfyUI status">—</b><button type="button" id="btn-start-comfy" class="sys-start-btn" title="Start local ComfyUI backend" data-i18n="comfy.start" data-i18n-title="comfy.startTitle">Start</button></div>
         </div>
       </div>
     </div>
   </footer>
-  <script>
-    (function () {
-      var out = document.getElementById("sb-status-text");
-      var src = document.getElementById("prod-text");
-      var wsOut = document.getElementById("sb-workspace");
-      if (out && src) {
-        var sync = function () { out.textContent = (src.textContent || "Ready").trim(); };
-        sync();
-        new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
-      }
-      if (wsOut) {
-        var syncWs = function () {
-          wsOut.textContent = document.body.classList.contains("ws-director") ? "Director"
-            : document.body.classList.contains("ws-music") ? "Music Video"
-            : "Studio";
-        };
-        syncWs();
-        new MutationObserver(syncWs).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-      }
-      document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape") return;
-        var d = document.querySelector("#view-cinema .project-setup-card[open]");
-        if (d) {
-          d.open = false;
-          var btn = document.getElementById("btn-project-setup-toggle");
-          if (btn) btn.setAttribute("aria-expanded", "false");
-        }
-      });
-      var comfyEl = document.getElementById("sys-comfy");
-      var startComfyBtn = document.getElementById("btn-start-comfy");
-      if (comfyEl) {
-        var syncComfy = function () {
-          var v = (comfyEl.textContent || "").trim().toLowerCase();
-          var isOn = v === "on" || v === "ok" || v === "online" || v === "ready";
-          comfyEl.classList.toggle("is-on", isOn);
-          comfyEl.classList.toggle("is-off", v === "off" || v === "offline" || v === "error");
-          if (startComfyBtn) startComfyBtn.hidden = isOn;
-        };
-        syncComfy();
-        new MutationObserver(syncComfy).observe(comfyEl, { childList: true, characterData: true, subtree: true });
-      }
-      if (startComfyBtn) {
-        startComfyBtn.addEventListener("click", function () {
-          startComfyBtn.disabled = true;
-          startComfyBtn.textContent = "Starting…";
-          fetch("/api/comfy/start", { method: "POST" })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              if (!data.ok) {
-                startComfyBtn.textContent = "Error";
-                startComfyBtn.title = data.error || data.status || "Failed to start ComfyUI";
-                startComfyBtn.disabled = false;
-              } else if (data.status === "already_running") {
-                startComfyBtn.textContent = "Running";
-                setTimeout(function () { startComfyBtn.textContent = "Start"; startComfyBtn.disabled = false; }, 1500);
-              } else {
-                startComfyBtn.textContent = "Starting…";
-                setTimeout(function () { startComfyBtn.textContent = "Start"; startComfyBtn.disabled = false; }, 8000);
-              }
-            })
-            .catch(function () {
-              startComfyBtn.textContent = "Start";
-              startComfyBtn.disabled = false;
-            });
-        });
-      }
-      // Projects Hub (connected to /api/projects-hub backend)
-      var hub = document.getElementById("view-projects");
-      var grid = document.getElementById("projects-hub-grid");
-      var countEl = document.getElementById("projects-hub-count");
-      var dirEl = document.getElementById("projects-hub-dir");
-      var searchEl = document.getElementById("projects-hub-search");
-      var refreshBtn = document.getElementById("btn-hub-refresh");
-      var projBtn = document.getElementById("btn-projects");
-      var newBtn = document.getElementById("btn-hub-new-project");
-      var settingsDirInput = document.getElementById("settings-projects-dir");
-      var settingsDirSave = document.getElementById("btn-save-projects-dir");
-      var settingsDirReset = document.getElementById("btn-reset-projects-dir");
-      var settingsDirStatus = document.getElementById("projects-dir-status");
-      var cachedProjects = [];
-      var setHubVisible = function (show) {
-        if (!hub) return;
-        hub.classList.toggle("hidden", !show);
-        if (projBtn) projBtn.classList.toggle("on", show);
-        if (show) {
-          document.querySelectorAll("#workspace-switch .chip").forEach(function (c) {
-            if (c !== projBtn) c.classList.remove("on");
-          });
-          var wsOut = document.getElementById("sb-workspace");
-          if (wsOut) wsOut.textContent = "Projects";
-          loadProjects();
-        }
-      };
-      var renderProjects = function () {
-        if (!grid) return;
-        var q = (searchEl?.value || "").trim().toLowerCase();
-        var list = q ? cachedProjects.filter(function (p) {
-          return (p.name || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q);
-        }) : cachedProjects;
-        if (countEl) countEl.textContent = String(cachedProjects.length);
-        if (!list.length) {
-          grid.innerHTML = q
-            ? '<div class="projects-hub-empty">No projects match your search.</div>'
-            : '<div class="projects-hub-empty">No projects yet — click <strong>+ New project</strong> to create your first project on disk.</div>';
-          return;
-        }
-        grid.innerHTML = "";
-        list.forEach(function (p) {
-          var card = document.createElement("article");
-          card.className = "project-hub-card";
-          if (p.cover) {
-            var cov = document.createElement("img");
-            cov.className = "project-hub-cover";
-            cov.src = p.cover;
-            cov.alt = p.name || "Project cover";
-            card.append(cov);
-          }
-          var title = document.createElement("h3");
-          title.textContent = p.name || "Untitled project";
-          var badge = document.createElement("span");
-          badge.className = "project-type-badge";
-          badge.textContent = p.type === "music" ? "Music Video" : "Director";
-          title.append(" ", badge);
-          var desc = document.createElement("p");
-          desc.className = "muted";
-          desc.textContent = p.description || "Saved on disk";
-          var meta = document.createElement("p");
-          meta.className = "muted";
-          meta.style.opacity = ".75";
-          meta.textContent = p.updated_at ? ("Updated " + new Date(p.updated_at).toLocaleString()) : "";
-          var actions = document.createElement("div");
-          actions.className = "project-hub-actions";
-          var openBtn = document.createElement("button");
-          openBtn.type = "button";
-          openBtn.className = "cta";
-          openBtn.textContent = "Open";
-          openBtn.onclick = async function () {
-            try {
-              var r = await fetch("/api/projects-hub/" + encodeURIComponent(p.id));
-              if (!r.ok) throw new Error("Failed to load project");
-              var full = await r.json();
-              window.h3ActiveProject = full;
-              document.title = full.name + " · Cannelia Studio";
-              // Restore saved generation & LLM parameters into Studio controls
-              var st = full.settings || {};
-              var durEl = document.getElementById("cinema-duration");
-              if (durEl && st.duration) durEl.value = String(st.duration);
-              var varEl = document.getElementById("cinema-variable-duration");
-              if (varEl && typeof st.variable_duration === "boolean") {
-                varEl.checked = st.variable_duration;
-                varEl.dispatchEvent(new Event("change", { bubbles: true }));
-              }
-              var contEl = document.getElementById("cinema-seamless-toggle");
-              if (contEl && typeof st.continuum === "boolean") {
-                contEl.checked = st.continuum;
-                contEl.dispatchEvent(new Event("change", { bubbles: true }));
-              }
-              var seedEl = document.getElementById("cinema-seed");
-              if (seedEl && st.seed != null) seedEl.value = String(st.seed);
-              var qBtn = st.quality && document.querySelector('#cinema-quality-chips [data-quality="' + st.quality + '"]');
-              if (qBtn) qBtn.click();
-              var llmEl = document.getElementById("llm-provider");
-              if (llmEl && st.llm_provider) {
-                llmEl.value = st.llm_provider;
-                llmEl.dispatchEvent(new Event("change", { bubbles: true }));
-              }
-              setHubVisible(false);
-              var targetTab = full.type === "music" ? "ws-music" : "ws-director";
-              document.getElementById(targetTab)?.click();
-            } catch (err) { window.alert(err.message); }
-          };
-          var delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-ghost";
-          delBtn.textContent = "Delete";
-          delBtn.onclick = function () {
-            var dlg = document.getElementById("confirm-delete-dialog");
-            var msg = document.getElementById("confirm-delete-msg");
-            var okBtn = document.getElementById("btn-confirm-delete-ok");
-            var cancelBtn = document.getElementById("btn-confirm-delete-cancel");
-            if (!dlg || !okBtn || !cancelBtn) return;
-            if (msg) msg.textContent = 'Delete "' + p.name + '" permanently from disk? This cannot be undone.';
-            dlg.showModal();
-            cancelBtn.onclick = function () { dlg.close(); };
-            okBtn.onclick = async function () {
-              okBtn.disabled = true;
-              try {
-                var r = await fetch("/api/projects-hub/" + encodeURIComponent(p.id), { method: "DELETE" });
-                if (!r.ok) throw new Error("Failed to delete project");
-                dlg.close();
-                loadProjects();
-              } catch (err) { window.alert(err.message); }
-              okBtn.disabled = false;
-            };
-          };
-          actions.append(openBtn, delBtn);
-          card.append(title, desc, meta, actions);
-          grid.append(card);
-        });
-      };
-      var loadProjects = async function () {
-        try {
-          var r = await fetch("/api/projects-hub", { cache: "no-store" });
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          var data = await r.json();
-          cachedProjects = data.projects || [];
-          if (dirEl) dirEl.textContent = data.projects_dir || "";
-          if (settingsDirInput) settingsDirInput.value = data.projects_dir || "";
-          renderProjects();
-        } catch (err) {
-          if (grid) grid.innerHTML = '<div class="projects-hub-empty">Could not load projects from backend (' + err.message + ').</div>';
-        }
-      };
-      var newDialog = document.getElementById("new-project-dialog");
-      var newForm = document.getElementById("new-project-form");
-      var newNameInput = document.getElementById("new-project-name");
-      var newTypeSelect = document.getElementById("new-project-type");
-      var newDescInput = document.getElementById("new-project-desc");
-      var newCoverInput = document.getElementById("new-project-cover");
-      var newCoverPreview = document.getElementById("new-project-cover-preview");
-      var newCancelBtn = document.getElementById("btn-new-project-cancel");
-      var wizBack = document.getElementById("btn-wiz-back");
-      var wizNext = document.getElementById("btn-wiz-next");
-      var wizSubmit = document.getElementById("btn-new-project-submit");
-      var wizImport = document.getElementById("wiz-import-file");
-      var wizQuality = document.getElementById("wiz-quality");
-      var wizFps = document.getElementById("wiz-fps");
-      var wizDuration = document.getElementById("wiz-duration");
-      var wizSeed = document.getElementById("wiz-seed");
-      var wizImgProv = document.getElementById("wiz-image-provider");
-      var wizLlmProv = document.getElementById("wiz-llm-provider");
-      var wizContinuum = document.getElementById("wiz-continuum");
-      var wizVarDur = document.getElementById("wiz-variable-dur");
-      var activePreset = "short_film";
-      var wizStep = 1;
-      var PRESETS = {
-        short_film: { type: "director", quality: "736", fps: "24", duration: "5", continuum: true, variable_duration: false },
-        music_video: { type: "music", quality: "736", fps: "24", duration: "5", continuum: true, variable_duration: true },
-        reels: { type: "director", quality: "768", fps: "24", duration: "4", continuum: true, variable_duration: false },
-        blank: { type: "director", quality: "736", fps: "24", duration: "5", continuum: false, variable_duration: false }
-      };
-      var applyPreset = function (key) {
-        activePreset = PRESETS[key] ? key : "blank";
-        var p = PRESETS[activePreset];
-        if (newTypeSelect) newTypeSelect.value = p.type;
-        if (wizQuality) wizQuality.value = p.quality;
-        if (wizFps) wizFps.value = p.fps;
-        if (wizDuration) wizDuration.value = p.duration;
-        if (wizContinuum) wizContinuum.checked = p.continuum;
-        if (wizVarDur) wizVarDur.checked = p.variable_duration;
-        document.querySelectorAll("#wiz-presets .wiz-preset-btn").forEach(function (b) {
-          b.classList.toggle("is-active", b.dataset.preset === activePreset);
-        });
-      };
-      var setWizStep = function (n) {
-        wizStep = Math.max(1, Math.min(3, n));
-        document.querySelectorAll("#new-project-dialog [data-wiz-pane]").forEach(function (p) {
-          p.classList.toggle("hidden", Number(p.dataset.wizPane) !== wizStep);
-        });
-        document.querySelectorAll("#new-project-dialog [data-wiz-ind]").forEach(function (ind) {
-          var i = Number(ind.dataset.wizInd);
-          ind.classList.toggle("is-active", i === wizStep);
-          ind.classList.toggle("is-done", i < wizStep);
-        });
-        if (wizBack) wizBack.classList.toggle("hidden", wizStep === 1);
-        if (wizNext) wizNext.classList.toggle("hidden", wizStep === 3);
-        if (wizSubmit) wizSubmit.classList.toggle("hidden", wizStep !== 3);
-      };
-      document.querySelectorAll("#wiz-presets .wiz-preset-btn").forEach(function (b) {
-        b.addEventListener("click", function () { applyPreset(b.dataset.preset); });
-      });
-      if (wizBack) wizBack.addEventListener("click", function () { setWizStep(wizStep - 1); });
-      if (wizNext) wizNext.addEventListener("click", function () {
-        if (wizStep === 1 && !(newNameInput?.value || "").trim()) {
-          newNameInput?.focus();
-          return;
-        }
-        setWizStep(wizStep + 1);
-      });
-      var coverDataUrl = "";
-      if (newCoverInput) {
-        newCoverInput.addEventListener("change", function () {
-          var f = newCoverInput.files && newCoverInput.files[0];
-          if (!f) { coverDataUrl = ""; if (newCoverPreview) newCoverPreview.classList.add("hidden"); return; }
-          var reader = new FileReader();
-          reader.onload = function () {
-            coverDataUrl = String(reader.result || "");
-            if (newCoverPreview) { newCoverPreview.src = coverDataUrl; newCoverPreview.classList.remove("hidden"); }
-          };
-          reader.readAsDataURL(f);
-        });
-      }
-      if (newBtn && newDialog && newForm) {
-        newBtn.addEventListener("click", function () {
-          if (newNameInput) newNameInput.value = "";
-          if (newDescInput) newDescInput.value = "";
-          if (newCoverInput) newCoverInput.value = "";
-          if (wizImport) wizImport.value = "";
-          if (wizSeed) wizSeed.value = "-1";
-          if (wizImgProv) wizImgProv.value = "h3-studio";
-          if (wizLlmProv) wizLlmProv.value = "";
-          coverDataUrl = "";
-          if (newCoverPreview) { newCoverPreview.src = ""; newCoverPreview.classList.add("hidden"); }
-          applyPreset("short_film");
-          setWizStep(1);
-          newDialog.showModal();
-          setTimeout(function () { newNameInput?.focus(); }, 20);
-        });
-        if (newCancelBtn) newCancelBtn.addEventListener("click", function () { newDialog.close(); });
-        newForm.addEventListener("submit", async function (e) {
-          e.preventDefault();
-          var name = (newNameInput?.value || "").trim();
-          if (!name) { setWizStep(1); newNameInput?.focus(); return; }
-          var desc = (newDescInput?.value || "").trim();
-          var projType = newTypeSelect?.value === "music" ? "music" : "director";
-          var settings = {
-            quality: wizQuality?.value || "736",
-            fps: Number(wizFps?.value || 24),
-            duration: Number(wizDuration?.value || 5),
-            seed: Number(wizSeed?.value || -1),
-            image_provider: wizImgProv?.value || "h3-studio",
-            llm_provider: wizLlmProv?.value || "",
-            continuum: !!wizContinuum?.checked,
-            variable_duration: !!wizVarDur?.checked
-          };
-          try {
-            var r = await fetch("/api/projects-hub", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: name, type: projType, preset: activePreset, description: desc, cover: coverDataUrl, settings: settings, data: {} }),
-            });
-            if (!r.ok) throw new Error("Failed to create project");
-            var created = await r.json();
-            var impFile = wizImport && wizImport.files && wizImport.files[0];
-            if (impFile && created.id) {
-              var fd = new FormData();
-              fd.append("file", impFile);
-              await fetch("/api/projects-hub/" + encodeURIComponent(created.id) + "/import-file", { method: "POST", body: fd }).catch(function () {});
-            }
-            newDialog.close();
-            loadProjects();
-          } catch (err) { window.alert(err.message); }
-        });
-      }
-      if (refreshBtn) refreshBtn.addEventListener("click", loadProjects);
-      if (searchEl) searchEl.addEventListener("input", renderProjects);
-      var saveProjectsDir = async function (val) {
-        try {
-          var r = await fetch("/api/projects-hub/config", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ projects_dir: val }),
-          });
-          var data = await r.json();
-          if (!r.ok) throw new Error(data.detail || "Failed to save folder");
-          if (settingsDirInput) settingsDirInput.value = data.projects_dir;
-          if (settingsDirStatus) settingsDirStatus.textContent = "Saved: " + data.projects_dir;
-          loadProjects();
-        } catch (err) {
-          if (settingsDirStatus) settingsDirStatus.textContent = "Error: " + err.message;
-        }
-      };
-      if (settingsDirSave) settingsDirSave.addEventListener("click", function () { saveProjectsDir(settingsDirInput?.value || ""); });
-      if (settingsDirReset) settingsDirReset.addEventListener("click", function () { saveProjectsDir(""); });
-      if (projBtn) {
-        projBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          setHubVisible(true);
-      // Ensure all chapters start collapsed whenever a film renders/loads
-      var shotsRoot = document.getElementById("cinema-shots");
-      if (shotsRoot) {
-        var collapsedCount = -1;
-        var collapseAll = function () {
-          var all = shotsRoot.querySelectorAll("details");
-          if (!all.length || all.length === collapsedCount) return;
-          all.forEach(function (d) { d.open = false; });
-          collapsedCount = all.length;
-        };
-        setTimeout(collapseAll, 300);
-        setTimeout(collapseAll, 1200);
-        new MutationObserver(collapseAll).observe(shotsRoot, { childList: true });
-      }
-        }, true);
-      }
-      ["ws-director", "ws-music", "btn-gallery"].forEach(function (id) {
-        var b = document.getElementById(id);
-        if (b) b.addEventListener("click", function () { setHubVisible(false); });
-      });
-      // Mirror imported files (.zip/.json/.md) into the active project's folder on disk
-      var impInput = document.getElementById("cinema-import-file");
-      if (impInput) {
-        impInput.addEventListener("change", function () {
-          var proj = window.h3ActiveProject;
-          var file = impInput.files && impInput.files[0];
-          if (!proj || !proj.id || !file) return;
-          var fd = new FormData();
-          fd.append("file", file);
-          fetch("/api/projects-hub/" + encodeURIComponent(proj.id) + "/import-file", { method: "POST", body: fd })
-            .catch(function () {});
-        });
-      }
-      var prodSelBtn = document.getElementById("btn-produce-selected");
-      if (prodSelBtn) {
-        prodSelBtn.addEventListener("click", function () {
-          var checked = document.querySelectorAll('#cinema-shots input[type="checkbox"]:checked, #job-list input[type="checkbox"]:checked');
-          var triggered = 0;
-          checked.forEach(function (cb) {
-            var card = cb.closest(".cinema-shot, .cinema-section, .job-item, li");
-            var runBtn = card && card.querySelector('button[data-action="produce"], button.cinema-shot-produce, button.cinema-section-produce');
-            if (runBtn && !runBtn.disabled) { runBtn.click(); triggered++; }
-          });
-          var sb = document.getElementById("sb-status-text");
-          if (sb) sb.textContent = triggered ? ("Queued " + triggered + " selected item(s)") : "Select one or more shots/jobs first";
-        });
-      }
-      setHubVisible(true);
-      // Ensure all chapters start collapsed whenever a film renders/loads
-      var shotsRoot = document.getElementById("cinema-shots");
-      if (shotsRoot) {
-        var collapsedCount = -1;
-        var collapseAll = function () {
-          var all = shotsRoot.querySelectorAll("details");
-          if (!all.length || all.length === collapsedCount) return;
-          all.forEach(function (d) { d.open = false; });
-          collapsedCount = all.length;
-        };
-        setTimeout(collapseAll, 300);
-        setTimeout(collapseAll, 1200);
-        new MutationObserver(collapseAll).observe(shotsRoot, { childList: true });
-      }
-    })();
-  </script>
-  <link rel="stylesheet" href="/static/ace-step-panel.css">
-  <script src="/static/ace-step-panel.js" defer></script>
+  <script src="/static/page-ui.js?v=35" charset="utf-8"></script>
+  <script src="/static/system-status.js?v=2" charset="utf-8"></script>
+  <script src="/static/media-panel-tabs.js?v=4" defer></script>
+  <script src="/static/ace-step-panel.js?v=7" defer></script>
 </body>
 </html>

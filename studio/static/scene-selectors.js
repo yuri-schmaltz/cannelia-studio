@@ -81,9 +81,8 @@
       function sync() {
         const selected = isSelect ? input.selectedOptions[0]
           : list.querySelector('.chip.on, .chip[aria-pressed="true"]');
-        value.textContent = (selected?.textContent || (window.h3Lang?.() === 'tr' ? 'Seç' : 'Select'))
+        value.textContent = (selected?.textContent || 'Select')
           + (isSelect && id.endsWith('duration') ? ' s' : '');
-        if (id === 'quality-chips') label.textContent = window.h3Lang?.() === 'tr' ? 'Kalite' : 'Quality';
         summary.setAttribute('aria-label', label.textContent + ': ' + value.textContent);
         summary.disabled = isSelect ? input.disabled : [...list.querySelectorAll('.chip')].every(button => button.disabled);
         details.classList.toggle('has-selection', !!selected);

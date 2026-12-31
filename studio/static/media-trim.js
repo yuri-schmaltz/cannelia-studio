@@ -1,11 +1,13 @@
 /* Select an excerpt before upload; FFmpeg performs the actual trim on the server. */
+let trimDialogSequence = 0;
 window.selectReferenceRange = function (file, kind, limits = {}) {
   const minSec = limits.minSec ?? 0.1, maxSec = limits.maxSec ?? 15;
   return new Promise(resolve => {
     const t = k => window.t(`trim.${k}`);
     const dialog = document.createElement('dialog');
     dialog.className = 'media-trim-dialog';
-    const title = document.createElement('h3'); title.textContent = t('title');
+    const title = document.createElement('h3'); title.id = `media-trim-title-${++trimDialogSequence}`; title.textContent = t('title');
+    dialog.setAttribute('aria-labelledby', title.id);
     const name = document.createElement('p'); name.textContent = file.name;
     const media = document.createElement(kind === 'video' ? 'video' : 'audio');
     media.controls = true; media.preload = 'metadata';

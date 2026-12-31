@@ -13,6 +13,12 @@
     media: [],
     selected: null, // { kind: 'clip' | 'audio' | 'title', id }
   };
+  let projectContextVersion = 0;
+  let projectsRefreshVersion = 0;
+  let mediaRefreshVersion = 0;
+  let creatingProject = false;
+  let projectLoading = false;
+  const projectRequestQueues = new Map();
 
   const $ = (id) => document.getElementById(id);
 
@@ -41,7 +47,7 @@
     let payload = null;
     try {
       payload = await response.json();
-    } catch (_) {
+    } catch {
       payload = null;
     }
     if (!response.ok) {
@@ -49,6 +55,20 @@
       throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
     }
     return payload;
+  }
+
+  function serializeProjectRequest(context, method, path, body) {
+    if (!context?.id) return Promise.resolve(null);
+    const previous = projectRequestQueues.get(context.id) || Promise.resolve();
+    const request = previous.catch(() => {}).then(() => {
+      if (!isCurrentProjectContext(context)) return null;
+      return api(method, path, body);
+    });
+    projectRequestQueues.set(context.id, request);
+    request.finally(() => {
+      if (projectRequestQueues.get(context.id) === request) projectRequestQueues.delete(context.id);
+    }).catch(() => {});
+    return request;
   }
 
   const fmt = (seconds) => `${Number(seconds || 0).toFixed(1)}s`;
@@ -71,6 +91,7 @@
       const name = document.createElement("button");
       name.type = "button";
       name.className = "ed-btn ed-item-name";
+      name.setAttribute("aria-pressed", state.project?.id === project.id ? "true" : "false");
       name.textContent = `${project.name} · ${fmt(project.duration)}`;
       name.addEventListener("click", () => openProject(project.id));
       item.appendChild(name);
@@ -98,13 +119,13 @@
       addVideo.type = "button";
       addVideo.className = "ed-btn";
       addVideo.textContent = tr("editor.addVideo", "+ Video");
-      addVideo.disabled = !state.project;
+      addVideo.disabled = !state.project || projectLoading;
       addVideo.addEventListener("click", () => addClip(item.id));
       const addAudio = document.createElement("button");
       addAudio.type = "button";
       addAudio.className = "ed-btn";
       addAudio.textContent = tr("editor.addAudio", "+ Audio");
-      addAudio.disabled = !state.project;
+      addAudio.disabled = !state.project || projectLoading;
       addAudio.addEventListener("click", () => addAudioTrack(item.id));
       actions.append(addVideo, addAudio);
       row.append(name, actions);
@@ -192,17 +213,10 @@
   function previewClip(clip) {
     const video = $("ed-video");
     if (clip && clip.job_id) {
-      const url = `/api/gallery/${clip.job_id}/video`;
+      const url = `/api/gallery/${encodeURIComponent(clip.job_id)}/video`;
       if (video.getAttribute("src") !== url) video.src = url;
     }
     paintPreviewHint(clip);
-  }
-
-  function selectedClip() {
-    const project = state.project;
-    const selected = state.selected;
-    if (!project || !selected || selected.kind !== "clip") return null;
-    return (project.clips || []).find((clip) => clip.id === selected.id) || null;
   }
 
   // --------------------------------------------------------------- inspector
@@ -301,162 +315,254 @@
 
   // ------------------------------------------------------------------ actions
 
-  function applyProject(payload) {
-    state.project = payload.project || payload;
+  function currentProjectContext() {
+    return { id: state.project?.id || "", version: projectContextVersion };
+  }
+
+  function isCurrentProjectContext(context) {
+    return !!context?.id
+      && context.version === projectContextVersion
+      && state.project?.id === context.id;
+  }
+
+  function validProject(project) {
+    return !!project && typeof project === "object" && typeof project.id === "string" && !!project.id
+      && typeof project.name === "string"
+      && ["clips", "audio", "titles"].every((key) => Array.isArray(project[key]));
+  }
+
+  function applyProject(payload, context) {
+    if (context && !isCurrentProjectContext(context)) return false;
+    const project = payload?.project || payload;
+    if (!validProject(project)) {
+      throw new Error("Invalid editor project response.");
+    }
+    if (context && project.id !== context.id) throw new Error("The server returned a different editor project.");
+    state.project = project;
     renderTimeline();
     renderProjects();
+    return true;
   }
 
   async function refreshProjects() {
+    const version = ++projectsRefreshVersion;
     const payload = await api("GET", "/api/editor/projects");
-    state.projects = payload.projects || [];
+    if (version !== projectsRefreshVersion) return;
+    if (!Array.isArray(payload?.projects) || payload.projects.some((project) => (
+      !project || typeof project !== "object" || typeof project.id !== "string" || !project.id
+    ))) throw new Error("Invalid editor projects response.");
+    state.projects = payload.projects;
     renderProjects();
   }
 
   async function refreshMedia() {
+    const version = ++mediaRefreshVersion;
     const payload = await api("GET", "/api/editor/media");
-    state.media = payload.items || [];
+    if (version !== mediaRefreshVersion) return;
+    if (!Array.isArray(payload?.items) || payload.items.some((item) => (
+      !item || typeof item !== "object" || typeof item.id !== "string" || !item.id
+    ))) throw new Error("Invalid editor media response.");
+    state.media = payload.items;
     renderMedia();
   }
 
   async function openProject(id) {
+    const version = ++projectContextVersion;
+    projectLoading = true;
+    const main = document.querySelector(".ed-main");
+    status(tr("editor.loadingProject", "Loading project…"));
+    if (main) {
+      main.setAttribute("aria-busy", "true");
+      main.inert = true;
+    }
+    renderMedia();
+    let loadError = null;
     try {
-      state.project = await api("GET", `/api/editor/projects/${id}`);
+      const pending = projectRequestQueues.get(id);
+      if (pending) await pending.catch(() => {});
+      if (version !== projectContextVersion) return false;
+      const payload = await api("GET", `/api/editor/projects/${encodeURIComponent(id)}`);
+      if (version !== projectContextVersion) return false;
+      if (!validProject(payload) || payload.id !== id) throw new Error("Invalid editor project response.");
+      state.project = payload;
       state.selected = null;
       $("ed-video").removeAttribute("src");
       paintPreviewHint(null);
       status("");
       renderTimeline();
       renderProjects();
+      return true;
     } catch (error) {
-      status(error.message, "error");
+      if (version === projectContextVersion) loadError = error;
+      return false;
+    } finally {
+      if (version === projectContextVersion) {
+        projectLoading = false;
+        if (main) {
+          main.setAttribute("aria-busy", "false");
+          main.inert = false;
+        }
+        renderMedia();
+        if (loadError) status(loadError.message, "error");
+      }
     }
   }
 
   async function createProject() {
+    if (creatingProject) return;
+    creatingProject = true;
+    const button = $("ed-create");
+    button.disabled = true;
     const name = $("ed-new-name").value.trim() || "Untitled";
     try {
       const project = await api("POST", "/api/editor/projects", { name, aspect: "16:9", quality: 736 });
+      if (!project || typeof project.id !== "string" || !project.id) throw new Error("The server did not return the new project ID.");
       $("ed-new-name").value = "";
       await refreshProjects();
-      await openProject(project.id);
-      status(tr("editor.created", "Project created."), "ok");
+      if (await openProject(project.id)) status(tr("editor.created", "Project created."), "ok");
     } catch (error) {
       status(error.message, "error");
+    } finally {
+      creatingProject = false;
+      button.disabled = false;
     }
   }
 
   async function addClip(jobId) {
     if (!state.project) return;
+    const context = currentProjectContext();
     try {
-      const payload = await api("POST", `/api/editor/projects/${state.project.id}/clips`, { job_id: jobId });
-      applyProject(payload);
-      status(tr("editor.clipAdded", "Clip added."), "ok");
+      const payload = await serializeProjectRequest(context, "POST", `/api/editor/projects/${encodeURIComponent(context.id)}/clips`, { job_id: jobId });
+      if (applyProject(payload, context)) status(tr("editor.clipAdded", "Clip added."), "ok");
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     }
   }
 
   async function addAudioTrack(jobId) {
     if (!state.project) return;
+    const context = currentProjectContext();
     try {
-      const payload = await api("POST", `/api/editor/projects/${state.project.id}/audio`, { job_id: jobId, start: 0 });
-      applyProject(payload);
-      status(tr("editor.audioAdded", "Audio added."), "ok");
+      const payload = await serializeProjectRequest(context, "POST", `/api/editor/projects/${encodeURIComponent(context.id)}/audio`, { job_id: jobId, start: 0 });
+      if (applyProject(payload, context)) status(tr("editor.audioAdded", "Audio added."), "ok");
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     }
   }
 
   function pathFor(kind, id) {
-    const base = `/api/editor/projects/${state.project.id}`;
-    if (kind === "clip") return `${base}/clips/${id}`;
-    if (kind === "audio") return `${base}/audio/${id}`;
-    return `${base}/titles/${id}`;
+    const base = `/api/editor/projects/${encodeURIComponent(state.project.id)}`;
+    if (kind === "clip") return `${base}/clips/${encodeURIComponent(id)}`;
+    if (kind === "audio") return `${base}/audio/${encodeURIComponent(id)}`;
+    return `${base}/titles/${encodeURIComponent(id)}`;
   }
 
   async function patch(selected, changes) {
+    const context = currentProjectContext();
+    if (!context.id) return;
     try {
-      const payload = await api("PATCH", pathFor(selected.kind, selected.id), changes);
-      applyProject(payload);
-      status(tr("editor.saved", "Saved."), "ok");
+      const path = `/api/editor/projects/${encodeURIComponent(context.id)}/${selected.kind === "clip" ? "clips" : selected.kind === "audio" ? "audio" : "titles"}/${encodeURIComponent(selected.id)}`;
+      const payload = await serializeProjectRequest(context, "PATCH", path, changes);
+      if (applyProject(payload, context)) status(tr("editor.saved", "Saved."), "ok");
     } catch (error) {
-      status(error.message, "error");
-      renderTimeline();
+      if (isCurrentProjectContext(context)) {
+        status(error.message, "error");
+        renderTimeline();
+      }
     }
   }
 
   async function move(clipId, index) {
+    const context = currentProjectContext();
+    if (!context.id) return;
     try {
-      const payload = await api("POST", `/api/editor/projects/${state.project.id}/clips/${clipId}/move`, { index });
-      applyProject(payload);
+      const payload = await serializeProjectRequest(context, "POST", `/api/editor/projects/${encodeURIComponent(context.id)}/clips/${encodeURIComponent(clipId)}/move`, { index });
+      applyProject(payload, context);
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     }
   }
 
   async function removeSelected() {
     if (!state.selected) return;
+    const context = currentProjectContext();
+    const selected = state.selected;
     try {
-      const payload = await api("DELETE", pathFor(state.selected.kind, state.selected.id));
+      const payload = await serializeProjectRequest(context, "DELETE", pathFor(selected.kind, selected.id));
+      if (!isCurrentProjectContext(context)) return;
       state.selected = null;
-      applyProject(payload);
+      applyProject(payload, context);
       status(tr("editor.removed", "Removed."), "ok");
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     }
   }
 
   async function addTitle() {
     if (!state.project) return;
+    const context = currentProjectContext();
     try {
-      const payload = await api("POST", `/api/editor/projects/${state.project.id}/titles`, {
+      const payload = await serializeProjectRequest(context, "POST", `/api/editor/projects/${encodeURIComponent(context.id)}/titles`, {
         text: $("ed-title-text").value,
         start: Number($("ed-title-start").value || 0),
         duration: Number($("ed-title-duration").value || 3),
       });
       $("ed-title-text").value = "";
-      applyProject(payload);
-      status(tr("editor.titleAdded", "Title added."), "ok");
+      if (applyProject(payload, context)) status(tr("editor.titleAdded", "Title added."), "ok");
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     }
   }
 
   async function patchProject(changes) {
     if (!state.project) return;
+    const context = currentProjectContext();
     try {
-      const payload = await api("PATCH", `/api/editor/projects/${state.project.id}`, changes);
-      applyProject(payload);
+      const payload = await serializeProjectRequest(context, "PATCH", `/api/editor/projects/${encodeURIComponent(context.id)}`, changes);
+      if (!applyProject(payload, context)) return;
       await refreshProjects();
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) {
+        status(error.message, "error");
+        renderTimeline();
+      }
     }
   }
 
   async function deleteProject() {
     if (!state.project) return;
-    const question = tr("editor.confirmDelete", 'Delete project "{name}"? Rendered clips are not touched.', { name: state.project.name });
-    if (!window.confirm(question)) return;
+    const context = currentProjectContext();
+    const projectName = state.project.name;
+    const question = tr("editor.confirmDelete", 'Delete project "{name}"? Rendered clips are not touched.', { name: projectName });
+    const accepted = await window.h3ConfirmDialog({
+      title: tr("editor.deleteProject", "Delete project"),
+      message: question,
+      okLabel: tr("editor.deleteProject", "Delete project"),
+    });
+    if (!accepted) return;
     try {
-      await api("DELETE", `/api/editor/projects/${state.project.id}`);
+      await serializeProjectRequest(context, "DELETE", `/api/editor/projects/${encodeURIComponent(context.id)}`);
+      if (!isCurrentProjectContext(context)) return;
+      projectContextVersion++;
       state.project = null;
       state.selected = null;
       await refreshProjects();
       renderTimeline();
       status(tr("editor.deleted", "Project deleted."), "ok");
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     }
   }
 
   async function exportProject() {
     if (!state.project) return;
+    const context = currentProjectContext();
     const button = $("ed-export");
     button.disabled = true;
     status(tr("editor.exporting", "Exporting… this can take a while for long timelines."));
     try {
-      const result = await api("POST", `/api/editor/projects/${state.project.id}/export`);
+      const result = await serializeProjectRequest(context, "POST", `/api/editor/projects/${encodeURIComponent(context.id)}/export`);
+      if (!isCurrentProjectContext(context)) return;
       const warnings = (result.warnings || []).join(" ");
       status(
         `${tr("editor.exportReady", "Export ready ({duration}).", { duration: fmt(result.duration) })} ${warnings}`.trim(),
@@ -468,9 +574,9 @@
       link.className = "ed-btn";
       $("ed-status").append(" ", link);
     } catch (error) {
-      status(error.message, "error");
+      if (isCurrentProjectContext(context)) status(error.message, "error");
     } finally {
-      button.disabled = false;
+      if (isCurrentProjectContext(context)) button.disabled = false;
     }
   }
 

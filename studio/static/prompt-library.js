@@ -1,41 +1,40 @@
 (() => {
   const element = (id) => document.getElementById(id);
   const categories = {
-    camera: ["Kamera Teknikleri", "Camera Techniques"],
-    lighting: ["Işık ve Renk", "Lighting & Color"],
-    action: ["Aksiyon", "Action"],
-    character: ["Karakter", "Character"],
-    effects: ["Efektler", "Effects"],
+    camera: "Camera Techniques",
+    lighting: "Lighting & Color",
+    action: "Action",
+    character: "Character",
+    effects: "Effects",
   };
   const labels = {
-    title: ["Prompt Kütüphanesi", "Prompt Library"],
-    add: ["Yeni prompt", "New prompt"],
-    all: ["Tümü", "All"],
-    mine: ["Kaydettiklerim", "My prompts"],
-    catalog: ["Hazır prompt’lar", "Starter prompts"],
-    category: ["Kategori", "Category"],
-    back: ["← Kategoriler", "← Categories"],
-    collection: ["Koleksiyon", "Collection"],
-    search: ["Ara", "Search"],
-    name: ["Başlık", "Title"],
-    save: ["Kütüphaneye kaydet", "Save to library"],
-    cancel: ["Vazgeç", "Cancel"],
-    close: ["Kapat", "Close"],
-    copy: ["Kopyala", "Copy"],
-    copied: ["Prompt kopyalandı.", "Prompt copied."],
-    edit: ["Düzenle", "Edit"],
-    remove: ["Sil", "Delete"],
-    confirm: ["Silmeyi onayla", "Confirm deletion"],
-    empty: ["Bu filtrelere uyan prompt bulunamadı.", "No prompts match these filters."],
-    missing: ["Önizleme yok", "No preview"],
-    watch: ["Önizlemeyi oynat", "Play preview"],
-    required: ["Başlık ve prompt gerekli.", "A title and prompt are required."],
-    storageError: ["Yerel kayıt kullanılamıyor.", "Local storage is unavailable."],
-    catalogError: ["Hazır prompt’lar yüklenemedi.", "Starter prompts could not be loaded."],
-    copyError: ["Kopyalanamadı. Metni karttan seçebilirsin.", "Could not copy. You can select the text on the card."],
+    title: "Prompt Library",
+    add: "New prompt",
+    all: "All",
+    mine: "My prompts",
+    catalog: "Starter prompts",
+    category: "Category",
+    back: "← Categories",
+    collection: "Collection",
+    search: "Search",
+    name: "Title",
+    save: "Save to library",
+    cancel: "Cancel",
+    close: "Close",
+    copy: "Copy",
+    copied: "Prompt copied.",
+    edit: "Edit",
+    remove: "Delete",
+    confirm: "Confirm deletion",
+    empty: "No prompts match these filters.",
+    missing: "No preview",
+    watch: "Play preview",
+    required: "A title and prompt are required.",
+    storageError: "Local storage is unavailable.",
+    catalogError: "Starter prompts could not be loaded.",
+    copyError: "Could not copy. You can select the text on the card.",
   };
-  const translate = (pair) => pair[document.documentElement.lang === "tr" ? 0 : 1];
-  const t = (key) => translate(labels[key]);
+  const t = (key) => labels[key];
   const storageKey = "h3-prompt-library-v1";
   const view = element("view-prompt-library");
   const cards = element("pl-cards");
@@ -134,7 +133,7 @@
     const content = document.createElement("div");
     content.className = "prompt-library-content";
     const category = document.createElement("small");
-    category.textContent = translate(categories[item.category]);
+    category.textContent = categories[item.category];
     const title = document.createElement("h2");
     title.textContent = item.title;
     const prompt = document.createElement("p");
@@ -179,7 +178,7 @@
       cards.replaceChildren();
       return;
     }
-    folderTitle.textContent = translate(categories[category]);
+    folderTitle.textContent = categories[category];
     const collection = element("pl-collection").value;
     const search = element("pl-search").value.trim().toLocaleLowerCase();
     const matches = (item) => item && Object.hasOwn(categories, item.category)
@@ -199,14 +198,14 @@
     const select = element("pl-edit-category");
     const selected = select.value;
     const entries = Object.entries(categories);
-    select.replaceChildren(...entries.map(([key, pair]) => new Option(translate(pair), key)));
+    select.replaceChildren(...entries.map(([key, label]) => new Option(label, key)));
     if (selected) select.value = selected;
-    folders.replaceChildren(...entries.map(([key, pair]) => {
+    folders.replaceChildren(...entries.map(([key, label]) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "btn-secondary prompt-library-folder";
       button.dataset.category = key;
-      button.textContent = translate(pair);
+      button.textContent = label;
       button.addEventListener("click", () => {
         category = key;
         element("pl-search").value = "";

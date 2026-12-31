@@ -1,12 +1,98 @@
 /* Handmade step-by-step build planner — Director. Never queues GPU jobs. */
 (() => {
-  const tr = () => window.h3Lang?.() === "tr";
   const t = (key, fallback) => {
     const v = typeof window.t === "function" ? window.t(key) : "";
     return (v && v !== key ? v : null) || fallback || key;
   };
   let plan = null;
   let busy = false;
+  let ownerKey = "";
+  let planRevision = 0;
+  const busyControlState = new WeakMap();
+
+  function cinemaOwnerKey() {
+    const cinema = window.state?.cinema;
+    return `${window.h3ActiveProject?.id || "local"}:${cinema?.film_id || ""}`;
+  }
+
+  function validPlan(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value)
+      && Array.isArray(value.stages) && value.stages.every((stage) => stage && typeof stage === "object" && !Array.isArray(stage));
+  }
+
+  function storagePlanKey() {
+    const projectId = window.h3ActiveProject?.id;
+    const filmId = window.state?.cinema?.film_id || "scene";
+    return projectId
+      ? `h3-build-plan:project:${projectId}:${filmId}:handmade`
+      : `h3-build-plan:${filmId}:handmade`;
+  }
+
+  function savedPlanKey(filmId) {
+    const projectId = window.h3ActiveProject?.id;
+    return projectId
+      ? `${projectId}:${filmId || "scene"}:handmade`
+      : `${filmId || "scene"}:handmade`;
+  }
+
+  function planForCurrentCinema() {
+    const filmPlan = window.state?.cinema?.build_plan;
+    if (validPlan(filmPlan) && filmPlan.stages.length) return filmPlan;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storagePlanKey()) || "null");
+      return validPlan(saved) && saved.stages.length ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function syncFromCinema() {
+    ownerKey = cinemaOwnerKey();
+    planRevision++;
+    plan = planForCurrentCinema();
+    const idea = q("[data-bp-idea]");
+    if (idea) idea.value = plan?.idea || "";
+    setStatus("");
+    render();
+  }
+
+  function assertCurrent(revision, expectedOwner) {
+    if (revision !== planRevision || expectedOwner !== cinemaOwnerKey() || expectedOwner !== ownerKey) {
+      throw new Error(t("buildPlan.activeFilmChanged", "The active film changed. Reload the build plan and try again."));
+    }
+  }
+
+  function setBusy(value) {
+    busy = value;
+    document.querySelectorAll(".build-planner-panel").forEach((root) => {
+      root.setAttribute("aria-busy", value ? "true" : "false");
+      syncBusyControls(root);
+    });
+  }
+
+  function syncBusyControls(root) {
+    root.querySelectorAll("button, input, select, textarea").forEach((control) => {
+      if (busy) {
+        if (!busyControlState.has(control)) {
+          busyControlState.set(control, {
+            disabled: control.disabled,
+            ariaDisabled: control.getAttribute("aria-disabled"),
+          });
+        }
+        if (control.matches("button")) {
+          if (!control.disabled) control.setAttribute("aria-disabled", "true");
+        } else {
+          control.disabled = true;
+        }
+      } else if (busyControlState.has(control)) {
+        const previous = busyControlState.get(control);
+        control.disabled = previous.disabled;
+        if (previous.ariaDisabled === null) control.removeAttribute("aria-disabled");
+        else control.setAttribute("aria-disabled", previous.ariaDisabled);
+        busyControlState.delete(control);
+      }
+    });
+  }
 
   function handmadeActive() {
     return window.state?.projectPurpose === "handmade"
@@ -100,6 +186,7 @@
       const stagesHost = root.querySelector("[data-bp-stages]");
       const meta = root.querySelector("[data-bp-meta]");
       const idea = root.querySelector("[data-bp-idea]");
+      if (busy) syncBusyControls(root);
       if (idea && plan?.idea && !idea.value) idea.value = plan.idea;
       if (!stagesHost) return;
       if (!plan) {
@@ -112,10 +199,11 @@
         meta.innerHTML = `<p><strong>${escapeHtml(plan.product || "")}</strong> · ${escapeHtml(plan.starting_material || "")} → ${escapeHtml(plan.target_result || "")}</p>
           <p class="muted">${escapeHtml(plan.scope_note || "")}</p>
           <p class="muted">${escapeHtml(plan.disclaimer || "")}</p>
-          ${issues.length ? `<ul class="build-plan-issues">${issues.map((i) => `<li class="${i.severity || "warn"}">${escapeHtml(i.message)}</li>`).join("")}</ul>` : `<p class="muted">${t("buildPlan.auditOk", "No structural errors.")}</p>`}
+          ${issues.length ? `<ul class="build-plan-issues">${issues.map((i) => `<li class="${i.severity === "error" ? "error" : "warn"}">${escapeHtml(i.message)}</li>`).join("")}</ul>` : `<p class="muted">${t("buildPlan.auditOk", "No structural errors.")}</p>`}
           ${(plan.uncertainties || []).length ? `<ul class="build-plan-uncertain">${plan.uncertainties.map((u) => `<li>${escapeHtml(u)}</li>`).join("")}</ul>` : ""}`;
       }
       stagesHost.innerHTML = (plan.stages || []).map(stageCard).join("");
+      if (busy) syncBusyControls(root);
     });
   }
 
@@ -130,10 +218,11 @@
       setStatus(t("buildPlan.needIdea", "Enter a craft idea first."));
       return;
     }
-    busy = true;
-    setStatus(t("buildPlan.planning", "Planning stages… (no render)"));
-    document.querySelectorAll("[data-bp-prepare]").forEach((b) => { b.disabled = true; });
+    const requestRevision = planRevision;
+    const requestOwner = ownerKey || cinemaOwnerKey();
     const previous = plan;
+    setBusy(true);
+    setStatus(t("buildPlan.planning", "Planning stages… (no render)"));
     try {
       const response = await fetch("/api/build-plan", {
         method: "POST",
@@ -143,13 +232,15 @@
           purpose: "handmade",
           clip_seconds: Number(window.state?.duration) || Number(document.getElementById("cinema-duration")?.value) || 5,
           total_seconds: Math.max(30, Number(q("[data-bp-total]")?.value) || 120),
-          ui_lang: window.h3Lang?.() || "tr",
+          ui_lang: "en",
           model: document.getElementById("director-model")?.value || null,
         }),
       });
       const data = await response.json().catch(() => ({}));
+      assertCurrent(requestRevision, requestOwner);
       if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : t("buildPlan.failed", "Planning failed"));
       if (data.queued_render) throw new Error("buildPlan.unexpectedRender");
+      if (!validPlan(data.plan)) throw new Error(t("buildPlan.invalidResponse", "The server returned an invalid build plan."));
       plan = data.plan;
       render();
       setStatus(
@@ -163,84 +254,117 @@
         setStatus(t("buildPlan.keptPrevious", "New plan was empty; previous plan kept."));
       }
     } catch (error) {
-      if (previous?.stages?.length) {
+      if (requestRevision === planRevision && previous?.stages?.length) {
         plan = previous;
         render();
       }
-      setStatus(String(error.message || error));
+      if (requestRevision === planRevision) setStatus(String(error.message || error));
     } finally {
-      busy = false;
-      document.querySelectorAll("[data-bp-prepare]").forEach((b) => { b.disabled = false; });
+      setBusy(false);
     }
   }
 
   async function reaudit() {
     if (!plan || busy) return;
-    busy = true;
+    const requestRevision = planRevision;
+    const requestOwner = ownerKey || cinemaOwnerKey();
+    setBusy(true);
     setStatus(t("buildPlan.auditing", "Re-auditing…"));
     try {
       readDomIntoPlan();
       const response = await fetch("/api/build-plan/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, ui_lang: window.h3Lang?.() || "tr", model: document.getElementById("director-model")?.value || null }),
+        body: JSON.stringify({ plan, ui_lang: "en", model: document.getElementById("director-model")?.value || null }),
       });
       const data = await response.json().catch(() => ({}));
+      assertCurrent(requestRevision, requestOwner);
       if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "audit failed");
+      if (!validPlan(data.plan)) throw new Error(t("buildPlan.invalidResponse", "The server returned an invalid build plan."));
       plan = data.plan;
       render();
       setStatus(t("buildPlan.audited", "Audit updated. Plan preserved."));
     } catch (error) {
-      setStatus(String(error.message || error));
+      if (requestRevision === planRevision) setStatus(String(error.message || error));
     } finally {
-      busy = false;
+      setBusy(false);
     }
   }
 
   async function savePlan() {
-    if (!plan) return;
+    if (!plan || busy) return;
     readDomIntoPlan();
-    const key = (window.state?.cinema?.film_id || "scene") + ":handmade";
+    const cinema = window.state?.cinema;
+    const expectedFilmId = String(cinema?.film_id || "");
+    const requestRevision = planRevision;
+    const requestOwner = ownerKey || cinemaOwnerKey();
+    const planSnapshot = structuredClone(plan);
+    const key = savedPlanKey(expectedFilmId);
     const workspace = "director";
-    const response = await fetch("/api/build-plan/saved", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, plan, workspace }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "save failed");
-    if (workspace === "director" && window.state?.cinema) window.state.cinema.build_plan = plan;
-    try { localStorage.setItem("h3-build-plan:" + key, JSON.stringify(plan)); } catch {}
-    setStatus(t("buildPlan.saved", "Plan saved."));
+    setBusy(true);
+    try {
+      const response = await fetch("/api/build-plan/saved", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, plan: planSnapshot, workspace, expected_film_id: expectedFilmId || undefined }),
+      });
+      const data = await response.json().catch(() => ({}));
+      assertCurrent(requestRevision, requestOwner);
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "save failed");
+      if (workspace === "director" && window.state?.cinema === cinema) cinema.build_plan = planSnapshot;
+      try { localStorage.setItem(storagePlanKey(), JSON.stringify(planSnapshot)); } catch {}
+      setStatus(t("buildPlan.saved", "Plan saved."));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function applyDirector() {
-    if (!plan) return;
+    if (!plan || busy) return;
     readDomIntoPlan();
-    const response = await fetch("/api/build-plan/transfer/director", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan, attach_to_film: true }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "transfer failed");
-    if (data.queued_render) throw new Error("unexpected render");
-    if (typeof window.importCinemaJsonPayload === "function") {
-      await window.importCinemaJsonPayload(data.package);
-    } else if (window.state) {
-      window.state.cinema = { ...(window.state.cinema || {}), build_plan: plan };
+    const expectedFilmId = String(window.state?.cinema?.film_id || "");
+    const requestRevision = planRevision;
+    const requestOwner = ownerKey || cinemaOwnerKey();
+    const planSnapshot = structuredClone(plan);
+    setBusy(true);
+    let data;
+    try {
+      const response = await fetch("/api/build-plan/transfer/director", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: planSnapshot, attach_to_film: true, expected_film_id: expectedFilmId || undefined }),
+      });
+      data = await response.json().catch(() => ({}));
+      assertCurrent(requestRevision, requestOwner);
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "transfer failed");
+      if (data.queued_render) throw new Error("unexpected render");
+      if (typeof window.importCinemaJsonPayload === "function") {
+        await window.importCinemaJsonPayload(data.package);
+      } else if (window.state) {
+        window.state.cinema = { ...(window.state.cinema || {}), build_plan: planSnapshot };
+      }
+    } finally {
+      setBusy(false);
     }
-    await savePlan().catch(() => {});
+    let saveWarning = "";
+    try {
+      await savePlan();
+    } catch {
+      saveWarning = t("buildPlan.applySavedCopyFailed", "Plan applied to the film, but its saved copy could not be updated.");
+    }
     const pkg = data.package || {};
     if ((pkg.part_count || 1) > 1) {
-      setStatus(
+      const message =
         pkg.message
         || t("buildPlan.appliedDirectorParts", "Plan attached across {n} parts (Continuum max 16). All stages kept — produce per part after accepting actual ends.")
-          .replace("{n}", String(pkg.part_count))
-      );
+          .replace("{n}", String(pkg.part_count));
+      setStatus([message, saveWarning].filter(Boolean).join(" "));
       return;
     }
-    setStatus(t("buildPlan.appliedDirector", "Plan attached to film shots. Produce separately when ready."));
+    setStatus([
+      t("buildPlan.appliedDirector", "Plan attached to film shots. Produce separately when ready."),
+      saveWarning,
+    ].filter(Boolean).join(" "));
   }
 
   async function acceptStageEnd(stageId) {
@@ -253,7 +377,10 @@
       setStatus(t("buildPlan.needActualEnd", "Write the actual end state before accepting."));
       return;
     }
-    busy = true;
+    const requestRevision = planRevision;
+    const requestOwner = ownerKey || cinemaOwnerKey();
+    const expectedFilmId = String(window.state?.cinema?.film_id || "");
+    setBusy(true);
     try {
       const response = await fetch("/api/build-plan/accept-end", {
         method: "POST",
@@ -263,15 +390,18 @@
           actual_end_state: text,
           accepted: true,
           sync_film: true,
+          expected_film_id: expectedFilmId || undefined,
         }),
       });
       const data = await response.json().catch(() => ({}));
+      assertCurrent(requestRevision, requestOwner);
       if (!response.ok) {
         const detail = data.detail;
         throw new Error(typeof detail === "string" ? detail : (detail?.message || "accept failed"));
       }
       if (data.queued_render) throw new Error("unexpected render");
-      plan = data.plan || plan;
+      if (!validPlan(data.plan)) throw new Error(t("buildPlan.invalidResponse", "The server returned an invalid build plan."));
+      plan = data.plan;
       const accepted = (plan.stages || []).find((s) => s.id === stageId);
       if (accepted) {
         accepted.actual_end_accepted = true;
@@ -290,9 +420,9 @@
       render();
       setStatus(t("buildPlan.acceptedEnd", "Actual end accepted. Linked continue can proceed after this stage is complete."));
     } catch (error) {
-      setStatus(String(error.message || error));
+      if (requestRevision === planRevision) setStatus(String(error.message || error));
     } finally {
-      busy = false;
+      setBusy(false);
     }
   }
 
@@ -333,16 +463,16 @@
     const last = plan.stages[plan.stages.length - 1];
     plan.stages.push({
       id: "s" + Math.random().toString(16).slice(2, 10),
-      title: tr() ? "Yeni aşama" : "New stage",
+      title: "New stage",
       critical: true,
       template_stage_ids: [],
       start_state: last?.end_state || "Previous stage complete",
-      action: tr() ? "Tek görünür işlem" : "One visible operation",
+      action: "One visible operation",
       left_hand: "steady workpiece",
       right_hand: "primary tool",
       tool: "",
       contact_point: "tool on material",
-      end_state: tr() ? "İş parçası ilerledi" : "Workpiece advanced",
+      end_state: "Workpiece advanced",
       sound: "",
       duration_sec: Number(plan.clip_seconds) || 5,
       depends_on: last?.id || null,
@@ -362,6 +492,7 @@
   function onRootClick(event) {
     const root = event.target.closest(".build-planner-panel");
     if (!root) return;
+    if (busy) return;
     if (event.target.closest("[data-bp-prepare]")) return void preparePlan();
     if (event.target.closest("[data-bp-audit]")) return void reaudit();
     if (event.target.closest("[data-bp-save]")) return void savePlan().catch((e) => setStatus(String(e.message || e)));
@@ -374,18 +505,11 @@
     document.addEventListener("click", onRootClick);
     document.addEventListener("h3-lang", render);
     document.addEventListener("h3-workspace", () => { syncVisibility(); render(); });
+    document.addEventListener("h3-cinema-loaded", syncFromCinema);
     document.addEventListener("click", (e) => {
       if (e.target.closest("[data-purpose]")) requestAnimationFrame(syncVisibility);
     });
-    const fromFilm = window.state?.cinema?.build_plan;
-    if (fromFilm?.stages?.length) plan = fromFilm;
-    else {
-      try {
-        const key = (window.state?.cinema?.film_id || "scene") + ":handmade";
-        const raw = localStorage.getItem("h3-build-plan:" + key);
-        if (raw) plan = JSON.parse(raw);
-      } catch {}
-    }
+    syncFromCinema();
     render();
     syncVisibility();
   }

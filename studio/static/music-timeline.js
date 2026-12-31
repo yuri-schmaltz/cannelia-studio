@@ -181,8 +181,6 @@
       }
       sync();
     }
-    const tr = () => document.documentElement.lang === 'tr';
-    const text = (a, b) => tr() ? a : b;
     const node = (tag, label, cls) => { const n = document.createElement(tag); if (label) n.textContent = label; if (cls) n.className = cls; return n; };
     const clock = n => `${Math.floor(n / 60)}:${(n % 60).toFixed(2).padStart(5, '0')}`;
     const preview = document.getElementById('music-video-edit-preview');
@@ -216,8 +214,8 @@
     button('≫', () => seekPlayhead(playhead() + 5));
     const next = button('', () => { selected = null; audio.currentTime = Math.min(model.end(), audio.duration || model.end()); options.onNext(); render(); });
     const exportButton = button('', async () => {
-      const clips = model.exportClips(); exportButton.disabled = true; status.textContent = text('Dışa aktarılıyor…', 'Exporting…');
-      try { const result = await options.export(clips); link.href = result.url; link.download = 'H3-Music-Video.mp4'; link.hidden = false; link.textContent = text('MP4 indir', 'Download MP4'); status.textContent = text('Video hazır. MP4 indir ile kaydet.', 'Video ready. Save it with Download MP4.'); }
+      const clips = model.exportClips(); exportButton.disabled = true; status.textContent = 'Exporting…';
+      try { const result = await options.export(clips); link.href = result.url; link.download = 'H3-Music-Video.mp4'; link.hidden = false; link.textContent = 'Download MP4'; status.textContent = 'Video ready. Save it with Download MP4.'; }
       finally { exportButton.disabled = false; }
     });
     const link = node('a', '', 'btn-secondary'); link.hidden = true; link.download = ''; controls.append(link);
@@ -226,14 +224,14 @@
     const dragToggle = button('', () => {
       dragMode = !dragMode;
       status.textContent = dragMode
-        ? text('Sürükleme açık. Videoyu tutup yeni yerine bırak.', 'Drag mode is on. Hold a video and drop it in its new place.')
-        : text('Sürükleme kapalı.', 'Drag mode is off.');
+        ? 'Drag mode is on. Hold a video and drop it in its new place.'
+        : 'Drag mode is off.';
       render();
     });
     dragToggle.classList.add('music-edit-drag-toggle');
     menu.setAttribute('aria-controls', 'music-edit-scene-settings');
     const scrub = node('input', '', 'music-edit-scrub'); scrub.type = 'range'; scrub.min = 0; scrub.max = 0; scrub.step = .01; scrub.value = 0;
-    scrub.setAttribute('aria-label', text('Çalışmada gezin', 'Seek sequence'));
+    scrub.setAttribute('aria-label', 'Seek sequence');
     const position = node('output', '0:00.00 / 0:00.00', 'music-edit-position');
     const transport = node('div', '', 'music-edit-transport'); transport.append(scrub, position);
     let scrubbing = false;
@@ -273,27 +271,24 @@
       const target = options.productionTarget ? options.productionTarget() : {};
       const scenes = model.scenesToQueue({ ...target, resume });
       if (!scenes.length || regenerating || submitting) {
-        if (resume && !regenerating && !submitting) status.textContent = text('Seçili kalitede bütün sahneler hazır.', 'Every scene is already ready at the selected quality.');
+        if (resume && !regenerating && !submitting) status.textContent = 'Every scene is already ready at the selected quality.';
         return;
       }
       const spec = options.productionLabel ? options.productionLabel() : "";
       const kept = model.scenes.length - scenes.length;
-      const accepted = window.confirm(resume ? text(
-        `${kept} hazır sahne durur. Kalan ${scenes.length} sahne ${spec} olarak tek tek sıraya alınsın mı?`,
-        `${kept} ready scenes stay. Queue the remaining ${scenes.length} scenes, one by one, at ${spec}?`
-      ) : text(
-        `${scenes.length} sahne, aynı prompt ve şarkı aralığıyla ${spec} olarak tek tek yeniden sıraya alınsın mı? Seçili klip, yenisi bitene kadar durur.`,
-        `Queue all ${scenes.length} scenes again, one by one, at ${spec} with the same prompts and song ranges? The selected clip stays until its new take finishes.`
-      ));
-      if (!accepted) return;
       regenerating = true; render();
       try {
+        const accepted = await window.h3ConfirmDialog({
+          title: 'Queue clips',
+          message: resume
+            ? `${kept} ready scenes stay. Queue the remaining ${scenes.length} scenes, one by one, at ${spec}?`
+            : `Queue all ${scenes.length} scenes again, one by one, at ${spec} with the same prompts and song ranges? The selected clip stays until its new take finishes.`,
+          okLabel: 'Queue',
+        });
+        if (!accepted) return;
         if (options.prepareQuality) await options.prepareQuality();
         for (const scene of scenes) await options.regenerate(scene);
-        status.textContent = text(
-          `${scenes.length} sahne ${spec} olarak sıraya alındı. Her biri bitince seçili klip onunla değişir.`,
-          `${scenes.length} scenes queued at ${spec}. Each selected clip changes when its new take finishes.`
-        );
+        status.textContent = `${scenes.length} scenes queued at ${spec}. Each selected clip changes when it finishes.`;
       } finally { regenerating = false; render(); }
     }).catch(error => { status.textContent = error.message; });
     resumeAll.addEventListener('click', () => queueScenes(true));
@@ -303,9 +298,9 @@
       const spec = options.productionLabel ? options.productionLabel() : "";
       const target = options.productionTarget ? options.productionTarget() : {};
       const remaining = model.scenesToQueue({ ...target, resume: true }).length;
-      resumeAll.textContent = text(`Kaldığı yerden devam${remaining ? " · " + remaining : ""}`, `Continue${remaining ? " · " + remaining : ""}`);
+      resumeAll.textContent = `Continue${remaining ? " · " + remaining : ""}`;
       resumeAll.disabled = submitting || !remaining;
-      redoAll.textContent = text(`Tümünü yeniden üret${spec ? " · " + spec : ""}`, `Regenerate all${spec ? " · " + spec : ""}`);
+      redoAll.textContent = `Regenerate all${spec ? " · " + spec : ""}`;
     };
     document.addEventListener("h3-music-settings", redoLabel);
     root.append(spectrum, transport, controls, rail, editor, status, footer);
@@ -336,7 +331,7 @@
     function paintTransport() {
       const paused = audio.paused;
       play.textContent = paused ? '▶' : 'Ⅱ';
-      play.setAttribute('aria-label', paused ? text('Oynat', 'Play') : text('Duraklat', 'Pause'));
+      play.setAttribute('aria-label', paused ? 'Play' : 'Pause');
       play.title = play.getAttribute('aria-label');
       play.setAttribute('aria-pressed', String(!paused));
     }
@@ -347,20 +342,20 @@
       regenerating = true; showScene(scene);
       try {
         await options.regenerate(scene, { singing });
-        status.textContent = text('Yeni alternatif sıraya alındı. Önceki seçim korundu.', 'New take queued. Previous selection was preserved.');
+        status.textContent = 'New take queued. Previous selection was preserved.';
       } finally { regenerating = false; render(); }
     }
     const posters = new Map();
     function takeStatusText(take) {
-      return take?.status === 'done' ? text('Hazır', 'Ready') : `${take?.status || ''} · ${take?.progress || 0}%`;
+      return take?.status === 'done' ? 'Ready' : `${take?.status || ''} · ${take?.progress || 0}%`;
     }
     function paintQueueButtons() {
       const spec = options.productionLabel ? options.productionLabel() : "";
       const target = options.productionTarget ? options.productionTarget() : {};
       const remaining = model.scenesToQueue({ ...target, resume: true }).length;
-      resumeAll.textContent = regenerating ? text('Sıraya alınıyor…', 'Queuing…') : text(`Kaldığı yerden devam${remaining ? " · " + remaining : ""}`, `Continue${remaining ? " · " + remaining : ""}`);
+      resumeAll.textContent = regenerating ? 'Queuing…' : `Continue${remaining ? " · " + remaining : ""}`;
       resumeAll.disabled = regenerating || submitting || !remaining;
-      redoAll.textContent = regenerating ? text('Sıraya alınıyor…', 'Queuing…') : text(`Tümünü yeniden üret${spec ? " · " + spec : ""}`, `Regenerate all${spec ? " · " + spec : ""}`);
+      redoAll.textContent = regenerating ? 'Queuing…' : `Regenerate all${spec ? " · " + spec : ""}`;
       redoAll.disabled = regenerating || submitting || !model.scenes.some(scene => scene.request && !pending(scene));
       for (const scene of model.scenes) {
         const card = rail.querySelector(`.music-edit-card:has([data-scene-id="${CSS.escape(scene.id)}"])`);
@@ -420,24 +415,24 @@
       if (editor.contains(document.activeElement) && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       drawSpectrum();
       paintTransport();
-      menu.title = text('Sahne düzenleme menüsü', 'Scene editing menu'); menu.setAttribute('aria-label', menu.title);
+      menu.title = 'Scene editing menu'; menu.setAttribute('aria-label', menu.title);
       menu.setAttribute('aria-expanded', String(editorOpen)); menu.disabled = !model.scenes.length;
-      dragToggle.textContent = dragMode ? text('Sürükleme açık', 'Drag on') : text('Sürükle', 'Drag');
+      dragToggle.textContent = dragMode ? 'Drag on' : 'Drag';
       dragToggle.classList.toggle('on', dragMode);
       dragToggle.setAttribute('aria-pressed', String(dragMode));
-      dragToggle.title = text('Videoların yerini sürükleyerek değiştir', 'Drag videos to change their order');
+      dragToggle.title = 'Drag videos to change their order';
       rail.classList.toggle('is-drag-mode', dragMode);
       editor.hidden = !editorOpen;
       scrub.max = model.end(); scrub.disabled = !model.scenes.length;
-      next.textContent = text('Sonraki sahne', 'Next scene'); exportButton.textContent = text('Dışa aktar', 'Export');
-      summary.textContent = `${model.scenes.length} ${text('sahne', 'scenes')} · ${clock(model.end())}`;
+      next.textContent = 'Next scene'; exportButton.textContent = 'Export';
+      summary.textContent = `${model.scenes.length} ${'scenes'} · ${clock(model.end())}`;
       const keepScroll = rail.scrollLeft;
       const keptVideos = new Map();
       for (const video of rail.querySelectorAll('video')) {
         if (video.dataset.takeId && video.dataset.boundUrl) keptVideos.set(`${video.dataset.takeId}\n${video.dataset.boundUrl}`, video);
       }
       rail.replaceChildren(); editor.replaceChildren();
-      if (!model.scenes.length) rail.append(node('p', text('Üretilen klipler burada sırayla yer alacak.', 'Generated clips will appear here in sequence.'), 'muted'));
+      if (!model.scenes.length) rail.append(node('p', 'Generated clips will appear here in sequence.', 'muted'));
       for (const scene of model.scenes) {
         const card = node('div', '', 'music-edit-card'); card.setAttribute('role', 'listitem'); card.dataset.sceneId = scene.id;
         const take = model.selectedTake(scene); const b = node('div', '', 'music-edit-scene');
@@ -449,13 +444,19 @@
         if (take?.url) b.append(keptVideos.get(`${take.id}\n${take.url}`) || sceneThumb(take));
         const close = node('button', '×', 'music-edit-remove'); close.type = 'button';
         close.dataset.lock = 'queue';
-        close.setAttribute('aria-label', text('Çalışmadan kaldır', 'Remove from sequence'));
+        close.setAttribute('aria-label', 'Remove from sequence');
         close.title = close.getAttribute('aria-label');
         close.disabled = regenerating || submitting || pending(scene);
-        close.addEventListener('click', event => {
+        close.addEventListener('click', async event => {
           event.stopPropagation();
           if (close.disabled) return;
-          if (!window.confirm(text('Kaldırmak istediğinize emin misiniz?', 'Are you sure you want to remove this video?'))) return;
+          close.disabled = true;
+          const accepted = await window.h3ConfirmDialog({
+            title: 'Remove clip',
+            message: 'Are you sure you want to remove this video?',
+            okLabel: 'Remove',
+          });
+          if (!accepted) { close.disabled = false; return; }
           playing = false; stopTail(); parked = null; holdPause = true; audio.pause(); holdPause = false;
           model.remove(scene.id); if (selected === scene.id) selected = null;
           seekPlayhead(Math.min(playhead(), model.end())); activeUrl = ''; changed(); sync();
@@ -476,20 +477,20 @@
         });
         card.append(b);
         const quick = node('div', '', 'music-edit-card-actions'); card.append(quick);
-        button(text('Düzenle', 'Edit'), () => { selected = scene.id; editorOpen = true; render(); }, quick);
-        const retry = button(text('Yeniden üret', 'Regenerate'), () => {
+        button('Edit', () => { selected = scene.id; editorOpen = true; render(); }, quick);
+        const retry = button('Regenerate', () => {
           editorOpen = true;
           showScene(scene);
           editor.querySelector('textarea')?.focus();
           editor.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }, quick);
-        const sing = button(text('Şarkıyı söyle', 'Sing the song'), () => regenerate(scene, true), quick);
+        const sing = button('Sing the song', () => regenerate(scene, true), quick);
         retry.dataset.lock = sing.dataset.lock = 'queue';
         retry.disabled = sing.disabled = regenerating || submitting || !scene.request || pending(scene);
         if (options.canSing && !options.canSing(scene)) {
           sing.disabled = true;
           sing.dataset.forceDisabled = '1';
-          sing.title = text('Şarkı desteği için mevcut kuyruk bittikten sonra Studio yeniden başlatılmalı.', 'Restart Studio after the current queue finishes to enable song guidance.');
+          sing.title = 'Restart Studio after the current queue finishes to enable song guidance.';
         }
         if (dragMode && !regenerating && !submitting) {
           card.draggable = true;
@@ -538,28 +539,28 @@
       requestAnimationFrame(pumpThumbs);
       const scene = model.scenes.find(s => s.id === selected); if (!scene) return;
       const field = (title, value, type = 'text') => { const label = node('label', title); const input = node(type === 'textarea' ? 'textarea' : 'input'); if (type !== 'textarea') input.type = type; input.value = value; label.append(input); editor.append(label); return input; };
-      const name = field(text('Sahne adı', 'Scene name'), scene.name);
+      const name = field('Scene name', scene.name);
       const prompt = field('Prompt', scene.prompt, 'textarea'); prompt.rows = 3;
       const sectionPrompts = (scene.request?.continuum_segment_prompts || []).slice(1).map((value, i) => {
-        const input = field(`${text('Bölüm', 'Section')} ${i + 2} · Prompt`, value, 'textarea'); input.rows = 2; return input;
+        const input = field(`${'Section'} ${i + 2} · Prompt`, value, 'textarea'); input.rows = 2; return input;
       });
-      const trim = field(text('Klip içinden başlangıç (sn)', 'Clip in-point (s)'), model.selectedTake(scene)?.trimIn || 0, 'number'); trim.min = 0; trim.step = .1;
-      const duration = field(text('Kullanılan süre (sn)', 'Used duration (s)'), scene.duration, 'number'); duration.min = .1; duration.step = .1;
-      const takesLabel = node('label', text('Alternatifler', 'Takes')); const takes = node('select');
+      const trim = field('Clip in-point (s)', model.selectedTake(scene)?.trimIn || 0, 'number'); trim.min = 0; trim.step = .1;
+      const duration = field('Used duration (s)', scene.duration, 'number'); duration.min = .1; duration.step = .1;
+      const takesLabel = node('label', 'Takes'); const takes = node('select');
       scene.takes.forEach((take, i) => { const o = node('option', `${i + 1} · ${take.status}${take.error ? ' · ' + take.error : ''}`); o.value = take.id; o.selected = take.id === scene.selectedTakeId; o.disabled = take.status !== 'done' || !take.url; takes.append(o); });
       takes.addEventListener('change', () => { model.choose(scene.id, takes.value); activeUrl = ''; changed(); sync(); }); takesLabel.append(takes); editor.append(takesLabel);
       const actions = node('div', '', 'music-edit-actions'); editor.append(actions);
       const apply = () => { model.edit(scene.id, { name: name.value, prompt: prompt.value, duration: duration.value, trimIn: trim.value,
         sectionPrompts: sectionPrompts.length ? sectionPrompts.map(input => input.value) : null }); changed(); };
-      button(text('Düzenlemeyi uygula', 'Apply changes'), apply, actions);
-      const regen = button(regenerating ? text('Sıraya alınıyor…', 'Queuing…') : text('Onayla ve yeniden üret', 'Confirm and regenerate'), async () => {
+      button('Apply changes', apply, actions);
+      const regen = button(regenerating ? 'Queuing…' : 'Confirm and regenerate', async () => {
         apply(); regenerating = true; showScene(scene);
-        try { await options.regenerate(scene); status.textContent = text('Yeni alternatif sıraya alındı. Önceki seçim korundu.', 'New take queued. Previous selection was preserved.'); }
+        try { await options.regenerate(scene); status.textContent = 'New take queued. Previous selection was preserved.'; }
         finally { regenerating = false; render(); }
       }, actions); regen.disabled = regenerating || !scene.request || scene.takes.some(t => ['queued', 'running'].includes(t.status));
       button('←', () => { model.move(scene.id, -1); changed(); }, actions);
       button('→', () => { model.move(scene.id, 1); changed(); }, actions);
-      editor.append(node('small', text('Süreyi değiştirmek sonraki sahneleri kaydırır. Tekrar üretim mevcut zaman aralığını korur.', 'Changing duration shifts later scenes. Regeneration preserves the current slot.'), 'muted'));
+      editor.append(node('small', 'Changing duration shifts later scenes. Regeneration preserves the current slot.', 'muted'));
       if (regenerating || submitting) for (const input of editor.querySelectorAll('input, textarea, select, button')) input.disabled = true;
     }
     function showScene(scene) {
@@ -619,7 +620,7 @@
       const ready = Boolean(take?.status === 'done' && take.url);
       if (preview.hidden === ready) preview.hidden = !ready;
       if (hint.hidden !== ready) hint.hidden = ready;
-      const hintText = scene ? text('Bu sahnenin üretimi henüz hazır değil.', 'This scene is not ready yet.') : text('Bir sahne seç veya yeni klip üret.', 'Select a scene or generate a clip.');
+      const hintText = scene ? 'This scene is not ready yet.' : 'Select a scene or generate a clip.';
       if (!ready && hint.textContent !== hintText) hint.textContent = hintText;
       if (!ready) { if (!preview.paused) preview.pause(); return; }
       const target = (take.trimIn || 0) + previewTime - scene.start;
@@ -663,7 +664,7 @@
     preview.addEventListener('loadeddata', sync);
     preview.addEventListener('error', () => {
       preview.hidden = true; hint.hidden = false;
-      hint.textContent = text('Sahne videosu yüklenemedi. Sahneyi tekrar seç veya dosyanın kullanılabilirliğini kontrol et.', 'Scene video could not load. Select the scene again or check that its file is available.');
+      hint.textContent = 'Scene video could not load. Select the scene again or check that its file is available.';
     });
     const api = { model, render, snapshot: () => model.snapshot(), restore(data) { model.restore(data); selected = null; activeUrl = ''; render(); sync(); },
       setSubmitting(value) { submitting = value; if (value) for (const input of editor.querySelectorAll('input, textarea, select, button')) input.disabled = true; else render(); },

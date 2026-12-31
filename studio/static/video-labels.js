@@ -61,16 +61,17 @@
     let labels = [], active = -1, busy = false;
     const modal = document.createElement('dialog');
     modal.className = 'video-labels-dialog';
+    modal.setAttribute('aria-labelledby', 'video-labels-title');
     modal.innerHTML = `<form method="dialog">
-      <h3>${t('labels.title')}</h3>
+      <h3 id="video-labels-title">${t('labels.title')}</h3>
       <p class="muted">${t('labels.intro')}</p>
-      <div class="vl-stage"><video playsinline preload="auto"></video><canvas></canvas></div>
-      <div class="vl-transport"><button type="button" class="btn-secondary vl-play">▶</button><input type="range" class="vl-seek" min="0" step="0.05" value="0"><span class="vl-time">0.0 s</span></div>
+      <div class="vl-stage"><video playsinline preload="auto" aria-label="${t('labels.videoPreview')}"></video><canvas></canvas></div>
+      <div class="vl-transport"><button type="button" class="btn-secondary vl-play" aria-label="${t('labels.play')}" title="${t('labels.play')}">▶</button><input type="range" class="vl-seek" min="0" step="0.05" value="0" aria-label="${t('labels.seek')}"><span class="vl-time">0.0 s</span></div>
       <div class="vl-rows"></div>
       <div class="row-btns"><button type="button" class="btn-secondary vl-add">+ ${t('labels.add')}</button></div>
       <p class="muted vl-tip">${t('labels.tip')}</p>
       <p role="status"></p>
-      <div class="row-btns"><button type="button" class="cta vl-apply">${t('labels.apply')}</button><button class="btn-secondary">${t('labels.cancel')}</button></div>
+      <div class="row-btns"><button type="button" class="cta vl-apply">${t('labels.apply')}</button><button type="submit" class="btn-secondary">${t('labels.cancel')}</button></div>
     </form>`;
     document.body.appendChild(modal);
     const video = modal.querySelector('video'), canvas = modal.querySelector('canvas');
@@ -95,6 +96,7 @@
       ctx.globalAlpha = 1;
       seek.value = String(now);
       timeText.textContent = `${now.toFixed(1)} / ${duration().toFixed(1)} s`;
+      seek.setAttribute('aria-valuetext', timeText.textContent);
     }
 
     function renderRows() {
@@ -102,7 +104,7 @@
       labels.forEach((label, index) => {
         const row = document.createElement('div');
         row.className = 'vl-row' + (index === active ? ' on' : '');
-        row.innerHTML = `<input type="text" class="vl-text" maxlength="60">
+        row.innerHTML = `<input type="text" class="vl-text" maxlength="60" aria-label="${t('labels.text')} ${index + 1}">
           <label>${t('labels.start')} <input type="number" class="vl-start" min="0" step="0.1"></label>
           <label>${t('labels.end')} <input type="number" class="vl-end" min="0" step="0.1"></label>
           <label class="vl-check"><input type="checkbox" class="vl-pointer"> ${t('labels.pointer')}</label>
@@ -152,8 +154,16 @@
       draw();
     };
     playButton.onclick = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
-    video.onplay = () => { playButton.textContent = '❚❚'; };
-    video.onpause = () => { playButton.textContent = '▶'; };
+    video.onplay = () => {
+      playButton.textContent = '❚❚';
+      playButton.setAttribute('aria-label', t('labels.pause'));
+      playButton.title = t('labels.pause');
+    };
+    video.onpause = () => {
+      playButton.textContent = '▶';
+      playButton.setAttribute('aria-label', t('labels.play'));
+      playButton.title = t('labels.play');
+    };
     video.onloadedmetadata = () => { seek.max = String(duration()); draw(); };
     video.ontimeupdate = draw;
     video.onseeked = draw;
