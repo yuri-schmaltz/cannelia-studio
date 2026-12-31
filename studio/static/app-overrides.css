@@ -831,6 +831,18 @@ body.cinema-dock-open #view-studio #job-list:empty::after {
 }
 
 /* === Push Save queue & Expand buttons to far right of Queue strip === */
+body.cinema-dock-open #view-studio .prod-strip .prod-lane-tabs {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+body.cinema-dock-open #view-studio .prod-strip .prod-lane-tabs .chip {
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  white-space: nowrap !important;
+}
 body.cinema-dock-open #view-studio .prod-strip #btn-queue-save {
   margin-inline-start: auto !important;
   height: 28px !important;

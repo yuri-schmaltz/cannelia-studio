@@ -19,7 +19,7 @@
   </script>
   <script src="/static/agent-token.js?v=2"></script>
   <link rel="stylesheet" href="/static/app.css?v=studio156" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio91" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio92" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=9">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
@@ -100,15 +100,15 @@
         <span class="prod-strip-count" id="prod-strip-count">0</span>
         <span class="progress prod-strip-progress" id="prod-strip-progress" hidden><i id="prod-strip-fill"></i></span>
         <span class="prod-strip-state muted" id="prod-strip-state"></span>
+        <div class="chips prod-lane-tabs" id="prod-lane-tabs" role="tablist" aria-orientation="horizontal" aria-label="Production lane" data-i18n-aria-label="ui.prod-lane-tabs.aria-label">
+          <button type="button" class="chip" data-lane="scene" id="prod-lane-scene" role="tab" aria-selected="false" aria-controls="prod-lane-panel" tabindex="-1" data-i18n="prod.laneScene">Scene</button>
+          <button type="button" class="chip on" data-lane="director" id="prod-lane-director" role="tab" aria-selected="true" aria-controls="prod-lane-panel" tabindex="0" data-i18n="prod.laneDirector">Director</button>
+        </div>
         <span class="grow"></span>
         <button type="button" class="btn-ghost" id="btn-queue-save" data-i18n="queue.save" data-i18n-title="queue.save.title" title="Save queued jobs in order and clear the queue">Save queue</button>
         <button type="button" class="btn-ghost prod-strip-toggle" id="btn-prod-toggle" aria-expanded="false" aria-controls="prod-body" data-i18n="prod.expand">Expand</button>
       </div>
       <div class="drawer-body drawer-body-production" id="prod-body">
-        <div class="chips prod-lane-tabs" id="prod-lane-tabs" role="tablist" aria-orientation="horizontal" aria-label="Production lane" data-i18n-aria-label="ui.prod-lane-tabs.aria-label">
-          <button type="button" class="chip" data-lane="scene" id="prod-lane-scene" role="tab" aria-selected="false" aria-controls="prod-lane-panel" tabindex="-1" data-i18n="prod.laneScene">Scene</button>
-          <button type="button" class="chip on" data-lane="director" id="prod-lane-director" role="tab" aria-selected="true" aria-controls="prod-lane-panel" tabindex="0" data-i18n="prod.laneDirector">Director</button>
-        </div>
         <div class="job-queue" id="prod-lane-panel" role="tabpanel" aria-labelledby="prod-lane-director" tabindex="0">
           <div class="job-queue-head">Queue</div>
           <ul id="job-list" class="job-list"></ul>
