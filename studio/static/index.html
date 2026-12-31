@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="orange" data-ui-style="modern">
+<html lang="en" data-theme="orange" data-ui-style="studio">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,23 +8,18 @@
   <script>
     (function () {
       try {
-        var theme = localStorage.getItem("h3-theme");
-        document.documentElement.dataset.theme = ["blue", "orange", "graphite", "teal", "forest"].includes(theme) ? theme : "orange";
-        var uiStyle = localStorage.getItem("h3-ui-style");
-        document.documentElement.dataset.uiStyle = ["modern", "old-school", "studio", "soft", "editorial"].includes(uiStyle) ? uiStyle : "modern";
         var v = localStorage.getItem("h3-chrome-fit");
         if (v !== "0" && v !== "false") document.documentElement.classList.add("chrome-fit");
       } catch (e) {}
     })();
   </script>
   <script src="/static/agent-token.js?v=2"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio157" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio98" />
+  <link rel="stylesheet" href="/static/app.css?v=studio158" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio99" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=9">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/director-tools.css?v=3" />
   <link rel="stylesheet" href="/static/storyboard-grid.css?v=1" />
   <link rel="stylesheet" href="/static/prompt-library.css?v=5" />
@@ -219,7 +214,6 @@
       <h2>Settings</h2>
       <div class="drawer-body">
         <section id="scene-engine-settings"></section>
-        <section id="scene-appearance-settings"></section>
 
         <p class="muted mode-hint" id="speed-hint">Duration and resolution have the biggest impact on render time. Steps and sampler are set automatically when a speed LoRA is selected.</p>
         <div class="scene-generation-settings">
@@ -1317,8 +1311,7 @@
         </div>
       </header>
       <div class="settings-tabs" role="tablist" aria-orientation="horizontal" aria-label="Settings">
-        <button type="button" class="chip" role="tab" id="settings-tab-appearance" aria-controls="settings-appearance" aria-selected="true" tabindex="0" data-i18n="settings.tab.appearance">Appearance</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-profiles" aria-controls="settings-profiles" aria-selected="false" tabindex="-1" data-i18n="settings.tab.profiles">Presets</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-hardware" aria-controls="settings-hardware" aria-selected="true" tabindex="0" data-i18n="settings.tab.hardware">Hardware</button>
         <button type="button" class="chip" role="tab" id="settings-tab-engine" aria-controls="settings-engine" aria-selected="false" tabindex="-1" data-i18n="settings.tab.engine">Engine</button>
         <button type="button" class="chip" role="tab" id="settings-tab-weights" aria-controls="settings-weights" aria-selected="false" tabindex="-1" data-i18n="settings.tab.weights">Model weights</button>
         <button type="button" class="chip" role="tab" id="settings-tab-loras" aria-controls="settings-loras" aria-selected="false" tabindex="-1" data-i18n="settings.tab.loras">LoRAs</button>
@@ -1326,10 +1319,8 @@
         <button type="button" class="chip" role="tab" id="settings-tab-notifications" aria-controls="settings-notifications" aria-selected="false" tabindex="-1" data-i18n="settings.tab.notifications">Notifications</button>
       </div>
       <div class="llm-settings" id="llm-settings">
-        <section role="tabpanel" id="settings-appearance" aria-labelledby="settings-tab-appearance">
-<section id="studio-theme-settings"></section>
-<hr class="settings-divider" />
-<h3 class="settings-section-title">Presets</h3>
+        <section role="tabpanel" id="settings-hardware" aria-labelledby="settings-tab-hardware">
+<h3 class="settings-section-title" data-i18n="settings.hardwarePresets">Hardware presets</h3>
 <form id="hardware-profile">
   <div class="hardware-fields">
     <label><span data-i18n="settings.hardwareGpu">Graphics card</span><select id="hardware-gpu" required><option value="" data-i18n="settings.hardwareChoose">Select</option><optgroup label="GeForce RTX 20"><option>RTX 2060</option><option>RTX 2060 SUPER</option><option>RTX 2070</option><option>RTX 2070 SUPER</option><option>RTX 2080</option><option>RTX 2080 SUPER</option><option>RTX 2080 Ti</option></optgroup><optgroup label="GeForce RTX 30"><option>RTX 3050</option><option>RTX 3050 Ti</option><option>RTX 3060</option><option>RTX 3060 Ti</option><option>RTX 3070</option><option>RTX 3070 Ti</option><option>RTX 3080</option><option>RTX 3080 Ti</option><option>RTX 3090</option><option>RTX 3090 Ti</option></optgroup><optgroup label="GeForce RTX 40"><option>RTX 4050</option><option>RTX 4060</option><option>RTX 4060 Ti</option><option>RTX 4070</option><option>RTX 4070 SUPER</option><option>RTX 4070 Ti</option><option>RTX 4070 Ti SUPER</option><option>RTX 4080</option><option>RTX 4080 SUPER</option><option>RTX 4090</option></optgroup><optgroup label="GeForce RTX 50"><option>RTX 5050</option><option>RTX 5060</option><option>RTX 5060 Ti</option><option>RTX 5070</option><option>RTX 5070 Ti</option><option>RTX 5080</option><option>RTX 5090</option></optgroup><optgroup label="RTX PRO"><option>RTX PRO 6000 Blackwell</option></optgroup><option value="other" data-i18n="settings.hardwareOther">Other</option></select></label>
@@ -1346,8 +1337,6 @@
           <input type="checkbox" id="settings-chrome-fit" checked />
           <span id="settings-chrome-fit-label">Professional chrome (Scene/Director · chips · square cards)</span>
         </label>
-        </section>
-        <section role="tabpanel" id="settings-profiles" aria-labelledby="settings-tab-profiles" hidden>
         </section>
         <section role="tabpanel" id="settings-engine" aria-labelledby="settings-tab-engine" hidden>
 <section id="h3-engine-control" class="h3-engine-card"></section>
@@ -1564,7 +1553,7 @@
     </div>
   </div>
 
-  <script src="/static/i18n.js?v=studio69" charset="utf-8"></script>
+  <script src="/static/i18n.js?v=studio70" charset="utf-8"></script>
   <script src="/static/ui-dialogs.js?v=3" charset="utf-8"></script>
   <script src="/static/director-tools.js?v=12" charset="utf-8"></script>
   <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>
@@ -1582,20 +1571,20 @@
   <script src="/static/job-presentation.js?v=2" charset="utf-8"></script>
   <script src="/static/settings-tabs.js?v=1" charset="utf-8"></script>
   <script src="/static/cinema-asset-tabs.js?v=2" charset="utf-8"></script>
-  <script src="/static/hardware-setup.js?v=2" charset="utf-8"></script>
+  <script src="/static/hardware-setup.js?v=3" charset="utf-8"></script>
   <script src="/static/app.js?v=studio138" charset="utf-8"></script>
   <script src="/static/lora-access.js?v=film1" charset="utf-8"></script>
   <script src="/static/model-storage.js?v=hardware7" charset="utf-8"></script>
   <script src="/static/model-downloads.js?v=8" charset="utf-8"></script>
   <script src="/static/studio-guide.js?v=9" charset="utf-8"></script>
-  <script src="/static/workflow-access.js?v=director11" charset="utf-8"></script>
+  <script src="/static/workflow-access.js?v=director12" charset="utf-8"></script>
   <script src="/static/h3-enhancements.js?v=8"></script>
   <script src="/static/video-workflows.js?v=20"></script>
   <script src="/static/build-planner.js?v=director13"></script>
   <script src="/static/video-labels.js?v=4"></script>
   <script src="/static/video-upscale.js?v=8"></script>
   <script src="/static/scene-selectors.js?v=director8"></script>
-  <script src="/static/scene-settings.js?v=3"></script>
+  <script src="/static/scene-settings.js?v=4"></script>
   <script src="/static/autotune.js?v=4"></script>
   <script src="/static/layout-focus.js?v=5"></script>
   <section id="view-projects" class="projects-hub" aria-label="Projects">

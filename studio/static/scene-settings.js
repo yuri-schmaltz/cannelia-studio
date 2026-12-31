@@ -1,6 +1,6 @@
-/* Mirror global engine and appearance controls using their existing handlers. */
+/* Mirror global engine controls using their existing handlers. */
 (() => {
-  for (const [sourceId, targetId] of [['h3-engine-control','scene-engine-settings'], ['studio-theme-settings','scene-appearance-settings']]) {
+  for (const [sourceId, targetId] of [['h3-engine-control','scene-engine-settings']]) {
     const source = document.getElementById(sourceId), target = document.getElementById(targetId);
     if (!source || !target) continue;
     const sync = () => { target.innerHTML = source.innerHTML; target.querySelectorAll('[id]').forEach(el => el.removeAttribute('id')); };
