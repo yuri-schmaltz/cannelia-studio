@@ -67,9 +67,10 @@
 }
 .ace-step-section-head,
 .ace-step-tracks-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.ace-step-section-head > div { display: flex; min-width: 0; align-items: baseline; gap: 8px; }
 .ace-step-section-head h4,
 .ace-step-tracks-head h4 { margin: 0; color: var(--text, #edf0f6); font-size: 12px; font-weight: 700; }
-.ace-step-section-head p { margin: 3px 0 0; color: var(--text-muted, #9ca6b7); font-size: 10px; line-height: 1.4; }
+.ace-step-section-head p { min-width: 0; margin: 0; color: var(--text-muted, #9ca6b7); font-size: 10px; line-height: 1.4; }
 .ace-step-field { display: flex; min-width: 0; flex-direction: column; gap: 4px; margin: 0; color: var(--text, #bbc3d0); }
 .ace-step-field > span { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 600; }
 .ace-step-field small { color: #8791a2; font-size: 9px; font-weight: 500; }
