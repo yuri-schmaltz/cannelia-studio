@@ -921,52 +921,52 @@
               </div>
             </div>
           </section>
-          <section class="cinema-stack" data-fold="creatures">
-            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="creatures" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-creature-title">Creatures</span>
-              <span class="cinema-fold-meta"><span id="cinema-creature-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
+          <section class="cinema-stack" data-fold="locations">
+            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="locations" aria-expanded="true">
+              <span class="cinema-fold-title" id="cinema-loc-title">Locations</span>
+              <span class="cinema-fold-meta"><span id="cinema-loc-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
             </button>
-            <div class="cinema-fold-summary" id="cinema-creature-summary"></div>
+            <div class="cinema-fold-summary" id="cinema-loc-summary"></div>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist" aria-labelledby="cinema-creature-title">
-                <button type="button" class="chip on" data-asset-tab="list" id="cinema-creature-tab-list" role="tab" aria-selected="true" aria-controls="cinema-creature-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-library" tabindex="-1">Library</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-create" tabindex="-1">Create</button>
+              <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist" aria-labelledby="cinema-loc-title">
+                <button type="button" class="chip on" data-asset-tab="list" id="cinema-loc-tab-list" role="tab" aria-selected="true" aria-controls="cinema-loc-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-library" tabindex="-1">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-create" tabindex="-1">Create</button>
               </div>
-              <div class="cinema-asset-tab-panel" data-asset-kind="creature" data-asset-panel="list" role="tabpanel" id="cinema-creature-panel-list" aria-labelledby="cinema-creature-tab-list">
-                <p class="muted mode-hint" id="cinema-creature-hint">Monster, ghost, zombie, shadow, or animal… Its appearance follows the description; refer to it by name in a shot.</p>
-                <div id="cinema-creatures" class="cinema-cards"></div>
+              <div class="cinema-asset-tab-panel" data-asset-kind="location" data-asset-panel="list" role="tabpanel" id="cinema-loc-panel-list" aria-labelledby="cinema-loc-tab-list">
+                <p class="muted mode-hint" id="cinema-loc-hint">Locations in this film. Mention a location by name in a shot to lock it.</p>
+                <div id="cinema-locs" class="cinema-cards"></div>
                 <div class="cinema-add-row">
-                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-creature">Add creature+</button>
-                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-creature-tab-library" aria-controls="cinema-creature-panel-library" aria-expanded="false">Import entity</button>
-                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="creature" aria-controls="cinema-creature-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
+                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-loc">Add location+</button>
+                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-loc-tab-library" aria-controls="cinema-loc-panel-library" aria-expanded="false">Import location</button>
+                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="location" aria-controls="cinema-loc-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
                 </div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="library" role="tabpanel" id="cinema-creature-panel-library" aria-labelledby="cinema-creature-tab-library" hidden>
-                <p class="muted mode-hint" id="cinema-creature-lib-hint">Saved creatures — use Add to film to bring one here.</p>
-                <div id="cinema-creature-library" class="cinema-library-list"></div>
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="library" role="tabpanel" id="cinema-loc-panel-library" aria-labelledby="cinema-loc-tab-library" hidden>
+                <p class="muted mode-hint" id="cinema-loc-lib-hint" data-i18n="ui.cinema-loc-lib-hint">Saved locations — use Add to film to include them.</p>
+                <div id="cinema-loc-library" class="cinema-library-list"></div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="create" role="tabpanel" id="cinema-creature-panel-create" aria-labelledby="cinema-creature-tab-create" hidden>
-                <p class="muted mode-hint" id="cinema-creature-create-hint">Each creature is unique to its name and notes; no stock monster is assumed. Its described form is preserved across views.</p>
-                <label class="cinema-field-label" id="cinema-creature-create-name-label" for="cinema-creature-create-name">Creature name</label>
-                <input type="text" id="cinema-creature-create-name" placeholder="The Shape" />
-                <label class="cinema-field-label" id="cinema-creature-create-notes-label" for="cinema-creature-create-notes">Appearance / behavior</label>
-                <textarea id="cinema-creature-create-notes" rows="4" placeholder="A tall, humanlike shadow; its face and body are never fully visible…"></textarea>
-                <label class="cinema-field-label" id="cinema-creature-create-ref-label" data-i18n="ui.cinema-creature-create-ref-label">Reference image (optional)</label>
-                <p class="muted mode-hint" id="cinema-creature-create-ref-hint">If provided, the sheet will guide this creature’s appearance.</p>
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="create" role="tabpanel" id="cinema-loc-panel-create" aria-labelledby="cinema-loc-tab-create" hidden>
+                <p class="muted mode-hint" id="cinema-loc-create-hint" data-i18n="ui.cinema-loc-create-hint">Made with the selected method (Cannelia Studio or H3-Image) · optional location photo · saved to the library.</p>
+                <label class="cinema-field-label" id="cinema-loc-create-name-label" for="cinema-loc-create-name" data-i18n="ui.cinema-loc-create-name-label">Location name</label>
+                <input type="text" id="cinema-loc-create-name" placeholder="Rooftop" />
+                <label class="cinema-field-label" id="cinema-loc-create-notes-label" for="cinema-loc-create-notes" data-i18n="ui.cinema-loc-create-notes-label">Description</label>
+                <textarea id="cinema-loc-create-notes" rows="4" placeholder="Architecture, light, materials, atmosphere…"></textarea>
+                <label class="cinema-field-label" id="cinema-loc-create-ref-label" data-i18n="ui.cinema-loc-create-ref-label">Location reference (optional)</label>
+                <p class="muted mode-hint" id="cinema-loc-create-ref-hint">If provided, the sheet will resemble this location.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
-                    <input type="file" id="cinema-creature-ref-file" class="file-pick-input" accept="image/*" />
-                    <span class="file-pick-btn" id="cinema-creature-ref-pick" data-i18n="ui.cinema-creature-ref-pick">Choose image</span>
-                    <span class="file-pick-name" id="cinema-creature-ref-name" data-i18n-empty="pick.none">None selected</span>
+                    <input type="file" id="cinema-loc-ref-file" class="file-pick-input" accept="image/*" />
+                    <span class="file-pick-btn" id="cinema-loc-ref-pick" data-i18n="ui.cinema-loc-ref-pick">Choose image</span>
+                    <span class="file-pick-name" id="cinema-loc-ref-name" data-i18n-empty="pick.none">None selected</span>
                   </label>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-creature-ref-clear" data-i18n="ui.btn-cinema-creature-ref-clear">Remove</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-loc-ref-clear" data-i18n="ui.btn-cinema-loc-ref-clear">Remove</button>
                 </div>
-                <div id="cinema-creature-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
+                <div id="cinema-loc-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
-                  <button type="button" class="cta" id="btn-cinema-create-creature">Generate image</button>
+                  <button type="button" class="cta" id="btn-cinema-create-loc">Generate image</button>
                 </div>
-                <p class="muted" id="cinema-creature-create-status"></p>
+                <p class="muted" id="cinema-loc-create-status"></p>
               </div>
             </div>
           </section>
@@ -1019,52 +1019,52 @@
               </div>
             </div>
           </section>
-          <section class="cinema-stack" data-fold="locations">
-            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="locations" aria-expanded="true">
-              <span class="cinema-fold-title" id="cinema-loc-title">Locations</span>
-              <span class="cinema-fold-meta"><span id="cinema-loc-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
+          <section class="cinema-stack" data-fold="creatures">
+            <button type="button" class="cinema-col-head cinema-fold-toggle" data-fold="creatures" aria-expanded="true">
+              <span class="cinema-fold-title" id="cinema-creature-title">Creatures</span>
+              <span class="cinema-fold-meta"><span id="cinema-creature-count">0</span> <span class="cinema-fold-chevron" aria-hidden="true">▼</span></span>
             </button>
-            <div class="cinema-fold-summary" id="cinema-loc-summary"></div>
+            <div class="cinema-fold-summary" id="cinema-creature-summary"></div>
             <div class="cinema-fold-body">
-              <div class="chips cinema-asset-tabs" data-asset-kind="location" role="tablist" aria-labelledby="cinema-loc-title">
-                <button type="button" class="chip on" data-asset-tab="list" id="cinema-loc-tab-list" role="tab" aria-selected="true" aria-controls="cinema-loc-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
-                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-loc-tab-library" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-library" tabindex="-1">Library</button>
-                <button type="button" class="chip" data-asset-tab="create" id="cinema-loc-tab-create" role="tab" aria-selected="false" aria-controls="cinema-loc-panel-create" tabindex="-1">Create</button>
+              <div class="chips cinema-asset-tabs" data-asset-kind="creature" role="tablist" aria-labelledby="cinema-creature-title">
+                <button type="button" class="chip on" data-asset-tab="list" id="cinema-creature-tab-list" role="tab" aria-selected="true" aria-controls="cinema-creature-panel-list" tabindex="0" data-i18n="cinema.tabList">This film</button>
+                <button type="button" class="chip hidden" data-asset-tab="library" id="cinema-creature-tab-library" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-library" tabindex="-1">Library</button>
+                <button type="button" class="chip" data-asset-tab="create" id="cinema-creature-tab-create" role="tab" aria-selected="false" aria-controls="cinema-creature-panel-create" tabindex="-1">Create</button>
               </div>
-              <div class="cinema-asset-tab-panel" data-asset-kind="location" data-asset-panel="list" role="tabpanel" id="cinema-loc-panel-list" aria-labelledby="cinema-loc-tab-list">
-                <p class="muted mode-hint" id="cinema-loc-hint">Locations in this film. Mention a location by name in a shot to lock it.</p>
-                <div id="cinema-locs" class="cinema-cards"></div>
+              <div class="cinema-asset-tab-panel" data-asset-kind="creature" data-asset-panel="list" role="tabpanel" id="cinema-creature-panel-list" aria-labelledby="cinema-creature-tab-list">
+                <p class="muted mode-hint" id="cinema-creature-hint">Monster, ghost, zombie, shadow, or animal… Its appearance follows the description; refer to it by name in a shot.</p>
+                <div id="cinema-creatures" class="cinema-cards"></div>
                 <div class="cinema-add-row">
-                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-loc">Add location+</button>
-                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-loc-tab-library" aria-controls="cinema-loc-panel-library" aria-expanded="false">Import location</button>
-                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="location" aria-controls="cinema-loc-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
+                  <button type="button" class="btn-secondary cinema-add-btn" id="btn-cinema-add-creature">Add creature+</button>
+                  <button type="button" class="btn-ghost cinema-import-btn" data-import-tab="cinema-creature-tab-library" aria-controls="cinema-creature-panel-library" aria-expanded="false">Import entity</button>
+                  <button type="button" class="btn-secondary cinema-create-tab-btn" data-asset-kind="creature" aria-controls="cinema-creature-panel-create" aria-expanded="false" data-i18n="cinema.tabCreate">Create</button>
                 </div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="library" role="tabpanel" id="cinema-loc-panel-library" aria-labelledby="cinema-loc-tab-library" hidden>
-                <p class="muted mode-hint" id="cinema-loc-lib-hint" data-i18n="ui.cinema-loc-lib-hint">Saved locations — use Add to film to include them.</p>
-                <div id="cinema-loc-library" class="cinema-library-list"></div>
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="library" role="tabpanel" id="cinema-creature-panel-library" aria-labelledby="cinema-creature-tab-library" hidden>
+                <p class="muted mode-hint" id="cinema-creature-lib-hint">Saved creatures — use Add to film to bring one here.</p>
+                <div id="cinema-creature-library" class="cinema-library-list"></div>
               </div>
-              <div class="cinema-asset-tab-panel hidden" data-asset-kind="location" data-asset-panel="create" role="tabpanel" id="cinema-loc-panel-create" aria-labelledby="cinema-loc-tab-create" hidden>
-                <p class="muted mode-hint" id="cinema-loc-create-hint" data-i18n="ui.cinema-loc-create-hint">Made with the selected method (Cannelia Studio or H3-Image) · optional location photo · saved to the library.</p>
-                <label class="cinema-field-label" id="cinema-loc-create-name-label" for="cinema-loc-create-name" data-i18n="ui.cinema-loc-create-name-label">Location name</label>
-                <input type="text" id="cinema-loc-create-name" placeholder="Rooftop" />
-                <label class="cinema-field-label" id="cinema-loc-create-notes-label" for="cinema-loc-create-notes" data-i18n="ui.cinema-loc-create-notes-label">Description</label>
-                <textarea id="cinema-loc-create-notes" rows="4" placeholder="Architecture, light, materials, atmosphere…"></textarea>
-                <label class="cinema-field-label" id="cinema-loc-create-ref-label" data-i18n="ui.cinema-loc-create-ref-label">Location reference (optional)</label>
-                <p class="muted mode-hint" id="cinema-loc-create-ref-hint">If provided, the sheet will resemble this location.</p>
+              <div class="cinema-asset-tab-panel hidden" data-asset-kind="creature" data-asset-panel="create" role="tabpanel" id="cinema-creature-panel-create" aria-labelledby="cinema-creature-tab-create" hidden>
+                <p class="muted mode-hint" id="cinema-creature-create-hint">Each creature is unique to its name and notes; no stock monster is assumed. Its described form is preserved across views.</p>
+                <label class="cinema-field-label" id="cinema-creature-create-name-label" for="cinema-creature-create-name">Creature name</label>
+                <input type="text" id="cinema-creature-create-name" placeholder="The Shape" />
+                <label class="cinema-field-label" id="cinema-creature-create-notes-label" for="cinema-creature-create-notes">Appearance / behavior</label>
+                <textarea id="cinema-creature-create-notes" rows="4" placeholder="A tall, humanlike shadow; its face and body are never fully visible…"></textarea>
+                <label class="cinema-field-label" id="cinema-creature-create-ref-label" data-i18n="ui.cinema-creature-create-ref-label">Reference image (optional)</label>
+                <p class="muted mode-hint" id="cinema-creature-create-ref-hint">If provided, the sheet will guide this creature’s appearance.</p>
                 <div class="cinema-sheet-ref-row">
                   <label class="file-pick">
-                    <input type="file" id="cinema-loc-ref-file" class="file-pick-input" accept="image/*" />
-                    <span class="file-pick-btn" id="cinema-loc-ref-pick" data-i18n="ui.cinema-loc-ref-pick">Choose image</span>
-                    <span class="file-pick-name" id="cinema-loc-ref-name" data-i18n-empty="pick.none">None selected</span>
+                    <input type="file" id="cinema-creature-ref-file" class="file-pick-input" accept="image/*" />
+                    <span class="file-pick-btn" id="cinema-creature-ref-pick" data-i18n="ui.cinema-creature-ref-pick">Choose image</span>
+                    <span class="file-pick-name" id="cinema-creature-ref-name" data-i18n-empty="pick.none">None selected</span>
                   </label>
-                  <button type="button" class="btn-secondary hidden" id="btn-cinema-loc-ref-clear" data-i18n="ui.btn-cinema-loc-ref-clear">Remove</button>
+                  <button type="button" class="btn-secondary hidden" id="btn-cinema-creature-ref-clear" data-i18n="ui.btn-cinema-creature-ref-clear">Remove</button>
                 </div>
-                <div id="cinema-loc-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
+                <div id="cinema-creature-ref-preview" class="cinema-sheet-ref-preview hidden"></div>
                 <div class="row-btns cinema-create-actions">
-                  <button type="button" class="cta" id="btn-cinema-create-loc">Generate image</button>
+                  <button type="button" class="cta" id="btn-cinema-create-creature">Generate image</button>
                 </div>
-                <p class="muted" id="cinema-loc-create-status"></p>
+                <p class="muted" id="cinema-creature-create-status"></p>
               </div>
             </div>
           </section>
