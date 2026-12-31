@@ -929,6 +929,7 @@ body.cinema-dock-open #view-studio .prod-strip-toggle {
   margin-top: 0;
   margin-bottom: 0;
 }
+#view-cinema #view-studio { padding-inline-start: 0; }
 #view-cinema .cinema-grid > .cinema-col-stack,
 #view-cinema .cinema-grid > .cinema-script-col {
   padding-top: 12px;
