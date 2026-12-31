@@ -802,7 +802,6 @@
       "loraGuide.saved": "LoRA guides saved.",
       "loraGuide.failed": "Could not read or save LoRA guidance.",
       "settings.h3AutoInt8": "Automatic INT8 ConvRot VAE (if installed; otherwise FP16)",
-      "settings.tab.hardware": "Hardware",
       "settings.tab.engine": "Engine",
       "settings.tab.weights": "Model weights",
       "settings.tab.loras": "LoRAs",

@@ -899,7 +899,7 @@ body.cinema-dock-open #view-studio .prod-strip-toggle {
 }
 
 /* === Hide Pro chrome toggle (keep chrome-fit enabled by default) === */
-#settings-hardware label.check:has(#settings-chrome-fit) {
+#settings-engine label.check:has(#settings-chrome-fit) {
   display: none !important;
 }
 

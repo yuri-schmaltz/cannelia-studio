@@ -124,7 +124,7 @@
     });
 
     hardwareSetup.addEventListener("close", () => {
-      $("settings-hardware").append(hardwareForm);
+      $("settings-engine").append(hardwareForm);
       safeLocalSet("h3.hardwareSetupSeen", "1");
     });
     $("hardware-later").addEventListener("click", () => hardwareSetup.close());

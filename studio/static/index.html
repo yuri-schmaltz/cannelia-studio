@@ -14,8 +14,8 @@
     })();
   </script>
   <script src="/static/agent-token.js?v=2"></script>
-  <link rel="stylesheet" href="/static/app.css?v=studio158" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio99" />
+  <link rel="stylesheet" href="/static/app.css?v=studio159" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio100" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=9">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
@@ -1311,15 +1311,15 @@
         </div>
       </header>
       <div class="settings-tabs" role="tablist" aria-orientation="horizontal" aria-label="Settings">
-        <button type="button" class="chip" role="tab" id="settings-tab-hardware" aria-controls="settings-hardware" aria-selected="true" tabindex="0" data-i18n="settings.tab.hardware">Hardware</button>
-        <button type="button" class="chip" role="tab" id="settings-tab-engine" aria-controls="settings-engine" aria-selected="false" tabindex="-1" data-i18n="settings.tab.engine">Engine</button>
+        <button type="button" class="chip" role="tab" id="settings-tab-engine" aria-controls="settings-engine" aria-selected="true" tabindex="0" data-i18n="settings.tab.engine">Engine</button>
         <button type="button" class="chip" role="tab" id="settings-tab-weights" aria-controls="settings-weights" aria-selected="false" tabindex="-1" data-i18n="settings.tab.weights">Model weights</button>
         <button type="button" class="chip" role="tab" id="settings-tab-loras" aria-controls="settings-loras" aria-selected="false" tabindex="-1" data-i18n="settings.tab.loras">LoRAs</button>
         <button type="button" class="chip" role="tab" id="settings-tab-director" aria-controls="settings-director" aria-selected="false" tabindex="-1" data-i18n="settings.tab.director">Director / API</button>
         <button type="button" class="chip" role="tab" id="settings-tab-notifications" aria-controls="settings-notifications" aria-selected="false" tabindex="-1" data-i18n="settings.tab.notifications">Notifications</button>
       </div>
       <div class="llm-settings" id="llm-settings">
-        <section role="tabpanel" id="settings-hardware" aria-labelledby="settings-tab-hardware">
+        <section role="tabpanel" id="settings-engine" aria-labelledby="settings-tab-engine">
+<section id="h3-engine-control" class="h3-engine-card"></section>
 <h3 class="settings-section-title" data-i18n="settings.hardwarePresets">Hardware presets</h3>
 <form id="hardware-profile">
   <div class="hardware-fields">
@@ -1337,9 +1337,6 @@
           <input type="checkbox" id="settings-chrome-fit" checked />
           <span id="settings-chrome-fit-label">Professional chrome (Scene/Director · chips · square cards)</span>
         </label>
-        </section>
-        <section role="tabpanel" id="settings-engine" aria-labelledby="settings-tab-engine" hidden>
-<section id="h3-engine-control" class="h3-engine-card"></section>
         <div id="comfy-standalone-setup" class="settings-card">
           <div class="settings-card-heading">
             <div>
@@ -1553,7 +1550,7 @@
     </div>
   </div>
 
-  <script src="/static/i18n.js?v=studio70" charset="utf-8"></script>
+  <script src="/static/i18n.js?v=studio71" charset="utf-8"></script>
   <script src="/static/ui-dialogs.js?v=3" charset="utf-8"></script>
   <script src="/static/director-tools.js?v=12" charset="utf-8"></script>
   <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>
@@ -1571,7 +1568,7 @@
   <script src="/static/job-presentation.js?v=2" charset="utf-8"></script>
   <script src="/static/settings-tabs.js?v=1" charset="utf-8"></script>
   <script src="/static/cinema-asset-tabs.js?v=2" charset="utf-8"></script>
-  <script src="/static/hardware-setup.js?v=3" charset="utf-8"></script>
+  <script src="/static/hardware-setup.js?v=4" charset="utf-8"></script>
   <script src="/static/app.js?v=studio138" charset="utf-8"></script>
   <script src="/static/lora-access.js?v=film1" charset="utf-8"></script>
   <script src="/static/model-storage.js?v=hardware7" charset="utf-8"></script>
