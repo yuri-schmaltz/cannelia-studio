@@ -50,7 +50,7 @@ dialog.h3-dialog::backdrop { background: rgb(0 0 0 / .62); }
 .ui-ask-dialog .h3-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .ui-ask-dialog .h3-dialog-actions > button { min-height: 34px; padding: 0 14px; border: 1px solid var(--ed-line); border-radius: 8px; color: var(--ed-text); background: #24272d; font: inherit; cursor: pointer; }
 .ui-ask-dialog .h3-dialog-actions > .cta { border-color: var(--ed-danger); background: var(--ed-danger); color: #fff; }
-.ui-ask-dialog .h3-dialog-actions > button:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.ui-ask-dialog .h3-dialog-actions > button:focus-visible { outline: 2px solid #ffb36b; outline-offset: -2px; }
 
 .ed-layout {
   display: grid;
@@ -82,8 +82,8 @@ input, select, button {
 }
 
 :where(button, input, select, textarea, a):focus-visible {
-  outline: 2px solid var(--ed-accent);
-  outline-offset: 2px;
+  outline: 2px solid #ffb36b;
+  outline-offset: -2px;
 }
 
 .ed-btn {

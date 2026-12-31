@@ -1692,11 +1692,20 @@ body.cinema-dock-open #view-studio .prod-info {
   }
 }
 
+/* One consistent inset focus ring avoids clipping inside scroll and overflow containers. */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-amber, #ffb36b) !important;
+  outline-offset: -2px !important;
+  border-color: var(--accent-amber, #ffb36b) !important;
+  box-shadow: none !important;
+}
+
 /* Keep keyboard focus visible when forced-colors removes shadow-only rings. */
 @media (forced-colors: active) {
   :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid Highlight !important;
-    outline-offset: 2px !important;
+    outline-offset: -2px !important;
+    border-color: Highlight !important;
     box-shadow: none !important;
   }
 }

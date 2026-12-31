@@ -156,7 +156,7 @@ button.music-video-lyric:hover { background: var(--bg-elevated); color: var(--te
   overflow: hidden;
   touch-action: pan-y;
 }
-.music-video-wave:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+.music-video-wave:focus-within { outline: 2px solid var(--accent-amber, #ffb36b); outline-offset: -2px; }
 .music-video-wave[aria-disabled="false"] { cursor: crosshair; }
 .music-video-wave canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
 .music-video-playback-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; position: relative; bottom: -12px; background: var(--bg-panel, #22252c); padding: 44px 0 8px; z-index: 1; min-height: 40px; }
