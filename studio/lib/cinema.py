@@ -3699,10 +3699,10 @@ def import_zip(raw: bytes) -> dict[str, Any]:
     buf = BytesIO(raw)
     with zipfile.ZipFile(buf, "r") as zf:
         names = zf.namelist()
-        cine_name = next((n for n in names if n.endswith("cinema.json")), None)
+        cine_name = next((n for n in names if Path(n).name.lower() == "cinema.json"), None)
         if not cine_name:
             raise ValueError("no cinema.json in the zip")
-        data = json.loads(zf.read(cine_name).decode("utf-8"))
+        data = json.loads(zf.read(cine_name).decode("utf-8-sig"))
         if not isinstance(data, dict):
             raise ValueError("cinema.json is corrupt")
         REFS_DIR.mkdir(parents=True, exist_ok=True)

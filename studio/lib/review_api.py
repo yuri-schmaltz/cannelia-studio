@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import logging
 import re
 import time
 import uuid
@@ -11,6 +12,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from lib import cinema, plan_review
 from lib.lora_guidance import guidance_block
+
+_log = logging.getLogger(__name__)
 
 
 class ReviewBody(BaseModel):
@@ -69,7 +72,8 @@ def create_router(llm, jobs):
         try:
             model = await asyncio.wait_for(llm.resolve_model(None), timeout=20)
             raw = await asyncio.wait_for(llm.chat(model, messages, temperature=0.2,
-                    format_json=True, think=False, retries=1, num_predict=tokens), timeout=90)
+                    format_json=True, think=False, retries=1, num_predict=tokens,
+                    num_ctx=32768), timeout=180)
             # Review schemas are not Director briefs; reject truncated JSON.
             fenced = re.fullmatch(r"\s*```(?:json)?\s*([\s\S]*?)\s*```\s*", raw)
             payload = json.loads(fenced.group(1) if fenced else raw)
@@ -77,6 +81,7 @@ def create_router(llm, jobs):
                 raise ValueError("Invalid Director JSON")
             return payload
         except Exception as exc:
+            _log.warning("cinema review LLM call failed: %s", str(exc)[:500], exc_info=True)
             raise HTTPException(502, "review.llmFailed") from exc
 
     @router.post("")

@@ -56,8 +56,8 @@ class LookSheetsEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_manual_images_are_not_silently_discarded(self):
         import server
         job = {'sheet_view_outputs':[{'filename':f'v{i}.png'} for i in range(3)]}
-        # Three manual images plus three sheet views exceed the five image slots.
-        actor = {'id':'a', 'kind':'character', 'images':[{'file':f'manual{i}.png'} for i in range(3)]}
+        # Four manual images plus three sheet views exceed the current six image slots.
+        actor = {'id':'a', 'kind':'character', 'images':[{'file':f'manual{i}.png'} for i in range(server.cinema.MAX_ASSET_IMAGES - 2)]}
         with patch.object(server.cinema, 'load', return_value={'characters':[actor]}), patch.object(server.comfy, 'download_view', AsyncMock()) as download:
             with self.assertRaisesRegex(ValueError, 'image slots'):
                 await server._attach_look_sheet_views(job, 'character', 'a')

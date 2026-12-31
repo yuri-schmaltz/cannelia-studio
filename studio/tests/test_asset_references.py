@@ -5,7 +5,7 @@ import unittest
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace as NS
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -187,7 +187,7 @@ class SharedQueueTests(unittest.IsolatedAsyncioTestCase):
                           resolve_cinematic_viewpoint=cinema.resolve_cinematic_viewpoint)
         tree=ast.parse((Path(__file__).resolve().parents[1]/'server.py').read_text(encoding='utf-8'))
         classes=[n for n in tree.body if isinstance(n,ast.ClassDef) and n.name in ('MusicVideoJobInfo','GenerateBody','BatchBody')]
-        env.update(BaseModel=BaseModel,Field=Field,field_validator=field_validator,Optional=Optional,Any=Any)
+        env.update(BaseModel=BaseModel,Field=Field,field_validator=field_validator,Optional=Optional,Literal=Literal,Any=Any)
         exec(compile(ast.Module(body=classes,type_ignores=[]),'request-models','exec'),env)
         generate=next(n for n in tree.body if isinstance(n,ast.AsyncFunctionDef) and n.name=='generate')
         generate.decorator_list=[]

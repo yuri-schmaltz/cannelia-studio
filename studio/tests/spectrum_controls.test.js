@@ -67,7 +67,7 @@ test('Sol Attention toggle sends only its own setting', async () => {
   assert.match(s.panel.innerHTML, /id="h3-sparse-enabled" data-acceleration="sparse" checked/);
   assert.match(s.panel.innerHTML, /Sol Attention/);
   assert.doesNotMatch(s.panel.innerHTML, /Deneysel|Experimental|Sol-Attn/);
-  assert.match(s.panel.innerHTML, /İlk adımlardan sonra yalnızca önemli bölgelere bakar/);
+  assert.match(s.panel.innerHTML, /After the first steps it looks only at the parts that matter\./);
 });
 
 test('failed save restores the confirmed selection', async () => {

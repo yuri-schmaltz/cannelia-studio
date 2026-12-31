@@ -39,6 +39,7 @@ class SaveBody(BaseModel):
     key: str = Field(min_length=1, max_length=120)
     plan: dict[str, Any]
     workspace: str = "scene"
+    expected_film_id: str | None = Field(default=None, max_length=120)
 
 
 class AcceptEndBody(BaseModel):
@@ -47,6 +48,7 @@ class AcceptEndBody(BaseModel):
     accepted: bool = True
     shot_id: str | None = None
     sync_film: bool = True
+    expected_film_id: str | None = Field(default=None, max_length=120)
 
 
 class GateCheckBody(BaseModel):
@@ -258,6 +260,9 @@ def create_router(llm, *, jobs: Callable[[], list] | None = None) -> APIRouter:
         # Optionally stash on active film without generating
         if body.get("attach_to_film"):
             film = cinema.load()
+            expected_film_id = body.get("expected_film_id")
+            if expected_film_id is not None and str(film.get("film_id") or "") != str(expected_film_id):
+                raise HTTPException(409, "The active film changed. Reload the build plan and try again.")
             film["build_plan"] = plan
             cinema.save(film, preserve_stills=True)
             package["film_id"] = film.get("film_id")
@@ -267,6 +272,8 @@ def create_router(llm, *, jobs: Callable[[], list] | None = None) -> APIRouter:
     def accept_end(body: AcceptEndBody):
         """Record user acceptance of a stage's real end state. Never queues renders."""
         film = cinema.load()
+        if body.expected_film_id is not None and str(film.get("film_id") or "") != body.expected_film_id:
+            raise HTTPException(409, "The active film changed. Reload the build plan and try again.")
         plan = film.get("build_plan") if isinstance(film.get("build_plan"), dict) else None
         if not plan or not plan.get("stages"):
             store = _load_store()
@@ -337,6 +344,11 @@ def create_router(llm, *, jobs: Callable[[], list] | None = None) -> APIRouter:
             plan = bp.normalize_plan(body.plan)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+        film = None
+        if body.workspace == "director" and body.expected_film_id is not None:
+            film = cinema.load()
+            if str(film.get("film_id") or "") != body.expected_film_id:
+                raise HTTPException(409, "The active film changed. Reload the build plan and try again.")
         store = _load_store()
         store[body.key] = {
             "key": body.key,
@@ -351,7 +363,8 @@ def create_router(llm, *, jobs: Callable[[], list] | None = None) -> APIRouter:
                 store.pop(k, None)
         _save_store(store)
         if body.workspace == "director":
-            film = cinema.load()
+            if film is None:
+                film = cinema.load()
             film["build_plan"] = plan
             cinema.save(film, preserve_stills=True)
         return {"ok": True, "key": body.key, "queued_render": False}

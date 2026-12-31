@@ -734,6 +734,7 @@ class LlmRouter:
         think: bool = False,
         retries: int = 3,
         num_predict: int = 4096,
+        num_ctx: Optional[int] = None,
         on_progress=None,
     ) -> str:
         provider = self.provider()
@@ -776,6 +777,7 @@ class LlmRouter:
         return await self.ollama.chat(
             model, messages, temperature=temperature, format_json=format_json,
             keep_alive=keep_alive, think=think, retries=retries, num_predict=num_predict,
+            num_ctx=num_ctx,
         )
 
     async def unload_for_production(self) -> list[str]:

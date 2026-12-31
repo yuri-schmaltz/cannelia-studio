@@ -12,8 +12,9 @@ function fixture(status = 'done') {
     // Module-level state the polling function closes over.
     jobsRefreshBusy:false, jobsRefreshWait:null,
     state:{jobStatusSnapshot:{sheet:status}},
-    fetch:async()=>({json:async()=>({jobs:[{id:'sheet',status:'done',sheet_attached:true,sheet_asset_id:'ada',sheet_still_urls:['/api/refs/deleted.png']}]})}),
-    loadCinema:async()=>{ctx.loads++;card.images=[];},
+    setQueueRefreshStatus(){},
+    fetch:async()=>({ok:true,json:async()=>({jobs:[{id:'sheet',status:'done',sheet_attached:true,sheet_asset_id:'ada',sheet_still_urls:['/api/refs/deleted.png']}]})}),
+    loadCinema:async()=>{ctx.loads++;card.images=[];return true;},
     cinemaAssetCardsTyping:()=>ctx.typing,
     // A regression to the old history hydrator would resurrect this file.
     applySheetStillsFromJobs:()=>{card.images=[{file:'deleted.png'}];return true;},

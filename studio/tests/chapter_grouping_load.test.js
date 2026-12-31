@@ -6,11 +6,11 @@ const load=source.slice(source.indexOf('  async function loadCinema()'),source.i
 test('loading a film retains chapter grouping, with old projects defaulting to cut boundaries',async()=>{
   for (const value of ['chapter',undefined]) {
     const state={};
-    const ctx={state,fetch:async()=>({json:async()=>({film_id:'f',continuum_grouping:value})}),
+    const ctx={state,cinemaHydrating:false,window:{},document:{dispatchEvent(){}},CustomEvent:function(){return {};},directorTools:{sync(){}},fetch:async()=>({ok:true,json:async()=>({film_id:'f',continuum_grouping:value,shots:[],characters:[],locations:[],creatures:[],vehicles:[]})}),
       emptyCinema:()=>({setup:{},audio:{}}),normalizeQuality:x=>x,
       normalizeCinemaImageProvider:x=>x,cinemaChapterList(){},setCinemaStudioMode(){},
       ensureCinema:()=>state.cinema,renderCinema(){},fillLoraSelect(){},fillCinemaFilms(){},
-      refreshCinemaPreview(){},syncFilmModeSummary(){},syncFilmStillsWarn(){}};
+      refreshCinemaPreview(){},cinemaPayload:()=>({}),cinemaDataSignature:()=>'',syncFilmModeSummary(){},syncFilmStillsWarn(){}};
     vm.createContext(ctx);vm.runInContext(load,ctx);
     await ctx.loadCinema();
     assert.equal(state.cinema.continuum_grouping,value || 'cuts');
@@ -20,7 +20,7 @@ test('loading a film retains chapter grouping, with old projects defaulting to c
 test('saving chapter grouping sends the choice and retains it after the server response',async()=>{
   const requests=[];
   const state={cinemaLoaded:true,cinema:{film_id:'f',shots:[{text:'first action'}],continuum_grouping:'chapter'}};
-  const ctx={state,directorTools:{saved(){}},AbortController,flushCinemaFields:()=>state.cinema,$:()=>null,
+  const ctx={state,window:{},directorTools:{saved(){}},AbortController,flushCinemaFields:()=>state.cinema,$:()=>null,
     cinemaChapterList:()=>['A'],normalizeQuality:String,normalizeCinemaImageProvider:String,
     cinemaStudioMode:()=> 'seamless',emptyCinema:()=>({setup:{},audio:{}}),
     ensureCinema:()=>state.cinema,cinemaTypingIn:()=>false,cinemaTypingShots:()=>false,

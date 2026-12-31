@@ -83,6 +83,7 @@ class OllamaClient:
         think: bool = False,
         retries: int = 3,
         num_predict: int = 4096,
+        num_ctx: int | None = None,
     ) -> str:
         """Chat completion with empty-reply retries.
 
@@ -107,6 +108,8 @@ class OllamaClient:
                     "num_predict": num_predict,
                 },
             }
+            if num_ctx and num_ctx > 0:
+                payload["options"]["num_ctx"] = int(num_ctx)
             if format_json:
                 payload["format"] = "json"
             # On retry 2+, nudge without polluting caller session

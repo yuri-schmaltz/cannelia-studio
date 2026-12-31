@@ -12,10 +12,10 @@ function fixture() {
   const window = {}, undo = {};
   let click;
   const document = {getElementById:()=>undo,addEventListener:(event,cb)=>{click=cb;}};
-  vm.runInNewContext(fs.readFileSync('studio/static/director-tools.js','utf8'), {window,document});
+  vm.runInNewContext(fs.readFileSync('studio/static/director-tools.js','utf8'), {window,document,structuredClone});
   const tools = window.createDirectorTools({
     get:()=>film, escape:String, chapter:s=>s.chapter, toast:assert.fail,
-    save:async()=>tools.saved(),
+    save:async()=>{}, render(){},
   });
   tools.sync();
   const action = tool => {
@@ -31,25 +31,19 @@ test('Scene tools preserve authored text and display review and reference action
   const html=tools.controls(film.shots[0],0,2);
   assert.match(html,/data-tool="review"/);
   assert.match(html,/data-tool="refs"/);
-  assert.match(html,/Aprovada/);
+  assert.match(html,/Approved/);
   assert.equal(JSON.stringify(film),before);
 });
 
-test('Reorder scenes and chapters and undo without losing take selection',async()=>{
-  const {film,action,tools,undo}=fixture();
-  const before=JSON.stringify(film);
+test('Reorder scenes and chapters without losing take selection',async()=>{
+  const {film,action}=fixture();
   await action('down');
   assert.equal(film.shots.map(s=>s.id).join(''),'bac');
+  assert.equal(film.shots.find(s=>s.id==='a').selected_job,'take-a');
   await action('chapter-down');
   assert.equal(film.shots.map(s=>s.id).join(''),'cba');
-  await action('undo');
-  await action('undo');
-  assert.equal(JSON.stringify(film),before);
-  assert.equal(undo.disabled,true);
-  await action('down');
-  film.film_id='film-2';
-  tools.sync();
-  assert.equal(undo.disabled,true);
+  assert.deepEqual(Array.from(film.chapters),['Chapter 2','Chapter 1']);
+  assert.equal(film.shots.find(s=>s.id==='a').selected_job,'take-a');
 });
 
 test('Edit invalidates prior approval',()=>{

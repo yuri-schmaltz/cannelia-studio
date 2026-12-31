@@ -1205,6 +1205,9 @@ def _archive_job_to_gallery(job: dict) -> None:
         "local_path": str(dest),
         "download_name": video_download_name(job, item_id=jid),
     }
+    previous = next((item for item in _gallery if item.get("id") == jid), None)
+    if previous is not None and all(previous.get(key) == value for key, value in entry.items()):
+        return
     _gallery = [g for g in _gallery if g.get("id") != jid]
     _gallery.append(entry)
     _save_gallery()
@@ -11307,6 +11310,9 @@ def api_projects_hub_create(payload: dict):
     name = str(payload.get("name") or "").strip()
     if not name:
         raise HTTPException(status_code=400, detail="Project name is required")
+    request_id = str(payload.get("request_id") or "")
+    if len(request_id) > 128:
+        raise HTTPException(status_code=400, detail="Project creation request ID is too long")
     return _projects_hub.create_project(
         name,
         str(payload.get("description") or ""),
@@ -11315,6 +11321,7 @@ def api_projects_hub_create(payload: dict):
         str(payload.get("type") or "director"),
         str(payload.get("preset") or "blank"),
         payload.get("settings") if isinstance(payload.get("settings"), dict) else {},
+        request_id,
     )
 
 
@@ -11342,9 +11349,17 @@ def api_projects_hub_delete(pid: str):
 
 
 @app.post("/api/projects-hub/{pid}/import-file")
-async def api_projects_hub_import_file(pid: str, file: UploadFile = File(...)):
+async def api_projects_hub_import_file(pid: str, file: UploadFile = File(...), copy_only: bool = False):
     raw = await file.read()
-    res = _projects_hub.save_import_file(pid, file.filename or "import.bin", raw)
+    try:
+        res = _projects_hub.save_import_file(
+            pid,
+            file.filename or "import.bin",
+            raw,
+            import_content=not copy_only,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)[:400]) from exc
     if res is None:
         raise HTTPException(status_code=404, detail="Project not found")
     return res

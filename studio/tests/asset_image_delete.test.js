@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync('studio/static/app.js', 'utf8');
-const body = source.slice(source.indexOf('  async function removeCinemaImage('), source.indexOf('  async function ingestCinemaRole('));
+const body = source.slice(source.indexOf('  async function removeCinemaImage('), source.indexOf('  async function advanceCinemaFilmPlan('));
 
 function fixture(responses) {
   const film = {film_id:'film', vehicles:[{id:'car', images:[{file:'front.png'}]}, {id:'other', images:[]}]};
