@@ -923,7 +923,7 @@ body.cinema-dock-open #view-studio .prod-strip-toggle {
 
 /* === Exact Top & Bottom Alignment Across All 3 Director Columns === */
 #view-cinema .cinema-grid > .cinema-col,
-body.cinema-dock-open #view-studio {
+#view-cinema #view-studio {
   padding-top: 0;
   padding-bottom: 0;
   margin-top: 0;
