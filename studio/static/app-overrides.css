@@ -1128,12 +1128,12 @@ html #view-cinema .cinema-script-col .cinema-col-head {
 html #view-cinema .cinema-script-col .cinema-col-head > button:not(.hidden),
 html #view-cinema .cinema-script-col .cinema-col-head > a:not(.hidden),
 html #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan {
-  height: 32px;
-  min-height: 32px;
-  max-height: 32px;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
   padding: 0 10px;
   margin-block: 0;
-  line-height: 30px;
+  line-height: 34px;
   border-width: 1px;
   border-style: solid;
   box-sizing: border-box;
