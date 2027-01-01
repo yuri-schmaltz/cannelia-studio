@@ -811,9 +811,11 @@ body:not(.ws-director) #btn-project-setup-toggle {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .035);
 }
 #view-cinema .project-setup-card[open] .cinema-knobs > label {
+  box-sizing: border-box;
+  height: 38px;
   min-height: 38px;
   gap: 8px;
-  padding: 3px 8px;
+  padding: 0 8px;
   border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
   border-radius: 10px;
   background: color-mix(in srgb, var(--bg) 55%, transparent);
@@ -826,7 +828,9 @@ body:not(.ws-director) #btn-project-setup-toggle {
 }
 #view-cinema .project-setup-card[open] .cinema-knobs select,
 #view-cinema .project-setup-card[open] .cinema-knobs input[type="number"] {
-  height: 32px;
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
   border-radius: 8px;
   background: color-mix(in srgb, var(--bg) 78%, #000 22%);
 }
@@ -836,14 +840,18 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
+  height: 38px;
   gap: 5px;
-  padding: 3px;
+  padding: 0 3px;
   border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
   border-radius: 10px;
   background: color-mix(in srgb, var(--bg) 55%, transparent);
 }
 #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips .chip {
-  height: 30px;
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
   padding-inline: 11px;
   border-radius: 7px;
   font-size: .75rem;
@@ -855,10 +863,23 @@ body:not(.ws-director) #btn-project-setup-toggle {
   color: var(--accent-foreground, #101114);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 22%, transparent);
 }
-#view-cinema .project-setup-card[open] .cinema-knobs > .res-drop .res-drop-toggle {
+#view-cinema .project-setup-card[open] .cinema-knobs > .res-drop,
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-lora-row {
+  display: inline-flex;
+  align-items: center;
   height: 38px;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .res-drop .res-drop-toggle {
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
   border-radius: 10px;
   font-weight: 600;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-lora-row .res-drop-toggle {
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
 }
 #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-post-switch {
   flex: 1 0 100%;
