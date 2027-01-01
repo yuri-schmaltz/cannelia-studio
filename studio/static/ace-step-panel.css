@@ -127,13 +127,16 @@
   border-radius: 10px;
   background: linear-gradient(150deg, color-mix(in srgb, var(--ace-card) 92%, var(--text) 8%), var(--ace-card));
 }
+.ace-step-compose-card { display: flex; flex: 0 0 auto; min-height: 0; flex-direction: column; gap: 8px; }
+.ace-step-compose-card > .ace-step-section { padding: 0; border: 0; border-radius: 0; background: none; }
+.ace-step-compose-card > .ace-step-composition { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--ace-border) 72%, transparent); }
 .ace-step-section-head,
 .ace-step-tracks-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .ace-step-section-head > div { display: flex; min-width: 0; align-items: baseline; gap: 8px; }
 .ace-step-composition .ace-step-section-head { align-items: center; margin-bottom: 5px; }
 .ace-step-composition .ace-step-section-head > div { flex-wrap: wrap; }
 .ace-step-composition .ace-step-section-head .ace-step-btn { flex: 0 0 auto; min-height: 29px; padding-inline: 9px; }
-.ace-step-composition { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; }
+.ace-step-composition { display: flex; flex: 0 0 auto; min-height: 0; flex-direction: column; }
 .ace-step-composition > .ace-step-field { flex: 1 1 0; min-height: 36px; }
 .ace-step-composition > .ace-step-field textarea { flex: 1 1 auto; height: auto; min-height: 36px; }
 .ace-step-section-head h4,
