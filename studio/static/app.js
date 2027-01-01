@@ -7595,8 +7595,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         }
         if (!stillJob) {
           const b = document.createElement("button");
-          b.textContent = tt("job.play");
+          b.textContent = "";
           b.className = "btn-secondary job-action-main";
+          b.setAttribute("aria-label", tt("job.play"));
+          b.title = tt("job.play");
           b.onclick = () => {
             const playerTab = $("media-tab-player");
             if (playerTab && playerTab.getAttribute("aria-selected") !== "true") {
@@ -7607,8 +7609,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           right.appendChild(b);
         }
         const rm = document.createElement("button");
-        rm.textContent = tt("job.del");
+        rm.textContent = "";
         rm.className = "btn-ghost job-action-delete";
+        rm.setAttribute("aria-label", tt("job.del"));
+        rm.title = tt("job.del");
         rm.onclick = (e) => {
           e.stopPropagation();
           void deleteJob(j.id);
@@ -7634,8 +7638,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         };
         right.appendChild(b);
         const rm = document.createElement("button");
-        rm.textContent = tt("job.del");
+        rm.textContent = "";
         rm.className = "btn-ghost job-action-delete";
+        rm.setAttribute("aria-label", tt("job.del"));
+        rm.title = tt("job.del");
         rm.onclick = (e) => {
           e.stopPropagation();
           void deleteJob(j.id);

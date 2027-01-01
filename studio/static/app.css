@@ -4730,8 +4730,28 @@ input:disabled + .cinema-ios-track { opacity: .45; }
 .job-list li > :first-child { flex: 1 1 0; min-width: 0; }
 .job-list .job-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 0 0 auto; }
 .job-list .job-actions button { display: inline-flex; align-items: center; justify-content: center; height: 30px; min-width: 54px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-elevated); color: var(--text); font: inherit; font-size: .75rem; line-height: 1; white-space: nowrap; cursor: pointer; }
-.job-list .job-actions .job-action-main { min-width: 86px; border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
-.job-list .job-actions .job-action-delete { min-width: 38px; color: #f08085; }
+.job-list .job-actions .job-action-main,
+.job-list .job-actions .job-action-delete { width: 38px; min-width: 38px; height: 32px; padding: 0; }
+.job-list .job-actions .job-action-main { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.job-list .job-actions .job-action-delete { color: #f08085; }
+.job-list .job-actions .job-action-main::before,
+.job-list .job-actions .job-action-delete::before {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.job-list .job-actions .job-action-main::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
+}
+.job-list .job-actions .job-action-delete::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+}
 .job-list .job-actions button:hover:not(:disabled) { border-color: var(--accent); }
 .job-list .job-actions button:focus-visible { outline: 2px solid var(--accent-amber); outline-offset: -2px; }
 .job-list .job-actions button:disabled { opacity: .45; cursor: default; }
