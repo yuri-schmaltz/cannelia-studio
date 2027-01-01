@@ -942,6 +942,44 @@ body:not(.ws-director) #btn-project-setup-toggle {
   height: 38px;
   min-height: 38px;
 }
+#view-cinema .project-setup-card[open] .cinema-knobs .cinema-seamless-label {
+  position: relative;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs .cinema-seamless-label > input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs .cinema-seamless-label::after {
+  content: "";
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .7;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs .cinema-seamless-label:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 78%, white 22%);
+  background: var(--accent);
+  color: var(--accent-foreground, #101114);
+}
+#view-cinema .project-setup-card[open] .cinema-knobs .cinema-seamless-label:has(input:checked)::after {
+  border-color: currentColor;
+  background: currentColor;
+  opacity: 1;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs .cinema-seamless-label:has(input:focus-visible) {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
 #view-cinema .project-setup-card[open] .cinema-post-switch .h3-refmod-control.is-compact {
   box-sizing: border-box;
   display: flex;
