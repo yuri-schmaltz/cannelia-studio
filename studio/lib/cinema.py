@@ -2070,7 +2070,7 @@ def setup_preamble(setup: Optional[dict[str, Any]] = None) -> str:
                 parts.append(craft)
         except Exception:
             pass
-    blob = " ".join(parts).strip()
+    blob = "; ".join(parts).strip()
     if not blob:
         return ""
     return "Visual production lock: " + blob

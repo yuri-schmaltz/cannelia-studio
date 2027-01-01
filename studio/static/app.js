@@ -192,7 +192,7 @@
   function styleLabel(k) {
     return (typeof window.t === "function" ? window.t("style." + k) : k) || k;
   }
-  const CINEMA_PURPOSE_KEYS = ["short_film", "music_video", "ad", "explainer", "handmade", "intro", "outro"];
+  const CINEMA_PURPOSE_KEYS = ["short_film", "music_video", "ad", "explainer", "handmade", "intro", "outro", "social", "documentary"];
   // Kept as inert compatibility values while old saved settings are loaded.
   // The public UI no longer exposes this mode.
   const ADULT_LORA_ID = "erosmax-4step";
@@ -553,7 +553,13 @@
     explainer: ["technical_cutaway", "xray", "blueprint", "product_minimal", "cgi_short"],
     intro: ["title_sequence", "noir", "sci_fi_hard", "sci_fi_opera"],
     outro: ["title_sequence", "noir", "golden"],
+    social: ["handheld", "music_video_cool", "retro_80s"],
+    documentary: ["documentary", "found_footage", "handheld"],
   };
+
+  function cinemaSetupAutoLabel(key) {
+    return key === "look" ? "No preset" : "No override";
+  }
 
   const CINEMA_SETUP_OPTIONS = {
     look: [
@@ -712,21 +718,21 @@
 
   function cinemaSetupOptions(key) {
     if (key === "purpose") {
-      return [["auto", tt("cinema.auto")]].concat(
+      return [["auto", cinemaSetupAutoLabel(key)]].concat(
         CINEMA_PURPOSE_KEYS.map((id) => [id, cinemaPurposeLabel(id)])
       );
     }
     if (key === "style") {
-      return [["auto", tt("cinema.auto")]].concat(STYLE_KEYS.map((id) => [id, styleLabel(id)]));
+      return [["auto", cinemaSetupAutoLabel(key)]].concat(STYLE_KEYS.map((id) => [id, styleLabel(id)]));
     }
-    let rows = CINEMA_SETUP_OPTIONS[key] || [["auto", "Auto"]];
+    let rows = CINEMA_SETUP_OPTIONS[key] || [["auto", cinemaSetupAutoLabel(key)]];
     if (key === "look") {
       const purpose = (ensureCinema().setup || {}).purpose || "auto";
       const allowed = CINEMA_LOOKS_BY_PURPOSE[purpose];
       if (Array.isArray(allowed)) rows = rows.filter(([id]) => id === "auto" || allowed.includes(id));
     }
     return rows.map(([id, fallback]) => {
-      if (id === "auto") return [id, tt("cinema.auto")];
+      if (id === "auto") return [id, cinemaSetupAutoLabel(key)];
       if (key === "look") return [id, tt("cinema.look." + id) || fallback];
       if (key === "era") {
         const k = "cinema.era." + id;
@@ -754,7 +760,17 @@
 
   function cinemaSetupValueLabel(key, id) {
     const found = cinemaSetupOptions(key).find((row) => row[0] === id);
-    return (found && found[1]) || tt("cinema.auto");
+    if (key !== "look" || id === "auto") {
+      if (found) return found[1];
+      return key === "purpose" ? purposeLabel(id) : (id || cinemaSetupAutoLabel(key));
+    }
+    const preset = CINEMA_LOOK_PRESETS[id];
+    if (!preset) return (found && found[1]) || id || cinemaSetupAutoLabel(key);
+    const setup = ensureCinema().setup || {};
+    const fields = ["camera", "palette", "lighting", "era", "purpose", "style"];
+    const customized = fields.some((field) => (setup[field] || "auto") !== (preset[field] || "auto"));
+    const label = (found && found[1]) || tt("cinema.look." + id) || id;
+    return customized ? `Custom · ${label}` : label;
   }
 
   function withStyleLock(prompt) {
@@ -10383,6 +10399,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         }
         state.projectPurpose = id === "auto" ? null : id;
         state.projectSilent = id === "music_video";
+        cinemaAudio().mode = id === "music_video" ? "silent" : "film";
         if (id === "handmade") applyHandmadeDefaults();
         syncProjectChips();
       }

@@ -6605,11 +6605,6 @@ async def cinema_produce_one(body: CinemaSingleProduceBody):
             raise HTTPException(400, "The previous scene has no clip; render that first")
     audio = cinema._clean_audio(lib.get("audio"))
     silent = audio.get("mode") == "silent" or body.silent_audio
-    head = "\n\n".join(x for x in (
-        cinema.setup_preamble(lib.get("setup") or {}),
-        "" if silent else cinema.film_audio_preamble(audio),
-        "" if silent else cinema.cast_voice_bible(lib),
-    ) if x)
     prompt = director_identity.prompt_for_shot(shot, {**lib,"audio":audio},silent)
     refs = []
     batch_id = str(uuid.uuid4())[:8]
@@ -7119,7 +7114,6 @@ async def cinema_produce(body: CinemaProduceBody):
     lib["variable_duration"] = body.variable_duration
     lib["quality"] = normalize_quality(body.quality)
     lib["steps"] = body.steps if body.steps and body.steps > 0 else 20
-    look = cinema.setup_preamble(lib.get("setup") or {})
     purpose = (body.purpose or "").strip()
     setup_purpose = str((lib.get("setup") or {}).get("purpose") or "").strip()
     if setup_purpose and setup_purpose not in ("auto", ""):
@@ -7133,15 +7127,6 @@ async def cinema_produce(body: CinemaProduceBody):
     cinema_batch = str(uuid.uuid4())[:8]
     lib["audio"] = audio
     cinema.save(lib)
-    head = "\n\n".join(
-        x
-        for x in (
-            look,
-            "" if silent else cinema.film_audio_preamble(audio),
-            "" if silent else cinema.cast_voice_bible(lib),
-        )
-        if x
-    )
     # Cutaway / no cast overlap with previous shot → t2v (avoid wrong last-frame drift)
     parsed = cinema.apply_reentry_modes(parsed, lib)
     lib["shots"] = _merge_produce_shots_into_lib(lib.get("shots") or [], parsed)
