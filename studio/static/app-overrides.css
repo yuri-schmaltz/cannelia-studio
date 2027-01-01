@@ -904,16 +904,20 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-post-switch {
   flex: 1 0 100%;
   min-height: 42px;
+  align-items: center;
   justify-content: flex-start;
-  gap: 5px;
+  gap: 4px;
   margin-top: 2px;
   padding: 8px 0 0;
   border: 0;
   border-top: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
 }
 #view-cinema .project-setup-card[open] .cinema-post-switch > label {
-  min-height: 34px;
-  padding: 3px 5px;
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 4px;
+  gap: 6px;
   border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
   border-radius: 9px;
   background: color-mix(in srgb, var(--bg) 55%, transparent);
@@ -924,6 +928,25 @@ body:not(.ws-director) #btn-project-setup-toggle {
 }
 #view-cinema .project-setup-card[open] .cinema-post-switch > #cinema-refmod-slot:empty {
   display: none;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch > #cinema-refmod-slot {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  min-height: 38px;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch .h3-refmod-control.is-compact {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 9px;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch .h3-refmod-label {
+  height: 36px;
+  gap: 8px;
 }
 #view-cinema .project-setup-card[open] .cinema-image-provider {
   min-height: 44px;
