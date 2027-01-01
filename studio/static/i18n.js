@@ -123,7 +123,8 @@
       "cinema.saveHint": "Changes save automatically when you leave a field",
       "cinema.savingStatus": "Saving…",
       "cinema.savedStatus": "Saved",
-      "cinema.failedStatus": "Could not save — press Save to retry",
+      "cinema.failedStatus": "Could not save the project; check the connection and try again.",
+      "cinema.retryingStatus": "Could not save — retrying automatically",
       "scene.saveHint": "Press Save to apply changes in this editor. Additional details are optional.",
 
       "lora.filmTools": "Outfit sheets and video/audio latent continuation tools are available as ComfyUI workflows.",
@@ -1707,7 +1708,6 @@
     ["#btn-copy-prompt", "clip.copy"],
     ["#btn-use-prompt", "clip.use"],
     ["#btn-clip-prompt-close", "clip.close"],
-    ["#btn-cinema-save", "cinema.save"],
     ["#btn-cinema-produce", "cinema.produce"],
     ["#btn-cinema-add-char", "cinema.addChar"],
     ["#btn-cinema-add-loc", "cinema.addLoc"],

@@ -874,8 +874,7 @@ body.cinema-dock-open #view-studio #progress-label {
   display: contents;
 }
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-add-t2v { order: 1; }
-#view-cinema .cinema-script-col .cinema-col-head #btn-cinema-save { order: 2; }
-#view-cinema .cinema-script-col .cinema-col-head #cinema-save-status { order: 3; }
+#view-cinema .cinema-script-col .cinema-col-head #cinema-save-status { order: 2; }
 #view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review-actions {
   order: 4;
   display: flex;

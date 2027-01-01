@@ -1308,6 +1308,8 @@
   let cinemaSavedSignature = "";
   let cinemaForceLocalShots = false;
   let cinemaForceLocalChapters = false;
+  let cinemaSaveRetryTimer = null;
+  let cinemaSaveRetryAttempt = 0;
   const cinemaSaveRequests = new Set();
   const cinemaSaveControllers = new Map();
   const cinemaAssetVersions = new Map();
@@ -1373,6 +1375,23 @@
     const el = $("cinema-save-status");
     if (el) { el.dataset.i18n = key; el.textContent = tt(key); }
   }
+
+  function scheduleCinemaSaveRetry() {
+    if (cinemaSaveRetryTimer !== null) return;
+    const delay = Math.min(30000, 1000 * (2 ** Math.min(cinemaSaveRetryAttempt, 5)));
+    cinemaSaveRetryAttempt += 1;
+    cinemaSaveRetryTimer = setTimeout(() => {
+      cinemaSaveRetryTimer = null;
+      if (state.cinemaLoaded) void saveCinema(true);
+    }, delay);
+  }
+
+  window.addEventListener("online", () => {
+    if (!state.cinemaLoaded || cinemaDataSignature(cinemaPayload()) === cinemaSavedSignature) return;
+    if (cinemaSaveRetryTimer !== null) clearTimeout(cinemaSaveRetryTimer);
+    cinemaSaveRetryTimer = null;
+    void saveCinema(true);
+  });
 
   async function saveCinema(quiet) {
     if (cinemaHydrating) return true;
@@ -1485,12 +1504,16 @@
         cinemaForceLocalChapters = false;
       }
       cinemaSavedSignature = cinemaDataSignature(cinemaPayload());
+      if (cinemaSaveRetryTimer !== null) clearTimeout(cinemaSaveRetryTimer);
+      cinemaSaveRetryTimer = null;
+      cinemaSaveRetryAttempt = 0;
       cinemaSaveStatus("cinema.savedStatus");
       if (!quiet) toast(tt("cinema.saved"));
       return true;
     } catch (e) {
       if (controller.signal.aborted || gen !== cinemaSaveGen) return false;
-      cinemaSaveStatus("cinema.failedStatus");
+      cinemaSaveStatus("cinema.retryingStatus");
+      scheduleCinemaSaveRetry();
       if (!quiet) toast(String(e.message || e));
       return false;
     }
@@ -9930,7 +9953,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   setCinemaAssetCategory(storedAssetCategory);
   $("btn-cinema-add-scene")?.addEventListener("click", () => addCinemaShot("t2v"));
   $("btn-cinema-add-t2v")?.addEventListener("click", () => addEmptyCinemaChapter());
-  $("btn-cinema-save")?.addEventListener("click", () => void saveCinema(false));
   $("btn-cinema-produce")?.addEventListener("click", () => void produceCinema({ all: true }));
   $("btn-cinema-redo-failed")?.addEventListener("click", () => void redoFailedCinemaShots());
   $("cinema-variable-duration")?.addEventListener("change", e => {
