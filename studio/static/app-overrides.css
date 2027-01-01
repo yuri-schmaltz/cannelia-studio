@@ -760,7 +760,8 @@ body:not(.ws-director) #btn-project-setup-toggle {
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(760px, calc(100vw - 32px));
-  height: auto;
+  height: fit-content;
+  min-height: 0;
   max-height: calc(100vh - 48px);
   overflow-x: hidden;
   overflow-y: auto;
