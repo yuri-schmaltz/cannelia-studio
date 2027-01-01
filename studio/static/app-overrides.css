@@ -1447,15 +1447,16 @@ body.cinema-dock-open #view-studio .queue-toolbar {
   flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
-  overflow-x: auto;
+  overflow: visible;
   overscroll-behavior-inline: contain;
   margin-bottom: 0;
 }
 body.cinema-dock-open #view-studio .queue-toolbar > button {
-  white-space: nowrap;
-  flex: 0 0 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
 }
 html body.cinema-dock-open #view-studio .queue-toolbar > button { padding-inline: 7px !important; }
 html body.cinema-dock-open #view-studio .queue-toolbar > button:not(.hidden),
@@ -1471,7 +1472,7 @@ html body.cinema-dock-open #view-studio .queue-toolbar > #btn-cinema-produce {
   vertical-align: middle;
 }
 body.cinema-dock-open #view-studio .queue-toolbar > #btn-cinema-produce {
-  margin-inline-start: auto;
+  margin-inline-start: 0 !important;
   font-weight: 600;
 }
 
