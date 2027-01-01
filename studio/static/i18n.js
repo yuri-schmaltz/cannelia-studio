@@ -763,7 +763,6 @@
       "review.ai": "Review with Director",
       "review.draft": "Repair selected shots",
       "review.working": "Preparing review / repair…",
-      "review.hint": "Review prompts before production. Director suggests checks for events, dialogue and continuity; it cannot verify rendered results.",
       "review.clear": "Director flagged no issues. Review rendered results separately.",
       "review.basicClear": "Basic check complete. Use Director for event and semantic review.",
       "review.flagged": "{n} warnings. Repairs are previews first; approved shots stay unchanged.",
