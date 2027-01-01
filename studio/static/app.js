@@ -4239,18 +4239,32 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const seamlessBackend = globalThis.getDirectorContinuumBackend?.() || "continuum";
       if (wantSeamless && c.variable_duration && seamlessBackend === "continuum") {
         const fallbackDuration = Number($("cinema-duration")?.value) || c.duration || 5;
-        const unsupportedIndex = shots.findIndex((shot) => {
+        const unsupported = shots.map((shot, index) => {
           const seconds = Number(shot.durationSec || shot.duration) || fallbackDuration;
-          return seconds < 4 || seconds > 15;
-        });
-        if (unsupportedIndex >= 0) {
-          const shot = shots[unsupportedIndex];
-          const seconds = Number(shot.durationSec || shot.duration) || fallbackDuration;
-          toast(tf("cinema.continuumDurationUnsupported", {
-            scene: unsupportedIndex + 1,
-            seconds,
+          return { shot, index, seconds };
+        }).filter(({ seconds }) => seconds < 4 || seconds > 15);
+        if (unsupported.length) {
+          const adjustmentLines = unsupported.slice(0, 8).map(({ index, seconds }) => tf("cinema.continuumDurationAdjustment", {
+            scene: index + 1,
+            from: seconds,
+            to: Math.max(4, Math.min(15, Math.round(seconds))),
           }));
-          return;
+          if (unsupported.length > 8) adjustmentLines.push(tf("cinema.continuumDurationMore", { n: unsupported.length - 8 }));
+          const accepted = await tConfirm("cinema.continuumDurationAdjustConfirm", {
+            n: unsupported.length,
+            list: adjustmentLines.join("\n"),
+          });
+          if (!accepted) return;
+
+          const sourceShots = ensureCinema().shots || [];
+          unsupported.forEach(({ shot, seconds }) => {
+            const adjusted = Math.max(4, Math.min(15, Math.round(seconds)));
+            shot.durationSec = adjusted;
+            const source = sourceShots.find((item) => String(item.id || "") === String(shot.id || ""));
+            if (source) source.durationSec = adjusted;
+          });
+          renderCinema();
+          if ((await saveCinema(true)) === false) return;
         }
       }
       if (shots.some(s => s.mode === 'continue')) {
