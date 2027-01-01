@@ -907,9 +907,13 @@ body:not(.ws-director) #btn-project-setup-toggle {
   background: color-mix(in srgb, var(--bg) 80%, #000 20%);
 }
 #view-cinema .project-setup-card[open] .cinema-image-provider .ios-segment button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 30px;
   border-radius: 7px;
   font-size: .74rem;
+  text-align: center;
   transition: color 140ms ease, background 140ms ease;
 }
 #view-cinema .project-setup-card[open] .cinema-image-provider .ios-segment button.on {
