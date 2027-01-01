@@ -149,9 +149,7 @@
       var status = await api("/api/ace-step/status");
       elBadge.textContent = status.available ? t("active", { backend: status.active_backend }) : t("offline");
       elBadge.className = "ace-step-badge" + (status.available ? " ok" : " offline");
-      setMsg(status.available
-        ? t("backendReady", { backend: status.active_backend || "ACE-Step" }) + (status.llm_available ? t("llmConnectedSuffix") : t("llmUnavailableSuffix"))
-        : t("backendUnavailable"), status.available ? "info" : "warning");
+      setMsg(status.available ? "" : t("backendUnavailable"), status.available ? "" : "warning");
     } catch (error) {
       elBadge.textContent = t("connectionError");
       elBadge.className = "ace-step-badge error";
