@@ -510,11 +510,7 @@ body.cinema-dock-open #view-studio .prod-strip .prod-strip-progress {
   max-width: 64px !important;
 }
 body.cinema-dock-open #view-studio .prod-strip .prod-strip-state {
-  flex: 0 0 auto !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
+  display: none !important;
 }
 body.cinema-dock-open #view-studio .queue-workspace {
   display: flex;
