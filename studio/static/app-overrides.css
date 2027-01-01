@@ -499,9 +499,22 @@ body.cinema-dock-open #view-studio .job-queue {
 #view-studio .queue-workspace { display: contents; }
 body.cinema-dock-open #view-studio .prod-strip {
   display: flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
   gap: 8px !important;
   min-height: 30px !important;
+}
+body.cinema-dock-open #view-studio .prod-strip .prod-strip-progress {
+  flex: 0 1 64px !important;
+  min-width: 48px !important;
+  max-width: 64px !important;
+}
+body.cinema-dock-open #view-studio .prod-strip .prod-strip-state {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 body.cinema-dock-open #view-studio .queue-workspace {
   display: flex;
