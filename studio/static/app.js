@@ -3959,7 +3959,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (!list.length) return;
     const item = cinemaItem(kind, id);
     const have = cinemaAssetImages(item).length;
-    const room = Math.max(0, 5 - have);
+    const room = Math.max(0, CINEMA_MAX_ASSET_IMAGES - have);
     if (!room) {
       toast(tt("cinema.imgFull"));
       return;
