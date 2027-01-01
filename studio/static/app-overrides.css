@@ -921,6 +921,7 @@ body.cinema-dock-open #view-studio #job-list:empty::after {
 body.cinema-dock-open #view-studio .prod-strip .prod-lane-tabs {
   display: flex !important;
   flex: 0 0 auto !important;
+  margin-left: auto !important;
   flex-wrap: nowrap !important;
   gap: 4px !important;
   margin: 0 !important;
