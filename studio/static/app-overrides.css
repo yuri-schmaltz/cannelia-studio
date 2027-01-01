@@ -1951,3 +1951,18 @@ body.cinema-dock-open #view-studio .prod-info {
   font-size: .74rem;
   line-height: 1.4;
 }
+
+/* Match the top control height across the three Director columns. */
+body.cinema-dock-open #view-studio :is(.cinema-library-tab, .cinema-script-col .cinema-col-head > button:not(.hidden), .media-tabs .media-tab) {
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  box-sizing: border-box;
+}
+@media (pointer: coarse) {
+  body.cinema-dock-open #view-studio :is(.cinema-library-tab, .cinema-script-col .cinema-col-head > button:not(.hidden), .media-tabs .media-tab) {
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+  }
+}
