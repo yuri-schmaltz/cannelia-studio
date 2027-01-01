@@ -4840,7 +4840,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   function clearPlayer(opts) {
     const quiet = !!(opts && opts.quiet);
     const player = $("player");
-    const stage = document.querySelector(".player-stage");
+    const stage = $("player-stage");
     if (player) {
       player.pause();
       player.removeAttribute("src");
@@ -4882,7 +4882,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   function showPlayerVideo(url, jobId, prompt, downloadName, { autoplay = false } = {}) {
     const player = $("player");
-    const stage = document.querySelector(".player-stage");
+    const stage = $("player-stage");
     if (!player || !url) return;
     state.playerCleared = false;
     state.selectedJobId = jobId || state.selectedJobId;
@@ -7558,21 +7558,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       }
       const right = document.createElement("div");
       right.className = "job-actions";
-      if (j.prompt) {
-        const cp = document.createElement("button");
-        cp.textContent = tt("job.prompt");
-        cp.className = "btn-ghost";
-        cp.title = tt("job.promptTitle");
-        cp.onclick = (e) => {
-          e.stopPropagation();
-          openPromptView(
-            j.prompt,
-            jobProductionMeta(j),
-            j.seed, j.id
-          );
-        };
-        right.appendChild(cp);
-      }
       if (j.status === "done") {
         if (j.mode === "continuum" && j.continuum_output_revision_id && Array.isArray(j.continuum_prompts) && j.continuum_prompts.length) {
           const reroll = document.createElement("button");
@@ -7615,6 +7600,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           b.textContent = tt("job.play");
           b.className = "btn-secondary job-action-main";
           b.onclick = () => {
+            const playerTab = $("media-tab-player");
+            if (playerTab && playerTab.getAttribute("aria-selected") !== "true") {
+              playerTab.click();
+            }
             selectJob(j, { autoplay: true });
           };
           right.appendChild(b);
