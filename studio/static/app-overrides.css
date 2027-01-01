@@ -284,6 +284,10 @@ body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-he
   white-space: nowrap;
 }
 
+#view-cinema .cinema-chapter-del {
+  top: 12px;
+}
+
 .project-setup-card #btn-cinema-film-delete:hover {
   border-color: color-mix(in srgb, var(--feedback-error-strong, #f87171) 65%, var(--border));
   color: var(--feedback-error-text, #fca5a5);
