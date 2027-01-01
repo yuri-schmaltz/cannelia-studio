@@ -1673,8 +1673,12 @@ dialog.h3-dialog > .dialog-title {
   font-weight: 700;
   letter-spacing: -.01em;
 }
-.ui-ask-dialog {
-  padding: 20px;
+dialog.h3-dialog.ui-ask-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 18px 20px;
 }
 .ui-ask-dialog > .dialog-title {
   margin: 0;
@@ -1682,6 +1686,7 @@ dialog.h3-dialog > .dialog-title {
 .ui-ask-dialog .confirm-delete-message {
   white-space: pre-line;
 }
+.ui-ask-dialog .h3-dialog-actions { margin-top: 0; }
 .h3-dialog-field {
   display: flex;
   flex-direction: column;
@@ -1722,6 +1727,10 @@ dialog.h3-dialog > .dialog-title {
 }
 .h3-dialog-actions > .cta {
   font-weight: 600;
+}
+@media (max-width: 420px) {
+  dialog.h3-dialog.ui-ask-dialog { padding: 16px; }
+  .ui-ask-dialog .h3-dialog-actions { flex-wrap: wrap; }
 }
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0;
