@@ -2230,9 +2230,7 @@
       '<button type="button" class="btn-ghost cinema-chapter-del" data-chapter="' +
       htmlEsc(chapterName) +
       '" aria-label="' + htmlEsc(tt("cinema.chapterDelete") + ": " + displayName) +
-      '" title="' + htmlEsc(tt("cinema.chapterDelete")) + '">' +
-      htmlEsc(tt("cinema.del")) +
-      "</button></div>"
+      '" title="' + htmlEsc(tt("cinema.chapterDelete")) + '"></button></div>'
     );
   }
 
