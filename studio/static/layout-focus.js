@@ -72,7 +72,6 @@
   const stripState = $("prod-strip-state");
   const stripProgress = $("prod-strip-progress");
   const stripFill = $("prod-strip-fill");
-  const btnProd = $("btn-prod-toggle");
   const PROD_KEY = "h3.prodExpanded";
 
   function updateStrip() {
@@ -96,14 +95,9 @@
   function setProdExpanded(expanded) {
     if (!prodZone) return;
     prodZone.classList.toggle("prod-expanded", expanded);
-    if (btnProd) {
-      btnProd.setAttribute("aria-expanded", expanded ? "true" : "false");
-      btnProd.textContent = expanded ? tr("prod.collapse", "Collapse") : tr("prod.expand", "Expand");
-    }
     try { localStorage.setItem(PROD_KEY, expanded ? "1" : "0"); } catch {}
   }
 
-  btnProd?.addEventListener("click", () => setProdExpanded(!prodZone?.classList.contains("prod-expanded")));
   $("rail-queue")?.addEventListener("click", () => setProdExpanded(!prodZone?.classList.contains("prod-expanded")));
   setProdExpanded(false);
 

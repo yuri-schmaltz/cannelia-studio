@@ -10793,36 +10793,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     renderQueueSaves();
   }
 
-  $("btn-queue-save")?.addEventListener("click", async (e) => {
-    const lane = normLane(state.prodLane);
-    const active = state.jobs.filter((j) => jobLane(j) === lane && (j.status === "queued" || j.status === "running"));
-    if (!active.length) return tToast("queue.saveNothing");
-    const when = new Date().toLocaleString("en-GB",
-      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-    const button = e.currentTarget;
-    const name = await askDialog({
-      title: tt("queue.save"),
-      message: active.some((j) => j.status === "running") ? tt("queue.saveRunningWarn") : "",
-      label: tt("queue.saveName"),
-      value: `${tt("queue.save")} ${when}`,
-      okLabel: tt("queue.save"),
-    });
-    if (name === null) return;
-    button.disabled = true;
-    try {
-      const data = await queueSaveRequest("/api/queue/saves", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, lane }),
-      });
-      tToast("toast.queueSaved", { name: data.name, n: data.count });
-      await Promise.all([refreshJobs(), refreshQueueSaves()]);
-    } catch (err) {
-      toast(String(err.message || err));
-    } finally {
-      button.disabled = false;
-    }
-  });
   void refreshQueueSaves();
 
   async function deleteJob(jobId) {

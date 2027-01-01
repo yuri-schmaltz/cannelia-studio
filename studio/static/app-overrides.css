@@ -132,7 +132,6 @@ body:not(.ws-director) .zone-prod > h2 { display: none; }
 .prod-strip-progress { flex: 1 1 120px; max-width: 220px; height: 6px; }
 .prod-strip-state { font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
 .prod-strip-state.is-error { color: var(--accent-hot); }
-.prod-strip-toggle { height: 28px; padding: 0 10px; border-radius: 8px; font-size: .76rem; }
 body:not(.ws-director) .zone-prod:not(.prod-expanded) .drawer-body-production { display: none; }
 body:not(.ws-director) .zone-prod.prod-expanded { z-index: 5; }
 body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-height: min(30vh, 240px); overflow-y: auto; }
@@ -408,7 +407,6 @@ body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-he
   .res-drop-toggle,
   .comfy-pill,
   .prod-strip-count,
-  .prod-strip-toggle,
   .sys-toggle,
   .film-pill,
   .workspace-switch,
@@ -543,7 +541,6 @@ body.cinema-dock-open #view-studio :is(
   .player-actions > button,
   .player-actions > a,
   .queue-toolbar > button,
-  .prod-strip-toggle,
   .sys-toggle
 ):not(.hidden) {
   display: inline-flex !important;
@@ -911,21 +908,6 @@ body.cinema-dock-open #view-studio .prod-strip .prod-lane-tabs .chip {
   font-size: .68rem;
   white-space: nowrap !important;
 }
-body.cinema-dock-open #view-studio .prod-strip #btn-queue-save {
-  margin-inline-start: auto !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 10px !important;
-  font-size: .71rem !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  white-space: nowrap !important;
-}
-body.cinema-dock-open #view-studio .prod-strip-toggle {
-  margin-inline-start: 0 !important;
-}
-
 /* === Hide Notifications in Settings === */
 #settings-tab-notifications,
 #settings-notifications {
