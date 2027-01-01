@@ -274,6 +274,16 @@ body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-he
   transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
 
+.project-setup-card .cinema-header-left :is(#cinema-import-btn, #btn-cinema-json, #btn-cinema-export) {
+  align-self: stretch;
+  flex: 1 1 108px;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  justify-content: center;
+  white-space: nowrap;
+}
+
 .project-setup-card #btn-cinema-film-delete:hover {
   border-color: color-mix(in srgb, var(--feedback-error-strong, #f87171) 65%, var(--border));
   color: var(--feedback-error-text, #fca5a5);
