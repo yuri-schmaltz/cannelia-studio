@@ -1309,22 +1309,19 @@ body.cinema-dock-open #view-studio .player-stage {
   border-radius: 4px !important;
 }
 
-/* === Single-Row Chapter Action Buttons (.cinema-chapter-tools) === */
+/* === Chapter Action Buttons Fit Without Clipping (.cinema-chapter-tools) === */
 #view-cinema .cinema-chapter-tools {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-#view-cinema .cinema-chapter-tools::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
 }
 #view-cinema .cinema-chapter-tools > button {
   height: 28px;
   min-height: 28px;
   max-height: 28px;
+  min-width: 0;
   padding: 0 7px;
   margin: 0;
   font-size: .69rem;
