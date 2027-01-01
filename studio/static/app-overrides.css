@@ -1525,6 +1525,10 @@ body.cinema-dock-open #view-studio .media-panel > .zone-prod .drawer-body-produc
 }
 body.cinema-dock-open #view-studio .media-panel > .zone-prod .job-queue { flex: 1 1 0; min-height: 0; overflow: auto; }
 body.cinema-dock-open #view-studio .media-panel > .zone-prod .queue-toolbar { flex: 0 0 auto; }
+body.cinema-dock-open #view-studio .media-panel.media-music-panel {
+  padding-right: 8px;
+  box-sizing: border-box;
+}
 body.cinema-dock-open #view-studio #ace-step-panel-host,
 body.cinema-dock-open #view-studio #ace-step-drawer { width: 100%; height: 100%; min-height: 0; box-sizing: border-box; }
 
