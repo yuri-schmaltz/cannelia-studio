@@ -9922,7 +9922,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       });
   });
   $("btn-cinema-plan")?.addEventListener("click", () => void planCinemaWithDirector());
-  $("btn-director-chat")?.addEventListener("click", () => setDirectorOpen(true));
   $("btn-cinema-ai-close")?.addEventListener("click", closeCinemaAiDirector);
   $("btn-cinema-ai-generate")?.addEventListener("click", () => void generateCinemaAiPlan());
   $("cinema-ai-total")?.addEventListener("input", syncCinemaAiCount);

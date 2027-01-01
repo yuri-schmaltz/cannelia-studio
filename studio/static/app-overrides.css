@@ -896,7 +896,6 @@ body.cinema-dock-open #view-studio #progress-label {
 }
 #view-cinema .cinema-script-col .cinema-col-head #ws-prompts { order: 5; }
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan { order: 7; }
-#view-cinema .cinema-script-col .cinema-col-head #btn-director-chat { order: 8; }
 
 /* === Hide PRODUCTION LIST heading & add Queue Empty State === */
 body.cinema-dock-open #view-studio .job-queue:has(#job-list:empty) {
@@ -1183,10 +1182,6 @@ body.cinema-dock-open #view-studio [data-theme-icon="library"] {
 #view-cinema [data-theme-icon="director"],
 body.cinema-dock-open #view-studio [data-theme-icon="director"] {
   --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z'/%3E%3Cpath d='m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z'/%3E%3C/svg%3E");
-}
-#view-cinema [data-theme-icon="chat"],
-body.cinema-dock-open #view-studio [data-theme-icon="chat"] {
-  --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z'/%3E%3Cpath d='M8 11h.01M12 11h.01M16 11h.01'/%3E%3C/svg%3E");
 }
 #view-cinema [data-theme-icon="queue"],
 body.cinema-dock-open #view-studio [data-theme-icon="queue"] {
