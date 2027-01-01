@@ -791,30 +791,6 @@
               <button type="button" class="chip" data-quality="1088">1088p</button>
             </div>
           </div>
-          <div class="cinema-post-switch" id="cinema-post-pass-chips">
-            <label class="cinema-seamless-switch" title="Continuum">
-              <span id="cinema-seamless-switch-label">Continuum</span>
-              <input type="checkbox" id="cinema-seamless-toggle" checked />
-              <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
-            </label>
-            <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE adds in-between frames; duration stays the same" data-i18n-title="fps.title">
-              <span class="fps-24">24 fps</span>
-              <input type="checkbox" class="fps-toggle" />
-              <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
-              <span class="fps-48">48 fps</span>
-            </label>
-            <span id="cinema-refmod-slot"></span>
-          </div>
-          <label><span id="cinema-steps-label">Steps</span>
-            <input type="number" id="cinema-steps" min="1" max="50" value="20" />
-          </label>
-          <label><span id="cinema-seed-label">Seed</span>
-            <input type="number" id="cinema-seed" value="-1" />
-          </label>
-          <label class="cinema-seamless-label" title="Compare looks using the same seed" data-i18n-title="ui.hint76">
-            <input type="checkbox" id="cinema-seed-lock" />
-            <span id="cinema-seed-lock-label">Seed lock</span>
-          </label>
           <div class="cinema-lora-row">
             <div class="res-drop cinema-lora-drop" id="cinema-lora-drop">
               <button type="button" class="res-drop-toggle" id="cinema-lora-toggle" aria-expanded="false" aria-controls="cinema-lora-panel">
@@ -840,6 +816,31 @@
 
             </div>
           </div>
+          <div class="cinema-post-switch" id="cinema-post-pass-chips">
+            <label class="cinema-seamless-switch" title="Continuum">
+              <span id="cinema-seamless-switch-label">Continuum</span>
+              <input type="checkbox" id="cinema-seamless-toggle" checked />
+              <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
+            </label>
+            <label class="cinema-seamless-switch fps-switch" title="48 fps: RIFE adds in-between frames; duration stays the same" data-i18n-title="fps.title">
+              <span class="fps-24">24 fps</span>
+              <input type="checkbox" class="fps-toggle" />
+              <span class="cinema-ios-track" aria-hidden="true"><span></span></span>
+              <span class="fps-48">48 fps</span>
+            </label>
+            <span id="cinema-refmod-slot"></span>
+          </div>
+          <label><span id="cinema-steps-label">Steps</span>
+            <input type="number" id="cinema-steps" min="1" max="50" value="20" />
+          </label>
+          <label><span id="cinema-seed-label">Seed</span>
+            <input type="number" id="cinema-seed" value="-1" />
+          </label>
+          <label class="cinema-seamless-label" title="Compare looks using the same seed" data-i18n-title="ui.hint76">
+            <input type="checkbox" id="cinema-seed-lock" />
+            <span id="cinema-seed-lock-label">Seed lock</span>
+          </label>
+
           <span class="cinema-image-provider" role="group" aria-labelledby="cinema-image-provider-label">
             <span id="cinema-image-provider-label" data-i18n="cinema.imageProvider">Image generation method</span>
             <span class="ios-segment" id="cinema-image-provider">
