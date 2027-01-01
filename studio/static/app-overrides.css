@@ -328,8 +328,13 @@ body:not(.ws-director) .zone-prod.prod-expanded .drawer-body-production { max-he
 }
 
 .project-setup-card .film-pills {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   --setup-film-pills-margin-bottom: 6px;
+}
+
+.project-setup-card .film-pill[data-setup="purpose"] {
+  grid-column: 1 / -1;
 }
 
 .project-setup-card .film-pill {
@@ -794,6 +799,15 @@ body:not(.ws-director) #btn-project-setup-toggle {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
   margin-bottom: 2px;
+}
+#view-cinema .project-setup-card[open] #cinema-pills {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#view-cinema .project-setup-card[open] #cinema-pills .film-pill[data-setup="purpose"] {
+  grid-column: 1 / -1;
+}
+#view-cinema .project-setup-card[open] #cinema-pills .film-pill[data-setup="purpose"] .film-pill-copy {
+  flex: 1 1 auto;
 }
 #view-cinema .project-setup-card[open] .cinema-knobs {
   padding: 10px 12px;
