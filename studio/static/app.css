@@ -4698,6 +4698,20 @@ input:focus-visible + .cinema-ios-track { outline: 2px solid var(--accent-amber)
 input:disabled + .cinema-ios-track { opacity: .45; }
 /* Consistent, aligned queue actions. */
 .job-list li { align-items: center; font-size: .78rem; line-height: 1.35; }
+#job-list > li {
+  display: flex;
+  align-items: center;
+  list-style: none;
+}
+#job-list > li::before {
+  content: "";
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
 .job-list li > :first-child { flex: 1 1 0; min-width: 0; }
 .job-list .job-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 0 0 auto; }
 .job-list .job-actions button { display: inline-flex; align-items: center; justify-content: center; height: 30px; min-width: 54px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-elevated); color: var(--text); font: inherit; font-size: .75rem; line-height: 1; white-space: nowrap; cursor: pointer; }
