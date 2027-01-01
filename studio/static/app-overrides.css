@@ -807,7 +807,13 @@ body:not(.ws-director) #btn-project-setup-toggle {
   grid-column: 1 / -1;
 }
 #view-cinema .project-setup-card[open] #cinema-pills .film-pill[data-setup="purpose"] .film-pill-copy {
-  flex: 1 1 auto;
+  position: absolute;
+  left: 50%;
+  width: calc(100% - 96px);
+  flex: 0 1 auto;
+  transform: translateX(-50%);
+  align-items: center;
+  text-align: center;
 }
 #view-cinema .project-setup-card[open] .cinema-knobs {
   padding: 10px 12px;
