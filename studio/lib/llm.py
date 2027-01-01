@@ -1,6 +1,6 @@
 """Multi-provider LLM client for H3 Director.
 
-Providers: ollama | lmstudio | llamacpp | openai | nvidia | gemini | grok | claude
+Providers: ollama | lmstudio | llamacpp | strata | openai | nvidia | gemini | grok | claude
 API keys live in studio/data/llm_settings.json (gitignored).
 """
 from __future__ import annotations
@@ -18,15 +18,17 @@ PROVIDERS = (
     "ollama",
     "lmstudio",
     "llamacpp",
+    "strata",
     "openai",
     "nvidia",
     "gemini",
     "grok",
     "claude",
 )
-LOCAL_COMPAT_PROVIDERS = ("lmstudio", "llamacpp")
+LOCAL_COMPAT_PROVIDERS = ("lmstudio", "llamacpp", "strata")
 LMSTUDIO_DEFAULT_URL = "http://127.0.0.1:1234/v1"
 LLAMACPP_DEFAULT_URL = "http://127.0.0.1:8080/v1"
+STRATA_DEFAULT_URL = "http://127.0.0.1:8080/v1"
 NVIDIA_API_BASE = "https://integrate.api.nvidia.com/v1"
 
 # Prefer current AI Studio models — gemini-2.5-* is closed to many new keys (404).
@@ -111,6 +113,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "ollama_base_url": "",
     "lmstudio_base_url": "",
     "llamacpp_base_url": "",
+    "strata_base_url": "",
     "openai_api_key": "",
     "nvidia_api_key": "",
     "gemini_api_key": "",
@@ -119,6 +122,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "ollama_model": "",
     "lmstudio_model": "",
     "llamacpp_model": "",
+    "strata_model": "",
     "openai_model": OPENAI_MODELS[0],
     "nvidia_model": NVIDIA_MODELS[0],
     "gemini_model": GEMINI_MODELS[0],
@@ -240,9 +244,11 @@ class LlmRouter:
             "ollama_base_url": cfg.get("ollama_base_url") or "",
             "lmstudio_base_url": cfg.get("lmstudio_base_url") or "",
             "llamacpp_base_url": cfg.get("llamacpp_base_url") or "",
+            "strata_base_url": cfg.get("strata_base_url") or "",
             "ollama_model": cfg.get("ollama_model") or "",
             "lmstudio_model": cfg.get("lmstudio_model") or "",
             "llamacpp_model": cfg.get("llamacpp_model") or "",
+            "strata_model": cfg.get("strata_model") or "",
             "openai_model": cfg.get("openai_model") or OPENAI_MODELS[0],
             "nvidia_model": cfg.get("nvidia_model") or NVIDIA_MODELS[0],
             "gemini_model": _normalize_gemini_model(cfg.get("gemini_model")),
@@ -308,6 +314,8 @@ class LlmRouter:
                 cfg["lmstudio_base_url"] = extra
             elif provider == "llamacpp":
                 cfg["llamacpp_base_url"] = extra
+            elif provider == "strata":
+                cfg["strata_base_url"] = extra
 
         static = {
             "openai": list(OPENAI_MODELS),
@@ -325,6 +333,7 @@ class LlmRouter:
             "ollama": (cfg.get("ollama_model") or ""),
             "lmstudio": (cfg.get("lmstudio_model") or ""),
             "llamacpp": (cfg.get("llamacpp_model") or ""),
+            "strata": (cfg.get("strata_model") or ""),
         }.get(provider, "")
         preferred = str(preferred or "").strip()
 
@@ -408,18 +417,15 @@ class LlmRouter:
         }
 
     def _local_compat_base(self, cfg: dict[str, Any], provider: str) -> str:
-        if provider == "lmstudio":
-            return _normalize_openai_compat_base(
-                str(cfg.get("lmstudio_base_url") or ""),
-                LMSTUDIO_DEFAULT_URL,
-            )
-        return _normalize_openai_compat_base(
-            str(cfg.get("llamacpp_base_url") or ""),
-            LLAMACPP_DEFAULT_URL,
-        )
+        field, default = {
+            "lmstudio": ("lmstudio_base_url", LMSTUDIO_DEFAULT_URL),
+            "llamacpp": ("llamacpp_base_url", LLAMACPP_DEFAULT_URL),
+            "strata": ("strata_base_url", STRATA_DEFAULT_URL),
+        }.get(provider, ("llamacpp_base_url", LLAMACPP_DEFAULT_URL))
+        return _normalize_openai_compat_base(str(cfg.get(field) or ""), default)
 
     def _local_compat_key(self, provider: str) -> str:
-        return "lm-studio" if provider == "lmstudio" else "local"
+        return "lm-studio" if provider == "lmstudio" else "strata-local" if provider == "strata" else "local"
 
     async def _compat_list_models(self, base_url: str, key: str) -> list[str]:
         headers = {
@@ -797,8 +803,8 @@ class LlmRouter:
             names = await self._compat_list_models(base, key)
             picked = names[0] if names else ""
         if not picked:
-            raise RuntimeError(f"{provider}: no model — load a model in LM Studio / llama.cpp")
-        label = "LM Studio" if provider == "lmstudio" else "llama.cpp"
+            raise RuntimeError(f"{provider}: no model — load a model in the local LLM server")
+        label = {"lmstudio": "LM Studio", "llamacpp": "llama.cpp", "strata": "Strata"}.get(provider, "Local LLM")
         try:
             return await self._openai_compat_chat(
                 base_url=base,

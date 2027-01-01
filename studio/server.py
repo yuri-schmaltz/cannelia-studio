@@ -8159,7 +8159,7 @@ async def proxy_view(filename: str, subfolder: str = "", type: str = "output"):
         return Response(content=r.content, media_type=r.headers.get("content-type", "video/mp4"))
 
 
-# ─── Director LLM (Ollama / LM Studio / llama.cpp / cloud) ───────
+# ─── Director LLM (Ollama / LM Studio / llama.cpp / Strata / cloud) ───────
 
 
 class LlmSettingsBody(BaseModel):
@@ -8167,6 +8167,7 @@ class LlmSettingsBody(BaseModel):
     ollama_base_url: Optional[str] = None
     lmstudio_base_url: Optional[str] = None
     llamacpp_base_url: Optional[str] = None
+    strata_base_url: Optional[str] = None
     openai_api_key: Optional[str] = None
     nvidia_api_key: Optional[str] = None
     gemini_api_key: Optional[str] = None
@@ -8175,6 +8176,7 @@ class LlmSettingsBody(BaseModel):
     ollama_model: Optional[str] = None
     lmstudio_model: Optional[str] = None
     llamacpp_model: Optional[str] = None
+    strata_model: Optional[str] = None
     openai_model: Optional[str] = None
     nvidia_model: Optional[str] = None
     gemini_model: Optional[str] = None

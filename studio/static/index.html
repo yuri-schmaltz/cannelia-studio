@@ -277,6 +277,7 @@
           <option value="ollama">Ollama (local)</option>
           <option value="lmstudio">LM Studio (local)</option>
           <option value="llamacpp">llama.cpp (local)</option>
+          <option value="strata">Strata (local)</option>
           <option value="openai">OpenAI</option>
           <option value="nvidia">NVIDIA NIM</option>
           <option value="gemini">Gemini (Google)</option>
@@ -1445,6 +1446,7 @@
             <option value="ollama">Ollama (local)</option>
             <option value="lmstudio">LM Studio (local)</option>
             <option value="llamacpp">llama.cpp (local)</option>
+            <option value="strata">Strata (local)</option>
             <option value="openai">OpenAI</option>
             <option value="nvidia">NVIDIA NIM</option>
             <option value="gemini">Gemini (Google)</option>
@@ -1466,6 +1468,10 @@
             <label id="llm-llamacpp-url-wrap" class="hidden"><span id="settings-llamacpp-url-label">llama.cpp URL</span>
               <input type="text" id="llm-llamacpp-url" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
               <small class="muted" id="settings-llamacpp-url-hint">llama-server --port 8080 · no API key required</small>
+            </label>
+            <label id="llm-strata-url-wrap" class="hidden"><span id="settings-strata-url-label">Strata URL</span>
+              <input type="text" id="llm-strata-url" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
+              <small class="muted" id="settings-strata-url-hint">OpenAI-compatible API · no API key required</small>
             </label>
             <label><span id="llm-default-model-label">Default model</span>
               <select id="director-model-settings"><option value="">—</option></select>
@@ -1558,7 +1564,7 @@
     </div>
   </div>
 
-  <script src="/static/i18n.js?v=studio76" charset="utf-8"></script>
+  <script src="/static/i18n.js?v=studio77" charset="utf-8"></script>
   <script src="/static/ui-dialogs.js?v=4" charset="utf-8"></script>
   <script src="/static/director-tools.js?v=12" charset="utf-8"></script>
   <script src="/static/storyboard-grid.js?v=1" charset="utf-8"></script>
@@ -1577,7 +1583,7 @@
   <script src="/static/settings-tabs.js?v=1" charset="utf-8"></script>
   <script src="/static/cinema-asset-tabs.js?v=2" charset="utf-8"></script>
   <script src="/static/hardware-setup.js?v=4" charset="utf-8"></script>
-  <script src="/static/app.js?v=studio146" charset="utf-8"></script>
+  <script src="/static/app.js?v=studio147" charset="utf-8"></script>
   <script src="/static/lora-access.js?v=film1" charset="utf-8"></script>
   <script src="/static/model-storage.js?v=hardware7" charset="utf-8"></script>
   <script src="/static/model-downloads.js?v=9" charset="utf-8"></script>

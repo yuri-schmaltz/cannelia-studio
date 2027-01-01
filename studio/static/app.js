@@ -71,6 +71,7 @@
     ollamaModels: [],
     lmstudioModels: [],
     llamacppModels: [],
+    strataModels: [],
   };
   window.h3GetContinueSourceId = () => state.produceMode === "continue" ? state.continueFrom : null;
   const notifyContinueSourceChange = () => document.dispatchEvent(new Event("h3-continue-source"));
@@ -5506,7 +5507,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   function llmPubHasKey(pub, provider) {
     const p = (provider || "").toLowerCase();
-    if (p === "ollama" || p === "lmstudio" || p === "llamacpp") return true;
+    if (p === "ollama" || p === "lmstudio" || p === "llamacpp" || p === "strata") return true;
     const field = LLM_PROVIDER_KEY_SET[p];
     return !!(field && pub && pub[field]);
   }
@@ -5528,6 +5529,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       wrap: "llm-llamacpp-url-wrap",
       input: "llm-llamacpp-url",
       field: "llamacpp_base_url",
+      ph: "http://127.0.0.1:8080/v1",
+    },
+    strata: {
+      wrap: "llm-strata-url-wrap",
+      input: "llm-strata-url",
+      field: "strata_base_url",
       ph: "http://127.0.0.1:8080/v1",
     },
   };
@@ -5704,6 +5711,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (p === "llamacpp") {
       return { models: state.llamacppModels || [], preferred: cfg.llamacpp_model };
     }
+    if (p === "strata") {
+      return { models: state.strataModels || [], preferred: cfg.strata_model };
+    }
     return { models: state.ollamaModels || [], preferred: cfg.ollama_model };
   }
 
@@ -5738,6 +5748,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (p === "ollama") state.ollamaModels = models;
     else if (p === "lmstudio") state.lmstudioModels = models;
     else if (p === "llamacpp") state.llamacppModels = models;
+    else if (p === "strata") state.strataModels = models;
     else if (state.llmPub) {
       const key = p + "_models";
       if (state.llmPub[key] || p === "openai" || p === "nvidia" || p === "gemini" || p === "grok" || p === "claude") {
@@ -5790,7 +5801,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (state.llmModelsSeq !== seq) return;
     syncLlmSettingsUi({ ...pub, provider: p }, { provider: p });
     const cat = _catalogForProvider(p, pub);
-    const local = p === "ollama" || p === "lmstudio" || p === "llamacpp";
+    const local = p === "ollama" || p === "lmstudio" || p === "llamacpp" || p === "strata";
     if (local && !(cat.models && cat.models.length)) {
       _setModelSelectLoading();
     } else {
@@ -5845,6 +5856,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       ollama: tt("llm.tip.ollama"),
       lmstudio: tt("llm.tip.lmstudio"),
       llamacpp: tt("llm.tip.llamacpp"),
+      strata: tt("llm.tip.strata"),
       openai: ready.openai ? tt("llm.tip.openaiReady") : tt("llm.tip.openai"),
       nvidia: ready.nvidia ? tt("llm.tip.nvidiaReady") : tt("llm.tip.nvidia"),
       gemini: ready.gemini ? tt("llm.tip.geminiReady") : tt("llm.tip.gemini"),
@@ -5868,6 +5880,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (provider === "claude") return { claude_model: model };
     if (provider === "lmstudio") return { lmstudio_model: model };
     if (provider === "llamacpp") return { llamacpp_model: model };
+    if (provider === "strata") return { strata_model: model };
     return { ollama_model: model };
   }
 
@@ -6013,6 +6026,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (lmsIn) body.lmstudio_base_url = lmsIn.value.trim();
     const llcIn = $("llm-llamacpp-url");
     if (llcIn) body.llamacpp_base_url = llcIn.value.trim();
+    const strataIn = $("llm-strata-url");
+    if (strataIn) body.strata_base_url = strataIn.value.trim();
     for (const f of LLM_KEY_FIELDS) {
       const el = $(f.id);
       if (el && el.value.trim()) body[f.body] = el.value.trim();
@@ -6089,6 +6104,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (provider === "ollama") state.ollamaModels = models;
       if (provider === "lmstudio") state.lmstudioModels = models;
       if (provider === "llamacpp") state.llamacppModels = models;
+      if (provider === "strata") state.strataModels = models;
       const draft = (state.llmDraftProvider || "").toLowerCase();
       const browsing = draft && draft !== String(provider || "").toLowerCase();
       let savedModel = "";
@@ -6133,12 +6149,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         if (why === "api_key_missing") {
           help = tt("llm.help." + provider) || help;
         } else if (
-          (provider === "ollama" || provider === "lmstudio" || provider === "llamacpp") &&
+          (provider === "ollama" || provider === "lmstudio" || provider === "llamacpp" || provider === "strata") &&
           why === "connect_refused"
         ) {
           help = tt("llm.help." + provider + "Refused") || help;
         } else if (
-          (provider === "ollama" || provider === "lmstudio" || provider === "llamacpp") &&
+          (provider === "ollama" || provider === "lmstudio" || provider === "llamacpp" || provider === "strata") &&
           why === "timeout"
         ) {
           help = tt("llm.help." + provider + "Timeout") || help;
