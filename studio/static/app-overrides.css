@@ -930,6 +930,205 @@ body:not(.ws-director) #btn-project-setup-toggle {
   }
 }
 
+/* Visual direction chooser: category rail, illustrated choices, live detail. */
+#cinema-visual-direction-dialog {
+  width: min(1040px, calc(100vw - 36px));
+  max-width: none;
+  max-height: min(760px, calc(100vh - var(--topbar-h, 48px) - 44px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, #fff 18%);
+  border-radius: 16px;
+  color: var(--text);
+  background: var(--bg-panel);
+  box-shadow: 0 24px 72px rgb(0 0 0 / .58), 0 0 0 1px rgb(0 0 0 / .25);
+}
+#cinema-visual-direction-dialog::backdrop { background: rgb(7 8 11 / .72); backdrop-filter: blur(3px); }
+#cinema-visual-direction-dialog .visual-direction-header,
+#cinema-visual-direction-dialog .visual-direction-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: color-mix(in srgb, var(--bg-panel) 88%, #fff 12%);
+}
+#cinema-visual-direction-dialog .visual-direction-header { border-bottom: 1px solid var(--border); }
+#cinema-visual-direction-dialog .visual-direction-header h2 { margin: 3px 0 0; font-size: 1.1rem; }
+#cinema-visual-direction-dialog .visual-direction-eyebrow,
+#cinema-visual-direction-dialog .visual-direction-preview-kicker {
+  color: var(--text-muted);
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+#cinema-visual-direction-dialog .visual-direction-layout {
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr) 228px;
+  min-height: 0;
+  max-height: calc(100vh - 190px);
+}
+#cinema-visual-direction-dialog .visual-direction-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 55%, var(--bg-panel));
+}
+#cinema-visual-direction-dialog .visual-direction-category {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 48px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+#cinema-visual-direction-dialog .visual-direction-category > span:first-child { font-size: 1rem; text-align: center; }
+#cinema-visual-direction-dialog .visual-direction-category-value {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: .67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cinema-visual-direction-dialog .visual-direction-category:is(:hover, .is-active) {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-panel));
+}
+#cinema-visual-direction-dialog .visual-direction-category.is-active { color: var(--accent-amber, var(--accent)); }
+#cinema-visual-direction-dialog .visual-direction-options {
+  min-width: 0;
+  max-height: calc(100vh - 190px);
+  overflow: auto;
+  padding: 16px;
+}
+#cinema-visual-direction-dialog .visual-direction-options-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+#cinema-visual-direction-dialog .visual-direction-options-heading h3 { margin: 0; font-size: .88rem; }
+#cinema-visual-direction-dialog .visual-direction-options-heading > span { color: var(--text-muted); font-size: .69rem; }
+#cinema-visual-direction-dialog .visual-direction-option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+#cinema-visual-direction-dialog .visual-direction-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg) 70%, var(--bg-panel));
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+}
+#cinema-visual-direction-dialog .visual-direction-option:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+#cinema-visual-direction-dialog .visual-direction-option.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+#cinema-visual-direction-dialog .visual-direction-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  background-position: center;
+  background-size: cover;
+}
+#cinema-visual-direction-dialog .visual-direction-art-mark {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .2);
+  border-radius: 7px;
+  background: rgb(10 12 16 / .68);
+  font-size: .78rem;
+}
+#cinema-visual-direction-dialog .visual-direction-option-copy { display: grid; gap: 3px; padding: 8px 9px 10px; }
+#cinema-visual-direction-dialog .visual-direction-option-copy strong { font-size: .74rem; line-height: 1.25; }
+#cinema-visual-direction-dialog .visual-direction-option-copy > span { color: var(--text-muted); font-size: .65rem; line-height: 1.35; }
+#cinema-visual-direction-dialog .visual-direction-selected-mark {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-foreground, #101114);
+  font-size: .75rem;
+  font-weight: 800;
+}
+#cinema-visual-direction-dialog .visual-direction-preview {
+  min-width: 0;
+  padding: 16px 14px;
+  border-left: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 42%, var(--bg-panel));
+}
+#cinema-visual-direction-dialog .visual-direction-preview-art {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  margin: 12px 0;
+  place-items: start;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, #fff 30%);
+  border-radius: 11px;
+  background-position: center;
+  background-size: cover;
+}
+#cinema-visual-direction-dialog .visual-direction-preview-art > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .22);
+  border-radius: 8px;
+  background: rgb(10 12 16 / .7);
+}
+#cinema-visual-direction-dialog .visual-direction-preview h3 { margin: 0; font-size: .96rem; }
+#cinema-visual-direction-dialog .visual-direction-preview p { min-height: 56px; margin: 7px 0 14px; color: var(--text-muted); font-size: .73rem; line-height: 1.5; }
+#cinema-visual-direction-dialog .visual-direction-preview-detail { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); font-size: .68rem; }
+#cinema-visual-direction-dialog .visual-direction-preview-detail span { color: var(--text-muted); }
+#cinema-visual-direction-dialog .visual-direction-footer { border-top: 1px solid var(--border); }
+#cinema-visual-direction-dialog .visual-direction-footer > span { color: var(--text-muted); font-size: .72rem; }
+#cinema-visual-direction-dialog .visual-direction-footer > div { display: flex; gap: 8px; }
+@media (max-width: 760px) {
+  #cinema-visual-direction-dialog .visual-direction-layout { grid-template-columns: 132px minmax(0, 1fr); }
+  #cinema-visual-direction-dialog .visual-direction-preview { display: none; }
+  #cinema-visual-direction-dialog .visual-direction-categories { padding-inline: 7px; }
+}
+@media (max-width: 520px) {
+  #cinema-visual-direction-dialog { width: calc(100vw - 20px); }
+  #cinema-visual-direction-dialog .visual-direction-layout { grid-template-columns: 1fr; }
+  #cinema-visual-direction-dialog .visual-direction-categories { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  #cinema-visual-direction-dialog .visual-direction-category { flex: 0 0 auto; min-width: 110px; }
+}
+
 /* === Final Polish: Single-Line Toolbar, No Duplicate Add Scene / Ready === */
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-add-scene {
   display: none !important;

@@ -1865,20 +1865,6 @@
     const meta = CINEMA_SETUP_META[key] || { labelKey: "", icon: "•" };
     const label = meta.labelKey ? tt(meta.labelKey) : key;
     const help = meta.helpKey ? tt(meta.helpKey) : "";
-    const opts = cinemaSetupOptions(key)
-      .map((row) => {
-        const on = row[0] === value ? " on" : "";
-        return (
-          '<button type="button" class="film-pill-option' +
-          on +
-          '" data-id="' +
-          htmlEsc(row[0]) +
-          '">' +
-          htmlEsc(row[1]) +
-          "</button>"
-        );
-      })
-      .join("");
     return (
       '<div class="film-pill" data-setup="' +
       htmlEsc(key) +
@@ -1892,10 +1878,95 @@
       htmlEsc(label) +
       '">?<span class="film-pill-help-pop">' +
       htmlEsc(help) +
-      '</span></button><div class="film-pill-menu">' +
-      opts +
-      "</div></div>"
+      "</span></button></div>"
     );
+  }
+
+  const VISUAL_DIRECTION_COPY = {
+    purpose: "Sets the visual language for the kind of story you are making.",
+    look: "A coordinated starting point for camera, color, light, era and style.",
+    camera: "Changes framing, lens character and the way the camera moves.",
+    palette: "Sets the dominant colors and contrast of the image.",
+    lighting: "Shapes the light, shadow and atmosphere in each shot.",
+    era: "Suggests the time period, locations and visual details.",
+    style: "Defines the image treatment, from realistic to graphic.",
+  };
+  let visualDirectionDraft = null;
+  let visualDirectionCategory = "purpose";
+
+  function visualDirectionArtwork(key, id) {
+    const palettes = {
+      purpose: [["#243c52", "#e6a563", "#1b2e3b"], ["#253147", "#cf845c", "#17202c"], ["#344a54", "#f1bb72", "#28363b"]],
+      look: [["#304d61", "#f0b46a", "#192c3e"], ["#303344", "#d17a54", "#19191f"], ["#41514a", "#d9bf82", "#27322d"]],
+      camera: [["#36546a", "#e5ae6e", "#223446"], ["#354b40", "#d99b63", "#26302a"], ["#3d5f70", "#e4c48b", "#263946"]],
+      palette: [["#254a58", "#e77a47", "#172a38"], ["#32445f", "#98b8dc", "#1b2638"], ["#4b392e", "#e8b66b", "#31241f"]],
+      lighting: [["#526c77", "#f2cc8f", "#25353d"], ["#322b39", "#d79458", "#171821"], ["#60788a", "#e3edf0", "#263443"]],
+      era: [["#385263", "#e8b875", "#283640"], ["#60444a", "#e39c63", "#33272f"], ["#64736c", "#e0cb9b", "#37413d"]],
+      style: [["#445c66", "#f0c06f", "#263943"], ["#443557", "#ee9d72", "#211b30"], ["#354447", "#a2b4ad", "#202c2c"]],
+    };
+    const choices = palettes[key] || palettes.camera;
+    const seed = [...String(id || "auto")].reduce((n, c) => n + c.charCodeAt(0), key.length * 7);
+    const [sky, sun, land] = choices[seed % choices.length];
+    const sunX = 28 + (seed % 54);
+    const horizon = 42 + (seed % 12);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 92"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${land}"/></linearGradient></defs><rect width="160" height="92" fill="url(#g)"/><circle cx="${sunX}" cy="${horizon - 10}" r="9" fill="${sun}" opacity=".9"/><path d="M0 ${horizon + 15} 38 ${horizon - 8} 64 ${horizon + 8} 101 ${horizon - 16} 160 ${horizon + 17}V92H0Z" fill="${land}"/><path d="M0 ${horizon + 27} 45 ${horizon + 8} 80 ${horizon + 22} 124 ${horizon + 2} 160 ${horizon + 20}V92H0Z" fill="#111820" opacity=".68"/><path d="M0 77 Q42 66 79 76T160 72V92H0Z" fill="#111820" opacity=".55"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+
+  function renderVisualDirectionDialog() {
+    const categories = $("cinema-visual-direction-categories");
+    const options = $("cinema-visual-direction-options");
+    const preview = $("cinema-visual-direction-preview");
+    if (!categories || !options || !preview || !visualDirectionDraft) return;
+    const keys = ["purpose", "look", "camera", "palette", "lighting", "era", "style"];
+    categories.innerHTML = keys.map((key) => {
+      const meta = CINEMA_SETUP_META[key];
+      const label = tt(meta.labelKey) || key;
+      const selected = visualDirectionCategory === key;
+      return `<button type="button" class="visual-direction-category${selected ? " is-active" : ""}" data-category="${key}" aria-pressed="${selected}"><span>${htmlEsc(meta.icon)}</span><span>${htmlEsc(label)}</span><span class="visual-direction-category-value">${htmlEsc(cinemaSetupValueLabel(key, visualDirectionDraft[key] || "auto"))}</span></button>`;
+    }).join("");
+    const current = visualDirectionDraft[visualDirectionCategory] || "auto";
+    const rows = cinemaSetupOptions(visualDirectionCategory);
+    options.innerHTML = `<div class="visual-direction-options-heading"><h3>${htmlEsc(tt(CINEMA_SETUP_META[visualDirectionCategory].labelKey))}</h3><span>${rows.length} options</span></div><div class="visual-direction-option-grid">${rows.map(([id, label]) => `<button type="button" class="visual-direction-option${id === current ? " is-selected" : ""}" data-option="${htmlEsc(id)}" aria-pressed="${id === current}"><span class="visual-direction-art" style="background-image:url('${visualDirectionArtwork(visualDirectionCategory, id)}')"><span class="visual-direction-art-mark">${htmlEsc(CINEMA_SETUP_META[visualDirectionCategory].icon)}</span></span><span class="visual-direction-option-copy"><strong>${htmlEsc(label)}</strong><span>${id === "auto" ? "Let the project settings choose a matching direction." : htmlEsc(VISUAL_DIRECTION_COPY[visualDirectionCategory])}</span></span>${id === current ? '<span class="visual-direction-selected-mark" aria-hidden="true">✓</span>' : ""}</button>`).join("")}</div>`;
+    const selectedLabel = cinemaSetupValueLabel(visualDirectionCategory, current);
+    preview.innerHTML = `<div class="visual-direction-preview-kicker">Selected direction</div><div class="visual-direction-preview-art" style="background-image:url('${visualDirectionArtwork(visualDirectionCategory, current)}')"><span>${htmlEsc(CINEMA_SETUP_META[visualDirectionCategory].icon)}</span></div><h3>${htmlEsc(selectedLabel)}</h3><p>${htmlEsc(VISUAL_DIRECTION_COPY[visualDirectionCategory])}</p><div class="visual-direction-preview-detail"><span>Category</span><strong>${htmlEsc(tt(CINEMA_SETUP_META[visualDirectionCategory].labelKey))}</strong></div><div class="visual-direction-preview-detail"><span>Scope</span><strong>Whole project</strong></div>`;
+  }
+
+  function openVisualDirectionDialog(key) {
+    const dialog = $("cinema-visual-direction-dialog");
+    if (!dialog) return;
+    const setup = ensureCinema().setup || {};
+    visualDirectionDraft = { ...setup };
+    visualDirectionCategory = CINEMA_SETUP_META[key] ? key : "purpose";
+    renderVisualDirectionDialog();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function closeVisualDirectionDialog() {
+    const dialog = $("cinema-visual-direction-dialog");
+    if (dialog?.open) dialog.close();
+    visualDirectionDraft = null;
+  }
+
+  function applyVisualDirectionDraft() {
+    if (!visualDirectionDraft) return;
+    const c = ensureCinema();
+    const next = { ...visualDirectionDraft };
+    const previousPurpose = c.setup?.purpose || "auto";
+    const allowedLooks = CINEMA_LOOKS_BY_PURPOSE[next.purpose || "auto"];
+    if (Array.isArray(allowedLooks) && next.look !== "auto" && !allowedLooks.includes(next.look)) next.look = "auto";
+    c.setup = next;
+    if (next.purpose !== previousPurpose) {
+      state.projectPurpose = next.purpose === "auto" ? null : next.purpose;
+      state.projectSilent = next.purpose === "music_video";
+      cinemaAudio().mode = next.purpose === "music_video" ? "silent" : "film";
+      if (next.purpose === "handmade") applyHandmadeDefaults();
+      syncProjectChips();
+    }
+    renderCinemaPills();
+    syncMergeToolbar();
+    closeVisualDirectionDialog();
+    void saveCinema(true);
   }
 
   function cinemaShotCalls(text) {
@@ -2547,18 +2618,6 @@
     const c = ensureCinema();
     syncCinemaMusicWorkflow();
     const keys = ["purpose", "look", "camera", "palette", "lighting", "era", "style"];
-    if (host.querySelector(".film-pill.open")) {
-      host.querySelectorAll(".film-pill").forEach((pill) => {
-        const key = pill.dataset.setup;
-        const val = (c.setup && c.setup[key]) || "auto";
-        const valueEl = pill.querySelector(".film-pill-value");
-        if (valueEl) valueEl.textContent = cinemaSetupValueLabel(key, val);
-        pill.querySelectorAll(".film-pill-option").forEach((opt) => {
-          opt.classList.toggle("on", opt.dataset.id === val);
-        });
-      });
-      return;
-    }
     host.innerHTML = keys
       .map((key) => filmPillHtml(key, (c.setup && c.setup[key]) || "auto"))
       .join("");
@@ -10375,54 +10434,42 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (!open) help.classList.add("open");
       return;
     }
-    const option = e.target.closest(".film-pill-option");
     const pill = e.target.closest(".film-pill");
-    if (option && pill) {
-      e.stopPropagation();
-      const key = pill.dataset.setup;
-      const id = option.dataset.id || "auto";
-      if (key === "look") {
-        applyCinemaLookPreset(id);
-        pill.classList.remove("open");
-        renderCinemaPills();
-        syncMergeToolbar();
-        toast(tt("cinema.presetApplied"));
-        void saveCinema(true);
-        return;
-      }
-      const setup = ensureCinema().setup;
-      setup[key] = id;
-      if (key === "purpose") {
-        const allowed = CINEMA_LOOKS_BY_PURPOSE[id];
-        if (Array.isArray(allowed) && setup.look !== "auto" && !allowed.includes(setup.look)) {
-          setup.look = "auto";
-        }
-        state.projectPurpose = id === "auto" ? null : id;
-        state.projectSilent = id === "music_video";
-        cinemaAudio().mode = id === "music_video" ? "silent" : "film";
-        if (id === "handmade") applyHandmadeDefaults();
-        syncProjectChips();
-      }
-      pill.classList.remove("open");
-      renderCinemaPills();
-      void saveCinema(true);
-      return;
-    }
     if (pill) {
       e.stopPropagation();
-      const open = pill.classList.contains("open");
-      $("cinema-pills")
-        .querySelectorAll(".film-pill")
-        .forEach((el) => el.classList.remove("open"));
-      if (!open) pill.classList.add("open");
+      openVisualDirectionDialog(pill.dataset.setup);
     }
   });
-  document.addEventListener("click", (e) => {
-    if (e.target.closest(".film-pill") || e.target.closest("#cinema-pills")) return;
-    $("cinema-pills")
-      ?.querySelectorAll(".film-pill.open")
-      .forEach((el) => el.classList.remove("open"));
+  $("cinema-pills")?.addEventListener("keydown", (e) => {
+    const pill = e.target.closest(".film-pill");
+    if (!pill || e.target.closest(".film-pill-help") || !["Enter", " "].includes(e.key)) return;
+    e.preventDefault();
+    openVisualDirectionDialog(pill.dataset.setup);
   });
+  $("cinema-visual-direction-categories")?.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-category]");
+    if (!button) return;
+    visualDirectionCategory = button.dataset.category;
+    renderVisualDirectionDialog();
+  });
+  $("cinema-visual-direction-options")?.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-option]");
+    if (!button || !visualDirectionDraft) return;
+    const id = button.dataset.option || "auto";
+    visualDirectionDraft[visualDirectionCategory] = id;
+    if (visualDirectionCategory === "look") {
+      const preset = CINEMA_LOOK_PRESETS[id];
+      if (preset) visualDirectionDraft = { ...visualDirectionDraft, ...preset };
+    }
+    renderVisualDirectionDialog();
+  });
+  $("cinema-visual-direction-close")?.addEventListener("click", closeVisualDirectionDialog);
+  $("cinema-visual-direction-cancel")?.addEventListener("click", closeVisualDirectionDialog);
+  $("cinema-visual-direction-apply")?.addEventListener("click", applyVisualDirectionDraft);
+  $("cinema-visual-direction-dialog")?.addEventListener("click", (e) => {
+    if (e.target === $("cinema-visual-direction-dialog")) closeVisualDirectionDialog();
+  });
+  $("cinema-visual-direction-dialog")?.addEventListener("close", () => { visualDirectionDraft = null; });
   $("cinema-shots")?.addEventListener("toggle", (e) => {
     const card = e.target;
     if (!(card instanceof HTMLDetailsElement) || !card.classList.contains("cinema-chapter")) return;

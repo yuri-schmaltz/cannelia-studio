@@ -15,7 +15,7 @@
   </script>
   <script src="/static/agent-token.js?v=2"></script>
   <link rel="stylesheet" href="/static/app.css?v=studio176" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio146" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio147" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=21">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
@@ -856,6 +856,24 @@
         </div>
       </div>
       </details>
+      <dialog class="visual-direction-dialog" id="cinema-visual-direction-dialog" aria-labelledby="cinema-visual-direction-title">
+        <header class="visual-direction-header">
+          <div>
+            <div class="visual-direction-eyebrow">Director · Project settings</div>
+            <h2 id="cinema-visual-direction-title">Visual direction</h2>
+          </div>
+          <button type="button" class="btn-ghost icon-only-btn" id="cinema-visual-direction-close" aria-label="Close visual direction">×</button>
+        </header>
+        <div class="visual-direction-layout">
+          <nav class="visual-direction-categories" id="cinema-visual-direction-categories" aria-label="Visual direction categories"></nav>
+          <section class="visual-direction-options" id="cinema-visual-direction-options" aria-label="Visual direction options"></section>
+          <aside class="visual-direction-preview" id="cinema-visual-direction-preview" aria-live="polite"></aside>
+        </div>
+        <footer class="visual-direction-footer">
+          <span id="cinema-visual-direction-status">Choose options, then apply them to the project.</span>
+          <div><button type="button" class="btn-ghost" id="cinema-visual-direction-cancel">Cancel</button><button type="button" class="btn-primary" id="cinema-visual-direction-apply">Apply</button></div>
+        </footer>
+      </dialog>
       <div class="cinema-grid">
         <div class="cinema-col cinema-col-stack" id="cinema-asset-stack" aria-label="Library" data-i18n-aria-label="ui.cinema-asset-stack.aria-label">
           <div class="cinema-library-tabs" id="cinema-library-tabs" role="tablist" aria-label="Asset categories">
@@ -1582,7 +1600,7 @@
   <script src="/static/settings-tabs.js?v=1" charset="utf-8"></script>
   <script src="/static/cinema-asset-tabs.js?v=2" charset="utf-8"></script>
   <script src="/static/hardware-setup.js?v=4" charset="utf-8"></script>
-  <script src="/static/app.js?v=studio152" charset="utf-8"></script>
+  <script src="/static/app.js?v=studio153" charset="utf-8"></script>
   <script src="/static/lora-access.js?v=film1" charset="utf-8"></script>
   <script src="/static/model-storage.js?v=hardware7" charset="utf-8"></script>
   <script src="/static/model-downloads.js?v=9" charset="utf-8"></script>
