@@ -756,13 +756,13 @@ body:not(.ws-director) #btn-project-setup-toggle {
 }
 #view-cinema .project-setup-card[open] {
   position: fixed;
-  top: 50%;
+  top: calc((var(--topbar-h, 48px) + 100vh - 26px) / 2);
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(760px, calc(100vw - 32px));
-  height: fit-content;
-  min-height: 0;
-  max-height: calc(100vh - 48px);
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - var(--topbar-h, 48px) - 42px);
   overflow-x: hidden;
   overflow-y: auto;
   margin: 0;
@@ -772,6 +772,11 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema .project-setup-card[open] .cinema-setup-bar {
   padding: 10px 16px 12px;
   gap: 8px;
+}
+/* Closed absolute menus otherwise enlarge the settings card's scroll area. */
+#view-cinema .project-setup-card[open] .film-pill:not(.open) .film-pill-menu,
+#view-cinema .project-setup-card[open] .cinema-knobs .res-drop:not(.open) .res-drop-panel {
+  display: none;
 }
 .project-setup-card .film-pill.open,
 .project-setup-card .cinema-knobs .res-drop.open {
