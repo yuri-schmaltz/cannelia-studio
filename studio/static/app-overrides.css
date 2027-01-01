@@ -772,6 +772,9 @@ body:not(.ws-director) #btn-project-setup-toggle {
 body.cinema-dock-open #view-studio .prod-info:has(#progress-wrap.hidden) {
   display: none !important;
 }
+body.cinema-dock-open #view-studio #progress-label {
+  display: none !important;
+}
 
 /* === System Performance Monitor Inline in Footer Status Bar === */
 .app-statusbar .sys-toggle {
