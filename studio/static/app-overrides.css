@@ -934,7 +934,10 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #cinema-visual-direction-dialog {
   width: min(1040px, calc(100vw - 36px));
   max-width: none;
+  height: min(760px, calc(100vh - var(--topbar-h, 48px) - 44px));
   max-height: min(760px, calc(100vh - var(--topbar-h, 48px) - 44px));
+  display: none;
+  flex-direction: column;
   padding: 0;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--border) 82%, #fff 18%);
@@ -943,6 +946,7 @@ body:not(.ws-director) #btn-project-setup-toggle {
   background: var(--bg-panel);
   box-shadow: 0 24px 72px rgb(0 0 0 / .58), 0 0 0 1px rgb(0 0 0 / .25);
 }
+#cinema-visual-direction-dialog[open] { display: flex; }
 #cinema-visual-direction-dialog::backdrop { background: rgb(7 8 11 / .72); backdrop-filter: blur(3px); }
 #cinema-visual-direction-dialog .visual-direction-header,
 #cinema-visual-direction-dialog .visual-direction-footer {
@@ -954,6 +958,8 @@ body:not(.ws-director) #btn-project-setup-toggle {
   background: color-mix(in srgb, var(--bg-panel) 88%, #fff 12%);
 }
 #cinema-visual-direction-dialog .visual-direction-header { border-bottom: 1px solid var(--border); }
+#cinema-visual-direction-dialog .visual-direction-header,
+#cinema-visual-direction-dialog .visual-direction-footer { flex: 0 0 auto; }
 #cinema-visual-direction-dialog .visual-direction-header h2 { margin: 3px 0 0; font-size: 1.1rem; }
 #cinema-visual-direction-dialog .visual-direction-eyebrow,
 #cinema-visual-direction-dialog .visual-direction-preview-kicker {
@@ -966,13 +972,16 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #cinema-visual-direction-dialog .visual-direction-layout {
   display: grid;
   grid-template-columns: 164px minmax(0, 1fr) 228px;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: calc(100vh - 190px);
+  overflow: hidden;
 }
 #cinema-visual-direction-dialog .visual-direction-categories {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-height: 0;
+  overflow-y: auto;
   padding: 14px 10px;
   border-right: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg) 55%, var(--bg-panel));
@@ -1007,9 +1016,10 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #cinema-visual-direction-dialog .visual-direction-category.is-active { color: var(--accent-amber, var(--accent)); }
 #cinema-visual-direction-dialog .visual-direction-options {
   min-width: 0;
-  max-height: calc(100vh - 190px);
+  min-height: 0;
   overflow: auto;
-  padding: 16px;
+  padding: 16px 16px 20px;
+  scrollbar-gutter: stable;
 }
 #cinema-visual-direction-dialog .visual-direction-options-heading {
   display: flex;
@@ -1022,8 +1032,8 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #cinema-visual-direction-dialog .visual-direction-options-heading > span { color: var(--text-muted); font-size: .69rem; }
 #cinema-visual-direction-dialog .visual-direction-option-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
 }
 #cinema-visual-direction-dialog .visual-direction-option {
   position: relative;
@@ -1050,7 +1060,7 @@ body:not(.ws-director) #btn-project-setup-toggle {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 8;
+  aspect-ratio: 16 / 4.5;
   background-position: center;
   background-size: cover;
 }
@@ -1121,6 +1131,9 @@ body:not(.ws-director) #btn-project-setup-toggle {
   #cinema-visual-direction-dialog .visual-direction-layout { grid-template-columns: 132px minmax(0, 1fr); }
   #cinema-visual-direction-dialog .visual-direction-preview { display: none; }
   #cinema-visual-direction-dialog .visual-direction-categories { padding-inline: 7px; }
+}
+@media (max-width: 1000px) {
+  #cinema-visual-direction-dialog .visual-direction-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
   #cinema-visual-direction-dialog { width: calc(100vw - 20px); }
