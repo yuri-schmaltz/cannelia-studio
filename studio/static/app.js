@@ -10868,7 +10868,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   }
 
   $("btn-clear-errors").onclick = () => clearJobs("errors");
-  $("btn-clear-finished").onclick = () => clearJobs("finished");
+  $("btn-clear-finished")?.addEventListener("click", () => clearJobs("finished"));
   const prodLaneTabs = [...document.querySelectorAll("#prod-lane-tabs [role=tab]")];
   prodLaneTabs.forEach((btn) => btn.addEventListener("click", () => setProdLane(btn.dataset.lane)));
   $("prod-lane-tabs")?.addEventListener("keydown", (event) => {
