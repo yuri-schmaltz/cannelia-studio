@@ -7463,9 +7463,18 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const jobs = state.prodLane === 'director'
       ? globalThis.H3DirectorChains.orderJobs(active.concat(finished), laneJobs)
       : active.concat(finished);
+    const cinemaShotsById = new Map((ensureCinema().shots || []).map((shot) => [String(shot.id || ""), shot]));
+    const jobChapterNames = (job) => {
+      if (state.prodLane !== "director") return [];
+      const sceneIds = [job.shot_id, ...(Array.isArray(job.continuum_scene_ids) ? job.continuum_scene_ids : [])]
+        .map((id) => String(id || "").trim()).filter(Boolean);
+      const names = sceneIds.map((id) => String(cinemaShotsById.get(id)?.chapter || "").trim()).filter(Boolean);
+      if (job.chapter) names.push(String(job.chapter).trim());
+      return [...new Set(names.filter(Boolean))];
+    };
     const jobListKeys = jobs.map((j) => [
       j.id, j.status, j.mode, j.queue_position || "", j.batch_index || "", j.batch_total || "",
-      j.scene_title || "", j.low_step_warning ? 1 : 0, String(j.error || "").slice(0, 60),
+      j.scene_title || "", jobChapterNames(j).join(" · "), j.low_step_warning ? 1 : 0, String(j.error || "").slice(0, 60),
       j.output?.url || "", j.director_parent_id || "", j.sheet_attached ? 1 : 0,
     ].join("\u001f")).join("\n") + "\n" + state.prodLane + "\n" + (document.documentElement.lang || "");
     const patchJobs = jobListKeys === state.jobListKeys && ul.querySelector("li[data-job-id]");
@@ -7518,7 +7527,12 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         : "";
       const stName = tt("job." + j.status);
       const stText = stName.indexOf("job.") === 0 ? j.status : stName;
-      left.innerHTML = `${sira}<span class="${st}">${stText}</span>${pct} · ${htmlEsc((j.scene_title || j.prompt || "").slice(0, 60))}${err}${lowSteps}`;
+      const chapterNames = jobChapterNames(j);
+      const chapterLabel = chapterNames.length > 1 ? "Multiple chapters" : (chapterNames[0] || "");
+      const chapter = chapterLabel
+        ? ` · <span class="job-chapter" title="${htmlEsc(`Chapter: ${chapterNames.join(" · ")}`)}">${htmlEsc(chapterLabel)}</span>`
+        : "";
+      left.innerHTML = `${sira}<span class="${st}">${stText}</span>${pct}${chapter} · ${htmlEsc((j.scene_title || j.prompt || "").slice(0, 60))}${err}${lowSteps}`;
       if (j.director_chain_role) {
         const badge = document.createElement('small');
         badge.className = 'director-chain-badge';

@@ -4720,7 +4720,7 @@ input:disabled + .cinema-ios-track { opacity: .45; }
   gap: 8px;
   min-height: 40px;
   box-sizing: border-box;
-  padding: 4px 8px 4px 48px;
+  padding: 4px 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
 }
 #job-list {
@@ -4742,6 +4742,21 @@ input:disabled + .cinema-ios-track { opacity: .45; }
   height: 6px;
   border-radius: 50%;
   background: var(--text-muted);
+}
+.job-list .job-chapter {
+  display: inline-block;
+  max-width: 13em;
+  overflow: hidden;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  color: var(--text-muted);
+  font-size: .68rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
 .job-list li > :first-child { flex: 1 1 0; min-width: 0; }
 .job-list .job-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; }
