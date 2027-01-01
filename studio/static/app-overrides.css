@@ -786,6 +786,10 @@ body:not(.ws-director) #btn-project-setup-toggle {
 .project-setup-card .cinema-knobs .res-drop.open .res-drop-panel {
   z-index: 101;
 }
+#view-cinema .project-setup-card[open] .cinema-knobs .res-drop.open .res-drop-panel {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
 #view-cinema .project-setup-card[open] .film-pills {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
@@ -794,6 +798,136 @@ body:not(.ws-director) #btn-project-setup-toggle {
 #view-cinema .project-setup-card[open] .cinema-knobs {
   padding: 10px 12px;
   gap: 8px 12px;
+}
+
+/* Refined, grouped controls for project generation settings. */
+#view-cinema .project-setup-card[open] .cinema-knobs {
+  align-content: flex-start;
+  border-color: color-mix(in srgb, var(--border) 88%, #fff 12%);
+  border-radius: 14px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg-panel) 90%, #fff 10%),
+    color-mix(in srgb, var(--bg) 84%, var(--bg-panel) 16%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .035);
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > label {
+  min-height: 38px;
+  gap: 8px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > label > span:first-child {
+  font-size: .74rem;
+  font-weight: 550;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs select,
+#view-cinema .project-setup-card[open] .cinema-knobs input[type="number"] {
+  height: 32px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 78%, #000 22%);
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-seamless-label {
+  padding-inline: 9px;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips .chip {
+  height: 30px;
+  padding-inline: 11px;
+  border-radius: 7px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips .chip.on {
+  border-color: color-mix(in srgb, var(--accent) 72%, white 28%);
+  background: var(--accent);
+  color: var(--accent-foreground, #101114);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .res-drop .res-drop-toggle {
+  height: 38px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-post-switch {
+  flex: 1 0 100%;
+  min-height: 42px;
+  justify-content: flex-start;
+  gap: 5px;
+  margin-top: 2px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch > label {
+  min-height: 34px;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  white-space: nowrap;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch input[type="number"] {
+  width: 58px;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch > #cinema-refmod-slot:empty {
+  display: none;
+}
+#view-cinema .project-setup-card[open] .cinema-image-provider {
+  min-height: 44px;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+}
+#view-cinema .project-setup-card[open] #cinema-image-provider-label {
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+#view-cinema .project-setup-card[open] .cinema-image-provider .ios-segment {
+  width: 204px;
+  min-height: 36px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, #fff 18%);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 80%, #000 20%);
+}
+#view-cinema .project-setup-card[open] .cinema-image-provider .ios-segment button {
+  min-height: 30px;
+  border-radius: 7px;
+  font-size: .74rem;
+  transition: color 140ms ease, background 140ms ease;
+}
+#view-cinema .project-setup-card[open] .cinema-image-provider .ios-segment button.on {
+  color: var(--accent-foreground, #101114);
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-post-switch {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  #view-cinema .project-setup-card[open] .cinema-image-provider {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #view-cinema .project-setup-card[open] .cinema-image-provider .ios-segment {
+    width: 100%;
+  }
 }
 
 /* === Final Polish: Single-Line Toolbar, No Duplicate Add Scene / Ready === */
