@@ -7,6 +7,13 @@
     character: "Character",
     effects: "Effects",
   };
+  const categoryIcons = {
+    action: '<path d="M13 2 4.5 13h6l-.5 9L19.5 11h-6L13 2Z"/>',
+    camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m7 7 1.5-3h7L17 7"/><circle cx="12" cy="13.5" r="3.5"/>',
+    character: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+    effects: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
+    lighting: '<circle cx="12" cy="10" r="5"/><path d="M9.5 15 10 18h4l.5-3M10 21h4M12 2V1M4.2 4.2l-.7-.7M19.8 4.2l.7-.7M3 10H2M22 10h-1"/>',
+  };
   const labels = {
     title: "Prompt Library",
     add: "New prompt",
@@ -207,7 +214,13 @@
       button.type = "button";
       button.className = "btn-secondary prompt-library-folder";
       button.dataset.category = key;
-      button.textContent = label;
+      const icon = document.createElement("span");
+      icon.className = "prompt-library-category-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">${categoryIcons[key]}</svg>`;
+      const text = document.createElement("span");
+      text.textContent = label;
+      button.append(icon, text);
       button.addEventListener("click", () => {
         category = key;
         element("pl-search").value = "";
