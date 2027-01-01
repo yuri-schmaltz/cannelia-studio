@@ -791,6 +791,31 @@
               <button type="button" class="chip" data-quality="1088">1088p</button>
             </div>
           </div>
+          <div class="cinema-lora-row">
+            <div class="res-drop cinema-lora-drop" id="cinema-lora-drop">
+              <button type="button" class="res-drop-toggle" id="cinema-lora-toggle" aria-expanded="false" aria-controls="cinema-lora-panel">
+                <span id="cinema-lora-label">LoRA</span>
+                <span class="res-drop-chevron" aria-hidden="true"></span>
+              </button>
+              <dialog class="cinema-lora-modal" id="cinema-lora-panel" aria-labelledby="cinema-lora-modal-title">
+                <header class="cinema-lora-modal-header"><h2 id="cinema-lora-modal-title">LoRA</h2><button type="button" id="cinema-lora-close" class="btn-ghost" aria-label="Close">×</button></header>
+                <select id="cinema-lora-select" class="hidden" multiple aria-label="Director LoRA selection">
+                  <option value="" data-i18n="ayar.loraNoneOpt">None (default)</option>
+                </select>
+                <div class="lora-tools">
+                  <input type="text" class="lora-search" data-lora-search="cinema-lora-check-list" placeholder="Search LoRAs…" data-i18n-placeholder="lora.search" aria-label="Search LoRAs…" data-i18n-aria-label="lora.search" autocomplete="off" />
+                  <button type="button" class="btn-ghost" data-lora-clear="cinema-lora-check-list" data-i18n="lora.clearAll">Clear all</button>
+                </div>
+                <div class="lora-check-list" id="cinema-lora-check-list" aria-label="Director LoRA selection"></div>
+                <footer class="cinema-lora-modal-footer">
+                <button type="button" class="btn-ghost" data-lora-guide="cinema-lora-select">LoRA guide</button>
+                <button type="button" class="btn-ghost" data-lora-notes="cinema-lora-select">Usage notes</button>
+                <button type="button" class="btn-primary" id="btn-cinema-lora-save">Apply</button>
+                </footer>
+              </dialog>
+
+            </div>
+          </div>
 
           <div class="cinema-post-switch" id="cinema-post-pass-chips">
             <label class="cinema-seamless-switch" title="Continuum">
@@ -817,31 +842,6 @@
             <span id="cinema-seed-lock-label">Seed lock</span>
           </label>
 
-          <div class="cinema-lora-row">
-            <div class="res-drop cinema-lora-drop" id="cinema-lora-drop">
-              <button type="button" class="res-drop-toggle" id="cinema-lora-toggle" aria-expanded="false" aria-controls="cinema-lora-panel">
-                <span id="cinema-lora-label">LoRA</span>
-                <span class="res-drop-chevron" aria-hidden="true"></span>
-              </button>
-              <dialog class="cinema-lora-modal" id="cinema-lora-panel" aria-labelledby="cinema-lora-modal-title">
-                <header class="cinema-lora-modal-header"><h2 id="cinema-lora-modal-title">LoRA</h2><button type="button" id="cinema-lora-close" class="btn-ghost" aria-label="Close">×</button></header>
-                <select id="cinema-lora-select" class="hidden" multiple aria-label="Director LoRA selection">
-                  <option value="" data-i18n="ayar.loraNoneOpt">None (default)</option>
-                </select>
-                <div class="lora-tools">
-                  <input type="text" class="lora-search" data-lora-search="cinema-lora-check-list" placeholder="Search LoRAs…" data-i18n-placeholder="lora.search" aria-label="Search LoRAs…" data-i18n-aria-label="lora.search" autocomplete="off" />
-                  <button type="button" class="btn-ghost" data-lora-clear="cinema-lora-check-list" data-i18n="lora.clearAll">Clear all</button>
-                </div>
-                <div class="lora-check-list" id="cinema-lora-check-list" aria-label="Director LoRA selection"></div>
-                <footer class="cinema-lora-modal-footer">
-                <button type="button" class="btn-ghost" data-lora-guide="cinema-lora-select">LoRA guide</button>
-                <button type="button" class="btn-ghost" data-lora-notes="cinema-lora-select">Usage notes</button>
-                <button type="button" class="btn-primary" id="btn-cinema-lora-save">Apply</button>
-                </footer>
-              </dialog>
-
-            </div>
-          </div>
           <span class="cinema-image-provider" role="group" aria-labelledby="cinema-image-provider-label">
             <span id="cinema-image-provider-label" data-i18n="cinema.imageProvider">Image generation method</span>
             <span class="ios-segment" id="cinema-image-provider">
