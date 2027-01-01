@@ -757,6 +757,14 @@ body:not(.ws-director) #btn-project-setup-toggle {
   padding: 10px 16px 12px;
   gap: 8px;
 }
+.project-setup-card .film-pill.open,
+.project-setup-card .cinema-knobs .res-drop.open {
+  z-index: 100;
+}
+.project-setup-card .film-pill.open .film-pill-menu,
+.project-setup-card .cinema-knobs .res-drop.open .res-drop-panel {
+  z-index: 101;
+}
 #view-cinema .project-setup-card[open] .film-pills {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
