@@ -115,7 +115,17 @@ body:not(.ws-director) .zone-prod > h2 { display: none; }
 .prod-strip { display: flex; align-items: center; gap: 10px; min-height: 30px; }
 .prod-strip-title { font-size: .8rem; }
 .prod-strip-count {
-  min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 18px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 999px;
+  text-align: center;
   border: 1px solid var(--border); color: var(--text-muted); font-size: .72rem; font-variant-numeric: tabular-nums;
 }
 .prod-strip-count.has-jobs { color: var(--accent-foreground); background: var(--accent); border-color: var(--accent); }
