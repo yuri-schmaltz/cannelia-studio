@@ -1895,57 +1895,12 @@
   let visualDirectionCategory = "purpose";
 
   function visualDirectionArtwork(key, id) {
-    const palettes = {
-      purpose: [["#304b62", "#f2b36f", "#1d2a38"], ["#47354a", "#f09059", "#201b29"], ["#52645a", "#eed59a", "#26332d"]],
-      look: [["#354f64", "#efb96e", "#1d2b3b"], ["#342c38", "#da8d52", "#191a21"], ["#56665c", "#e5cc91", "#27352e"]],
-      camera: [["#35546a", "#edbd7b", "#1c2d3b"], ["#395048", "#e6a16a", "#202b29"], ["#4b6171", "#dfd0a2", "#273843"]],
-      palette: [["#205363", "#ed8151", "#112b3d"], ["#334862", "#a8c9e4", "#202b40"], ["#59422e", "#f3c473", "#33241d"]],
-      lighting: [["#5a7483", "#ffe1a0", "#293a43"], ["#342a40", "#e59358", "#1a1727"], ["#8293a0", "#e9f1f0", "#364454"]],
-      era: [["#465a67", "#e9bd78", "#293a42"], ["#66464a", "#e6a26a", "#37262f"], ["#738178", "#e3d1a0", "#37433e"]],
-      style: [["#49616b", "#f2c16e", "#263a43"], ["#48365b", "#f09d76", "#211a31"], ["#40524d", "#c5d3bd", "#202e2a"]],
-    };
-    const seed = [...String(id || "auto")].reduce((n, c) => n + c.charCodeAt(0), key.length * 7);
-    let [sky, sun, land] = (palettes[key] || palettes.camera)[seed % (palettes[key] || palettes.camera).length];
-    const value = String(id || "auto").toLowerCase();
-    if (key === "palette") {
-      if (/noir|cold/.test(value)) [sky, sun, land] = ["#27303c", "#aab6c1", "#171b22"];
-      else if (/neon/.test(value)) [sky, sun, land] = ["#35244d", "#f044b8", "#111b38"];
-      else if (/pastel/.test(value)) [sky, sun, land] = ["#7995a1", "#f6c8ae", "#677b88"];
-      else if (/gold|warm|kodak/.test(value)) [sky, sun, land] = ["#76513c", "#ffd27f", "#382821"];
-    }
-    if (key === "lighting") {
-      if (/moon|neon/.test(value)) [sky, sun, land] = ["#172746", value.includes("neon") ? "#eb5df2" : "#9bc9ff", "#111a2a"];
-      else if (/candle|practical/.test(value)) [sky, sun, land] = ["#352a2a", "#ffc46c", "#1c2024"];
-      else if (/hard_sun/.test(value)) [sky, sun, land] = ["#36738b", "#fff1ba", "#263b4c"];
-    }
-    const sunX = 28 + (seed % 54);
-    const horizon = 43 + (seed % 11);
-    let subject = `<path d="M73 84q0-17 8-23l4-12 5 1 3 12q7 7 7 22Z" fill="#101820"/><circle cx="87" cy="43" r="5" fill="#101820"/>`;
-    let detail = "";
-    if (key === "camera") {
-      detail = `<path d="M8 12h38v25H8zM12 16h30v17H12z" fill="none" stroke="#ffffff" stroke-opacity=".62" stroke-width="1.2"/><path d="M18 12v5m18-5v5M8 24h5m28 0h5" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>`;
-      if (/drone/.test(value)) subject = `<path d="M66 35h28l7 5-7 4H66l-7-4Z" fill="#111820"/><path d="M61 35h-8m46 0h8M61 44h-8m46 0h8" stroke="#dbe4e8" stroke-width="2"/><circle cx="56" cy="35" r="4" fill="none" stroke="#dbe4e8"/><circle cx="108" cy="35" r="4" fill="none" stroke="#dbe4e8"/>`;
-      else if (/iphone|gopro/.test(value)) subject = `<rect x="75" y="20" width="24" height="49" rx="5" fill="#111820" stroke="#dbe4e8"/><rect x="79" y="26" width="16" height="34" rx="2" fill="${land}"/><circle cx="87" cy="64" r="2" fill="#dbe4e8"/>`;
-      else if (/handheld/.test(value)) detail += `<path d="M128 15l6 5m-9 2 6 5m-10 2 6 5" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
-      else if (/anamorphic/.test(value)) detail += `<path d="M0 34h160M0 58h160" stroke="${sun}" stroke-opacity=".55" stroke-width="2"/><path d="M36 33h68" stroke="#fff" stroke-opacity=".7"/>`;
-      else if (/16mm/.test(value)) detail += `<path d="M0 8v76m160-76v76" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-dasharray="5 5"/>`;
-      else if (/imax/.test(value)) detail += `<path d="M4 5h152v82H4zM12 12h136v68H12z" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.4"/>`;
-      else if (/steadicam/.test(value)) detail += `<circle cx="87" cy="48" r="26" fill="none" stroke="#e7ecee" stroke-opacity=".6"/><path d="M87 22v9m0 34v9M61 48h9m34 0h9" stroke="#e7ecee" stroke-opacity=".7" stroke-width="2"/>`;
-      else if (/35mm/.test(value)) detail += `<path d="M0 10h160M0 82h160" stroke="#ead6a2" stroke-opacity=".65" stroke-width="2"/><circle cx="14" cy="10" r="3" fill="#111820"/><circle cx="30" cy="10" r="3" fill="#111820"/><circle cx="46" cy="10" r="3" fill="#111820"/><circle cx="14" cy="82" r="3" fill="#111820"/><circle cx="30" cy="82" r="3" fill="#111820"/><circle cx="46" cy="82" r="3" fill="#111820"/>`;
-      else if (/gopro/.test(value)) detail += `<circle cx="87" cy="46" r="34" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2"/><circle cx="87" cy="46" r="27" fill="none" stroke="#fff" stroke-opacity=".28"/>`;
-      else if (/crane/.test(value)) detail += `<path d="M20 88 119 18l5 5-82 65M91 42l16 24m-2-22 14 20" fill="none" stroke="#dbe4e8" stroke-width="3"/>`;
-    } else if (key === "purpose") {
-      if (/music/.test(value)) subject += `<path d="M112 19v20m0-20 15-4v20" fill="none" stroke="${sun}" stroke-width="3"/><circle cx="108" cy="41" r="5" fill="${sun}"/><circle cx="124" cy="37" r="5" fill="${sun}"/>`;
-      else if (/ad|commercial/.test(value)) subject = `<rect x="68" y="49" width="28" height="32" rx="4" fill="#111820"/><path d="M75 57h14m-14 6h14m-14 6h9" stroke="${sun}" stroke-width="2"/>`;
-      else if (/explainer/.test(value)) detail = `<circle cx="122" cy="28" r="11" fill="none" stroke="${sun}" stroke-width="2"/><path d="M122 22v12m-5-6h10" stroke="${sun}" stroke-width="2"/>`;
-      else if (/social/.test(value)) subject = `<rect x="70" y="20" width="24" height="56" rx="5" fill="#111820" stroke="#dce5e7"/><rect x="73" y="25" width="18" height="43" rx="2" fill="${land}"/><circle cx="82" cy="72" r="2" fill="#fff"/>`;
-    } else if (key === "era") {
-      detail = /medieval|ancient/.test(value) ? `<path d="M15 73V48l24-20 24 20v25M29 73V52q10-17 20 0v21M112 73V43l18-13 18 13v30" fill="#16212a" stroke="#d6bd90" stroke-opacity=".68" stroke-width="2"/><path d="M12 73h140" stroke="#ead3a0" stroke-opacity=".6"/>` : `<path d="M17 72V43h33v29M22 49h7m8 0h7M62 72V28h38v44M69 36h7m8 0h7m-22 10h7m8 0h7M112 72V39h30v33m-22-23h7m-7 9h7" fill="#18232c" stroke="#d6bd90" stroke-opacity=".62" stroke-width="2"/>`;
-    } else if (key === "style" && /anime|comic|stylized/.test(value)) {
-      detail = `<path d="M118 12l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1Z" fill="${sun}" stroke="#fff" stroke-width="1"/>`;
-    }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 92"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${land}"/></linearGradient><radialGradient id="glow"><stop stop-color="${sun}" stop-opacity=".75"/><stop offset="1" stop-color="${sun}" stop-opacity="0"/></radialGradient></defs><rect width="160" height="92" fill="url(#g)"/><circle cx="${sunX}" cy="${horizon - 10}" r="24" fill="url(#glow)"/><circle cx="${sunX}" cy="${horizon - 10}" r="8" fill="${sun}"/><path d="M0 ${horizon + 15} 38 ${horizon - 8} 64 ${horizon + 8} 101 ${horizon - 16} 160 ${horizon + 17}V92H0Z" fill="${land}"/><path d="M0 ${horizon + 27} 45 ${horizon + 8} 80 ${horizon + 22} 124 ${horizon + 2} 160 ${horizon + 20}V92H0Z" fill="#111820" opacity=".72"/><path d="M0 77 Q42 66 79 76T160 72V92H0Z" fill="#111820" opacity=".58"/>${subject}${detail}</svg>`;
-    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    const asset = window.VISUAL_DIRECTION_ART?.[key]?.[id] || window.VISUAL_DIRECTION_ART?.[key]?.auto || "s01-01";
+    return `/static/assets/visual-direction/${asset}.webp`;
+  }
+
+  function visualDirectionOptionCopy(key, id) {
+    return window.VISUAL_DIRECTION_OPTION_COPY?.[key]?.[id] || VISUAL_DIRECTION_COPY[key] || "";
   }
 
   function renderVisualDirectionDialog() {
@@ -1962,9 +1917,9 @@
     }).join("");
     const current = visualDirectionDraft[visualDirectionCategory] || "auto";
     const rows = cinemaSetupOptions(visualDirectionCategory);
-    options.innerHTML = `<div class="visual-direction-options-heading"><h3>${htmlEsc(tt(CINEMA_SETUP_META[visualDirectionCategory].labelKey))}</h3><span>${rows.length} options</span></div><div class="visual-direction-option-grid">${rows.map(([id, label]) => `<button type="button" class="visual-direction-option${id === current ? " is-selected" : ""}" data-option="${htmlEsc(id)}" aria-pressed="${id === current}"><span class="visual-direction-art" style="background-image:url('${visualDirectionArtwork(visualDirectionCategory, id)}')"><span class="visual-direction-art-mark">${htmlEsc(CINEMA_SETUP_META[visualDirectionCategory].icon)}</span></span><span class="visual-direction-option-copy"><strong>${htmlEsc(label)}</strong><span>${id === "auto" ? "Let the project settings choose a matching direction." : htmlEsc(VISUAL_DIRECTION_COPY[visualDirectionCategory])}</span></span>${id === current ? '<span class="visual-direction-selected-mark" aria-hidden="true">✓</span>' : ""}</button>`).join("")}</div>`;
+    options.innerHTML = `<div class="visual-direction-options-heading"><h3>${htmlEsc(tt(CINEMA_SETUP_META[visualDirectionCategory].labelKey))}</h3><span>${rows.length} options</span></div><div class="visual-direction-option-grid">${rows.map(([id, label]) => `<button type="button" class="visual-direction-option${id === current ? " is-selected" : ""}" data-option="${htmlEsc(id)}" aria-pressed="${id === current}"><span class="visual-direction-art" role="img" aria-label="${htmlEsc(label)} visual reference" style="background-image:url('${visualDirectionArtwork(visualDirectionCategory, id)}')"><span class="visual-direction-art-mark" aria-hidden="true">${htmlEsc(CINEMA_SETUP_META[visualDirectionCategory].icon)}</span></span><span class="visual-direction-option-copy"><strong>${htmlEsc(label)}</strong><span>${htmlEsc(visualDirectionOptionCopy(visualDirectionCategory, id))}</span></span>${id === current ? '<span class="visual-direction-selected-mark" aria-hidden="true">✓</span>' : ""}</button>`).join("")}</div>`;
     const selectedLabel = cinemaSetupValueLabel(visualDirectionCategory, current);
-    preview.innerHTML = `<div class="visual-direction-preview-kicker">Selected direction</div><div class="visual-direction-preview-art" style="background-image:url('${visualDirectionArtwork(visualDirectionCategory, current)}')"><span>${htmlEsc(CINEMA_SETUP_META[visualDirectionCategory].icon)}</span></div><h3>${htmlEsc(selectedLabel)}</h3><p>${htmlEsc(VISUAL_DIRECTION_COPY[visualDirectionCategory])}</p><div class="visual-direction-preview-detail"><span>Category</span><strong>${htmlEsc(tt(CINEMA_SETUP_META[visualDirectionCategory].labelKey))}</strong></div><div class="visual-direction-preview-detail"><span>Scope</span><strong>Whole project</strong></div>`;
+    preview.innerHTML = `<div class="visual-direction-preview-kicker">Selected direction</div><div class="visual-direction-preview-art" role="img" aria-label="${htmlEsc(selectedLabel)} visual reference" style="background-image:url('${visualDirectionArtwork(visualDirectionCategory, current)}')"><span aria-hidden="true">${htmlEsc(CINEMA_SETUP_META[visualDirectionCategory].icon)}</span></div><h3>${htmlEsc(selectedLabel)}</h3><p>${htmlEsc(visualDirectionOptionCopy(visualDirectionCategory, current))}</p><div class="visual-direction-preview-detail"><span>Category</span><strong>${htmlEsc(tt(CINEMA_SETUP_META[visualDirectionCategory].labelKey))}</strong></div><div class="visual-direction-preview-detail"><span>Scope</span><strong>Whole project</strong></div>`;
   }
 
   function openVisualDirectionDialog(key) {

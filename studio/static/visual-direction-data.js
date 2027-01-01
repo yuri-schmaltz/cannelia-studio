@@ -1,0 +1,68 @@
+window.VISUAL_DIRECTION_ART = {
+  purpose: { auto: "s01-01", short_film: "s01-01", music_video: "s01-05", ad: "s01-04", explainer: "s04-12", handmade: "s04-16", intro: "s04-13", outro: "s04-13", social: "s02-08", documentary: "s01-03" },
+  look: { auto: "s03-01", feature: "s01-01", handheld: "s01-02", documentary: "s01-03", commercial: "s01-04", music_video: "s01-05", anamorphic: "s01-06", found_footage: "s01-07", noir: "s01-08", golden: "s01-09", retro_80s: "s01-10", sci_fi_hard: "s01-11", sci_fi_opera: "s01-12", sci_fi_wasteland: "s01-13", sci_fi_alien: "s01-14", micro_expression: "s01-15", product_minimal: "s01-16", title_sequence: "s04-13", handdrawn_live: "s04-01", cgi_short: "s06-03", music_video_cool: "s04-14", technical_cutaway: "s04-09", xray: "s04-10", blueprint: "s04-11" },
+  camera: { auto: "s01-01", "35mm": "s02-01", anamorphic2x: "s02-02", "16mm": "s02-03", imax65: "s02-04", steadicam: "s02-05", handheld: "s02-06", drone: "s02-07", iphone: "s02-08", gopro: "s02-09", crane: "s02-10" },
+  palette: { auto: "s01-01", teal_orange: "s02-11", noir: "s02-12", warm: "s02-13", cold: "s02-14", neon: "s02-15", pastel: "s02-16", bleach: "s02-03", golden_hour: "s01-09", kodak: "s01-01", rec709: "s02-06" },
+  lighting: { auto: "s01-01", natural: "s03-01", studio: "s03-02", neon: "s03-03", candle: "s03-04", overcast: "s03-05", hard_sun: "s03-06", moonlight: "s03-07", volumetric: "s03-08", practical: "s03-09" },
+  era: { auto: "s01-01", "1920s": "s05-01", "1950s": "s05-02", "1970s": "s05-03", "1980s": "s05-04", "1990s": "s05-05", "2000s": "s05-06", present: "s05-07", near_future: "s05-08", medieval: "s05-09", ancient: "s05-10" },
+  style: { realistic: "s06-01", anime: "s06-02", disney: "s06-03", cgi_3d: "s06-03", game: "s06-04", comic: "s06-05", illustration: "s06-06", oil_paint: "s06-07", clay: "s06-08", found_footage: "s06-09" },
+};
+
+window.VISUAL_DIRECTION_OPTION_COPY = {
+  purpose: {
+    auto: "Let project settings choose a matching direction.", short_film: "Story-led coverage with consistent performances and motivated camera work.",
+    music_video: "Performance, rhythm and expressive light lead each frame.", ad: "Clear product focus, polished lighting and deliberate compositions.",
+    explainer: "Readable demonstrations and visual details that clarify an idea.", handmade: "Tactile materials, practical craft and intimate imperfections.",
+    intro: "A concise visual hook that establishes the film's tone.", outro: "A composed final image that lets the story settle.",
+    social: "Direct, close framing designed for quick viewing on a phone.", documentary: "Observed moments, available light and natural camera presence.",
+  },
+  look: {
+    auto: "Let project settings choose a matching direction.", feature: "Natural performances, layered compositions and a restrained film finish.",
+    handheld: "Close, responsive framing with subtle movement from the operator.", documentary: "Unstaged moments, available light and honest texture.",
+    commercial: "Controlled product lighting, clean backgrounds and clear focal hierarchy.", music_video: "Expressive performance, saturated color and rhythmic lighting.",
+    anamorphic: "Wide cinematic framing, oval bokeh and subtle horizontal flare.", found_footage: "Imperfect focus, practical exposure and believable recording texture.",
+    noir: "Hard contrast, deep shadows and selective pools of light.", golden: "Low warm sunlight, long shadows and a gentle highlight roll-off.",
+    retro_80s: "Period wardrobe, practical neon and analog-era color response.", sci_fi_hard: "Plausible spacecraft, utilitarian technology and restrained effects.",
+    sci_fi_opera: "Grand scale, ceremonial design and dramatic cinematic light.", sci_fi_wasteland: "Weathered locations, dust and practical survival details.",
+    sci_fi_alien: "Unfamiliar ecology built from believable organic textures.", micro_expression: "Intimate close-ups that preserve subtle changes in expression.",
+    product_minimal: "Precise reflections, negative space and disciplined studio lighting.", title_sequence: "Graphic light and material create a memorable opening image.",
+    handdrawn_live: "Live-action imagery paired with visible hand-drawn marks.", cgi_short: "Stylized 3D characters, crafted materials and cinematic depth.",
+    music_video_cool: "Cool blue stage light, haze and a focused performance portrait.", technical_cutaway: "A clear, detailed view inside a plausible mechanical object.",
+    xray: "Radiographic contrast reveals internal structure and form.", blueprint: "Technical drafting lines present shape, proportion and construction.",
+  },
+  camera: {
+    auto: "Let project settings choose a matching direction.", "35mm": "Fine film grain, natural skin and a familiar cinema perspective.",
+    anamorphic2x: "Wide field of view, oval bokeh and horizontal lens character.", "16mm": "Grainier documentary texture with lively exposure and color.",
+    imax65: "Large-format clarity, broad scale and fine environmental detail.", steadicam: "A smooth moving frame that follows action without visible shake.",
+    handheld: "Operator-led movement that feels immediate and human.", drone: "Aerial geography and scale from a high, moving viewpoint.",
+    iphone: "Intimate phone-camera framing with an everyday perspective.", gopro: "Wide action framing with pronounced edge perspective.", crane: "A rising or descending view that reveals the space around a subject.",
+  },
+  palette: {
+    auto: "Let project settings choose a matching direction.", teal_orange: "Cool cyan shadows balanced by warm skin and highlights.",
+    noir: "Near-monochrome tones with strong blacks and shaped highlights.", warm: "Amber light, earthy reds and inviting skin tones.", cold: "Blue-gray shadows and a subdued, cool atmosphere.",
+    neon: "Saturated magenta and cyan against deep night tones.", pastel: "Soft, low-contrast colors with gentle highlights.", bleach: "Muted color, lifted contrast and a slightly desaturated print feel.",
+    golden_hour: "Honeyed highlights and warm earth tones at sunset.", kodak: "Warm film color, soft highlight response and natural grain.", rec709: "Balanced neutral color with familiar, faithful contrast.",
+  },
+  lighting: {
+    auto: "Let project settings choose a matching direction.", natural: "Soft daylight enters from a believable window or open sky.",
+    studio: "Even, controllable key light with deliberate highlights.", neon: "Colored practical signs and reflected light shape the night scene.",
+    candle: "Small warm sources fall off gently into shadow.", overcast: "Broad, soft daylight with low contrast and quiet color.",
+    hard_sun: "Direct sunlight creates crisp edges and defined shadows.", moonlight: "Cool night ambience with selective, restrained highlights.",
+    volumetric: "Visible beams travel through haze, dust or mist.", practical: "Lamps in the location motivate the scene's light.",
+  },
+  era: {
+    auto: "Let project settings choose a matching direction.", "1920s": "Early motorcars, tailored coats and period street details.",
+    "1950s": "Period appliances, domestic interiors and mid-century wardrobe.", "1970s": "Wood paneling, warm practicals and relaxed period clothing.",
+    "1980s": "Analog screens, period neon and unmistakable 1980s wardrobe.", "1990s": "Video-store culture, CRT screens and everyday 1990s clothing.",
+    "2000s": "Early desktop computers, compact cameras and turn-of-the-century interiors.", present: "Contemporary spaces, current wardrobe and familiar everyday details.",
+    near_future: "Recognizable modern life with restrained technological advances.", medieval: "Stone streets, practical wool and linen, and lived-in market detail.",
+    ancient: "Stone architecture, period textiles and historically grounded props.",
+  },
+  style: {
+    realistic: "Live-action photography with natural skin, light and material detail.", anime: "Hand-painted 2D animation with expressive shapes and detailed backgrounds.",
+    disney: "Appealing stylized 3D characters with soft, crafted materials.", game: "A polished real-time game cinematic with dramatic environmental detail.",
+    comic: "Inked contours, graphic color blocks and restrained halftone texture.", illustration: "Editorial brushwork with simplified shapes and deliberate color.",
+    oil_paint: "Visible impasto, painterly edges and classical chiaroscuro.", clay: "Hand-shaped clay figures on a miniature practical set.",
+    found_footage: "Consumer-camera texture, imperfect focus and available light.",
+  },
+};

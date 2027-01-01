@@ -1085,7 +1085,7 @@ body:not(.ws-director) #btn-project-setup-toggle {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 4.5;
+  aspect-ratio: 16 / 5.4;
   background-position: center;
   background-size: cover;
 }
@@ -1102,9 +1102,17 @@ body:not(.ws-director) #btn-project-setup-toggle {
   background: rgb(10 12 16 / .68);
   font-size: .78rem;
 }
-#cinema-visual-direction-dialog .visual-direction-option-copy { display: grid; gap: 3px; padding: 8px 9px 10px; }
+#cinema-visual-direction-dialog .visual-direction-option-copy { display: grid; gap: 2px; padding: 6px 8px 7px; }
 #cinema-visual-direction-dialog .visual-direction-option-copy strong { font-size: .74rem; line-height: 1.25; }
-#cinema-visual-direction-dialog .visual-direction-option-copy > span { color: var(--text-muted); font-size: .65rem; line-height: 1.35; }
+#cinema-visual-direction-dialog .visual-direction-option-copy > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: .62rem;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 #cinema-visual-direction-dialog .visual-direction-selected-mark {
   position: absolute;
   top: 7px;
@@ -1159,6 +1167,9 @@ body:not(.ws-director) #btn-project-setup-toggle {
 }
 @media (max-width: 1000px) {
   #cinema-visual-direction-dialog .visual-direction-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 820px) {
+  #cinema-visual-direction-dialog .visual-direction-art { aspect-ratio: 16 / 4.5; }
 }
 @media (max-width: 520px) {
   #cinema-visual-direction-dialog { width: calc(100vw - 20px); }
