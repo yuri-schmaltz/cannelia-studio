@@ -757,6 +757,7 @@
       "cinema.chapterDeleteConfirm": "Delete this chapter and its scenes?",
       "film.ws.title": "Film workspace",
       "review.title": "Shot review",
+      "review.choose": "Choose review…",
       "review.check": "Basic check",
       "review.ai": "Review with Director",
       "review.draft": "Repair selected shots",

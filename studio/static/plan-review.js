@@ -42,7 +42,7 @@ window.createPlanReview = function (api) {
     const rows = report?.issues || [];
     const shots = api.get().shots || [];
     if (actionsHost) {
-      actionsHost.innerHTML = `<button type="button" class="btn-secondary" data-review="basic" ${busy?'disabled':''}>${esc(t('check'))}</button><button type="button" class="btn-secondary" data-review="ai" ${busy?'disabled':''}>${esc(t('ai'))}</button>${report?`<button type="button" class="btn-secondary" data-review="draft" ${busy||!selected.size?'disabled':''}>${esc(t('draft'))}</button>`:''}`;
+      actionsHost.innerHTML = `<select class="btn-secondary review-action-select" data-review-choice aria-label="${esc(t('title'))}" ${busy?'disabled':''}><option value="" selected disabled>${esc(t('choose'))}</option><option value="basic">${esc(t('check'))}</option><option value="ai">${esc(t('ai'))}</option></select>${report?`<button type="button" class="btn-secondary" data-review="draft" ${busy||!selected.size?'disabled':''}>${esc(t('draft'))}</button>`:''}`;
     }
     if (!host) return;
     host.innerHTML = `<p role="status">${esc(busy?t('working'):report?(rows.length?t('flagged').replace('{n}',String(rows.length)):t(report.semantic?'clear':'basicClear')):t('hint'))}</p>
@@ -56,8 +56,7 @@ window.createPlanReview = function (api) {
     if (e.target.checked) selected.add(id); else selected.delete(id);
     preview = null; render();
   });
-  async function onReviewClick(e) {
-    const action = e.target.closest('button')?.dataset.review;
+  async function onReviewAction(action) {
     if (!action || busy) return;
     if (action === 'basic' || action === 'ai' || action === 'draft') api.openReview?.();
     if (action === 'discard') { preview = null; render(); return; }
@@ -92,8 +91,12 @@ window.createPlanReview = function (api) {
     } catch (err) { api.toast(err.message); }
     finally {api.lock?.(false);busy=false;render();}
   }
-  host?.addEventListener('click', onReviewClick);
-  actionsHost?.addEventListener('click', onReviewClick);
+  host?.addEventListener('click', e => onReviewAction(e.target.closest('button')?.dataset.review));
+  actionsHost?.addEventListener('click', e => onReviewAction(e.target.closest('button')?.dataset.review));
+  actionsHost?.addEventListener('change', e => {
+    if (!e.target.matches('select[data-review-choice]')) return;
+    void onReviewAction(e.target.value);
+  });
   document.addEventListener('h3-lang',render);
   render();
   return {render};

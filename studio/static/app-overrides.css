@@ -883,12 +883,17 @@ body.cinema-dock-open #view-studio #progress-label {
   align-items: center;
   gap: 4px;
 }
-#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review-actions > button {
+#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review-actions > :is(button, select) {
   height: 36px;
   min-height: 36px;
   padding: 0 5px;
   font-size: .68rem;
   white-space: nowrap;
+}
+#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review-actions > .review-action-select {
+  width: 132px;
+  min-width: 132px;
+  cursor: pointer;
 }
 #view-cinema .cinema-script-col .cinema-col-head #ws-prompts { order: 5; }
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan { order: 7; }
