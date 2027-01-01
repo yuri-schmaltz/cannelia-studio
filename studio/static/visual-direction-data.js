@@ -1,11 +1,11 @@
 window.VISUAL_DIRECTION_ART = {
-  purpose: { auto: "s01-01", short_film: "s01-01", music_video: "s01-05", ad: "s01-04", explainer: "s04-12", handmade: "s04-16", intro: "s04-13", outro: "s04-13", social: "s02-08", documentary: "s01-03" },
-  look: { auto: "s03-01", feature: "s01-01", handheld: "s01-02", documentary: "s01-03", commercial: "s01-04", music_video: "s01-05", anamorphic: "s01-06", found_footage: "s01-07", noir: "s01-08", golden: "s01-09", retro_80s: "s01-10", sci_fi_hard: "s01-11", sci_fi_opera: "s01-12", sci_fi_wasteland: "s01-13", sci_fi_alien: "s01-14", micro_expression: "s01-15", product_minimal: "s01-16", title_sequence: "s04-13", handdrawn_live: "s04-01", cgi_short: "s06-03", music_video_cool: "s04-14", technical_cutaway: "s04-09", xray: "s04-10", blueprint: "s04-11" },
-  camera: { auto: "s01-01", "35mm": "s02-01", anamorphic2x: "s02-02", "16mm": "s02-03", imax65: "s02-04", steadicam: "s02-05", handheld: "s02-06", drone: "s02-07", iphone: "s02-08", gopro: "s02-09", crane: "s02-10" },
-  palette: { auto: "s01-01", teal_orange: "s02-11", noir: "s02-12", warm: "s02-13", cold: "s02-14", neon: "s02-15", pastel: "s02-16", bleach: "s02-03", golden_hour: "s01-09", kodak: "s01-01", rec709: "s02-06" },
-  lighting: { auto: "s01-01", natural: "s03-01", studio: "s03-02", neon: "s03-03", candle: "s03-04", overcast: "s03-05", hard_sun: "s03-06", moonlight: "s03-07", volumetric: "s03-08", practical: "s03-09" },
-  era: { auto: "s01-01", "1920s": "s05-01", "1950s": "s05-02", "1970s": "s05-03", "1980s": "s05-04", "1990s": "s05-05", "2000s": "s05-06", present: "s05-07", near_future: "s05-08", medieval: "s05-09", ancient: "s05-10" },
-  style: { realistic: "s06-01", anime: "s06-02", disney: "s06-03", cgi_3d: "s06-03", game: "s06-04", comic: "s06-05", illustration: "s06-06", oil_paint: "s06-07", clay: "s06-08", found_footage: "s06-09" },
+  purpose: { auto: "s07-01", short_film: "s07-02", music_video: "s07-03", ad: "s07-04", explainer: "s07-05", handmade: "s07-06", intro: "s07-07", outro: "s07-08", social: "s07-09", documentary: "s07-10" },
+  look: { auto: "s01-01", feature: "s01-02", handheld: "s01-03", documentary: "s01-04", commercial: "s01-05", music_video: "s01-06", anamorphic: "s01-07", found_footage: "s01-08", noir: "s01-09", golden: "s01-10", retro_80s: "s01-11", sci_fi_hard: "s01-12", sci_fi_opera: "s01-13", sci_fi_wasteland: "s01-14", sci_fi_alien: "s01-15", micro_expression: "s01-16", product_minimal: "s04-12", title_sequence: "s04-13", handdrawn_live: "s04-01", cgi_short: "s04-07", music_video_cool: "s04-14", technical_cutaway: "s04-09", xray: "s04-10", blueprint: "s04-11" },
+  camera: { auto: "s02-11", "35mm": "s02-01", anamorphic2x: "s02-02", "16mm": "s02-03", imax65: "s02-04", steadicam: "s02-05", handheld: "s02-06", drone: "s02-07", iphone: "s02-08", gopro: "s02-09", crane: "s02-10" },
+  palette: { auto: "s08-01", teal_orange: "s08-03", noir: "s08-04", warm: "s08-02", cold: "s08-05", neon: "s08-06", pastel: "s08-07", bleach: "s08-08", golden_hour: "s08-09", kodak: "s08-10", rec709: "s08-12" },
+  lighting: { auto: "s03-10", natural: "s03-01", studio: "s03-02", neon: "s03-03", candle: "s03-04", overcast: "s03-05", hard_sun: "s03-06", moonlight: "s03-07", volumetric: "s03-08", practical: "s03-09" },
+  era: { auto: "s05-16", "1920s": "s05-01", "1950s": "s05-02", "1970s": "s05-03", "1980s": "s05-04", "1990s": "s05-05", "2000s": "s05-06", present: "s05-07", near_future: "s05-08", medieval: "s05-09", ancient: "s05-10" },
+  style: { auto: "s07-11", realistic: "s06-01", anime: "s06-02", disney: "s04-02", cgi_3d: "s06-03", game: "s06-04", comic: "s06-05", illustration: "s06-06", oil_paint: "s06-07", clay: "s06-08", found_footage: "s06-09" },
 };
 
 window.VISUAL_DIRECTION_OPTION_COPY = {
