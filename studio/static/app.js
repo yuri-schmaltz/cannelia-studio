@@ -2652,6 +2652,18 @@
         save: async () => { if ((await saveCinema(true)) === false) throw Error(tt('review.saveFailed')); },
         replace: data => { abortCinemaSaves(); cinemaSaveGen++; state.cinema = data; renderCinema(); },
         lock: locked => { const view=$('view-cinema'); if(view)view.inert=locked; },
+        openReview: () => {
+          const modal = $('cinema-ai-modal');
+          const story = $('cinema-ai-story');
+          if (!modal || !story) return;
+          if (modal.classList.contains('hidden')) {
+            if (!story.value.trim()) story.value = ensureCinema().role_script || '';
+            $('cinema-ai-status').textContent = '';
+            syncCinemaAiCount();
+            showCinemaModal('cinema-ai-modal', story, closeCinemaAiDirector);
+          }
+          requestAnimationFrame(() => modal.querySelector('.cinema-ai-review-label')?.scrollIntoView({ block: 'start' }));
+        },
       });
     }
     planReview?.render();

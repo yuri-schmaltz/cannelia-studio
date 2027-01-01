@@ -835,7 +835,21 @@ body.cinema-dock-open #view-studio .prod-info:has(#progress-wrap.hidden) {
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-add-t2v { order: 1; }
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-save { order: 2; }
 #view-cinema .cinema-script-col .cinema-col-head #cinema-save-status { order: 3; }
-#view-cinema .cinema-script-col .cinema-col-head #ws-prompts { order: 4; }
+#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review-actions {
+  order: 4;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+#view-cinema .cinema-script-col .cinema-col-head #cinema-plan-review-actions > button {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 5px;
+  font-size: .68rem;
+  white-space: nowrap;
+}
+#view-cinema .cinema-script-col .cinema-col-head #ws-prompts { order: 5; }
 #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan { order: 7; }
 #view-cinema .cinema-script-col .cinema-col-head #btn-director-chat { order: 8; }
 
@@ -1373,7 +1387,7 @@ html #view-cinema .cinema-script-col .cinema-col-head {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 3px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1383,7 +1397,8 @@ html #view-cinema .cinema-script-col .cinema-col-head #btn-cinema-plan {
   height: 36px;
   min-height: 36px;
   max-height: 36px;
-  padding: 0 10px;
+  padding: 0 5px;
+  font-size: .7rem;
   margin-block: 0;
   line-height: 34px;
   border-width: 1px;
@@ -1875,11 +1890,12 @@ body.cinema-dock-open #view-studio .prod-info {
   }
 }
 
-/* Allow the Director header actions to wrap before they clip on compact windows. */
+/* Keep the Director actions in one line and scroll them on compact windows. */
 @media (max-width: 1500px) {
   html #view-cinema .cinema-script-col .cinema-col-head {
-    flex-wrap: wrap;
-    overflow: visible;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 }
 
