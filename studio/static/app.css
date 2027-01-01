@@ -4720,12 +4720,12 @@ input:disabled + .cinema-ios-track { opacity: .45; }
   gap: 8px;
   min-height: 40px;
   box-sizing: border-box;
-  padding: 4px 8px;
+  padding: 4px 8px 4px 48px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
 }
 #job-list {
   margin: 0;
-  padding: 16px 2px 8px 40px;
+  padding: 16px 2px 8px 0;
   scrollbar-gutter: stable;
   list-style: none;
 }
