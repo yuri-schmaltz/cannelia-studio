@@ -15,7 +15,7 @@
   </script>
   <script src="/static/agent-token.js?v=2"></script>
   <link rel="stylesheet" href="/static/app.css?v=studio176" />
-  <link rel="stylesheet" href="/static/app-overrides.css?v=studio139" />
+  <link rel="stylesheet" href="/static/app-overrides.css?v=studio140" />
   <link rel="stylesheet" href="/static/projects-hub.css?v=4" />
   <link rel="stylesheet" href="/static/ace-step-panel.css?v=21">
   <link rel="stylesheet" href="/static/chrome-fit.css?v=cinema119" />
@@ -830,17 +830,17 @@
               <span class="fps-48">48 fps</span>
             </label>
             <span id="cinema-refmod-slot"></span>
+            <label><span id="cinema-steps-label">Steps</span>
+              <input type="number" id="cinema-steps" min="1" max="50" value="20" />
+            </label>
+            <label><span id="cinema-seed-label">Seed</span>
+              <input type="number" id="cinema-seed" value="-1" />
+            </label>
+            <label class="cinema-seamless-label" title="Compare looks using the same seed" data-i18n-title="ui.hint76">
+              <input type="checkbox" id="cinema-seed-lock" />
+              <span id="cinema-seed-lock-label">Seed lock</span>
+            </label>
           </div>
-          <label><span id="cinema-steps-label">Steps</span>
-            <input type="number" id="cinema-steps" min="1" max="50" value="20" />
-          </label>
-          <label><span id="cinema-seed-label">Seed</span>
-            <input type="number" id="cinema-seed" value="-1" />
-          </label>
-          <label class="cinema-seamless-label" title="Compare looks using the same seed" data-i18n-title="ui.hint76">
-            <input type="checkbox" id="cinema-seed-lock" />
-            <span id="cinema-seed-lock-label">Seed lock</span>
-          </label>
 
           <span class="cinema-image-provider" role="group" aria-labelledby="cinema-image-provider-label">
             <span id="cinema-image-provider-label" data-i18n="cinema.imageProvider">Image generation method</span>

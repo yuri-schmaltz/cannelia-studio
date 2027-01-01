@@ -1746,6 +1746,7 @@ dialog.h3-dialog.ui-ask-dialog {
 #view-cinema .project-setup-card[open] .cinema-post-switch {
   border-inline: 0;
   padding-inline: 0;
+  gap: 8px;
 }
 #view-cinema .project-setup-card[open] .cinema-image-provider {
   margin-inline-start: 0;
