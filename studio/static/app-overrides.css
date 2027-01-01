@@ -842,6 +842,13 @@ body:not(.ws-director) #btn-project-setup-toggle {
   color: var(--text-muted);
   white-space: nowrap;
 }
+#view-cinema .project-setup-card[open] .cinema-knobs > label:has(#cinema-duration),
+#view-cinema .project-setup-card[open] .cinema-post-switch > label:has(#cinema-steps),
+#view-cinema .project-setup-card[open] .cinema-post-switch > label:has(#cinema-seed) {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+}
 #view-cinema .project-setup-card[open] .cinema-knobs > label > span:first-child {
   font-size: .74rem;
   font-weight: 550;
@@ -863,10 +870,10 @@ body:not(.ws-director) #btn-project-setup-toggle {
   box-sizing: border-box;
   height: 38px;
   gap: 5px;
-  padding: 0 3px;
-  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips .chip {
   box-sizing: border-box;
