@@ -374,3 +374,46 @@ button.music-video-lyric:hover { background: var(--bg-elevated); color: var(--te
 @media (max-width: 620px) {
   .music-video-wave { flex-basis: 88px; min-height: 72px; }
 }
+
+/* Wide screens can keep setup, prompt, preview, and lyrics visible together. */
+@media (min-width: 1551px) {
+  #view-music-video {
+    grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr) minmax(620px, 2fr) minmax(340px, 1fr);
+    grid-template-rows: minmax(0, 1.25fr) minmax(0, .85fr);
+    grid-template-areas: "scene prompt player ayar" "scene prompt prod ayar";
+  }
+  #music-video-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #music-video-controls .res-drop-toggle {
+    height: 56px;
+    min-height: 56px;
+    padding: 6px 8px;
+  }
+  #music-video-controls .scene-card-icon {
+    width: 24px;
+    height: 28px;
+    flex-basis: 24px;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+  #music-video-controls .scene-card-copy { gap: 2px; }
+  #music-video-controls .scene-select-value { font-size: .76rem; }
+}
+@media (max-width: 620px) {
+  #music-video-controls { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1551px) {
+  #music-video-controls { display: grid !important; }
+  .music-video .music-asset-thumb { max-height: 96px; }
+}
+@media (min-width: 1551px) {
+  #view-music-video { margin-bottom: 26px; }
+  #music-video-controls .res-drop-toggle { height: 52px; min-height: 52px; }
+  #music-video-controls .scene-card-icon { height: 24px; }
+  .music-video .music-asset-thumb { max-height: 80px; }
+}
+@media (min-width: 1551px) {
+  .music-video-wave { flex-basis: 96px; max-height: 96px; }
+}

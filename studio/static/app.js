@@ -7279,7 +7279,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (window.H3MusicWorkspaceReady && window.H3MusicTimeline) return Promise.resolve();
     if (musicWorkspaceAssetsPromise) return musicWorkspaceAssetsPromise;
     const loadStylesheet = () => {
-      const href = "/static/music-video.css?v=mv-full15";
+      const href = "/static/music-video.css?v=mv-full19";
       let link = document.querySelector('link[data-music-workspace-style="true"]');
       if (link?.sheet) return Promise.resolve();
       if (!link) {
