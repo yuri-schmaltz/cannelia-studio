@@ -121,6 +121,7 @@ from lib.director import (
 from lib.frames import duration_to_length, extract_audio, extract_audio_tail, extract_last_frame, resize_image, strip_audio, trim_short_clip
 from lib.music import (
     build_song_director_seed,
+    format_music_project_story,
     concat_and_mux,
     concat_keep_audio,
     concat_keep_audio_mix_score,
@@ -10164,9 +10165,6 @@ async def music_analyze(body: MusicAnalyzeBody):
     project_lib = _music_reference_project(body.project_id)
     project_cards = _music_project_reference_cards(project_lib)
     project_script = str(project_lib.get("role_script") or "").strip()
-    current_script = str(project_lib.get("script") or "").strip()
-    if current_script and current_script != project_script:
-        project_script = (project_script + "\n\nEXISTING FILM SHOTS:\n" + current_script).strip()
     sess["music_reference_film_id"] = str(project_lib.get("film_id") or "")
     sess["music_reference_project_id"] = str(body.project_id or "")
 
@@ -10180,7 +10178,7 @@ async def music_analyze(body: MusicAnalyzeBody):
         lyric_timeline=lyric_timeline,
         project_title=str(project_lib.get("title") or ""),
         project_script=project_script,
-        project_board=format_cinema_board(project_lib, full=False),
+        project_board=format_music_project_story(project_lib),
         project_references=_music_project_reference_text(project_cards),
     )
     sess["messages"].append({"role": "user", "content": seed})

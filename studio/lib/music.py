@@ -344,9 +344,9 @@ def build_song_director_seed(
     if project_script.strip():
         project_blocks.append("PROJECT SCREENPLAY / ROLE SCRIPT (source of truth):\n" + project_script.strip()[:14000])
     if project_board.strip():
-        project_blocks.append("PROJECT STORYBOARD AND REFERENCE CARDS:\n" + project_board.strip()[:10000])
+        project_blocks.append("PROJECT STORYBOARD AND REFERENCE CARDS:\n" + project_board.strip()[:14000])
     if project_references.strip():
-        project_blocks.append("COMPLETE PROJECT REFERENCE CATALOG:\n" + project_references.strip()[:10000])
+        project_blocks.append("COMPLETE PROJECT REFERENCE CATALOG:\n" + project_references.strip()[:14000])
     project_context = "\n\n".join(project_blocks) or "(no project screenplay or reference cards are currently loaded)"
     return (
         f"Müzik klibi üret. Şarkı: {meta.get('filename')} · süre {dur:.1f}sn · "
@@ -380,6 +380,59 @@ def build_song_director_seed(
         "Every shot must have one exact song interval, use a project reference when its screenplay beat calls for it, "
         "and collectively cover every reference card listed above."
     )
+
+
+def format_music_project_story(data: Optional[dict[str, Any]]) -> str:
+    """Compact, chronological coverage of the whole film for music-video planning.
+
+    A normal Director board can be hundreds of thousands of characters. Passing
+    its prefix to the LLM silently loses later chapters, so retain every chapter
+    and sample the opening, middle, and ending beats of each one.
+    """
+    if not isinstance(data, dict):
+        return ""
+    shots = [shot for shot in (data.get("shots") or []) if isinstance(shot, dict)]
+    if not shots:
+        return ""
+
+    chapters: list[tuple[str, list[dict[str, Any]]]] = []
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for shot in shots:
+        chapter = str(shot.get("chapter") or "Unassigned chapter").strip()
+        if chapter not in by_name:
+            by_name[chapter] = []
+            chapters.append((chapter, by_name[chapter]))
+        by_name[chapter].append(shot)
+
+    lines = [
+        "COMPLETE FILM ARC (chronological; samples cover the beginning, middle, and end of every chapter):",
+        f"Film: {str(data.get('title') or '')[:160]} · {len(shots)} existing screenplay shots · {len(chapters)} chapters.",
+    ]
+    for chapter, rows in chapters:
+        picks: list[dict[str, Any]] = []
+        for idx in (0, len(rows) // 2, len(rows) - 1):
+            if rows and rows[idx] not in picks:
+                picks.append(rows[idx])
+        lines.append(f"\nCHAPTER {chapter} ({len(rows)} screenplay shots):")
+        for shot in picks:
+            raw = str(shot.get("text") or shot.get("prompt") or "")
+            title_match = re.search(r"SCENE\s*[–—-]\s*[^|]+\|\s*([^\.\n]+)", raw, re.I)
+            title = (title_match.group(1).strip() if title_match else "")[:72]
+            location_match = re.search(r"\bLocation:\s*([^\n.]+)", raw, re.I)
+            cast_match = re.search(r"\bMain character:\s*([^\n.]+)", raw, re.I)
+            action_match = re.search(r"\bAction:\s*(.*?)(?:\s+Chronological action beats:|\s+Framing:|$)", raw, re.I)
+            action = re.sub(r"\s+", " ", action_match.group(1)).strip() if action_match else ""
+            action = action[:118]
+            label = str(shot.get("section_id") or f"T{shot.get('index') or ''}").strip()
+            details = [x for x in (
+                f"{label} {title}" if title else label,
+                f"at {location_match.group(1).strip()[:52]}" if location_match else "",
+                f"with {cast_match.group(1).strip()[:48]}" if cast_match else "",
+                action,
+            ) if x]
+            lines.append("- " + " · ".join(details))
+    lines.append("Use this complete arc to choose song moments across the film; do not stay in the opening chapters.")
+    return "\n".join(lines)
 
 
 def ensure_project_reference_coverage(
