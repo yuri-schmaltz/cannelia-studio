@@ -752,6 +752,7 @@
       "cinema.sectionEmpty": "No scene yet — Edit to fill fields, or import JSON",
       "cinema.chapterAdded": "Chapter added — new fold below",
       "cinema.chapterEmpty": "No scenes in this chapter yet — add a scene or import JSON",
+      "cinema.noChapters": "No chapters yet — add a chapter to get started.",
       "cinema.chapterSceneCount": "{n} scenes",
       "cinema.chapterDelete": "Delete chapter",
       "cinema.chapterDeleteConfirm": "Delete this chapter and its scenes?",

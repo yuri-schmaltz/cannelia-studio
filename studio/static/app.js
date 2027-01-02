@@ -1494,7 +1494,7 @@
                 if (name && !merged.includes(name)) merged.push(name);
               }
             );
-            return merged.length ? merged : fromPayload;
+            return merged;
           }
           if (Array.isArray(payload.chapters) && payload.chapters.length) return payload.chapters;
           if (Array.isArray(data.chapters) && data.chapters.length) return data.chapters;
@@ -2149,7 +2149,6 @@
     };
     (c.chapters || []).forEach(push);
     (c.shots || []).forEach((s) => push(cinemaChapterOf(s)));
-    if (!names.length) names.push(tf("film.ws.chapterDefault", { n: "1" }));
     c.chapters = names;
     // Keep shot.chapter in sync so empty chapters survive save/reload
     (c.shots || []).forEach((s) => {
@@ -2729,7 +2728,11 @@
       parts.push(cinemaChapterHtml(name, list, global));
       global += list.length;
     }
-    host.innerHTML = parts.join("");
+    host.innerHTML = parts.length
+      ? parts.join("")
+      : '<p class="muted cinema-chapter-empty cinema-no-chapters">' +
+        htmlEsc(tt("cinema.noChapters")) +
+        "</p>";
     if (planReview) renderPlanReview();
   }
 
