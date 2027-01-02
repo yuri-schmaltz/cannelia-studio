@@ -169,24 +169,19 @@ def probe_energy_timeline(
 def expand_energy_timeline(
     timeline: list[dict[str, Any]], *, duration_sec: float, clip_sec: int
 ) -> list[dict[str, Any]]:
-    """Map coarse loudness samples onto one timing row per generated scene."""
-    if not timeline:
-        return []
+    """Map loudness samples onto every scene; keep a uniform schedule if probing fails."""
     duration = max(0.1, float(duration_sec))
     clip = int(clip_sec) if int(clip_sec or 0) > 0 else 5
     count = max(1, math.ceil(duration / clip))
+    sections = suggested_sections(duration, clip)
     out: list[dict[str, Any]] = []
     for index in range(count):
         start = index * clip
         end = min(duration, (index + 1) * clip)
         middle = (start + end) / 2
-        sample = min(
-            timeline,
-            key=lambda row: abs(
-                middle
-                - (float(row.get("startSec") or 0) + float(row.get("endSec") or 0)) / 2
-            ),
-        )
+        sample = min(timeline, key=lambda row: abs(
+            middle - (float(row.get("startSec") or 0) + float(row.get("endSec") or 0)) / 2
+        )) if timeline else {}
         out.append(
             {
                 "index": index + 1,
@@ -194,7 +189,7 @@ def expand_energy_timeline(
                 "endSec": round(end, 2),
                 "meanDb": sample.get("meanDb"),
                 "energy": sample.get("energy") or "mid",
-                "section": sample.get("section") or "verse",
+                "section": sample.get("section") or _section_at(sections, middle),
             }
         )
     return out
@@ -304,6 +299,10 @@ def build_song_director_seed(
     visual_style: str = "realistic",
     timeline: Optional[list[dict[str, Any]]] = None,
     lyric_timeline: Optional[list[dict[str, Any]]] = None,
+    project_title: str = "",
+    project_script: str = "",
+    project_board: str = "",
+    project_references: str = "",
 ) -> str:
     dur = float(meta.get("durationSec") or 0)
     n = max(1, math.ceil(dur / clip_sec))
@@ -339,6 +338,16 @@ def build_song_director_seed(
             continue
         lyric_rows.append(f"{start:.1f}–{end:.1f}s: {text}")
     lyric_timing_block = "\n".join(lyric_rows) or "(zamanlı söz satırı yok)"
+    project_blocks = []
+    if project_title.strip():
+        project_blocks.append(f"PROJECT TITLE: {project_title.strip()[:240]}")
+    if project_script.strip():
+        project_blocks.append("PROJECT SCREENPLAY / ROLE SCRIPT (source of truth):\n" + project_script.strip()[:14000])
+    if project_board.strip():
+        project_blocks.append("PROJECT STORYBOARD AND REFERENCE CARDS:\n" + project_board.strip()[:10000])
+    if project_references.strip():
+        project_blocks.append("COMPLETE PROJECT REFERENCE CATALOG:\n" + project_references.strip()[:10000])
+    project_context = "\n\n".join(project_blocks) or "(no project screenplay or reference cards are currently loaded)"
     return (
         f"Müzik klibi üret. Şarkı: {meta.get('filename')} · süre {dur:.1f}sn · "
         f"klip {clip_sec}sn → tam {n} shot, TEK continue zinciri (shot1 standalone, 2+ continue).\n"
@@ -351,18 +360,152 @@ def build_song_director_seed(
         f"{tl_txt}\n"
         f"Sözler / lyric ipucu (sadece görüntü hikâyesi; ağız şarkı söylemesin, lip-sync yok):\n{lyr_block}\n"
         f"ZAMANLI SÖZ HARİTASI (önceliklidir; her shot kendi zaman aralığındaki satırı görselleştirir):\n{lyric_timing_block}\n\n"
+        f"PROJECT STORY AND CAST CONTEXT (must be followed):\n{project_context}\n\n"
         "TUTARLILIK (zorunlu):\n"
-        "- characters[] içinde 1–2 kişi: age, face, hair, eyes, build, EXACT wardrobe. "
-        "Her h3Prompt aynı kartı tekrarlar; kıyafet/saç değişmez.\n"
-        "- Tek ana mekân (veya tek gece/tek iç mekân). Chorus’ta kamera/ışık büyür, set değişmez.\n"
+        "- Treat the project screenplay, existing storyboard, and reference cards as the source of truth. "
+        "Use the project's existing named characters, locations, entities, and vehicles; do not replace them or invent substitutes.\n"
+        "- Distribute the project cast and locations through the song according to the screenplay. "
+        "Every named reference card in the project catalog must appear in at least one shot, with its exact name and visual description. "
+        "Do not crowd every character into every shot; keep each shot to at most 9 distinct reference cards and spread the rest across the full song.\n"
+        "- Preserve each character's age, face, hair, build, and exact wardrobe from their project card. "
+        "Do not alter established relationships or story events.\n"
+        "- Follow the project's locations and story progression. Move between established locations when the screenplay calls for it; do not force one location if the project script changes settings.\n"
         "- Shot 2+ h3Prompt 'Continue directly from the previous shot.' + Same [names], identical clothing.\n"
         "- Her shot ≥1100 karakter İngilizce SCENE; energy=high ise daha geniş hareket / ışık; "
         "energy=low ise yakın, yavaş, mikro eylem.\n"
         "- Zamanlı söz satırı varsa o zaman aralığındaki anlamı/duyguyu yansıt; ekranda yazı/lyric overlay yok.\n"
         "CRITICAL silentAudio=true: no dialogue, no singing, no SFX, no generated music — "
         "SILENT VISUAL ONLY (song muxed later).\n"
-        "Bitince ready:true ile TAM JSON brief ver (purpose=music_video, silentAudio=true, characters[], shots[n])."
+        "Return a complete JSON brief (purpose=music_video, silentAudio=true, characters[], locations[], shots[n]). "
+        "Every shot must have one exact song interval, use a project reference when its screenplay beat calls for it, "
+        "and collectively cover every reference card listed above."
     )
+
+
+def ensure_project_reference_coverage(
+    brief: dict[str, Any], assets: list[dict[str, Any]], *, max_refs_per_shot: int = 9
+) -> dict[str, Any]:
+    """Ensure every project card is explicitly assigned to at least one shot."""
+    shots = brief.get("shots") if isinstance(brief.get("shots"), list) else []
+    if not shots or not assets:
+        return brief
+
+    normalized: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
+    for raw in assets:
+        if not isinstance(raw, dict):
+            continue
+        name = str(raw.get("name") or "").strip()
+        stored_id = str(raw.get("id") or "").strip()
+        asset_id = stored_id or f"local:{str(raw.get('kind') or 'reference')}:{name.casefold()}"
+        if not name or asset_id in seen_ids:
+            continue
+        seen_ids.add(asset_id)
+        normalized.append({
+            "id": asset_id,
+            "bindable": "true" if stored_id else "false",
+            "kind": str(raw.get("kind") or "reference").strip(),
+            "name": name,
+            "notes": str(raw.get("notes") or raw.get("description") or "").strip()[:900],
+            "voice": str(raw.get("voice") or "").strip()[:240],
+        })
+    if len(normalized) > len(shots) * max_refs_per_shot:
+        raise ValueError(
+            f"{len(normalized)} project reference cards exceed the {len(shots) * max_refs_per_shot} available scene slots. "
+            "Use shorter clips to create more scenes or reduce the project's reference cards."
+        )
+
+    assigned: list[list[dict[str, str]]] = [[] for _ in shots]
+    covered: set[str] = set()
+    existing_ids: list[set[str]] = []
+    for shot in shots:
+        raw = shot.get("bindings") if isinstance(shot.get("bindings"), list) else []
+        existing_ids.append({str(row.get("asset_id") or "") for row in raw if isinstance(row, dict)})
+
+    def relevance(asset: dict[str, str], shot: dict[str, Any]) -> int:
+        source = " ".join((asset["name"], asset["notes"])).casefold()
+        target = " ".join(str(shot.get(key) or "") for key in ("h3Prompt", "action", "camera")).casefold()
+        words = {word for word in re.findall(r"[\w'-]{3,}", source) if word not in {"the", "and", "with", "from", "that", "this"}}
+        return sum(1 for word in words if word in target)
+
+    # Keep existing project bindings in place so a second commit pass is stable.
+    by_id = {asset["id"]: asset for asset in normalized}
+    for index, ids in enumerate(existing_ids):
+        for asset_id in ids:
+            asset = by_id.get(asset_id)
+            if asset and asset_id not in covered:
+                assigned[index].append(asset)
+                covered.add(asset_id)
+
+    # Place every remaining project card exactly once. Prefer a scene whose text
+    # already names or describes the card, while respecting the renderer's
+    # per-shot reference cap even when the LLM crowded too many names together.
+    for asset in normalized:
+        if asset["id"] in covered:
+            continue
+        mention_candidates = []
+        for index, shot in enumerate(shots):
+            blob = " ".join(str(shot.get(key) or "") for key in ("h3Prompt", "action", "camera"))
+            if re.search(rf"(?<!\w){re.escape(asset['name'])}(?!\w)", blob, re.I):
+                mention_candidates.append(index)
+        candidates = [
+            i for i, rows in enumerate(assigned)
+            if len(rows) + max(0, len(existing_ids[i] - set(by_id))) < max_refs_per_shot
+        ]
+        if not candidates:
+            raise ValueError("Could not fit every project reference into the music video scene plan.")
+        preferred = [i for i in mention_candidates if i in candidates] or candidates
+        index = min(preferred, key=lambda i: (-relevance(asset, shots[i]), len(assigned[i]), i))
+        assigned[index].append(asset)
+        covered.add(asset["id"])
+
+    for shot, rows in zip(shots, assigned):
+        if not rows:
+            continue
+        current = str(shot.get("h3Prompt") or shot.get("action") or "").strip()
+        locks = []
+        for asset in rows:
+            detail = f" — {asset['notes']}" if asset["notes"] else ""
+            voice = f" Voice lock: {asset['voice']}." if asset["voice"] and asset["kind"] == "character" else ""
+            kind = asset["kind"]
+            role = {
+                "character": "character identity and wardrobe",
+                "creature": "entity appearance",
+                "vehicle": "vehicle appearance",
+                "location": "location and set layout",
+            }.get(kind, "project reference")
+            locks.append(f"{asset['name']} ({role}){detail}.{voice}")
+        suffix = "PROJECT REFERENCE LOCKS FOR THIS SCENE: " + "; ".join(locks)
+        if suffix.casefold() not in current.casefold():
+            shot["h3Prompt"] = (current + "\n\n" + suffix).strip()
+        else:
+            shot["h3Prompt"] = current
+        existing = shot.get("bindings") if isinstance(shot.get("bindings"), list) else []
+        ids = {str(row.get("asset_id") or "") for row in existing if isinstance(row, dict)}
+        shot["bindings"] = existing + [
+            {"asset_id": asset["id"], "view_pref": "auto"}
+            for asset in rows if asset["id"] not in ids and asset.get("bindable") == "true"
+        ]
+    brief["shots"] = shots
+    for kind, key in (("character", "characters"), ("location", "locations"), ("creature", "creatures"), ("vehicle", "vehicles")):
+        brief[key] = _merge_brief_assets(brief.get(key), normalized, kind)
+    brief["projectReferenceCoverage"] = {
+        "total": len(normalized),
+        "assigned": len(covered),
+        "assetIds": sorted(covered),
+    }
+    return brief
+
+
+def _merge_brief_assets(existing: Any, assets: list[dict[str, str]], kind: str) -> list[dict[str, str]]:
+    rows = list(existing) if isinstance(existing, list) else []
+    known = {str(row.get("name") or "").casefold() for row in rows if isinstance(row, dict)}
+    for asset in assets:
+        if asset["kind"] != kind or asset["name"].casefold() in known:
+            continue
+        rows.append({"name": asset["name"], "description": asset["notes"] or "Use the project reference card exactly."})
+        known.add(asset["name"].casefold())
+    return rows
 
 
 def concat_and_mux(

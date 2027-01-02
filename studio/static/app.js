@@ -1243,6 +1243,7 @@
       document.dispatchEvent(new CustomEvent("h3-cinema-loaded", { detail: { filmId: state.cinema.film_id || "" } }));
       if(state.loraCatalog?.length) fillLoraSelect();
       cinemaSavedSignature = cinemaDataSignature(cinemaPayload());
+      renderDirectorMusicReferences();
       void fillCinemaFilms();
       void refreshCinemaPreview();
       return true;
@@ -5531,7 +5532,11 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const done = Number(meta.linked_done || 0);
       const total = Number(meta.linked_jobs || state.directorBrief?.shots?.length || 0);
       const pending = Number(meta.linked_pending || 0);
-      status.textContent = `${duration.toFixed(1)} s · ${total} scenes · ${done} ready${pending ? ` · ${pending} rendering` : ""}`;
+      const refs = state.directorBrief?.projectReferenceCoverage;
+      const refsText = refs && Number(refs.total) > 0
+        ? ` · ${Number(refs.assigned || 0)}/${Number(refs.total)} project references`
+        : "";
+      status.textContent = `${duration.toFixed(1)} s · ${total} scenes · ${done} ready${pending ? ` · ${pending} rendering` : ""}${refsText}`;
     }
     const source = `/api/music/${encodeURIComponent(state.musicId)}/source`;
     if (audio.dataset.source !== source) {
@@ -5547,6 +5552,29 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const energy = ["low", "mid", "high"].includes(String(shot.energy || "").toLowerCase()) ? String(shot.energy).toLowerCase() : "mid";
       return `<button type="button" class="director-music-segment energy-${energy}" data-shot-index="${index}" style="--segment-left:${left}%;--segment-width:${width}%" title="Shot ${index + 1} · ${formatMusicTime(start)}–${formatMusicTime(end)}${shot.section ? ` · ${htmlEsc(shot.section)}` : ""}"><span>${index + 1}</span></button>`;
     }).join("");
+  }
+
+  function renderDirectorMusicReferences() {
+    const countEl = $("director-music-reference-count");
+    const statusEl = $("director-music-reference-status");
+    const listEl = $("director-music-reference-list");
+    if (!countEl || !statusEl || !listEl) return;
+    const lib = ensureCinema();
+    const groups = [
+      ["Characters", "characters"],
+      ["Locations", "locations"],
+      ["Vehicles", "vehicles"],
+      ["Entities", "creatures"],
+    ].map(([label, key]) => [label, (lib[key] || []).filter(item => item && String(item.name || "").trim())]);
+    const total = groups.reduce((sum, [, items]) => sum + items.length, 0);
+    const hasScript = !!String(lib.role_script || lib.script || "").trim();
+    countEl.textContent = String(total);
+    statusEl.textContent = total
+      ? `${total} cards · ${hasScript ? "project screenplay linked" : "distributed across the song"}`
+      : hasScript ? "Project screenplay linked · no reference cards" : "No project references or screenplay loaded";
+    listEl.innerHTML = groups.filter(([, items]) => items.length).map(([label, items]) =>
+      `<div class="director-music-reference-group"><strong>${htmlEsc(label)}</strong><div class="director-music-reference-names">${items.map(item => `<span title="${htmlEsc(item.notes || item.description || "")}">${htmlEsc(item.name)}</span>`).join("")}</div></div>`
+    ).join("") || `<span class="muted">${hasScript ? "The project screenplay will guide the scene plan." : "Add reference cards or a screenplay to the project before creating the scene plan."}</span>`;
   }
 
   function collectPlanShotsFromDom() {
@@ -7364,7 +7392,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (window.H3MusicWorkspaceReady && window.H3MusicTimeline) return Promise.resolve();
     if (musicWorkspaceAssetsPromise) return musicWorkspaceAssetsPromise;
     const loadStylesheet = () => {
-      const href = "/static/music-video.css?v=mv-full15";
+      const href = "/static/music-video.css?v=mv-full16";
       let link = document.querySelector('link[data-music-workspace-style="true"]');
       if (link?.sheet) return Promise.resolve();
       if (!link) {
@@ -9779,6 +9807,8 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       state.projectSilent = true;
       setDirectorOpen(true);
       syncProjectChips();
+      renderDirectorMusicReferences();
+      if (!state.cinemaLoaded) void loadCinema().then(() => renderDirectorMusicReferences());
     }
     const musicBar = $("director-music");
     if (musicBar && musicBar.parentElement?.id !== "cinema-music-slot") {

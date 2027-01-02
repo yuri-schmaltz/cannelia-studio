@@ -188,6 +188,64 @@ button.music-video-lyric:hover { background: var(--bg-elevated); color: var(--te
 }
 #director-dock.music-workflow-active #director-music-home .music-upload-row #music-meta { grid-column: 1; }
 #director-dock.music-workflow-active #director-music-home .music-upload-row #btn-music-remove { grid-column: 2; }
+#director-dock.music-workflow-active .director-music-reference-card {
+  margin: -2px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-elevated);
+}
+#director-dock.music-workflow-active .director-music-reference-card summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.director-music-reference-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+#director-dock.music-workflow-active .director-music-reference-card summary .muted {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: .7rem;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.director-music-reference-list {
+  display: grid;
+  gap: 8px;
+  max-height: 190px;
+  overflow: auto;
+  padding-top: 10px;
+}
+.director-music-reference-group { display: grid; gap: 5px; }
+.director-music-reference-group > strong { color: var(--text-muted); font-size: .68rem; font-weight: 650; }
+.director-music-reference-names { display: flex; flex-wrap: wrap; gap: 5px; }
+.director-music-reference-names span {
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: .68rem;
+  overflow-wrap: anywhere;
+}
 #director-dock.music-workflow-active #director-music-home .music-workflow-actions { display: flex; }
 #director-dock.music-workflow-active #director-music-home .music-workflow-actions button { flex: 1 1 0; }
 #director-dock.music-workflow-active #director-music-home .director-music #music-concept,

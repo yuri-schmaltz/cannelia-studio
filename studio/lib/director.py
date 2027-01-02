@@ -1980,6 +1980,22 @@ def _clean_shot(
             value = str(s.get(key) or "").strip()
             if value:
                 shot[key] = value[:limit]
+        raw_bindings = s.get("bindings") if isinstance(s.get("bindings"), list) else []
+        bindings = []
+        seen_bindings = set()
+        for binding in raw_bindings[:9]:
+            if not isinstance(binding, dict):
+                continue
+            asset_id = str(binding.get("asset_id") or "").strip()
+            if not asset_id or asset_id in seen_bindings:
+                continue
+            seen_bindings.add(asset_id)
+            row = {"asset_id": asset_id}
+            if binding.get("view_pref"):
+                row["view_pref"] = str(binding["view_pref"])[:32]
+            bindings.append(row)
+        if bindings:
+            shot["bindings"] = bindings
     if s.get("_placeholder"):
         shot["_placeholder"] = True
     if s.get("_thin_template"):

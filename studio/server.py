@@ -124,6 +124,7 @@ from lib.music import (
     concat_and_mux,
     concat_keep_audio,
     concat_keep_audio_mix_score,
+    ensure_project_reference_coverage,
     expand_energy_timeline,
     load_meta,
     probe_energy_timeline,
@@ -9681,6 +9682,21 @@ async def director_commit(body: DirectorCommitBody):
     ):
         brief["silentAudio"] = True
     brief = ensure_shot_count_sync(validate_brief(brief))
+    music_id = sess.get("music_id")
+    project_lib = None
+    if music_id and (brief.get("purpose") or "").lower() in ("music_video", "music-video"):
+        project_lib = cinema.load()
+        original_film_id = str(sess.get("music_reference_film_id") or "")
+        active_film_id = str(project_lib.get("film_id") or "")
+        if original_film_id != active_film_id:
+            raise HTTPException(409, "The active project changed after this song was analyzed. Reopen Music video and create the plan again so its references stay aligned.")
+        try:
+            brief = ensure_project_reference_coverage(brief, _music_project_reference_cards(project_lib))
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        brief["projectReferenceFilmId"] = active_film_id
+        sess["brief"] = brief
+        _save_sessions()
     # ensure_shot_count_sync will respect brief["force_continue"]; use resulting shots directly
     shots = brief.get("shots") or shots
 
@@ -9721,7 +9737,6 @@ async def director_commit(body: DirectorCommitBody):
         "silent_audio": silent,
     }
 
-    music_id = sess.get("music_id")
     if music_id:
         applied["music_id"] = music_id
 
@@ -9773,6 +9788,8 @@ async def director_commit(body: DirectorCommitBody):
                 append_to_chain=False,
                 face_lock=True,
                 music_id=music_id,
+                shot_bindings=[s.get("bindings") for s in shots] if project_lib is not None else None,
+                asset_film_id=str(project_lib.get("film_id") or "") if project_lib is not None else None,
                 silent_audio=silent,
                 purpose=brief.get("purpose"),
                 lora_id=lora_bits.get("lora_id") or None,
@@ -9808,6 +9825,48 @@ class MusicAnalyzeBody(BaseModel):
     visual_style: str = "realistic"
     model: Optional[str] = None
     expand: bool = True
+
+
+def _music_project_reference_cards(lib: dict[str, Any]) -> list[dict[str, Any]]:
+    cards: list[dict[str, Any]] = []
+    for kind, key in (("character", "characters"), ("location", "locations"),
+                      ("creature", "creatures"), ("vehicle", "vehicles")):
+        for raw in lib.get(key) or []:
+            if not isinstance(raw, dict):
+                continue
+            item = cinema._clean_asset(raw, kind)
+            if not str(item.get("name") or "").strip():
+                continue
+            # _clean_asset creates a temporary UUID for legacy cards without
+            # one. Never send that synthetic value to the renderer as though it
+            # were stored in the active project library.
+            if not str(raw.get("id") or "").strip():
+                item["id"] = ""
+            cards.append(item)
+    return cards
+
+
+def _music_project_reference_text(cards: list[dict[str, Any]]) -> str:
+    lines = []
+    for item in cards:
+        kind = str(item.get("kind") or "reference")
+        name = str(item.get("name") or "").strip()
+        notes = str(item.get("notes") or "").strip()
+        voice = str(item.get("voice") or "").strip()
+        image_names = [
+            str(image.get("name") or "").strip()
+            for image in (item.get("images") or [])
+            if isinstance(image, dict) and str(image.get("name") or "").strip()
+        ]
+        line = f"- {kind}: {name}"
+        if notes:
+            line += f" | description: {notes[:900]}"
+        if voice:
+            line += f" | voice lock: {voice[:240]}"
+        if image_names:
+            line += " | image references: " + ", ".join(image_names[:8])
+        lines.append(line)
+    return "\n".join(lines)
 
 
 class MusicMuxBody(BaseModel):
@@ -9966,14 +10025,14 @@ async def music_analyze(body: MusicAnalyzeBody):
         except Exception as e:
             slog.warn("music energy probe failed", err=str(e))
             timeline = []
-    if timeline:
-        timeline = expand_energy_timeline(
-            timeline,
-            duration_sec=float(meta.get("durationSec") or 0),
-            clip_sec=clip,
-        )
-        update_meta(MUSIC, body.music_id, energyTimeline=timeline)
-        meta = load_meta(MUSIC, body.music_id)
+    energy_measured = bool(timeline)
+    timeline = expand_energy_timeline(
+        timeline,
+        duration_sec=float(meta.get("durationSec") or 0),
+        clip_sec=clip,
+    )
+    update_meta(MUSIC, body.music_id, energyTimeline=timeline, energyMeasured=energy_measured)
+    meta = load_meta(MUSIC, body.music_id)
 
     sid = body.session_id
     if not sid or sid not in _sessions:
@@ -9988,6 +10047,13 @@ async def music_analyze(body: MusicAnalyzeBody):
         raise HTTPException(400, str(e))
     sess["model"] = model
     sess["music_id"] = body.music_id
+    project_lib = cinema.load()
+    project_cards = _music_project_reference_cards(project_lib)
+    project_script = str(project_lib.get("role_script") or "").strip()
+    current_script = str(project_lib.get("script") or "").strip()
+    if current_script and current_script != project_script:
+        project_script = (project_script + "\n\nEXISTING FILM SHOTS:\n" + current_script).strip()
+    sess["music_reference_film_id"] = str(project_lib.get("film_id") or "")
 
     seed = build_song_director_seed(
         meta=meta,
@@ -9997,6 +10063,10 @@ async def music_analyze(body: MusicAnalyzeBody):
         visual_style=body.visual_style or "realistic",
         timeline=timeline,
         lyric_timeline=lyric_timeline,
+        project_title=str(project_lib.get("title") or ""),
+        project_script=project_script,
+        project_board=format_cinema_board(project_lib, full=False),
+        project_references=_music_project_reference_text(project_cards),
     )
     sess["messages"].append({"role": "user", "content": seed})
     history = [{"role": "system", "content": (system_prompt() or "") + ui_lang_addendum(ui_lang)}] + sess["messages"][-24:]
@@ -10062,8 +10132,12 @@ async def music_analyze(body: MusicAnalyzeBody):
         else:
             brief = ensure_shot_count_sync(brief)
 
-        if timeline:
-            brief = stamp_shots_with_timeline(brief, timeline, lyric_timeline)
+        brief = stamp_shots_with_timeline(brief, timeline, lyric_timeline)
+        try:
+            brief = ensure_project_reference_coverage(brief, project_cards)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        brief["projectReferenceFilmId"] = sess["music_reference_film_id"]
         brief["force_continue"] = True
         brief["silentAudio"] = True
 
@@ -10102,6 +10176,7 @@ async def music_analyze(body: MusicAnalyzeBody):
         "shot_count": n,
         "music_id": body.music_id,
         "model": model,
+        "project_reference_coverage": brief.get("projectReferenceCoverage") or {"total": 0, "assigned": 0},
     }
 
 
