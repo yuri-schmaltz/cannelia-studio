@@ -45,6 +45,7 @@
     studioWorkspace: null,
     musicId: null,
     musicMeta: null,
+    musicStatusTimer: null,
     musicConcept: "",
     musicLyrics: "",
     musicLyricTimeline: [],
@@ -3245,7 +3246,7 @@
       status.textContent = tt("aiDirector.invalidDuration"); return;
     }
     cinemaAiBusy = true;
-    const controls = ["btn-cinema-ai-generate", "btn-cinema-ai-close", "cinema-ai-story", "cinema-ai-total"];
+    const controls = ["btn-cinema-ai-generate", "btn-cinema-ai-close", "btn-cinema-ai-music", "cinema-ai-story", "cinema-ai-total"];
     controls.forEach(id => $(id).disabled = true);
     status.textContent = tt("aiDirector.planning");
     try {
@@ -4646,6 +4647,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (state.musicId === musicId) {
         state.musicId = null;
         state.musicMeta = null;
+        if (state.musicStatusTimer) {
+          window.clearInterval(state.musicStatusTimer);
+          state.musicStatusTimer = null;
+        }
         updateMusicMetaUi();
       }
       const audio = cinemaAudio();
@@ -5436,6 +5441,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const shots = Array.isArray(brief.shots) ? brief.shots : [];
     const clip = brief.clipDurationSec || state.duration || 5;
     const n = shots.length;
+    renderDirectorMusicPlan(shots);
     if (meta) {
       const title = (brief.logline || brief.title || "").toString().trim();
       meta.textContent = n
@@ -5450,12 +5456,20 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       .map((shot, i) => {
         const link = (shot.linkToPrev || "standalone").toString();
         const prompt = _shotPromptText(shot);
+        const start = Number(shot.startSec);
+        const end = Number(shot.endSec);
+        const time = Number.isFinite(start) && Number.isFinite(end)
+          ? `${formatMusicTime(start)}–${formatMusicTime(end)}`
+          : "";
+        const musicMeta = [shot.section, shot.energy && `${shot.energy} energy`, time].filter(Boolean).join(" · ");
+        const lyricText = String(shot.lyricText || "").trim();
         return (
           '<article class="dir-plan-shot" data-idx="' +
           i +
           '">' +
           '<div class="dir-plan-shot-head"><span>Shot ' +
           (i + 1) +
+          (musicMeta ? '<small class="dir-plan-music-meta">' + htmlEsc(musicMeta) + '</small>' : "") +
           '</span><button type="button" class="btn-ghost dir-plan-shot-del" title="' +
           htmlEsc(tt("cinema.del")) +
           '">' +
@@ -5482,10 +5496,57 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
           '">' +
           htmlEsc(prompt) +
           "</textarea></label>" +
+          (lyricText ? '<div class="dir-plan-lyric"><span>Lyric cue</span><p>' + htmlEsc(lyricText) + '</p></div>' : "") +
           "</article>"
         );
       })
       .join("");
+  }
+
+  function formatMusicTime(value) {
+    const sec = Math.max(0, Number(value) || 0);
+    return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+  }
+
+  function renderDirectorMusicPlan(shots) {
+    const panel = $("director-plan-music");
+    const audio = $("director-plan-music-audio");
+    const title = $("director-plan-music-title");
+    const status = $("director-plan-music-status");
+    const timeline = $("director-music-scene-timeline");
+    if (!panel || !audio || !timeline) return;
+    const meta = state.musicMeta;
+    const active = !!state.musicId && !!meta && (state.projectPurpose === "music_video" || state.directorBrief?.purpose === "music_video");
+    panel.classList.toggle("hidden", !active);
+    if (!active) {
+      audio.pause();
+      audio.removeAttribute("src");
+      delete audio.dataset.source;
+      timeline.innerHTML = "";
+      return;
+    }
+    const duration = Math.max(0, Number(meta.durationSec) || Number(state.directorBrief?.totalDurationSec) || 0);
+    if (title) title.textContent = meta.filename || "Music video track";
+    if (status) {
+      const done = Number(meta.linked_done || 0);
+      const total = Number(meta.linked_jobs || state.directorBrief?.shots?.length || 0);
+      const pending = Number(meta.linked_pending || 0);
+      status.textContent = `${duration.toFixed(1)} s · ${total} scenes · ${done} ready${pending ? ` · ${pending} rendering` : ""}`;
+    }
+    const source = `/api/music/${encodeURIComponent(state.musicId)}/source`;
+    if (audio.dataset.source !== source) {
+      audio.src = source;
+      audio.dataset.source = source;
+      audio.load();
+    }
+    timeline.innerHTML = (shots || []).map((shot, index) => {
+      const start = Math.max(0, Number(shot.startSec) || index * Number(shot.durationSec || state.duration || 5));
+      const end = Math.max(start, Number(shot.endSec) || start + Number(shot.durationSec || state.duration || 5));
+      const left = duration ? Math.min(100, start / duration * 100) : 0;
+      const width = duration ? Math.max(1.8, Math.min(100 - left, (end - start) / duration * 100)) : Math.max(4, 100 / Math.max(1, (shots || []).length));
+      const energy = ["low", "mid", "high"].includes(String(shot.energy || "").toLowerCase()) ? String(shot.energy).toLowerCase() : "mid";
+      return `<button type="button" class="director-music-segment energy-${energy}" data-shot-index="${index}" style="--segment-left:${left}%;--segment-width:${width}%" title="Shot ${index + 1} · ${formatMusicTime(start)}–${formatMusicTime(end)}${shot.section ? ` · ${htmlEsc(shot.section)}` : ""}"><span>${index + 1}</span></button>`;
+    }).join("");
   }
 
   function collectPlanShotsFromDom() {
@@ -5494,11 +5555,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const clip = (state.directorBrief && state.directorBrief.clipDurationSec) || state.duration || 5;
     return [...host.querySelectorAll(".dir-plan-shot")].map((el, i) => {
       const prompt = (el.querySelector("[data-field=h3Prompt]")?.value || "").trim();
+      const base = state.directorBrief?.shots?.[i] || {};
       return {
+        ...base,
         durationSec: state.directorBrief?.shots?.[i]?.durationSec || clip,
-        camera: "",
-        action: "",
-        dialogue: [],
+        camera: base.camera || "",
+        action: base.action || "",
+        dialogue: Array.isArray(base.dialogue) ? base.dialogue : [],
         h3Prompt: prompt,
         linkToPrev:
           el.querySelector("[data-field=link]")?.value || "standalone",
@@ -6327,7 +6390,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       const isMusicVideo = state.projectPurpose === "music_video";
       const inCinema = musicBar.parentElement?.id === "cinema-music-slot";
       musicBar.classList.toggle("music-mode", isMusicVideo);
-      musicBar.classList.toggle("hidden", !inCinema && (!isMusicVideo || state.directorTab !== "chat"));
+      musicBar.classList.toggle("hidden", !inCinema && (!isMusicVideo || state.directorTab !== "music"));
       if (isMusicVideo || inCinema) renderMusicLyricTimeline();
     }
     const badge = $("director-project");
@@ -6779,6 +6842,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       if (remove) remove.classList.add("hidden");
       updateMusicMuxUi();
       renderMusicLyricTimeline();
+      renderDirectorMusicPlan(state.directorBrief?.shots || []);
       return;
     }
     const m = state.musicMeta;
@@ -6814,19 +6878,33 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (remove) remove.classList.remove("hidden");
     updateMusicMuxUi();
     renderMusicLyricTimeline();
+    if (state.directorTab === "plan") renderDirectorMusicPlan(state.directorBrief?.shots || []);
   }
 
   function updateMusicMuxUi() {
     const mux = $("btn-music-mux");
     const link = $("music-final-link");
-    if (!mux) return;
     const has = !!state.musicId;
-    mux.classList.toggle("hidden", !has);
-    mux.disabled = !has || !!state.directorBusy;
+    const ready = !!(state.musicMeta && state.musicMeta.final_ready && state.musicMeta.final_url);
+    const done = Number(state.musicMeta?.linked_done || 0);
+    const pending = Number(state.musicMeta?.linked_pending || 0);
+    if (mux) {
+      mux.classList.toggle("hidden", !has);
+      mux.disabled = !has || !done || pending > 0 || !!state.directorBusy;
+    }
     if (link) {
-      const ready = !!(state.musicMeta && state.musicMeta.final_ready && state.musicMeta.final_url);
       link.classList.toggle("hidden", !ready);
       if (ready) link.href = state.musicMeta.final_url;
+    }
+    const planMux = $("btn-director-music-final");
+    const planLink = $("director-plan-music-link");
+    if (planMux) {
+      planMux.classList.toggle("hidden", !has || ready);
+      planMux.disabled = !has || !done || pending > 0 || !!state.directorBusy;
+    }
+    if (planLink) {
+      planLink.classList.toggle("hidden", !ready);
+      if (ready) planLink.href = state.musicMeta.final_url;
     }
   }
 
@@ -6860,6 +6938,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       state.projectPurpose = "music_video";
       state.projectSilent = true;
       syncProjectChips();
+      setDirectorTab("music");
       updateMusicMetaUi();
       appendDirectorMsg(
         "assistant",
@@ -7051,7 +7130,13 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
 
   async function applyBrief(queue) {
     const target = directorTarget();
-    if (!["scene", "director"].includes(target)) {
+    const isDirectorMusicPlan = !!(
+      state.musicId &&
+      state.directorSessionId &&
+      state.directorBrief?.purpose === "music_video" &&
+      (state.directorBrief?.shots || []).length
+    );
+    if (!["scene", "director"].includes(target) && !isDirectorMusicPlan) {
       const texts = promptsFromBrief(state.directorBrief);
       if (!texts.length) { tToast("toast.directorTalkFirst"); return; }
       const buttons = [$("btn-queue-brief"), $("btn-plan-queue")].filter(Boolean);
@@ -7279,7 +7364,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     if (window.H3MusicWorkspaceReady && window.H3MusicTimeline) return Promise.resolve();
     if (musicWorkspaceAssetsPromise) return musicWorkspaceAssetsPromise;
     const loadStylesheet = () => {
-      const href = "/static/music-video.css?v=mv-full12";
+      const href = "/static/music-video.css?v=mv-full15";
       let link = document.querySelector('link[data-music-workspace-style="true"]');
       if (link?.sheet) return Promise.resolve();
       if (!link) {
@@ -9678,28 +9763,46 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
 
   function setDirectorTab(mode) {
-    const m = mode === "bible" ? "bible" : mode === "plan" ? "plan" : "chat";
+    const m = mode === "bible" ? "bible" : mode === "plan" ? "plan" : mode === "music" ? "music" : "chat";
     state.directorTab = m;
+    $("director-dock")?.classList.toggle("music-workflow-active", m === "music");
     document.querySelectorAll("#director-mode-tabs .chip").forEach((b) => {
       b.classList.toggle("on", b.dataset.dirmode === m);
     });
     $("director-bible")?.classList.toggle("hidden", m !== "bible");
     $("director-plan")?.classList.toggle("hidden", m !== "plan");
-    $("director-log")?.classList.toggle("hidden", m === "bible");
-    $("director-input")?.classList.toggle("hidden", m === "bible");
+    $("director-music-home")?.classList.toggle("hidden", m !== "music");
+    $("director-log")?.classList.toggle("hidden", m === "bible" || m === "music");
+    $("director-input")?.classList.toggle("hidden", m === "bible" || m === "music");
+    if (m === "music") {
+      state.projectPurpose = "music_video";
+      state.projectSilent = true;
+      setDirectorOpen(true);
+      syncProjectChips();
+    }
     const musicBar = $("director-music");
     if (musicBar && musicBar.parentElement?.id !== "cinema-music-slot") {
-      musicBar.classList.toggle("hidden", m !== "chat" || state.projectPurpose !== "music_video");
+      musicBar.classList.toggle("hidden", m !== "music" || state.projectPurpose !== "music_video");
     }
     if (m === "plan") {
       setDirectorOpen(true);
       renderDirectorPlanBoard();
+    }
+    if (state.musicStatusTimer) {
+      window.clearInterval(state.musicStatusTimer);
+      state.musicStatusTimer = null;
+    }
+    if (state.musicId && (m === "music" || m === "plan")) {
+      void refreshMusicStatus();
+      state.musicStatusTimer = window.setInterval(() => void refreshMusicStatus(), 5000);
     }
   }
   document.querySelectorAll("#director-mode-tabs .chip").forEach((btn) => {
     btn.addEventListener("click", () => setDirectorTab(btn.dataset.dirmode));
   });
   $("btn-plan-save")?.addEventListener("click", () => void saveDirectorPlan(false));
+  $("btn-plan-song-setup")?.addEventListener("click", () => setDirectorTab("music"));
+  $("btn-director-music-final")?.addEventListener("click", () => void muxMusicFinal());
   $("btn-plan-to-cinema")?.addEventListener("click", () => void saveDirectorPlan(true));
   $("btn-plan-rewrite")?.addEventListener("click", () => void rewriteDirectorShots());
   $("btn-rewrite-brief")?.addEventListener("click", () => void rewriteDirectorShots());
@@ -9712,6 +9815,19 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     const idx = Number(card.dataset.idx);
     if (!Number.isFinite(idx)) return;
     deletePlanShot(idx);
+  });
+  $("director-music-scene-timeline")?.addEventListener("click", (e) => {
+    const segment = e.target.closest("[data-shot-index]");
+    if (!segment) return;
+    const shot = $("director-plan-shots")?.querySelector(`.dir-plan-shot[data-idx="${segment.dataset.shotIndex}"]`);
+    shot?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    shot?.classList.add("music-shot-focus");
+    window.setTimeout(() => shot?.classList.remove("music-shot-focus"), 900);
+    const cue = state.directorBrief?.shots?.[Number(segment.dataset.shotIndex)];
+    const audio = $("director-plan-music-audio");
+    if (audio && Number.isFinite(Number(cue?.startSec))) {
+      audio.currentTime = Math.max(0, Number(cue.startSec));
+    }
   });
   $("btn-plan-queue")?.addEventListener("click", async () => {
     await saveDirectorPlan(false);
@@ -9988,6 +10104,10 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   });
   $("btn-cinema-plan")?.addEventListener("click", () => void planCinemaWithDirector());
   $("btn-cinema-ai-close")?.addEventListener("click", closeCinemaAiDirector);
+  $("btn-cinema-ai-music")?.addEventListener("click", () => {
+    closeCinemaAiDirector();
+    setDirectorTab("music");
+  });
   $("btn-cinema-ai-generate")?.addEventListener("click", () => void generateCinemaAiPlan());
   $("cinema-ai-total")?.addEventListener("input", syncCinemaAiCount);
   $("cinema-ai-modal")?.addEventListener("click", event => { if (event.target.id === "cinema-ai-modal") closeCinemaAiDirector(); });

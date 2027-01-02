@@ -145,6 +145,61 @@ button.music-video-lyric:hover { background: var(--bg-elevated); color: var(--te
   .music-video .player-stage > :is(img, video) { animation: none; }
 }
 .music-video [hidden] { display: none !important; }
+#director-dock.music-workflow-active { width: min(760px, 96vw); }
+#director-dock.music-workflow-active .director-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+#director-dock.music-workflow-active .director-head h2 { grid-column: 1; grid-row: 1; margin: 0; }
+#director-dock.music-workflow-active .director-project { grid-column: 1; grid-row: 2; min-width: 0; }
+#director-dock.music-workflow-active .director-tools { grid-column: 2; grid-row: 1; }
+#director-dock.music-workflow-active #btn-dir-collapse {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1;
+}
+#director-dock.music-workflow-active #btn-dir-collapse:hover { border-color: var(--accent); color: var(--accent); }
+#director-dock.music-workflow-active .director-scroll { gap: 12px; padding-right: 4px; }
+#director-dock.music-workflow-active #director-music-home:not(.hidden) .director-music {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+#director-dock.music-workflow-active #director-music-home .music-upload-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#director-dock.music-workflow-active #director-music-home .music-upload-row .music-file {
+  grid-column: 1 / -1;
+}
+#director-dock.music-workflow-active #director-music-home .music-upload-row #music-meta { grid-column: 1; }
+#director-dock.music-workflow-active #director-music-home .music-upload-row #btn-music-remove { grid-column: 2; }
+#director-dock.music-workflow-active #director-music-home .music-workflow-actions { display: flex; }
+#director-dock.music-workflow-active #director-music-home .music-workflow-actions button { flex: 1 1 0; }
+#director-dock.music-workflow-active #director-music-home .director-music #music-concept,
+#director-dock.music-workflow-active #director-music-home .director-music #music-lyrics {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#director-dock.music-workflow-active #director-music-home .director-music #music-concept { min-height: 72px; }
+#director-dock.music-workflow-active #director-music-home .director-music #music-lyrics { min-height: 170px; }
 .music-video textarea { width: 100%; box-sizing: border-box; min-height: 65px; resize: vertical; }
 .music-video-wave {
   position: relative;
@@ -185,6 +240,15 @@ button.music-video-lyric:hover { background: var(--bg-elevated); color: var(--te
   }
   .music-video .zone-scene { height: auto; }
   .music-video-timeline { min-height: 200px; }
+}
+@media (max-width: 640px) {
+  #director-dock.music-workflow-active { width: 100vw; }
+  #director-dock.music-workflow-active #director-music-home .music-upload-row { grid-template-columns: 1fr; }
+  #director-dock.music-workflow-active #director-music-home .music-upload-row .music-file,
+  #director-dock.music-workflow-active #director-music-home .music-upload-row #music-meta,
+  #director-dock.music-workflow-active #director-music-home .music-upload-row #btn-music-remove { grid-column: 1; }
+  #director-dock.music-workflow-active #director-music-home .music-workflow-actions { flex-direction: column; }
+  #director-dock.music-workflow-active #director-music-home .music-workflow-actions button { width: 100%; }
 }
 
 .music-video .music-video-lyrics-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: stretch; }

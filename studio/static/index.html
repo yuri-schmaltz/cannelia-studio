@@ -342,10 +342,26 @@
       <div class="chips director-mode-tabs" id="director-mode-tabs">
         <button type="button" class="chip on" data-dirmode="chat" id="dir-tab-chat">Chat</button>
         <button type="button" class="chip" data-dirmode="plan" id="dir-tab-plan">Plan</button>
+        <button type="button" class="chip" data-dirmode="music" id="dir-tab-music">Music video</button>
         <button type="button" class="chip" data-dirmode="bible" id="dir-tab-bible">Director</button>
       </div>
       <div class="director-plan hidden" id="director-plan">
         <p class="muted">Plan mode — review and edit shot descriptions. Director sees this board; nothing is generated yet. Queue when ready.</p>
+        <section class="director-plan-music hidden" id="director-plan-music" aria-label="Music video track">
+          <div class="director-plan-music-top">
+            <div class="director-plan-music-copy">
+              <strong id="director-plan-music-title">Song</strong>
+              <span class="muted" id="director-plan-music-status"></span>
+            </div>
+            <div class="director-plan-music-actions">
+              <button type="button" class="btn-ghost" id="btn-plan-song-setup">Song setup</button>
+              <button type="button" class="cta hidden" id="btn-director-music-final">Build final video</button>
+              <a class="btn-ghost hidden" id="director-plan-music-link" href="#" target="_blank" rel="noopener">Open final</a>
+            </div>
+          </div>
+          <audio id="director-plan-music-audio" controls preload="metadata"></audio>
+          <div class="director-music-scene-timeline" id="director-music-scene-timeline" aria-label="Scene timing across the song"></div>
+        </section>
         <div class="dir-plan-meta" id="director-plan-meta"></div>
         <div class="dir-plan-shots" id="director-plan-shots"></div>
         <div class="dir-plan-actions">
@@ -1129,6 +1145,7 @@
         <div class="cinema-character-dialog cinema-ai-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cinema-ai-title">
           <header>
             <h3 id="cinema-ai-title" data-i18n="aiDirector.title">AI Director</h3>
+            <button type="button" class="btn-secondary" id="btn-cinema-ai-music">Music video</button>
             <button type="button" class="menu-btn" id="btn-cinema-ai-close" data-i18n="cinema.jsonClose">Close</button>
           </header>
           <p class="muted" data-i18n="aiDirector.hint">Describe your story. The director creates characters, locations and detailed scenes, then adds them to the film.</p>

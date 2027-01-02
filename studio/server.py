@@ -124,6 +124,7 @@ from lib.music import (
     concat_and_mux,
     concat_keep_audio,
     concat_keep_audio_mix_score,
+    expand_energy_timeline,
     load_meta,
     probe_energy_timeline,
     save_upload,
@@ -9847,6 +9848,24 @@ async def music_status(music_id: Optional[str] = None):
     }
 
 
+@app.get("/api/music/{music_id}/source")
+async def music_source(music_id: str):
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", music_id):
+        raise HTTPException(400, "invalid song id")
+    try:
+        meta = load_meta(MUSIC, music_id)
+    except FileNotFoundError:
+        raise HTTPException(404, "no song")
+    path = Path(meta.get("path") or "")
+    if not path.is_file():
+        raise HTTPException(404, "song file is missing")
+    return FileResponse(
+        path,
+        filename=Path(meta.get("filename") or path.name).name,
+        content_disposition_type="inline",
+    )
+
+
 @app.post("/api/music/upload")
 async def music_upload(file: UploadFile = File(...)):
     MUSIC.mkdir(parents=True, exist_ok=True)
@@ -9948,6 +9967,11 @@ async def music_analyze(body: MusicAnalyzeBody):
             slog.warn("music energy probe failed", err=str(e))
             timeline = []
     if timeline:
+        timeline = expand_energy_timeline(
+            timeline,
+            duration_sec=float(meta.get("durationSec") or 0),
+            clip_sec=clip,
+        )
         update_meta(MUSIC, body.music_id, energyTimeline=timeline)
         meta = load_meta(MUSIC, body.music_id)
 
@@ -10039,7 +10063,7 @@ async def music_analyze(body: MusicAnalyzeBody):
             brief = ensure_shot_count_sync(brief)
 
         if timeline:
-            brief = stamp_shots_with_timeline(brief, timeline)
+            brief = stamp_shots_with_timeline(brief, timeline, lyric_timeline)
         brief["force_continue"] = True
         brief["silentAudio"] = True
 

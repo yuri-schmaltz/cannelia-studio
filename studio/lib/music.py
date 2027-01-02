@@ -166,7 +166,45 @@ def probe_energy_timeline(
     return out
 
 
-def stamp_shots_with_timeline(brief: dict[str, Any], timeline: list[dict[str, Any]]) -> dict[str, Any]:
+def expand_energy_timeline(
+    timeline: list[dict[str, Any]], *, duration_sec: float, clip_sec: int
+) -> list[dict[str, Any]]:
+    """Map coarse loudness samples onto one timing row per generated scene."""
+    if not timeline:
+        return []
+    duration = max(0.1, float(duration_sec))
+    clip = int(clip_sec) if int(clip_sec or 0) > 0 else 5
+    count = max(1, math.ceil(duration / clip))
+    out: list[dict[str, Any]] = []
+    for index in range(count):
+        start = index * clip
+        end = min(duration, (index + 1) * clip)
+        middle = (start + end) / 2
+        sample = min(
+            timeline,
+            key=lambda row: abs(
+                middle
+                - (float(row.get("startSec") or 0) + float(row.get("endSec") or 0)) / 2
+            ),
+        )
+        out.append(
+            {
+                "index": index + 1,
+                "startSec": round(start, 2),
+                "endSec": round(end, 2),
+                "meanDb": sample.get("meanDb"),
+                "energy": sample.get("energy") or "mid",
+                "section": sample.get("section") or "verse",
+            }
+        )
+    return out
+
+
+def stamp_shots_with_timeline(
+    brief: dict[str, Any],
+    timeline: list[dict[str, Any]],
+    lyric_timeline: Optional[list[dict[str, Any]]] = None,
+) -> dict[str, Any]:
     shots = brief.get("shots") if isinstance(brief.get("shots"), list) else []
     for i, shot in enumerate(shots):
         if not isinstance(shot, dict) or i >= len(timeline):
@@ -176,6 +214,22 @@ def stamp_shots_with_timeline(brief: dict[str, Any], timeline: list[dict[str, An
         shot["endSec"] = t.get("endSec")
         shot["energy"] = t.get("energy")
         shot["section"] = t.get("section")
+        start = float(t.get("startSec") or 0)
+        end = float(t.get("endSec") or start)
+        cues = []
+        for row in (lyric_timeline or []):
+            if not isinstance(row, dict):
+                continue
+            text = str(row.get("text") or "").strip()
+            try:
+                cue_start = float(row.get("start") or 0)
+                cue_end = float(row.get("end") or cue_start)
+            except (TypeError, ValueError):
+                continue
+            if text and min(end, cue_end) > max(start, cue_start):
+                cues.append(text)
+        if cues:
+            shot["lyricText"] = "\n".join(cues)
         act = (shot.get("action") or "").strip()
         tag = f"{t.get('section')} · {t.get('energy')} energy"
         if tag.lower() not in act.lower():

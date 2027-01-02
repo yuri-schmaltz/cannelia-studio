@@ -1966,6 +1966,20 @@ def _clean_shot(
         "linkToPrev": link,
         "sectionId": str(s.get("sectionId") or s.get("section_id") or "").strip(),
     }
+    # Music-video timing is attached after the LLM brief is validated. Keep it
+    # through plan edits/commits so the Director can show the exact song cue.
+    if (brief or {}).get("purpose") in ("music_video", "music-video"):
+        for key in ("startSec", "endSec"):
+            try:
+                value = float(s.get(key))
+            except (TypeError, ValueError):
+                continue
+            if value >= 0:
+                shot[key] = round(value, 2)
+        for key, limit in (("energy", 12), ("section", 32), ("lyricText", 1600)):
+            value = str(s.get(key) or "").strip()
+            if value:
+                shot[key] = value[:limit]
     if s.get("_placeholder"):
         shot["_placeholder"] = True
     if s.get("_thin_template"):
