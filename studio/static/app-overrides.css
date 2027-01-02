@@ -2499,3 +2499,49 @@ body.cinema-dock-open #view-studio :is(.cinema-library-tab, .cinema-script-col .
     max-height: 44px;
   }
 }
+
+/* Use the full settings card width for generation controls. */
+#view-cinema .project-setup-card[open] .cinema-knobs > :is(label, .cinema-quality-chips, .res-drop, .cinema-lora-row) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > label:has(#cinema-duration) {
+  display: flex;
+}
+#view-cinema .project-setup-card[open] #cinema-duration,
+#view-cinema .project-setup-card[open] .cinema-knobs > .res-drop .res-drop-toggle,
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-lora-row .res-drop-toggle {
+  width: 100%;
+  min-width: 0;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-quality-chips .chip {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#view-cinema .project-setup-card[open] .cinema-knobs > .cinema-post-switch > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch > label {
+  justify-content: center;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch input[type="number"] {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 38px;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch > #cinema-refmod-slot {
+  justify-content: center;
+}
+#view-cinema .project-setup-card[open] .cinema-post-switch .h3-refmod-control.is-compact {
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 700px) {
+  #view-cinema .project-setup-card[open] .cinema-knobs > :is(label, .cinema-quality-chips, .res-drop, .cinema-lora-row) {
+    flex-basis: calc(50% - 6px);
+  }
+  #view-cinema .project-setup-card[open] .cinema-knobs > .cinema-post-switch > * {
+    flex-basis: calc(50% - 6px);
+  }
+}
