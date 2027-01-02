@@ -255,7 +255,9 @@
               okBtn.disabled = true;
               showHubMessage("");
               try {
-                var r = await fetch("/api/projects-hub/" + encodeURIComponent(p.id), { method: "DELETE" });
+                var deleteUrl = "/api/projects-hub/" + encodeURIComponent(p.id);
+                if (deletingActiveProject) deleteUrl += "?clear_active=true";
+                var r = await fetch(deleteUrl, { method: "DELETE" });
                 if (!r.ok && r.status !== 404) {
                   var detail = await r.json().catch(function () { return {}; });
                   throw new Error(detail.detail || uiText("hub.deleteHttp", { status: r.status }));

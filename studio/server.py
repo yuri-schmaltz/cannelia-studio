@@ -11533,10 +11533,22 @@ def api_projects_hub_save(pid: str, payload: dict):
 
 
 @app.delete("/api/projects-hub/{pid}")
-def api_projects_hub_delete(pid: str):
+def api_projects_hub_delete(pid: str, clear_active: bool = False):
+    project = _projects_hub.load_project(pid)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    project_data = project.get("data") if isinstance(project.get("data"), dict) else {}
+    project_cinema = project_data.get("cinema") if isinstance(project_data.get("cinema"), dict) else {}
+    project_film_id = str(project_cinema.get("film_id") or "").strip()
+    current_film_id = str((cinema.load() or {}).get("film_id") or "").strip()
+    cleared_active_film = bool(
+        clear_active and project_film_id and current_film_id == project_film_id
+    )
     if not _projects_hub.delete_project(pid):
         raise HTTPException(status_code=404, detail="Project not found")
-    return {"ok": True, "id": pid}
+    if cleared_active_film:
+        cinema.clear_active_project()
+    return {"ok": True, "id": pid, "cleared_active_film": cleared_active_film}
 
 
 @app.post("/api/projects-hub/{pid}/import-file")

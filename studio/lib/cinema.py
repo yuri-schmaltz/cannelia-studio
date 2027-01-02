@@ -1331,6 +1331,13 @@ def load() -> dict[str, Any]:
     return data
 
 
+def clear_active_project() -> dict[str, Any]:
+    """Replace the global Director working copy with a genuinely empty film."""
+    empty = json.loads(json.dumps(_EMPTY))
+    empty["film_id"] = uuid.uuid4().hex[:10]
+    return save(empty, preserve_stills=False)
+
+
 def save(data: dict[str, Any], *, preserve_stills: bool = True,
          replace_text_ids: set[str] | None = None) -> dict[str, Any]:
     prev: dict[str, Any] = {}
