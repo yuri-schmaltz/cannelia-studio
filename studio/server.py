@@ -127,6 +127,7 @@ from lib.music import (
     concat_keep_audio_mix_score,
     ensure_project_reference_coverage,
     expand_energy_timeline,
+    include_project_reference_catalog,
     load_meta,
     probe_energy_timeline,
     save_upload,
@@ -1824,7 +1825,7 @@ def _emit_director_status(text: str) -> None:
         pass
 
 
-async def _generate_shot_outline(brief: dict, model: str) -> dict:
+async def _generate_shot_outline(brief: dict, model: str, *, num_ctx: Optional[int] = None) -> dict:
     """FAZ A — ask LLM for title/beat list only (no h3Prompts)."""
     brief = validate_brief(brief)
     need = int(brief.get("expectedShotCount") or 0)
@@ -1853,6 +1854,7 @@ async def _generate_shot_outline(brief: dict, model: str) -> dict:
                 think=False,
                 retries=1,
                 num_predict=3072,
+                num_ctx=num_ctx,
                 on_progress=_director_progress.get(),
             ),
             timeout=60.0,
@@ -1883,6 +1885,7 @@ async def _write_one_shot_from_outline(
     need: int,
     outline_row: dict,
     prev_shot: Optional[dict],
+    num_ctx: Optional[int] = None,
 ) -> Optional[dict]:
     """FAZ B — one GOLD STANDARD h3Prompt with quality retries (no thin templates)."""
     dur = int(brief.get("clipDurationSec") or 5)
@@ -1930,6 +1933,7 @@ async def _write_one_shot_from_outline(
                     think=False,
                     retries=1,
                     num_predict=4096,
+                    num_ctx=num_ctx,
                     on_progress=progress,
                 ),
                 timeout=70.0,
@@ -2010,7 +2014,7 @@ async def _write_one_shot_from_outline(
     return None  # do NOT return thin best — caller must retry or skip
 
 
-async def _expand_brief_shots(brief: dict, model: str) -> dict:
+async def _expand_brief_shots(brief: dict, model: str, *, num_ctx: Optional[int] = None) -> dict:
     """FAZ A outline (if needed) → FAZ B write each shot one-by-one → pad leftovers."""
     brief = validate_brief(brief)
     need = brief.get("expectedShotCount")
@@ -2045,7 +2049,7 @@ async def _expand_brief_shots(brief: dict, model: str) -> dict:
         outline = diversify_outline_cameras(outline, directives)
         brief["shotOutline"] = outline
     if len(outline) < int(need):
-        brief = await _generate_shot_outline(brief, model)
+        brief = await _generate_shot_outline(brief, model, num_ctx=num_ctx)
         outline = normalize_shot_outline(brief, pad=True)
     else:
         brief["shotOutline"] = outline
@@ -2096,6 +2100,7 @@ async def _expand_brief_shots(brief: dict, model: str) -> dict:
             need=int(need),
             outline_row=row,
             prev_shot=prev,
+            num_ctx=num_ctx,
         )
         if written and score_h3_prompt(
             written.get("h3Prompt") or "",
@@ -10191,6 +10196,7 @@ async def music_analyze(body: MusicAnalyzeBody):
             think=False,
             retries=3,
             num_predict=4096,
+            num_ctx=32768,
         )
     except Exception as e:
         raise HTTPException(502, f"Director LLM error ({llm.provider()}): {e}")
@@ -10232,6 +10238,7 @@ async def music_analyze(body: MusicAnalyzeBody):
         brief["totalDurationSec"] = dur_i
         brief["expectedShotCount"] = expected_shot_count(dur_i, clip)
         brief = validate_brief(brief)
+        brief = include_project_reference_catalog(brief, project_cards)
         sess["purpose"] = "music_video"
         sess["silent_audio"] = True
         sess["visual_style"] = brief.get("visualStyle")
@@ -10243,7 +10250,7 @@ async def music_analyze(body: MusicAnalyzeBody):
             sess["messages"].append({"role": "assistant", "content": reply})
             _sessions[sid] = sess
             _save_sessions()
-            brief = await _expand_brief_shots(brief, model)
+            brief = await _expand_brief_shots(brief, model, num_ctx=32768)
         else:
             brief = ensure_shot_count_sync(brief)
 

@@ -344,7 +344,7 @@ def build_song_director_seed(
     if project_script.strip():
         project_blocks.append("PROJECT SCREENPLAY / ROLE SCRIPT (source of truth):\n" + project_script.strip()[:14000])
     if project_board.strip():
-        project_blocks.append("PROJECT STORYBOARD AND REFERENCE CARDS:\n" + project_board.strip()[:14000])
+        project_blocks.append("COMPLETE PROJECT SCREENPLAY MAP:\n" + project_board.strip()[:50000])
     if project_references.strip():
         project_blocks.append("COMPLETE PROJECT REFERENCE CATALOG:\n" + project_references.strip()[:14000])
     project_context = "\n\n".join(project_blocks) or "(no project screenplay or reference cards are currently loaded)"
@@ -370,25 +370,24 @@ def build_song_director_seed(
         "- Preserve each character's age, face, hair, build, and exact wardrobe from their project card. "
         "Do not alter established relationships or story events.\n"
         "- Follow the project's locations and story progression. Move between established locations when the screenplay calls for it; do not force one location if the project script changes settings.\n"
-        "- Shot 2+ h3Prompt 'Continue directly from the previous shot.' + Same [names], identical clothing.\n"
-        "- Her shot ≥1100 karakter İngilizce SCENE; energy=high ise daha geniş hareket / ışık; "
-        "energy=low ise yakın, yavaş, mikro eylem.\n"
+        "- Outline phase: set each row's link/sectionId/endFrame for continuity; do not write h3Prompt yet. "
+        "The Studio's next phase writes one full English SCENE (≥1100 characters) per row. Shot 2+ must continue directly with the same named cast and identical clothing.\n"
+        "- Keep outline beats concrete and compact; energy=high means wider motion/light, energy=low means close, slow micro-action.\n"
         "- Zamanlı söz satırı varsa o zaman aralığındaki anlamı/duyguyu yansıt; ekranda yazı/lyric overlay yok.\n"
         "CRITICAL silentAudio=true: no dialogue, no singing, no SFX, no generated music — "
         "SILENT VISUAL ONLY (song muxed later).\n"
-        "Return a complete JSON brief (purpose=music_video, silentAudio=true, characters[], locations[], shots[n]). "
-        "Every shot must have one exact song interval, use a project reference when its screenplay beat calls for it, "
-        "and collectively cover every reference card listed above."
+        f"Return ONLY a compact valid JSON outline for exactly {n} intervals. Do not write full h3Prompt/SCENE bodies in this response; the Studio expands each outline row into its own full scene next. "
+        "Shape: {\"ready\":false,\"phase\":\"outline\",\"brief\":{"
+        f"\"expectedShotCount\":{n},\"purpose\":\"music_video\",\"silentAudio\":true,\"logline\":\"...\","
+        "\"characters\":[],\"locations\":[],\"shotOutline\":["
+        "{\"index\":1,\"title\":\"...\",\"beat\":\"...\",\"camera\":\"...\",\"link\":\"cut\",\"sectionId\":\"...\",\"endFrame\":\"...\"}],\"shots\":[]}}. "
+        "Return exactly one row per interval in song order. Every beat must follow the corresponding chronological screenplay scene and time-aligned lyric/energy; distribute all named characters, locations, creatures and vehicles where their story beats fit. "
+        "Use exact project card names. Keep each beat compact and concrete, keep one lead identity/wardrobe consistent, and let quiet/loud sections shape movement and camera."
     )
 
 
 def format_music_project_story(data: Optional[dict[str, Any]]) -> str:
-    """Compact, chronological coverage of the whole film for music-video planning.
-
-    A normal Director board can be hundreds of thousands of characters. Passing
-    its prefix to the LLM silently loses later chapters, so retain every chapter
-    and sample the opening, middle, and ending beats of each one.
-    """
+    """Compact, chronological coverage of every screenplay scene for song planning."""
     if not isinstance(data, dict):
         return ""
     shots = [shot for shot in (data.get("shots") or []) if isinstance(shot, dict)]
@@ -405,33 +404,30 @@ def format_music_project_story(data: Optional[dict[str, Any]]) -> str:
         by_name[chapter].append(shot)
 
     lines = [
-        "COMPLETE FILM ARC (chronological; samples cover the beginning, middle, and end of every chapter):",
+        "COMPLETE FILM SCREENPLAY MAP (every existing scene is listed in story order):",
         f"Film: {str(data.get('title') or '')[:160]} · {len(shots)} existing screenplay shots · {len(chapters)} chapters.",
     ]
     for chapter, rows in chapters:
-        picks: list[dict[str, Any]] = []
-        for idx in (0, len(rows) // 2, len(rows) - 1):
-            if rows and rows[idx] not in picks:
-                picks.append(rows[idx])
         lines.append(f"\nCHAPTER {chapter} ({len(rows)} screenplay shots):")
-        for shot in picks:
+        for shot in rows:
             raw = str(shot.get("text") or shot.get("prompt") or "")
             title_match = re.search(r"SCENE\s*[–—-]\s*[^|]+\|\s*([^\.\n]+)", raw, re.I)
             title = (title_match.group(1).strip() if title_match else "")[:72]
-            location_match = re.search(r"\bLocation:\s*([^\n.]+)", raw, re.I)
-            cast_match = re.search(r"\bMain character:\s*([^\n.]+)", raw, re.I)
+            field_end = r"(?=\s+(?:Main character|Subject references|Environment reference|Opening composition|Transition from previous clip|Action|Chronological action beats|Framing|Viewpoint|Camera|End composition|Constraints):|[.\n]|$)"
+            location_match = re.search(r"\bLocation:\s*(.*?)" + field_end, raw, re.I)
+            cast_match = re.search(r"\bMain character:\s*(.*?)" + field_end, raw, re.I)
             action_match = re.search(r"\bAction:\s*(.*?)(?:\s+Chronological action beats:|\s+Framing:|$)", raw, re.I)
             action = re.sub(r"\s+", " ", action_match.group(1)).strip() if action_match else ""
-            action = action[:118]
+            action = action[:82]
             label = str(shot.get("section_id") or f"T{shot.get('index') or ''}").strip()
             details = [x for x in (
                 f"{label} {title}" if title else label,
-                f"at {location_match.group(1).strip()[:52]}" if location_match else "",
-                f"with {cast_match.group(1).strip()[:48]}" if cast_match else "",
+                f"loc:{location_match.group(1).strip()[:38]}" if location_match else "",
+                f"cast:{cast_match.group(1).strip()[:34]}" if cast_match else "",
                 action,
             ) if x]
             lines.append("- " + " · ".join(details))
-    lines.append("Use this complete arc to choose song moments across the film; do not stay in the opening chapters.")
+    lines.append("Choose and distribute song moments across this whole scene map; preserve its chronology and established story beats.")
     return "\n".join(lines)
 
 
@@ -547,6 +543,33 @@ def ensure_project_reference_coverage(
         "assigned": len(covered),
         "assetIds": sorted(covered),
     }
+    return brief
+
+
+def include_project_reference_catalog(
+    brief: dict[str, Any], assets: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Make every project card available to the per-scene Director writer."""
+    normalized: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for raw in assets:
+        if not isinstance(raw, dict):
+            continue
+        name = str(raw.get("name") or "").strip()
+        kind = str(raw.get("kind") or "reference").strip()
+        key = f"{kind.casefold()}:{name.casefold()}"
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        normalized.append({
+            "id": str(raw.get("id") or ""),
+            "kind": kind,
+            "name": name,
+            "notes": str(raw.get("notes") or raw.get("description") or "").strip()[:900],
+        })
+    for kind, key in (("character", "characters"), ("location", "locations"),
+                      ("creature", "creatures"), ("vehicle", "vehicles")):
+        brief[key] = _merge_brief_assets(brief.get(key), normalized, kind)
     return brief
 
 
