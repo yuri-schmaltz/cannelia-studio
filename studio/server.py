@@ -10224,7 +10224,9 @@ async def music_analyze(body: MusicAnalyzeBody):
     if brief_src:
         brief = validate_brief(brief_src)
         # Force song timing onto brief
-        dur_i = int(round(float(meta["durationSec"])))
+        # Round up before converting to the integer brief schema. Rounding to
+        # nearest can drop a final partial scene (e.g. a 4.4s song at 4s/shot).
+        dur_i = int(math.ceil(float(meta["durationSec"])))
         brief["purpose"] = "music_video"
         brief["silentAudio"] = True
         brief["visualStyle"] = body.visual_style or brief.get("visualStyle") or "realistic"
