@@ -419,7 +419,7 @@ def build_project_music_video_brief(
 def ensure_project_reference_coverage(
     brief: dict[str, Any], assets: list[dict[str, Any]], *, max_refs_per_shot: int = 3
 ) -> dict[str, Any]:
-    """Ensure every project card is explicitly assigned to at least one shot."""
+    """Bind relevant project cards to every matching shot and cover the full library."""
     shots = brief.get("shots") if isinstance(brief.get("shots"), list) else []
     if not shots or not assets:
         return brief
@@ -451,45 +451,53 @@ def ensure_project_reference_coverage(
 
     assigned: list[list[dict[str, str]]] = [[] for _ in shots]
     covered: set[str] = set()
-    existing_ids: list[set[str]] = []
-    for shot in shots:
-        raw = shot.get("bindings") if isinstance(shot.get("bindings"), list) else []
-        existing_ids.append({str(row.get("asset_id") or "") for row in raw if isinstance(row, dict)})
+    by_id = {asset["id"]: asset for asset in normalized}
+    mentions: list[list[dict[str, str]]] = []
 
-    def relevance(asset: dict[str, str], shot: dict[str, Any]) -> int:
+    def source_text(shot: dict[str, Any]) -> str:
+        prompt = str(shot.get("h3Prompt") or "")
+        # Commit can run this function again. Ignore the lock suffix added on
+        # the first pass so those labels do not make every card look relevant.
+        prompt = re.split(r"PROJECT REFERENCE LOCKS FOR THIS SCENE:", prompt, maxsplit=1, flags=re.I)[0]
+        return " ".join([prompt, *(str(shot.get(key) or "") for key in ("action", "camera", "title", "sourceSceneTitle"))])
+
+    scene_texts = [source_text(shot) for shot in shots]
+    for shot, blob in zip(shots, scene_texts):
+        raw = shot.get("bindings") if isinstance(shot.get("bindings"), list) else []
+        existing = []
+        for row in raw:
+            asset = by_id.get(str(row.get("asset_id") or "")) if isinstance(row, dict) else None
+            if asset and asset not in existing:
+                existing.append(asset)
+        exact = [asset for asset in normalized if re.search(rf"(?<!\w){re.escape(asset['name'])}(?!\w)", blob, re.I)]
+        # Keep an environment reference in crowded scenes; the set layout is
+        # part of continuity, while any additional cast images can be supplied
+        # by their project descriptions in the scene prompt.
+        exact.sort(key=lambda asset: (0 if asset["kind"] == "location" else 1, normalized.index(asset)))
+        mentions.append(exact)
+        # Keep explicit bindings first, then attach every named character,
+        # environment, entity, or vehicle that fits the renderer's per-shot cap.
+        assigned[len(mentions) - 1] = (existing + [asset for asset in exact if asset not in existing])[:max_refs_per_shot]
+
+    def relevance(asset: dict[str, str], index: int) -> int:
         source = " ".join((asset["name"], asset["notes"])).casefold()
-        target = " ".join(str(shot.get(key) or "") for key in ("h3Prompt", "action", "camera")).casefold()
+        target = scene_texts[index].casefold()
         words = {word for word in re.findall(r"[\w'-]{3,}", source) if word not in {"the", "and", "with", "from", "that", "this"}}
         return sum(1 for word in words if word in target)
 
-    # Keep existing project bindings in place so a second commit pass is stable.
-    by_id = {asset["id"]: asset for asset in normalized}
-    for index, ids in enumerate(existing_ids):
-        for asset_id in ids:
-            asset = by_id.get(asset_id)
-            if asset and asset_id not in covered and len(assigned[index]) < max_refs_per_shot:
-                assigned[index].append(asset)
-                covered.add(asset_id)
+    for rows in assigned:
+        covered.update(asset["id"] for asset in rows)
 
-    # Place every remaining project card exactly once. Prefer a scene whose text
-    # already names or describes the card, while respecting the renderer's
-    # per-shot reference cap even when the LLM crowded too many names together.
+    # Every project card must be used at least once, even when it is not named
+    # verbatim in the screenplay. Prefer a scene that describes the card and
+    # still has a free image-reference slot.
     for asset in normalized:
         if asset["id"] in covered:
             continue
-        mention_candidates = []
-        for index, shot in enumerate(shots):
-            blob = " ".join(str(shot.get(key) or "") for key in ("h3Prompt", "action", "camera"))
-            if re.search(rf"(?<!\w){re.escape(asset['name'])}(?!\w)", blob, re.I):
-                mention_candidates.append(index)
-        candidates = [
-            i for i, rows in enumerate(assigned)
-            if len(rows) + max(0, len(existing_ids[i] - set(by_id))) < max_refs_per_shot
-        ]
+        candidates = [i for i, rows in enumerate(assigned) if len(rows) < max_refs_per_shot]
         if not candidates:
             raise ValueError("Could not fit every project reference into the music video scene plan.")
-        preferred = [i for i in mention_candidates if i in candidates] or candidates
-        index = min(preferred, key=lambda i: (-relevance(asset, shots[i]), len(assigned[i]), i))
+        index = min(candidates, key=lambda i: (-relevance(asset, i), len(assigned[i]), i))
         assigned[index].append(asset)
         covered.add(asset["id"])
 
@@ -514,11 +522,9 @@ def ensure_project_reference_coverage(
             shot["h3Prompt"] = (current + "\n\n" + suffix).strip()
         else:
             shot["h3Prompt"] = current
-        existing = shot.get("bindings") if isinstance(shot.get("bindings"), list) else []
-        ids = {str(row.get("asset_id") or "") for row in existing if isinstance(row, dict)}
-        shot["bindings"] = existing + [
+        shot["bindings"] = [
             {"asset_id": asset["id"], "view_pref": "auto"}
-            for asset in rows if asset["id"] not in ids and asset.get("bindable") == "true"
+            for asset in rows if asset.get("bindable") == "true"
         ]
     brief["shots"] = shots
     for kind, key in (("character", "characters"), ("location", "locations"), ("creature", "creatures"), ("vehicle", "vehicles")):
