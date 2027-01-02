@@ -7001,6 +7001,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           music_id: state.musicId,
+          project_id: window.h3ActiveProject?.id || null,
           session_id: state.directorSessionId,
           lyrics: state.musicLyrics || "",
           concept: state.musicConcept || "",
@@ -7229,6 +7230,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           session_id: state.directorSessionId,
+          project_id: window.h3ActiveProject?.id || null,
           queue: !!queue,
           link_continue: !!$("link-continue")?.checked,
           append_to_chain: !!$("link-continue")?.checked,

@@ -1641,6 +1641,7 @@ class DirectorChatBody(BaseModel):
 
 class DirectorCommitBody(BaseModel):
     session_id: str
+    project_id: Optional[str] = None
     queue: bool = False
     link_continue: Optional[bool] = None
     append_to_chain: bool = True
@@ -9693,7 +9694,11 @@ async def director_commit(body: DirectorCommitBody):
     music_id = sess.get("music_id")
     project_lib = None
     if music_id and (brief.get("purpose") or "").lower() in ("music_video", "music-video"):
-        project_lib = cinema.load()
+        stored_project_id = str(sess.get("music_reference_project_id") or "")
+        requested_project_id = str(body.project_id or stored_project_id or "")
+        if stored_project_id and requested_project_id != stored_project_id:
+            raise HTTPException(409, "The active project changed after this song was analyzed. Reopen Music video and create the plan again so its references stay aligned.")
+        project_lib = _music_reference_project(requested_project_id or None)
         original_film_id = str(sess.get("music_reference_film_id") or "")
         active_film_id = str(project_lib.get("film_id") or "")
         if original_film_id != active_film_id:
@@ -9825,6 +9830,7 @@ async def director_commit(body: DirectorCommitBody):
 
 class MusicAnalyzeBody(BaseModel):
     music_id: str
+    project_id: Optional[str] = None
     session_id: Optional[str] = None
     lyrics: Optional[str] = None
     lyric_timeline: Optional[list[dict[str, Any]]] = None
@@ -9852,6 +9858,106 @@ def _music_project_reference_cards(lib: dict[str, Any]) -> list[dict[str, Any]]:
                 item["id"] = ""
             cards.append(item)
     return cards
+
+
+def _music_reference_project(project_id: Optional[str] = None) -> dict[str, Any]:
+    """Load the active Hub film and make its saved stills available to rendering.
+
+    Hub projects keep reference files under assets/refs while the renderer reads
+    from the shared refs directory. Older imported Kiki cards also point at
+    missing legacy files, so this migrates only verified project files and uses
+    the numbered full-body sheet sequence when at least two saved card links
+    confirm the same one-based ordering.
+    """
+    if not project_id:
+        return cinema.load()
+    project = _projects_hub.load_project(str(project_id))
+    if not project:
+        raise HTTPException(404, "The active project could not be loaded for music video references.")
+    data = project.get("data") if isinstance(project.get("data"), dict) else {}
+    raw_lib = data.get("cinema") if isinstance(data.get("cinema"), dict) else None
+    if raw_lib is None:
+        raise HTTPException(409, "The active project has no Director screenplay or reference cards.")
+    lib = dict(raw_lib)
+    refs_dir = Path(project.get("path") or "") / "assets" / "refs"
+    refs_dir = refs_dir.resolve()
+    if not refs_dir.is_dir():
+        refs_dir = None
+
+    character_rows = lib.get("characters") if isinstance(lib.get("characters"), list) else []
+    front_files: dict[int, str] = {}
+    if refs_dir:
+        for path in refs_dir.iterdir():
+            if not path.is_file():
+                continue
+            match = re.fullmatch(r"k33_front_full_(\d{2})_[a-f0-9]+\.png", path.name, re.I)
+            if match:
+                front_files[int(match.group(1))] = path.name
+    anchors = 0
+    for index, card in enumerate(character_rows, 1):
+        for image in (card.get("images") or []) if isinstance(card, dict) else []:
+            if not isinstance(image, dict):
+                continue
+            filename = Path(str(image.get("file") or "")).name
+            match = re.fullmatch(r"k33_front_full_(\d{2})_[a-f0-9]+\.png", filename, re.I)
+            if match and int(match.group(1)) == index and filename in front_files.values():
+                anchors += 1
+                break
+    verified_front_order = anchors >= 2 and len(character_rows) == len(front_files) and all(
+        index in front_files for index in range(1, len(character_rows) + 1)
+    )
+
+    changed = False
+    for key in ("characters", "creatures", "vehicles", "locations"):
+        cards = lib.get(key) if isinstance(lib.get(key), list) else []
+        for index, card in enumerate(cards, 1):
+            if not isinstance(card, dict):
+                continue
+            images = card.get("images") if isinstance(card.get("images"), list) else []
+            resolved: list[dict[str, Any]] = []
+            for raw_image in images:
+                if not isinstance(raw_image, dict):
+                    continue
+                filename = Path(str(raw_image.get("file") or "")).name
+                if not filename:
+                    continue
+                source = refs_dir / filename if refs_dir else None
+                destination = REFS / filename
+                if source and source.is_file():
+                    REFS.mkdir(parents=True, exist_ok=True)
+                    if not destination.is_file():
+                        shutil.copy2(source, destination)
+                    resolved.append({**raw_image, "file": filename, "url": f"/api/refs/{filename}"})
+                elif destination.is_file() or (COMFY_INPUT / filename).is_file():
+                    resolved.append({**raw_image, "file": filename, "url": f"/api/refs/{filename}"})
+            if not resolved and key == "characters" and verified_front_order:
+                filename = front_files[index]
+                source = refs_dir / filename
+                destination = REFS / filename
+                REFS.mkdir(parents=True, exist_ok=True)
+                if not destination.is_file():
+                    shutil.copy2(source, destination)
+                resolved.append({
+                    "name": f"{str(card.get('name') or 'Character')} full-body reference",
+                    "file": filename,
+                    "url": f"/api/refs/{filename}",
+                    "view_role": "front_full",
+                    "reference_role": "full-body character appearance reference — not a filmed frame",
+                })
+            if resolved != images:
+                card["images"] = resolved[:cinema.MAX_ASSET_IMAGES]
+                changed = True
+
+    if changed:
+        # Save only the reference-card repair to the same active Hub project.
+        data = {**data, "cinema": lib}
+        saved = _projects_hub.save_project(str(project_id), {"data": data})
+        if not saved:
+            raise HTTPException(409, "The active project changed while its music video references were being prepared.")
+        # Keep the production worker's active cinema library in sync so the
+        # explicit asset bindings can resolve during Director/Cinema rendering.
+        cinema.save(lib)
+    return lib
 
 
 def _music_project_reference_text(cards: list[dict[str, Any]]) -> str:
@@ -10055,13 +10161,14 @@ async def music_analyze(body: MusicAnalyzeBody):
         raise HTTPException(400, str(e))
     sess["model"] = model
     sess["music_id"] = body.music_id
-    project_lib = cinema.load()
+    project_lib = _music_reference_project(body.project_id)
     project_cards = _music_project_reference_cards(project_lib)
     project_script = str(project_lib.get("role_script") or "").strip()
     current_script = str(project_lib.get("script") or "").strip()
     if current_script and current_script != project_script:
         project_script = (project_script + "\n\nEXISTING FILM SHOTS:\n" + current_script).strip()
     sess["music_reference_film_id"] = str(project_lib.get("film_id") or "")
+    sess["music_reference_project_id"] = str(body.project_id or "")
 
     seed = build_song_director_seed(
         meta=meta,
