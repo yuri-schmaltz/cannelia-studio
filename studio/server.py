@@ -5477,6 +5477,14 @@ def _brief_to_cinema_shots(shots: list[dict]) -> list[dict[str, Any]]:
             row["section_id"] = s.get("sectionId")
         if s.get("id"):
             row["id"] = s.get("id")
+        bindings = s.get("bindings") if isinstance(s.get("bindings"), list) else []
+        if bindings:
+            row["bindings"] = [
+                {"asset_id": str(binding.get("asset_id") or "").strip(),
+                 "view_pref": str(binding.get("view_pref") or "auto")[:32]}
+                for binding in bindings[:9]
+                if isinstance(binding, dict) and str(binding.get("asset_id") or "").strip()
+            ]
         out.append(row)
     return out
 
