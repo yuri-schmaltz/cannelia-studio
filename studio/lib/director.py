@@ -1976,7 +1976,11 @@ def _clean_shot(
                 continue
             if value >= 0:
                 shot[key] = round(value, 2)
-        for key, limit in (("energy", 12), ("section", 32), ("lyricText", 1600)):
+        for key, limit in (
+            ("energy", 12), ("section", 32), ("lyricText", 1600),
+            ("sourceSceneId", 64), ("sourceChapter", 180),
+            ("sourceSceneTitle", 180), ("title", 180),
+        ):
             value = str(s.get(key) or "").strip()
             if value:
                 shot[key] = value[:limit]

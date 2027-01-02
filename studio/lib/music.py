@@ -1,11 +1,13 @@
 """Song upload, duration probe, and final mux helpers for H3 Studio."""
 from __future__ import annotations
 
+import array
 import json
 import math
 import re
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -87,33 +89,6 @@ def _section_at(sections: list[dict[str, Any]], t_mid: float) -> str:
     return sections[-1].get("name") if sections else "verse"
 
 
-def _mean_volume_db(path: Path, start: float, length: float) -> Optional[float]:
-    cmd = [
-        _ffmpeg(),
-        "-hide_banner",
-        "-nostats",
-        "-ss",
-        f"{max(0.0, start):.2f}",
-        "-t",
-        f"{max(0.2, length):.2f}",
-        "-i",
-        str(path),
-        "-af",
-        "volumedetect",
-        "-f",
-        "null",
-        "-",
-    ]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    m = re.search(r"mean_volume:\s*(-?[\d.]+)\s*dB", r.stderr or "", re.I)
-    if not m:
-        return None
-    try:
-        return float(m.group(1))
-    except ValueError:
-        return None
-
-
 def probe_energy_timeline(
     path: Path,
     *,
@@ -124,26 +99,38 @@ def probe_energy_timeline(
     clip = int(clip_sec) if int(clip_sec or 0) in (4, 5, 6, 8, 10, 15) else 5
     dur = max(0.1, float(duration_sec))
     n = max(1, math.ceil(dur / clip))
-    window = clip
-    if n > 36:
-        window = max(clip, int(math.ceil(dur / 36)))
-        n = max(1, math.ceil(dur / window))
-    sections = suggested_sections(dur, clip)
+    # Decode once. Spawning one ffmpeg process per interval made long tracks take
+    # several minutes to analyse even though only a loudness estimate is needed.
+    sample_rate = 4000
+    cmd = [
+        _ffmpeg(), "-hide_banner", "-loglevel", "error", "-i", str(path),
+        "-f", "s16le", "-ac", "1", "-ar", str(sample_rate), "pipe:1",
+    ]
+    decoded = subprocess.run(cmd, capture_output=True, check=True).stdout
+    samples = array.array("h")
+    samples.frombytes(decoded[: len(decoded) - (len(decoded) % samples.itemsize)])
+    if sys.byteorder != "little":
+        samples.byteswap()
+    section_samples = clip * sample_rate
     levels: list[Optional[float]] = []
     for i in range(n):
-        a = i * window
-        length = min(window, max(0.2, dur - a))
-        levels.append(_mean_volume_db(path, a, length))
+        chunk = samples[i * section_samples : min(len(samples), (i + 1) * section_samples)]
+        if not chunk:
+            levels.append(None)
+            continue
+        rms = math.sqrt(sum(value * value for value in chunk) / len(chunk)) / 32768.0
+        levels.append(20.0 * math.log10(rms) if rms > 0 else -90.0)
     valid = [x for x in levels if x is not None]
     if not valid:
         return []
     ranked = sorted(valid)
     lo_cut = ranked[max(0, int(len(ranked) * 0.35))]
     hi_cut = ranked[min(len(ranked) - 1, int(len(ranked) * 0.72))]
+    sections = suggested_sections(dur, clip)
     out: list[dict[str, Any]] = []
     for i, db in enumerate(levels):
-        a = round(i * window, 2)
-        b = round(min(dur, (i + 1) * window), 2)
+        a = round(i * clip, 2)
+        b = round(min(dur, (i + 1) * clip), 2)
         if db is None:
             energy = "mid"
         elif db <= lo_cut:
@@ -290,149 +277,147 @@ def update_meta(music_dir: Path, music_id: str, **fields: Any) -> dict[str, Any]
     return meta
 
 
-def build_song_director_seed(
+def build_project_music_video_brief(
     *,
     meta: dict[str, Any],
+    project: dict[str, Any],
     clip_sec: int,
+    timeline: list[dict[str, Any]],
     lyrics: str = "",
+    lyric_timeline: Optional[list[dict[str, Any]]] = None,
     concept: str = "",
     visual_style: str = "realistic",
-    timeline: Optional[list[dict[str, Any]]] = None,
-    lyric_timeline: Optional[list[dict[str, Any]]] = None,
-    project_title: str = "",
-    project_script: str = "",
-    project_board: str = "",
-    project_references: str = "",
-) -> str:
-    dur = float(meta.get("durationSec") or 0)
-    n = max(1, math.ceil(dur / clip_sec))
-    sections = suggested_sections(dur, clip_sec)
-    lyr = (lyrics or meta.get("lyrics") or "").strip()
-    idea = (concept or meta.get("concept") or "").strip()
-    sec_txt = json.dumps(sections, ensure_ascii=False)
-    tl = timeline or meta.get("energyTimeline") or []
-    if tl:
-        rows = []
-        for t in tl[:n]:
-            db = t.get("meanDb")
-            db_s = f"{db}dB" if db is not None else "?"
-            rows.append(
-                f"#{t.get('index')} {t.get('startSec')}–{t.get('endSec')}s "
-                f"{t.get('section')} energy={t.get('energy')} rms={db_s}"
-            )
-        tl_txt = "\n".join(rows)
-    else:
-        tl_txt = "(enerji ölçümü yok — bölüm tahminine uy)"
-    lyr_block = lyr[:6000] if lyr else "(söz yok — enerji eğrisine göre sahne yaz; uydurma lyric overlay yazma)"
-    lyric_rows: list[str] = []
-    for row in (lyric_timeline or [])[:120]:
-        if not isinstance(row, dict):
-            continue
-        text = str(row.get("text") or "").strip()
-        if not text:
-            continue
-        try:
-            start = max(0.0, float(row.get("start") or 0))
-            end = max(start, float(row.get("end") or start))
-        except (TypeError, ValueError):
-            continue
-        lyric_rows.append(f"{start:.1f}–{end:.1f}s: {text}")
-    lyric_timing_block = "\n".join(lyric_rows) or "(zamanlı söz satırı yok)"
-    project_blocks = []
-    if project_title.strip():
-        project_blocks.append(f"PROJECT TITLE: {project_title.strip()[:240]}")
-    if project_script.strip():
-        project_blocks.append("PROJECT SCREENPLAY / ROLE SCRIPT (source of truth):\n" + project_script.strip()[:14000])
-    if project_board.strip():
-        project_blocks.append("COMPLETE PROJECT SCREENPLAY MAP:\n" + project_board.strip()[:50000])
-    if project_references.strip():
-        project_blocks.append("COMPLETE PROJECT REFERENCE CATALOG:\n" + project_references.strip()[:14000])
-    project_context = "\n\n".join(project_blocks) or "(no project screenplay or reference cards are currently loaded)"
-    return (
-        f"Müzik klibi üret. Şarkı: {meta.get('filename')} · süre {dur:.1f}sn · "
-        f"klip {clip_sec}sn → tam {n} shot, TEK continue zinciri (shot1 standalone, 2+ continue).\n"
-        f"purpose=music_video visualStyle={visual_style} aspect=16:9 "
-        f"totalDurationSec={int(round(dur))} expectedShotCount={n} clipDurationSec={clip_sec} "
-        f"silentAudio=true force_continue=true.\n"
-        f"Konsept: {idea or 'cinematic music video; one lead, one wardrobe, one primary location'}\n"
-        f"Bölüm tahmini: {sec_txt}\n"
-        f"GERÇEK SES EĞRİSİ (her satır = bir shot; enerjiye uy — high=chorus push, low=intro/outro hold):\n"
-        f"{tl_txt}\n"
-        f"Sözler / lyric ipucu (sadece görüntü hikâyesi; ağız şarkı söylemesin, lip-sync yok):\n{lyr_block}\n"
-        f"ZAMANLI SÖZ HARİTASI (önceliklidir; her shot kendi zaman aralığındaki satırı görselleştirir):\n{lyric_timing_block}\n\n"
-        f"PROJECT STORY AND CAST CONTEXT (must be followed):\n{project_context}\n\n"
-        "TUTARLILIK (zorunlu):\n"
-        "- Treat the project screenplay, existing storyboard, and reference cards as the source of truth. "
-        "Use the project's existing named characters, locations, entities, and vehicles; do not replace them or invent substitutes.\n"
-        "- Distribute the project cast and locations through the song according to the screenplay. "
-        "Every named reference card in the project catalog must appear in at least one shot, with its exact name and visual description. "
-        "Do not crowd every character into every shot; keep each shot to at most 9 distinct reference cards and spread the rest across the full song.\n"
-        "- Preserve each character's age, face, hair, build, and exact wardrobe from their project card. "
-        "Do not alter established relationships or story events.\n"
-        "- Follow the project's locations and story progression. Move between established locations when the screenplay calls for it; do not force one location if the project script changes settings.\n"
-        "- Outline phase: set each row's link/sectionId/endFrame for continuity; do not write h3Prompt yet. "
-        "The Studio's next phase writes one full English SCENE (≥1100 characters) per row. Shot 2+ must continue directly with the same named cast and identical clothing.\n"
-        "- Keep outline beats concrete and compact; energy=high means wider motion/light, energy=low means close, slow micro-action.\n"
-        "- Zamanlı söz satırı varsa o zaman aralığındaki anlamı/duyguyu yansıt; ekranda yazı/lyric overlay yok.\n"
-        "CRITICAL silentAudio=true: no dialogue, no singing, no SFX, no generated music — "
-        "SILENT VISUAL ONLY (song muxed later).\n"
-        f"Return ONLY a compact valid JSON outline for exactly {n} intervals. Do not write full h3Prompt/SCENE bodies in this response; the Studio expands each outline row into its own full scene next. "
-        "Shape: {\"ready\":false,\"phase\":\"outline\",\"brief\":{"
-        f"\"expectedShotCount\":{n},\"purpose\":\"music_video\",\"silentAudio\":true,\"logline\":\"...\","
-        "\"characters\":[],\"locations\":[],\"shotOutline\":["
-        "{\"index\":1,\"title\":\"...\",\"beat\":\"...\",\"camera\":\"...\",\"link\":\"cut\",\"sectionId\":\"...\",\"endFrame\":\"...\"}],\"shots\":[]}}. "
-        "Return exactly one row per interval in song order. Every beat must follow the corresponding chronological screenplay scene and time-aligned lyric/energy; distribute all named characters, locations, creatures and vehicles where their story beats fit. "
-        "Use exact project card names. Keep each beat compact and concrete, keep one lead identity/wardrobe consistent, and let quiet/loud sections shape movement and camera."
-    )
+) -> dict[str, Any]:
+    """Build song-timed shots directly from evenly sampled project screenplay scenes."""
+    duration = max(0.1, float(meta.get("durationSec") or 0))
+    source = [row for row in (project.get("shots") or []) if isinstance(row, dict)]
+    count = max(1, math.ceil(duration / max(1, int(clip_sec))))
+    if not source:
+        raise ValueError("This project has no Director screenplay scenes to adapt.")
+    if len(timeline) < count:
+        timeline = expand_energy_timeline(timeline, duration_sec=duration, clip_sec=clip_sec)
 
+    chapters: list[tuple[str, list[int]]] = []
+    chapter_map: dict[str, list[int]] = {}
+    for source_index, row in enumerate(source):
+        chapter = str(row.get("chapter") or "Unassigned chapter").strip()
+        if chapter not in chapter_map:
+            chapter_map[chapter] = []
+            chapters.append((chapter, chapter_map[chapter]))
+        chapter_map[chapter].append(source_index)
+    allocation = [1 if rows else 0 for _, rows in chapters]
+    remaining = max(0, count - sum(allocation))
+    while remaining:
+        eligible = [i for i, (_, rows) in enumerate(chapters) if allocation[i] < len(rows)]
+        if not eligible:
+            break
+        chosen = max(eligible, key=lambda i: (len(chapters[i][1]) / (allocation[i] + 1), -i))
+        allocation[chosen] += 1
+        remaining -= 1
+    source_indices: list[int] = []
+    for (_, rows), take in zip(chapters, allocation):
+        if take == 1:
+            source_indices.append(rows[len(rows) // 2])
+        elif take > 1:
+            source_indices.extend(rows[round(i * (len(rows) - 1) / (take - 1))] for i in range(take))
+    while len(source_indices) < count:
+        source_indices.append(len(source_indices) % len(source))
+    source_indices = source_indices[:count]
+    sections = suggested_sections(duration, clip_sec)
+    shots: list[dict[str, Any]] = []
+    outline: list[dict[str, Any]] = []
+    field_end = r"(?=\s+(?:Main character|Subject references|Environment reference|Opening composition|Transition from previous clip|Action|Chronological action beats|Framing|Viewpoint|Camera|End composition|Constraints|overall_soundscape|non_diegetic_music):|[.\n]|$)"
+    for index, (source_index, cue) in enumerate(zip(source_indices, timeline[:count])):
+        original = source[source_index]
+        raw = str(original.get("h3Prompt") or original.get("text") or original.get("prompt") or "").strip()
+        raw = re.sub(r"^\s*integrated_multimodal_description:\s*", "", raw, flags=re.I)
+        raw = re.sub(r"(?im)^\s*(?:overall_soundscape|non_diegetic_music|soundscape|dialogue_audio):.*(?:\n|$)", "", raw).strip()
+        title_match = re.search(r"SCENE\s*[–—-]\s*[^|]+\|\s*([^\.\n]+)", raw, re.I)
+        title = (title_match.group(1).strip() if title_match else "")[:80]
+        title = title or str(original.get("section_id") or f"Project scene {source_index + 1}")
+        action_match = re.search(r"\bAction:\s*(.*?)" + field_end, raw, re.I)
+        action = re.sub(r"\s+", " ", action_match.group(1)).strip() if action_match else title
+        camera_match = re.search(r"\bCamera:\s*(.*?)" + field_end, raw, re.I)
+        camera = re.sub(r"\s+", " ", camera_match.group(1)).strip() if camera_match else ""
+        chapter = str(original.get("chapter") or "").strip()
+        section = str(cue.get("section") or _section_at(sections, (float(cue.get("startSec") or 0) + float(cue.get("endSec") or 0)) / 2))
+        energy = str(cue.get("energy") or "mid")
+        start = float(cue.get("startSec") or 0)
+        end = float(cue.get("endSec") or min(duration, start + clip_sec))
+        sync = (
+            f"MUSIC VIDEO SYNC CUE: exact song interval {start:.2f}–{end:.2f}s; "
+            f"{section} section, {energy} energy. Preserve this screenplay beat and its visual identity; "
+            "shape movement and camera intensity to the music. Picture only: no lyric text, singing or lip-sync."
+        )
+        if concept.strip():
+            sync += f" Director concept: {concept.strip()[:360]}"
+        if lyrics.strip():
+            sync += " Use the supplied song lyrics as emotional context only; never show or sing the words."
+        body = f"{raw}\n\n{sync}".strip()
+        shot_id = str(original.get("section_id") or original.get("id") or original.get("index") or f"T{source_index + 1}")
+        scene = {
+            "durationSec": int(clip_sec),
+            "title": title,
+            "camera": camera,
+            "action": action[:600],
+            "dialogue": [],
+            "soundscape": "silent visual only; final song is muxed later",
+            "music": "none; synchronize picture to the supplied song interval",
+            "h3Prompt": body,
+            "linkToPrev": "standalone",
+            "sectionId": f"music-{index + 1}",
+            "startSec": round(start, 2),
+            "endSec": round(end, 2),
+            "energy": energy,
+            "section": section,
+            "sourceSceneId": shot_id,
+            "sourceChapter": chapter,
+            "sourceSceneTitle": title,
+        }
+        cues = []
+        for lyric in lyric_timeline or []:
+            if not isinstance(lyric, dict) or not str(lyric.get("text") or "").strip():
+                continue
+            try:
+                lyric_start = float(lyric.get("start") or 0)
+                lyric_end = float(lyric.get("end") or lyric_start)
+            except (TypeError, ValueError):
+                continue
+            if min(end, lyric_end) > max(start, lyric_start):
+                cues.append(str(lyric["text"]).strip())
+        if cues:
+            scene["lyricText"] = "\n".join(cues)[:1600]
+        shots.append(scene)
+        outline.append({
+            "index": index + 1,
+            "title": title,
+            "beat": action[:360],
+            "camera": camera,
+            "link": "cut",
+            "sectionId": scene["sectionId"],
+            "sourceSceneId": shot_id,
+        })
 
-def format_music_project_story(data: Optional[dict[str, Any]]) -> str:
-    """Compact, chronological coverage of every screenplay scene for song planning."""
-    if not isinstance(data, dict):
-        return ""
-    shots = [shot for shot in (data.get("shots") or []) if isinstance(shot, dict)]
-    if not shots:
-        return ""
-
-    chapters: list[tuple[str, list[dict[str, Any]]]] = []
-    by_name: dict[str, list[dict[str, Any]]] = {}
-    for shot in shots:
-        chapter = str(shot.get("chapter") or "Unassigned chapter").strip()
-        if chapter not in by_name:
-            by_name[chapter] = []
-            chapters.append((chapter, by_name[chapter]))
-        by_name[chapter].append(shot)
-
-    lines = [
-        "COMPLETE FILM SCREENPLAY MAP (every existing scene is listed in story order):",
-        f"Film: {str(data.get('title') or '')[:160]} · {len(shots)} existing screenplay shots · {len(chapters)} chapters.",
-    ]
-    for chapter, rows in chapters:
-        lines.append(f"\nCHAPTER {chapter} ({len(rows)} screenplay shots):")
-        for shot in rows:
-            raw = str(shot.get("text") or shot.get("prompt") or "")
-            title_match = re.search(r"SCENE\s*[–—-]\s*[^|]+\|\s*([^\.\n]+)", raw, re.I)
-            title = (title_match.group(1).strip() if title_match else "")[:72]
-            field_end = r"(?=\s+(?:Main character|Subject references|Environment reference|Opening composition|Transition from previous clip|Action|Chronological action beats|Framing|Viewpoint|Camera|End composition|Constraints):|[.\n]|$)"
-            location_match = re.search(r"\bLocation:\s*(.*?)" + field_end, raw, re.I)
-            cast_match = re.search(r"\bMain character:\s*(.*?)" + field_end, raw, re.I)
-            action_match = re.search(r"\bAction:\s*(.*?)(?:\s+Chronological action beats:|\s+Framing:|$)", raw, re.I)
-            action = re.sub(r"\s+", " ", action_match.group(1)).strip() if action_match else ""
-            action = action[:82]
-            label = str(shot.get("section_id") or f"T{shot.get('index') or ''}").strip()
-            details = [x for x in (
-                f"{label} {title}" if title else label,
-                f"loc:{location_match.group(1).strip()[:38]}" if location_match else "",
-                f"cast:{cast_match.group(1).strip()[:34]}" if cast_match else "",
-                action,
-            ) if x]
-            lines.append("- " + " · ".join(details))
-    lines.append("Choose and distribute song moments across this whole scene map; preserve its chronology and established story beats.")
-    return "\n".join(lines)
+    return {
+        "title": str(project.get("title") or meta.get("filename") or "Music video"),
+        "logline": str(project.get("role_script") or concept or project.get("title") or "Project screenplay music video")[:1200],
+        "purpose": "music_video",
+        "visualStyle": visual_style or "realistic",
+        "clipDurationSec": int(clip_sec),
+        "totalDurationSec": int(math.ceil(duration)),
+        "expectedShotCount": count,
+        "aspect": "16:9",
+        "silentAudio": True,
+        "force_continue": False,
+        "shotOutline": outline,
+        "shots": shots,
+        "shotsIncomplete": False,
+        "thinShotCount": 0,
+    }
 
 
 def ensure_project_reference_coverage(
-    brief: dict[str, Any], assets: list[dict[str, Any]], *, max_refs_per_shot: int = 9
+    brief: dict[str, Any], assets: list[dict[str, Any]], *, max_refs_per_shot: int = 3
 ) -> dict[str, Any]:
     """Ensure every project card is explicitly assigned to at least one shot."""
     shots = brief.get("shots") if isinstance(brief.get("shots"), list) else []
@@ -482,7 +467,7 @@ def ensure_project_reference_coverage(
     for index, ids in enumerate(existing_ids):
         for asset_id in ids:
             asset = by_id.get(asset_id)
-            if asset and asset_id not in covered:
+            if asset and asset_id not in covered and len(assigned[index]) < max_refs_per_shot:
                 assigned[index].append(asset)
                 covered.add(asset_id)
 
@@ -543,33 +528,6 @@ def ensure_project_reference_coverage(
         "assigned": len(covered),
         "assetIds": sorted(covered),
     }
-    return brief
-
-
-def include_project_reference_catalog(
-    brief: dict[str, Any], assets: list[dict[str, Any]]
-) -> dict[str, Any]:
-    """Make every project card available to the per-scene Director writer."""
-    normalized: list[dict[str, str]] = []
-    seen: set[str] = set()
-    for raw in assets:
-        if not isinstance(raw, dict):
-            continue
-        name = str(raw.get("name") or "").strip()
-        kind = str(raw.get("kind") or "reference").strip()
-        key = f"{kind.casefold()}:{name.casefold()}"
-        if not name or key in seen:
-            continue
-        seen.add(key)
-        normalized.append({
-            "id": str(raw.get("id") or ""),
-            "kind": kind,
-            "name": name,
-            "notes": str(raw.get("notes") or raw.get("description") or "").strip()[:900],
-        })
-    for kind, key in (("character", "characters"), ("location", "locations"),
-                      ("creature", "creatures"), ("vehicle", "vehicles")):
-        brief[key] = _merge_brief_assets(brief.get(key), normalized, kind)
     return brief
 
 

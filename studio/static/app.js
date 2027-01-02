@@ -5544,13 +5544,25 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
       audio.dataset.source = source;
       audio.load();
     }
+    const lib = ensureCinema();
+    const referenceNames = new Map();
+    for (const [kind, key] of [["character", "characters"], ["location", "locations"], ["vehicle", "vehicles"], ["entity", "creatures"]]) {
+      for (const item of lib[key] || []) {
+        if (item?.id && item?.name) referenceNames.set(String(item.id), `${kind}: ${item.name}`);
+      }
+    }
     timeline.innerHTML = (shots || []).map((shot, index) => {
       const start = Math.max(0, Number(shot.startSec) || index * Number(shot.durationSec || state.duration || 5));
       const end = Math.max(start, Number(shot.endSec) || start + Number(shot.durationSec || state.duration || 5));
       const left = duration ? Math.min(100, start / duration * 100) : 0;
       const width = duration ? Math.max(1.8, Math.min(100 - left, (end - start) / duration * 100)) : Math.max(4, 100 / Math.max(1, (shots || []).length));
       const energy = ["low", "mid", "high"].includes(String(shot.energy || "").toLowerCase()) ? String(shot.energy).toLowerCase() : "mid";
-      return `<button type="button" class="director-music-segment energy-${energy}" data-shot-index="${index}" style="--segment-left:${left}%;--segment-width:${width}%" title="Shot ${index + 1} · ${formatMusicTime(start)}–${formatMusicTime(end)}${shot.section ? ` · ${htmlEsc(shot.section)}` : ""}"><span>${index + 1}</span></button>`;
+      const refs = (shot.bindings || []).map(row => referenceNames.get(String(row.asset_id || ""))).filter(Boolean);
+      const chapter = String(shot.sourceChapter || "").trim();
+      const sourceTitle = String(shot.sourceSceneTitle || shot.title || "").trim();
+      const details = [chapter, sourceTitle, refs.join(", ")].filter(Boolean).join(" · ");
+      const titleText = `Scene ${index + 1} · ${formatMusicTime(start)}–${formatMusicTime(end)}${shot.section ? ` · ${shot.section}` : ""}${details ? ` · ${details}` : ""}`;
+      return `<button type="button" class="director-music-segment energy-${energy}" data-shot-index="${index}" style="--segment-left:${left}%;--segment-width:${width}%" title="${htmlEsc(titleText)}" aria-label="${htmlEsc(titleText)}"><span>${index + 1}</span></button>`;
     }).join("");
   }
 
@@ -6981,13 +6993,6 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
   async function analyzeMusic() {
     if (!state.musicId || state.directorBusy) return;
     setDirectorOpen(true);
-    if (!state.directorOnline) {
-      await refreshDirectorStatus();
-      if (!state.directorOnline) {
-      tToast("dir.llmOfflineFull");
-        return;
-      }
-    }
     state.directorBusy = true;
     setDirectorUi(true, tt("toast.songAnalyzing"));
     $("btn-music-analyze").disabled = true;

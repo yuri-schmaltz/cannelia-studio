@@ -120,14 +120,12 @@ from lib.director import (
 )
 from lib.frames import duration_to_length, extract_audio, extract_audio_tail, extract_last_frame, resize_image, strip_audio, trim_short_clip
 from lib.music import (
-    build_song_director_seed,
-    format_music_project_story,
+    build_project_music_video_brief,
     concat_and_mux,
     concat_keep_audio,
     concat_keep_audio_mix_score,
     ensure_project_reference_coverage,
     expand_energy_timeline,
-    include_project_reference_catalog,
     load_meta,
     probe_energy_timeline,
     save_upload,
@@ -10095,12 +10093,7 @@ async def music_delete(music_id: str):
 
 @app.post("/api/music/analyze")
 async def music_analyze(body: MusicAnalyzeBody):
-    """Build SCENE brief from song duration (+ optional lyrics) via Director LLM → session brief."""
-    if not await llm.healthy():
-        raise HTTPException(
-            503,
-            "The Director LLM is not ready — set a Gemini key or install Ollama in Settings.",
-        )
+    """Map a project screenplay onto the complete song timeline for music-video production."""
     try:
         meta = load_meta(MUSIC, body.music_id)
     except FileNotFoundError:
@@ -10134,158 +10127,98 @@ async def music_analyze(body: MusicAnalyzeBody):
     )
     meta = load_meta(MUSIC, body.music_id)
     audio_path = Path(meta.get("path") or "")
+    project_lib = _music_reference_project(body.project_id)
+    project_cards = _music_project_reference_cards(project_lib)
+    if not (project_lib.get("shots") or []):
+        raise HTTPException(409, "The selected project has no Director screenplay scenes to adapt.")
     timeline: list = []
+    expected = max(1, math.ceil(float(meta.get("durationSec") or 0) / clip))
+    cached = meta.get("energyTimeline") if isinstance(meta.get("energyTimeline"), list) else []
+    cache_matches = len(cached) == expected and all(
+        isinstance(row, dict) and abs(float(row.get("startSec") or 0) - index * clip) < 0.02
+        for index, row in enumerate(cached)
+    )
+    if cache_matches:
+        timeline = cached
     if audio_path.exists():
-        try:
-            timeline = probe_energy_timeline(
-                audio_path,
-                duration_sec=float(meta.get("durationSec") or 0),
-                clip_sec=clip,
-            )
-        except Exception as e:
-            slog.warn("music energy probe failed", err=str(e))
-            timeline = []
+        if not timeline:
+            try:
+                timeline = probe_energy_timeline(
+                    audio_path,
+                    duration_sec=float(meta.get("durationSec") or 0),
+                    clip_sec=clip,
+                )
+            except Exception as e:
+                slog.warn("music energy probe failed", err=str(e))
+                timeline = []
     energy_measured = bool(timeline)
     timeline = expand_energy_timeline(
         timeline,
         duration_sec=float(meta.get("durationSec") or 0),
         clip_sec=clip,
     )
-    update_meta(MUSIC, body.music_id, energyTimeline=timeline, energyMeasured=energy_measured)
-    meta = load_meta(MUSIC, body.music_id)
+    if not cache_matches:
+        update_meta(MUSIC, body.music_id, energyTimeline=timeline, energyMeasured=energy_measured)
+        meta = load_meta(MUSIC, body.music_id)
 
     sid = body.session_id
     if not sid or sid not in _sessions:
         created = await director_new_session(body.model)
         sid = created["id"]
     sess = _sessions[sid]
-    ui_lang = normalize_ui_lang(sess.get("ui_lang"))
-    sess["ui_lang"] = ui_lang
-    try:
-        model = await llm.resolve_model(body.model or sess.get("model") or _director_model)
-    except Exception as e:
-        raise HTTPException(400, str(e))
-    sess["model"] = model
+    model = "project screenplay"
     sess["music_id"] = body.music_id
-    project_lib = _music_reference_project(body.project_id)
-    project_cards = _music_project_reference_cards(project_lib)
-    project_script = str(project_lib.get("role_script") or "").strip()
     sess["music_reference_film_id"] = str(project_lib.get("film_id") or "")
     sess["music_reference_project_id"] = str(body.project_id or "")
-
-    seed = build_song_director_seed(
-        meta=meta,
-        clip_sec=clip,
-        lyrics=lyrics,
-        concept=concept,
-        visual_style=body.visual_style or "realistic",
-        timeline=timeline,
-        lyric_timeline=lyric_timeline,
-        project_title=str(project_lib.get("title") or ""),
-        project_script=project_script,
-        project_board=format_music_project_story(project_lib),
-        project_references=_music_project_reference_text(project_cards),
-    )
-    sess["messages"].append({"role": "user", "content": seed})
-    history = [{"role": "system", "content": (system_prompt() or "") + ui_lang_addendum(ui_lang)}] + sess["messages"][-24:]
     try:
-        content = await llm.chat(
-            model,
-            history,
-            temperature=0.5,
-            think=False,
-            retries=3,
-            num_predict=4096,
-            num_ctx=32768,
+        brief = build_project_music_video_brief(
+            meta=meta,
+            project=project_lib,
+            clip_sec=clip,
+            timeline=timeline,
+            lyrics=lyrics,
+            lyric_timeline=lyric_timeline,
+            concept=concept,
+            visual_style=body.visual_style or "realistic",
         )
-    except Exception as e:
-        raise HTTPException(502, f"Director LLM error ({llm.provider()}): {e}")
-
-    content = (content or "").strip()
-    if not content:
-        content = fallback_director_reply(
-            sess,
-            "müzik analizi — süreye göre SCENE brief üret",
-        )
-        print(f"[director/music] empty LLM → fallback (model={model})", flush=True)
-
-    parsed = extract_json_object(content)
-    brief = None
-    reply = content
-    brief_src = None
-    if parsed:
-        brief_src = (
-            parsed["brief"]
-            if isinstance(parsed.get("brief"), dict)
-            else parsed
-            if isinstance(parsed.get("shots"), list)
-            else None
-        )
-        if parsed.get("reply"):
-            reply = str(parsed["reply"]).strip() or content
-    if not (reply or "").strip():
-        reply = fallback_director_reply(sess, "müzik analizi")
-    if brief_src:
-        brief = validate_brief(brief_src)
-        # Force song timing onto brief
-        # Round up before converting to the integer brief schema. Rounding to
-        # nearest can drop a final partial scene (e.g. a 4.4s song at 4s/shot).
-        dur_i = int(math.ceil(float(meta["durationSec"])))
         brief["purpose"] = "music_video"
         brief["silentAudio"] = True
-        brief["visualStyle"] = body.visual_style or brief.get("visualStyle") or "realistic"
-        brief["clipDurationSec"] = clip
-        brief["totalDurationSec"] = dur_i
-        brief["expectedShotCount"] = expected_shot_count(dur_i, clip)
+        music_scene_sources = [
+            {
+                "title": row.get("title"),
+                "sourceSceneId": row.get("sourceSceneId"),
+                "sourceChapter": row.get("sourceChapter"),
+                "sourceSceneTitle": row.get("sourceSceneTitle"),
+            }
+            for row in brief.get("shots", [])
+            if isinstance(row, dict)
+        ]
         brief = validate_brief(brief)
-        brief = include_project_reference_catalog(brief, project_cards)
-        sess["purpose"] = "music_video"
-        sess["silent_audio"] = True
-        sess["visual_style"] = brief.get("visualStyle")
-        if body.expand and brief.get("shotsIncomplete") and brief.get("expectedShotCount"):
-            reply = (
-                f"{reply}\n\nEksik shot’lar tamamlanıyor "
-                f"({len(brief.get('shots') or [])}/{brief['expectedShotCount']})…"
-            )
-            sess["messages"].append({"role": "assistant", "content": reply})
-            _sessions[sid] = sess
-            _save_sessions()
-            brief = await _expand_brief_shots(brief, model, num_ctx=32768)
-        else:
-            brief = ensure_shot_count_sync(brief)
-
+        for shot, source_info in zip(brief.get("shots", []), music_scene_sources):
+            shot.update({key: value for key, value in source_info.items() if value})
         brief = stamp_shots_with_timeline(brief, timeline, lyric_timeline)
-        try:
-            brief = ensure_project_reference_coverage(brief, project_cards)
-        except ValueError as error:
-            raise HTTPException(422, str(error)) from error
-        brief["projectReferenceFilmId"] = sess["music_reference_film_id"]
-        brief["force_continue"] = True
-        brief["silentAudio"] = True
-
-    if not brief or not brief.get("shots"):
-        sess["messages"].append({"role": "assistant", "content": reply})
-        sess["last_raw"] = content
-        _sessions[sid] = sess
-        _save_sessions()
-        raise HTTPException(
-            422,
-            "Song analysis could not produce a brief — continue in the Director chat or use ‘Brief from last reply’.",
-        )
+        brief = ensure_project_reference_coverage(brief, project_cards, max_refs_per_shot=3)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    brief["projectReferenceFilmId"] = sess["music_reference_film_id"]
+    brief["force_continue"] = False
+    brief["silentAudio"] = True
+    sess["purpose"] = "music_video"
+    sess["silent_audio"] = True
+    sess["visual_style"] = brief.get("visualStyle")
 
     n = len(brief["shots"])
     need = brief.get("expectedShotCount") or n
     reply = (
-        f"Şarkı analizi hazır: {meta.get('filename')} · {meta.get('durationSec')}sn → "
-        f"{n} shot (hedef {need}). Görüntü şarkı enerjisine göre yazıldı; lip-sync yok. "
-        "**Üretime al** → bitince **Şarkılı final**."
+        f"Videoclipe mapeado: {meta.get('filename')} · {meta.get('durationSec')}s → "
+        f"{n} cenas cobrindo o roteiro de {len({row.get('sourceChapter') for row in brief['shots']})} capítulos, "
+        f"{brief.get('projectReferenceCoverage', {}).get('assigned', 0)} referências distribuídas. "
+        "As cenas acompanham a duração e energia da música; a faixa será adicionada no mux final."
     )
-    if brief.get("shotsIncomplete"):
-        reply += f"\n\nUyarı: {n}/{need} shot — yine de kuyruğa alabilirsin."
     sess["brief"] = brief
     sess["ready"] = True
     sess["messages"].append({"role": "assistant", "content": reply})
-    sess["last_raw"] = content
+    sess["last_raw"] = reply
     _sessions[sid] = sess
     _save_sessions()
     update_meta(MUSIC, body.music_id, lastSessionId=sid, lastShotCount=n)
