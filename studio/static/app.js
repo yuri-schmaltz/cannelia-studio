@@ -7036,6 +7036,7 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     } finally {
       state.directorBusy = false;
       updateMusicMetaUi();
+      await refreshMusicStatus();
       await refreshDirectorStatus();
       if (state.directorReady) {
         setDirectorReadyUi(true);

@@ -1488,6 +1488,7 @@ class BatchBody(BaseModel):
     parent_job_ids: Optional[list[Optional[str]]] = None
     seed: int = -1
     music_id: Optional[str] = None
+    music_batch_id: Optional[str] = None
     silent_audio: bool = False
     purpose: Optional[str] = None
     # Face lock across chain (Ref2VA portraits reused on continue)
@@ -3783,6 +3784,8 @@ async def batch(body: BatchBody):
                 job["prompt"] = apply_audio_policy(job["prompt"], policy)
             if body.music_id:
                 job["music_id"] = body.music_id
+            if body.music_batch_id:
+                job["music_batch_id"] = body.music_batch_id
             if body.cinema_batch:
                 job["cinema_batch"] = body.cinema_batch
                 job["batch_id"] = body.cinema_batch
@@ -9678,8 +9681,15 @@ async def director_commit(body: DirectorCommitBody):
     link = body.link_continue
     if link is None:
         link = True
+    music_id = sess.get("music_id")
+    music_video_mode = bool(
+        music_id and (brief.get("purpose") or "").lower() in ("music_video", "music-video")
+    )
+    if music_video_mode:
+        # A storyboard music video is a sequence of independently framed scenes.
+        link = False
     # Propagate choice into brief so director.* helpers respect it (new: brief["force_continue"])
-    brief["force_continue"] = bool(link)
+    brief["force_continue"] = bool(link) and not music_video_mode
     # Cinema New shots are rebuilt from cast cards, so a cut re-anchors identity.
     # Scene New shots carry no cast references; there a cut would lose it instead.
     brief["max_continue_run"] = 3 if sess.get("cinema_studio") else 0
@@ -9695,9 +9705,8 @@ async def director_commit(body: DirectorCommitBody):
     ):
         brief["silentAudio"] = True
     brief = ensure_shot_count_sync(validate_brief(brief))
-    music_id = sess.get("music_id")
     project_lib = None
-    if music_id and (brief.get("purpose") or "").lower() in ("music_video", "music-video"):
+    if music_video_mode:
         stored_project_id = str(sess.get("music_reference_project_id") or "")
         requested_project_id = str(body.project_id or stored_project_id or "")
         if stored_project_id and requested_project_id != stored_project_id:
@@ -9758,13 +9767,13 @@ async def director_commit(body: DirectorCommitBody):
         applied["music_id"] = music_id
 
     # Normal Yönetmen (ana Sahne) → scene lane; Sinema stüdyosu → director lane
-    commit_lane = "director" if sess.get("cinema_studio") else "scene"
+    commit_lane = "director" if sess.get("cinema_studio") or music_video_mode else "scene"
     applied["lane"] = commit_lane
 
     queued = None
     missing_stills: list[str] = []
     if body.queue:
-        if sess.get("cinema_studio"):
+        if sess.get("cinema_studio") and not music_video_mode:
             cinema.ingest_from_director_brief(brief)
             lib = cinema.load()
             missing_stills = cinema.characters_missing_stills(lib)
@@ -9805,6 +9814,11 @@ async def director_commit(body: DirectorCommitBody):
                 append_to_chain=False,
                 face_lock=True,
                 music_id=music_id,
+                music_batch_id=(
+                    str(sess.get("music_plan_id") or brief.get("musicPlanId") or "")
+                    if music_id and (brief.get("purpose") or "").lower() in ("music_video", "music-video")
+                    else None
+                ),
                 shot_bindings=[s.get("bindings") for s in shots] if project_lib is not None else None,
                 asset_film_id=str(project_lib.get("film_id") or "") if project_lib is not None else None,
                 silent_audio=silent,
@@ -10004,6 +10018,9 @@ async def music_status(music_id: Optional[str] = None):
     final = MUSIC / f"{music_id}_final.mp4"
     clip_sec = int(meta.get("clipDurationSec") or 5)
     linked = [j for j in _jobs if j.get("music_id") == music_id]
+    active_plan = str(meta.get("activePlanId") or "")
+    if active_plan:
+        linked = [j for j in linked if j.get("music_batch_id") == active_plan]
     done_n = sum(1 for j in linked if j.get("status") == "done")
     pending_n = sum(1 for j in linked if j.get("status") in ("queued", "running"))
     return {
@@ -10016,8 +10033,8 @@ async def music_status(music_id: Optional[str] = None):
             "lyricTimeline": meta.get("lyricTimeline") or [],
             "concept": meta.get("concept") or "",
             "sections": suggested_sections(float(meta.get("durationSec") or 0), clip_sec),
-            "final_ready": final.exists(),
-            "final_url": f"/api/music/{music_id}/final" if final.exists() else None,
+            "final_ready": final.exists() and (not active_plan or meta.get("finalPlanId") == active_plan),
+            "final_url": f"/api/music/{music_id}/final" if final.exists() and (not active_plan or meta.get("finalPlanId") == active_plan) else None,
             "linked_jobs": len(linked),
             "linked_done": done_n,
             "linked_pending": pending_n,
@@ -10203,6 +10220,9 @@ async def music_analyze(body: MusicAnalyzeBody):
     brief["projectReferenceFilmId"] = sess["music_reference_film_id"]
     brief["force_continue"] = False
     brief["silentAudio"] = True
+    plan_id = uuid.uuid4().hex
+    brief["musicPlanId"] = plan_id
+    sess["music_plan_id"] = plan_id
     sess["purpose"] = "music_video"
     sess["silent_audio"] = True
     sess["visual_style"] = brief.get("visualStyle")
@@ -10221,7 +10241,13 @@ async def music_analyze(body: MusicAnalyzeBody):
     sess["last_raw"] = reply
     _sessions[sid] = sess
     _save_sessions()
-    update_meta(MUSIC, body.music_id, lastSessionId=sid, lastShotCount=n)
+    update_meta(
+        MUSIC,
+        body.music_id,
+        lastSessionId=sid,
+        lastShotCount=n,
+        activePlanId=plan_id,
+    )
     slog.info("music analyze ok", music_id=body.music_id, shots=n, need=need)
     return {
         "session_id": sid,
@@ -10230,6 +10256,7 @@ async def music_analyze(body: MusicAnalyzeBody):
         "brief": brief,
         "shot_count": n,
         "music_id": body.music_id,
+        "music_plan_id": plan_id,
         "model": model,
         "project_reference_coverage": brief.get("projectReferenceCoverage") or {"total": 0, "assigned": 0},
     }
@@ -10245,6 +10272,7 @@ async def music_mux(body: MusicMuxBody):
     audio = Path(meta["path"])
     if not audio.exists():
         raise HTTPException(404, "song file is missing")
+    active_plan = str(meta.get("activePlanId") or "")
 
     jobs: list[dict] = []
     if body.job_ids:
@@ -10263,18 +10291,26 @@ async def music_mux(body: MusicMuxBody):
                     400,
                     f"job {jid[:8]} is not linked to this song — first use Song brief → queue",
                 )
+            if active_plan and j.get("music_batch_id") != active_plan:
+                raise HTTPException(409, f"job {jid[:8]} belongs to an older music-video plan")
             jobs.append(j)
     else:
         # ONLY clips produced for this music_id — never fall back to older gallery jobs
         tagged = [
             j
             for j in _jobs
-            if j.get("music_id") == body.music_id and j.get("status") == "done"
+            if j.get("music_id") == body.music_id
+            and (not active_plan or j.get("music_batch_id") == active_plan)
+            and j.get("status") == "done"
         ]
         tagged.sort(key=lambda j: (j.get("batch_index") or 0, j.get("created_at") or 0))
         jobs = tagged
     if not jobs:
-        linked_any = [j for j in _jobs if j.get("music_id") == body.music_id]
+        linked_any = [
+            j for j in _jobs
+            if j.get("music_id") == body.music_id
+            and (not active_plan or j.get("music_batch_id") == active_plan)
+        ]
         pending = [j for j in linked_any if j.get("status") in ("queued", "running")]
         if pending:
             raise HTTPException(
@@ -10312,7 +10348,13 @@ async def music_mux(body: MusicMuxBody):
         slog.error("music mux failed", err=e, music_id=body.music_id)
         raise HTTPException(500, f"mux error: {e}")
 
-    update_meta(MUSIC, body.music_id, finalPath=str(out), finalAt=time.time())
+    update_meta(
+        MUSIC,
+        body.music_id,
+        finalPath=str(out),
+        finalAt=time.time(),
+        finalPlanId=active_plan or None,
+    )
     slog.info("music mux ok", music_id=body.music_id, clips=len(paths), out=str(out))
     return {
         "ok": True,
