@@ -6992,6 +6992,9 @@ async function pullCinemaLibraryAsset(kind, libraryId) {
     setDirectorUi(true, tt("toast.songAnalyzing"));
     $("btn-music-analyze").disabled = true;
     try {
+      if (!state.cinemaLoaded && !await loadCinema()) {
+        throw new Error("Could not load the active project's screenplay and reference cards.");
+      }
       tToast("toast.songMeasuring");
       const r = await fetch("/api/music/analyze", {
         method: "POST",
