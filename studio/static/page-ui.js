@@ -242,15 +242,12 @@
           if (openingProjectId) delBtn.setAttribute("aria-disabled", "true");
           delBtn.textContent = uiText("hub.delete");
           delBtn.onclick = function () {
-            if (window.h3ActiveProject?.id === p.id || readActiveProjectId() === p.id) {
-              showHubMessage(uiText("hub.deleteActiveProject"), "error");
-              return;
-            }
             var dlg = document.getElementById("confirm-delete-dialog");
             var msg = document.getElementById("confirm-delete-msg");
             var okBtn = document.getElementById("btn-confirm-delete-ok");
             var cancelBtn = document.getElementById("btn-confirm-delete-cancel");
             if (!dlg || !okBtn || !cancelBtn) return;
+            var deletingActiveProject = window.h3ActiveProject?.id === p.id || readActiveProjectId() === p.id;
             if (msg) msg.textContent = uiText("hub.deleteConfirm", { name: p.name });
             dlg.showModal();
             cancelBtn.onclick = function () { dlg.close(); };
@@ -263,13 +260,18 @@
                   var detail = await r.json().catch(function () { return {}; });
                   throw new Error(detail.detail || uiText("hub.deleteHttp", { status: r.status }));
                 }
-                if (window.h3ActiveProject?.id === p.id) {
+                if (deletingActiveProject) {
                   window.h3ActiveProject = null;
                   writeActiveProjectId("");
                   var activeName = document.getElementById("active-project-name");
                   if (activeName) activeName.textContent = uiText("hub.projectFallback");
+                  document.title = "Cannelia Studio";
                 }
                 dlg.close();
+                if (deletingActiveProject) {
+                  window.location.reload();
+                  return;
+                }
                 await loadProjects();
               } catch (err) {
                 dlg.close();

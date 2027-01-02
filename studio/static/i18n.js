@@ -375,7 +375,6 @@
       "hub.openFailed": "Could not open project: {error}",
       "hub.unknownError": "Unknown error",
       "hub.delete": "Delete",
-      "hub.deleteActiveProject": "Open another project before deleting the active project.",
       "hub.deleteConfirm": "Delete \"{name}\" permanently from disk? This cannot be undone.",
       "hub.deleteHttp": "Could not delete project (HTTP {status}).",
       "hub.deleteFailed": "Could not delete project: {error}",
